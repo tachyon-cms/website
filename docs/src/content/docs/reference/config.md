@@ -1,6 +1,6 @@
 ---
 title: Configuration keys
-description: Every TachyonCMS v0.2.0 setting and environment variable, with its type and default.
+description: Every TachyonCMS v0.2.0 setting and environment variable, with its type and default, plus the [jobs] section on main.
 ---
 
 Every setting, in one table per section. For how settings are loaded and what each one is for, see [Configuration](/configuration).
@@ -50,6 +50,16 @@ A duration is a whole number above zero followed by `s`, `m`, `h` or `d`: `90s`,
 
 An unknown key under `[auth]`, in the file or the environment, stops every command and lists the keys that exist.
 
+## `[jobs]`
+
+On `main`, arriving in the next release. v0.2.0 stops on a `[jobs]` section as an unknown top-level key.
+
+| Key | Variable | Type | Default | Description |
+|---|---|---|---|---|
+| `workers` | `TACHYON_JOBS__WORKERS` | integer, 0 to 16 | `2` | Workers in `tachyon serve` that run [scheduled publishing](/scheduling). `0` runs none, leaving jobs to other servers on the same database. Must be fewer than the database pool's 10 connections. |
+
+An unknown key under `[jobs]` stops every command, as under `[auth]`.
+
 ## Other environment variables
 
 | Variable | Default | Description |
@@ -66,7 +76,7 @@ The subcommands are listed in the [CLI reference](/cli).
 
 ## Startup errors
 
-The first eight rows, three of them on `main` only, stop every command before it touches the database. The rest stop `tachyon serve` after it connects and runs migrations, before it listens. On `main`, the `public_url` checks and the two for job workers come before it connects:
+The first nine rows, four of them on `main` only, stop every command before it touches the database. The rest stop `tachyon serve` after it connects and runs migrations, before it listens. On `main`, the `public_url` checks and the two for job workers come before it connects:
 
 | Cause | Message |
 |---|---|
@@ -78,6 +88,7 @@ The first eight rows, three of them on `main` only, stop every command before it
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |
 | `database_pool` below 3, on `main` | `Error: database_pool is 2; the server needs at least 3 connections` |
 | `database_pool` above 1000, on `main` | `Error: database_pool is 1001; it can be at most 1000` |
+| An unknown `[jobs]` key, on `main` | ```Error: unknown field: found `wokers`, expected ``workers`` for key "default.jobs.wokers" in tachyon.toml TOML file``` |
 | No `public_url` while listening beyond loopback | `Error: set public_url (such as https://cms.example.com) when listening beyond this machine` |
 | A `public_url` that isn't a full `http` or `https` address | `Error: public_url must be a full web address, like https://cms.example.com` |
 | A bad duration | ``Error: auth.session_idle: `soon` isn't a duration; use a number and s, m, h or d, like 15m or 7d`` |

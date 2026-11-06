@@ -108,6 +108,20 @@ An account is out of reach when its role is `admin`, can do more than the manage
 
 An account is also out of reach when it holds a value in a profile field some rule reads that the manager's own profile doesn't hold. A manager on the red team can't reset the password of someone on the blue team. An empty value doesn't count, and neither does the manager's own account.
 
+## Drafts, versions and publishing
+
+On `main`, arriving in the next release, collections and globals can keep [drafts](/drafts) and [versions](/versions), which bring three more rights. A role has no new abilities to set: each right follows its `content` ability.
+
+| Right | `content: all` (Admin, Editor) | `content: own` (Author) | `content: read` (Viewer), signed out |
+|---|---|---|---|
+| `readDrafts` | every document | their own | no |
+| `readVersions` | every document | their own | no |
+| `publish` | every document | no | no |
+
+So an Author writes drafts and reads their own drafts and history, and an Editor or Admin publishes them. An Author's "own" means documents they created, which no global is. Publishing, unpublishing and [scheduling](/scheduling) take `publish`.
+
+Custom roles get the same defaults from their `content` ability. To give a role more or less, use an [access rule](/access-rules#rules-for-drafts-and-history). `"readDrafts": {"role": ["editor", "reviewer"]}` lets a `reviewer` role with `content: read` read every draft and change none. A role that publishes needs `readDrafts` as well as `publish`, since publishing reads the draft.
+
 ## Add a role
 
 An Admin, or a role with the `users` ability, can add roles with `POST /api/admin/roles`. The slug uses lowercase letters, digits and underscores, starting with a letter:
