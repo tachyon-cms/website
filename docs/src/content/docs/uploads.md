@@ -537,7 +537,7 @@ A collection can lower it with `constructorOptions.limitInputPixels`, but not ra
 
 HEIC is refused for now. A moving GIF or WebP keeps its animation; its sizes come from the first frame. A WebP of 16384 pixels or more on a side is read as 0×0 and refused. Video and audio aren't transcoded.
 
-Making a file has limits of its own. A WebP can't be wider or taller than 16,383 pixels, a JPEG or GIF than 65,535, an icon than 256, so converting a wider picture to one of them is a `422` naming the limit (`a WebP can't be 16400 pixels across; the limit is 16383`). AVIF has no such limit, but it's slow to encode: above 16 megapixels it's encoded at `effort` 1 at most, whatever the collection asks, so a picture at the 50-megapixel cap takes about 27 seconds on 12 cores instead of a minute.
+Making a file has limits of its own. A WebP can't be wider or taller than 16,383 pixels, a JPEG, GIF or AVIF than 65,535, an icon than 256, so converting a wider picture to one of them is a `422` naming the limit (`a WebP can't be 16400 pixels across; the limit is 16383`). AVIF is also slow to encode: above 16 megapixels it's encoded at `effort` 1 at most, whatever the collection asks, so a picture at the 50-megapixel cap takes about 27 seconds on 12 cores instead of a minute.
 
 AVIF files carry a structure of boxes and items, and a hostile one can make that structure expensive to read. These caps keep it bounded. Real encoders stay far below them, and a file past any one is refused as corrupt:
 

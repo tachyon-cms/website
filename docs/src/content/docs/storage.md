@@ -316,6 +316,7 @@ The `[uploads]` and `[storage]` settings are checked when `tachyon serve` starts
 | A missing setting | ``Error: storage.r2.bucket is required for adapter `s3` `` |
 | A `public_url` that isn't a web address | `Error: storage.r2.public_url must be a full web address, like https://files.example.com` |
 | A `public_url` on the CMS's own address | `Error: storage.r2.public_url is on the CMS's own address (public_url), where an uploaded SVG or HTML file would run as the CMS; serve the bucket from another host, like https://files.example.com` |
+| Two storages in one place (same adapter, bucket or root, and prefix) | `Error: storage.a and storage.b are the same place (adapter, bucket or root, and prefix), so each would sweep the other's _staging/; give one its own prefix` |
 | A bucket with an endpoint and no keys | `Error: storage.r2: set TACHYON_STORAGE__R2__ACCESS_KEY_ID and TACHYON_STORAGE__R2__SECRET_ACCESS_KEY in the environment; a bucket with an endpoint needs its keys` |
 
 An unknown key under `[uploads]` or a `[storage.<name>]`, such as `max_size`, stops every command, `migrate` included:
