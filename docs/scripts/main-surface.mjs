@@ -1,6 +1,7 @@
 // The public surface on TachyonCMS main, for the next release: v0.2.0's, plus drafts,
 // versions, scheduled publishing and the trash (tachyon-cms/tachyoncms#57, 939571e), and
-// large schema changes on the jobs worker (#189, 0c0f6f7).
+// large schema changes on the jobs worker (#189, 0c0f6f7), and uploads, storage and folders
+// (the media milestone, branch feat/media-uploads).
 // Copied by hand from the source as for v0.2.0-surface.mjs; re-check with
 // `git show main:<file>`. Rename it after the release it becomes. Field types and options,
 // operators and error statuses didn't change.
@@ -32,9 +33,51 @@ export const routes = [
   'GET /api/{collection}/{id}/schedule',
   'DELETE /api/{collection}/{id}/schedule',
   'GET /api/admin/jobs/{id}',
+  'GET /api/{collection}/file/{filename}',
+  'POST /api/{collection}/upload-instructions',
+  'POST /api/upload-instructions',
 ];
 
-// `JobsSettings` in crates/tachyon/src/config.rs:54-60
-export const configKeys = [...v020.configKeys, 'jobs.workers'];
+// `JobsSettings` and `UploadsSettings` in crates/tachyon/src/config.rs. `[storage.<name>]`
+// is a table of named sections, so its keys are listed on their own (storageKeys).
+export const configKeys = [
+  ...v020.configKeys,
+  'jobs.workers',
+  'uploads.max_file_size',
+  'uploads.max_pixels',
+  'uploads.temp_dir',
+  'uploads.timeout',
+];
 
-export const { fieldTypes, fieldOptions, operators, errors } = v020;
+// `StorageSettings` in crates/tachyon/src/config.rs, without the credential keys it refuses.
+export const storageKeys = [
+  'adapter',
+  'root',
+  'bucket',
+  'container',
+  'account',
+  'prefix',
+  'endpoint',
+  'region',
+  'public_url',
+  'client_uploads',
+  'sign_with_identity',
+  'signed_downloads',
+];
+
+// `FieldKind::Upload`, and `upload` on `FieldKind::RichText`, in crates/tachyon-core/src/schema.rs.
+export const fieldTypes = {
+  ...v020.fieldTypes,
+  upload: ['relationTo', 'hasMany', 'minRows', 'maxRows', 'filterOptions', 'displayPreview', 'maxDepth'],
+  richText: [...v020.fieldTypes.richText, 'upload'],
+};
+
+// `ApiError` in crates/tachyon-api/src/error.rs adds three statuses.
+export const errors = [
+  ...v020.errors,
+  [415, 'Unsupported media type'],
+  [416, 'Range not satisfiable'],
+  [429, 'Too many requests'],
+];
+
+export const { fieldOptions, operators } = v020;

@@ -1,0 +1,609 @@
+---
+title: Uploads and the media library
+description: Turn any collection into a media library, upload files over the API, get resized copies in AVIF and WebP, crop, paste from a URL and serve files under your access rules. On main, arriving in the next release.
+---
+
+A blog needs cover images. A product page needs a PDF price list. A team page needs headshots that only staff can see until launch day. Each is a collection that holds files: give a collection `upload` and every document in it carries one file, with its name, type, size and, for images, its dimensions and resized copies.
+
+:::note[Not in v0.2.0]
+Uploads are on `main` and arrive in the next release. v0.2.0 has no uploads, and `media` is a reserved slug there.
+:::
+
+You can have as many upload collections as you like (`media`, `downloads`, `avatars`), each with its own fields, [access rules](/access-rules), storage and options. Where the files go is set in `tachyon.toml`; see [Storage](/storage). There's no admin screen for uploads yet, so everything on this page goes through the API.
+
+## Make an upload collection
+
+This `media` collection takes images only, makes a 400×300 thumbnail and a 768-pixel-wide card of each one, and has an `alt` field for the text that describes it:
+
+```sh
+curl -X POST localhost:3000/api/admin/collections \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"slug": "media", "upload": {
+        "mimeTypes": ["image/*"],
+        "imageSizes": [
+          {"name": "thumbnail", "width": 400, "height": 300},
+          {"name": "card", "width": 768}
+        ],
+        "adminThumbnail": "thumbnail"
+      },
+      "fields": [{"name": "alt", "type": "text"}]}'
+```
+
+The schema comes back with every upload option filled in, defaults included (trimmed to the first size):
+
+```json
+{
+  "id": "01a1e0c1-67f2-7325-8e5d-7dcc38be6487",
+  "schema": {
+    "fields": [
+      {
+        "name": "alt",
+        "type": "text"
+      }
+    ],
+    "kind": "collection",
+    "slug": "media",
+    "upload": {
+      "adminThumbnail": "thumbnail",
+      "allowRestrictedFileTypes": false,
+      "bulkUpload": false,
+      "cacheTags": false,
+      "constructorOptions": null,
+      "crop": true,
+      "disableLocalStorage": false,
+      "displayPreview": false,
+      "filenameCompoundIndex": null,
+      "filesRequiredOnCreate": true,
+      "filesizeLimit": null,
+      "focalPoint": true,
+      "formatOptions": null,
+      "hideFileInputOnCreate": false,
+      "hideRemoveFile": false,
+      "imageSizes": [
+        {
+          "crop": null,
+          "fit": "cover",
+          "formatOptions": null,
+          "height": 300,
+          "name": "thumbnail",
+          "width": 400,
+          "withoutEnlargement": null
+        },
+        …
+      ],
+      "mimeTypes": [
+        "image/*"
+      ],
+      "modifyResponseHeaders": {},
+      "pasteURL": true,
+      "resizeOptions": null,
+      "skipSafeFetch": false,
+      "staticDir": null,
+      "storage": "default",
+      "trimOptions": null,
+      "withMetadata": false
+    }
+  },
+  "schemaVersion": 1
+}
+```
+
+`"upload": true` takes every default: any file type, no sizes, the `default` storage. Every option is listed under [Upload options](#upload-options).
+
+### The fields it adds
+
+An upload collection gets these fields on top of your own. You can't remove them or give them another type, though you can add a field of the same name to give it a `label`, `admin` hints or [field rules](/access-rules#field-rules).
+
+| Field | Holds | Set by |
+|---|---|---|
+| `filename` | The file's name, unique in the collection. A clash gets `-1`, `-2` and so on. | The server, from the uploaded name |
+| `mimeType` | The type, read from the file's first bytes | The server |
+| `filesize` | Bytes | The server |
+| `width`, `height` | Pixels, for images; `null` for other files | The server |
+| `focalX`, `focalY` | The point a crop keeps in view, as a percentage from the left and from the top, `0` to `100`. `50` and `50` unless you set them. | You |
+| `url` | Where to fetch the file. Not stored. | Worked out on every read |
+| `thumbnailURL` | The `adminThumbnail` size's URL, or the file's own until that size is made | Worked out on every read |
+| `sizes` | One entry per `imageSizes` size | The size jobs |
+| `blurhash` | A short placeholder string for images, for a blurred preview while the picture loads | The server |
+
+Sending a server-set field with a value other than the stored one is a `422` at that field, `set by the server`. Sending it back unchanged is fine, so a document you read can be sent straight back. `url`, `thumbnailURL` and every URL inside `sizes` are dropped from writes.
+
+`filename` is for display and URLs. It never reaches the disk or the bucket as a path: the file is stored under a key the server makes, `{collection}/{id}/{filename}`, with path separators, control characters, leading dots and reserved Windows names taken out of the name first, and the name cut to 255 bytes.
+
+## Upload a file
+
+Send `multipart/form-data` with the file under `file` and every other field, as JSON, under `_payload`:
+
+```sh
+curl -X POST localhost:3000/api/media \
+  -H "authorization: Bearer $TOKEN" \
+  -F file=@harbour.jpg \
+  -F '_payload={"alt": "Boats in the harbour at dawn"}'
+```
+
+```json
+{
+  "alt": "Boats in the harbour at dawn",
+  "blurhash": "LOGJg|SSEksF0@s9YNNfy:o{-zx?",
+  "createdAt": "2026-11-15T19:48:59.983571Z",
+  "filename": "harbour.jpg",
+  "filesize": 305749,
+  "focalX": 50,
+  "focalY": 50,
+  "height": 1600,
+  "id": "01a1e0c1-7fd2-759e-9f5e-e53ebe463fa3",
+  "mimeType": "image/jpeg",
+  "sizes": {
+    "card": null,
+    "thumbnail": null
+  },
+  "status": "published",
+  "thumbnailURL": "http://localhost:3000/api/media/file/harbour.jpg",
+  "updatedAt": "2026-11-15T19:48:59.983571Z",
+  "url": "http://localhost:3000/api/media/file/harbour.jpg",
+  "width": 2400
+}
+```
+
+The `filesize` is a little under what was sent, because the photo's metadata was taken out. EXIF, GPS positions included, is stripped unless the collection sets `withMetadata: true`. A photo whose EXIF says it's turned on its side is turned upright first, so it never shows sideways once the metadata has gone; `width` and `height` are always the picture as it shows.
+
+The body takes only `file` and `_payload`. Any other part is a `400`, ``unknown part `title`; send `file` and `_payload` ``. A part's headers may take up to 16 KiB.
+
+Creating a document without a file is a `422` at `file`, `a file is required`, unless the collection sets `filesRequiredOnCreate: false`. Then a plain JSON create works, and the file can come later.
+
+### What happens to the bytes
+
+Before anything is saved, the upload goes through these steps, in order:
+
+1. It's streamed to a temporary file, never held in memory. Past the size limit, it's cut off with a `413`.
+2. Its type is read from its first bytes. The name and the `Content-Type` the client sent are ignored, so a renamed executable is still an executable.
+3. The type is checked against `mimeTypes` and against the [restricted list](#the-restricted-list). A refusal is a `415`.
+4. An image is decoded on its own thread, under the [pixel cap](/storage#uploads). A bigger one is a `422` before decoding starts.
+5. Metadata is stripped, and `trimOptions`, `resizeOptions` and `formatOptions` are applied to the stored file.
+6. An SVG is cleaned: scripts, event handlers, `foreignObject` and references to anything outside the file are removed.
+7. The blurhash is made, the file is stored, and the document is saved through the same access checks and validation as any other write.
+
+If the save fails, at step 7 or anywhere before, nothing is left behind. The stored object is removed after the request ends, and anything a crash leaves part-way is tidied up about an hour later.
+
+### The size limit
+
+Each collection's limit is `filesizeLimit`, in bytes; without one, it's `[uploads] max_file_size`, 25 MB unless you set it. Past it:
+
+```json
+{
+  "detail": "the file is over this collection's limit of 5000000 bytes",
+  "requestId": "01a1e0c7-1637-7690-a24c-6b26505d0a2a",
+  "status": 413,
+  "title": "Content too large",
+  "type": "about:blank"
+}
+```
+
+Upload requests get their own time limit, `[uploads] timeout`, 10 minutes unless you set it, instead of the 30 seconds other requests get. [Storage](/storage#uploads) has both settings.
+
+## Sizes
+
+Resizing a large photo three ways, in three formats, takes longer than anyone wants to wait for a save. So the upload answers first, and `sizes` fills in afterwards: each entry is `null` until a job worker has made it. A second later the document reads like this:
+
+```json
+{
+  "alt": "Boats in the harbour at dawn",
+  …
+  "sizes": {
+    "card": {
+      "filename": "harbour-768x512.jpg",
+      "filesize": 33891,
+      "formats": {
+        "avif": {
+          "filename": "harbour-768x512.avif",
+          "filesize": 8194,
+          "height": 512,
+          "mimeType": "image/avif",
+          "url": "http://localhost:3000/api/media/file/harbour-768x512.avif",
+          "width": 768
+        },
+        "webp": {
+          "filename": "harbour-768x512.webp",
+          "filesize": 15484,
+          "height": 512,
+          "mimeType": "image/webp",
+          "url": "http://localhost:3000/api/media/file/harbour-768x512.webp",
+          "width": 768
+        }
+      },
+      "height": 512,
+      "mimeType": "image/jpeg",
+      "url": "http://localhost:3000/api/media/file/harbour-768x512.jpg",
+      "width": 768
+    },
+    "thumbnail": {
+      "filename": "harbour-400x300.jpg",
+      "filesize": 15237,
+      "formats": {
+        "avif": { … },
+        "webp": { … }
+      },
+      "height": 300,
+      "mimeType": "image/jpeg",
+      "url": "http://localhost:3000/api/media/file/harbour-400x300.jpg",
+      "width": 400
+    }
+  },
+  "thumbnailURL": "http://localhost:3000/api/media/file/harbour-400x300.jpg",
+  "url": "http://localhost:3000/api/media/file/harbour.jpg",
+  "width": 2400
+}
+```
+
+Each size comes in the original's format, or the size's own `formatOptions` format, plus AVIF and WebP copies under `formats`. A reader that ignores `formats` and `blurhash` sees the usual `sizes` shape, one entry per size with `url`, `width`, `height`, `mimeType`, `filesize` and `filename`.
+
+A size larger than the image isn't made: its entry comes back with every key `null`. A 32-pixel-wide picture gets no 768-pixel card. Set the size's `withoutEnlargement` to `false` to scale small images up instead.
+
+The jobs run on the same [workers](/scheduling#the-workers) as scheduled publishing, so a server needs `[jobs] workers` above 0, or another server on the same database that has some. While a job runs it keeps about three temporary files per size under `[uploads] temp_dir`.
+
+### Wait for the sizes
+
+When the caller needs the sizes in the response, say a script that uploads a cover and immediately writes its thumbnail URL somewhere, add `?wait=true`:
+
+```sh
+curl -X POST 'localhost:3000/api/media?wait=true' \
+  -H "authorization: Bearer $TOKEN" \
+  -F file=@pier.jpg \
+  -F '_payload={"alt": "The pier"}'
+```
+
+The request waits for the job, up to its time limit less a second. Past that it answers anyway, with the sizes made so far and the rest still `null`. The status is the same as without `wait`: `201` for a create, `200` for an update. `wait` works on creates, updates and `uploadEdits`.
+
+### Changing the sizes later
+
+Add, change or remove an entry in `imageSizes`, or turn `focalPoint` on or off, and every file in the collection is resized in the background, in batches of 100. Until a file's job lands, reads show its old sizes; a size you just added isn't in `sizes` at all yet. Objects for sizes that are gone or changed are deleted once each file is redone.
+
+## Change a document
+
+A JSON `PATCH` changes fields and leaves the file alone:
+
+```sh
+curl -X PATCH localhost:3000/api/media/01a1e0c1-7fd2-759e-9f5e-e53ebe463fa3 \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"alt": "Fishing boats in the harbour at dawn", "focalX": 30, "focalY": 60}'
+```
+
+Moving `focalX` or `focalY` makes the sizes again around the new point, so they read `null` until the job is done.
+
+To replace the file, send the same multipart form as a create, to the document:
+
+```sh
+curl -X PATCH localhost:3000/api/media/01a1e0c1-b2c8-71ea-81e5-200c95d1465f \
+  -H "authorization: Bearer $TOKEN" \
+  -F file=@pier-at-noon.jpg
+```
+
+The document keeps its fields and takes the new file's `filename`, type, dimensions and blurhash, with every size `null` until it's made again. The old file isn't deleted while anything still holds it: a [version](/versions) from before the replacement, or the published copy while a [draft](/drafts) has the new one. Restoring that version brings its file back. A file nothing holds any more, after a replace, a version pruned past `maxVersions` or a document [purged from the trash](/trash), is deleted from storage once the change is saved, and the delete is retried until it succeeds. A document in the trash keeps its file, so restoring it brings the file back too.
+
+### Crop and focal point
+
+`uploadEdits` crops the stored file, moves the focal point, or both, without uploading it again:
+
+```sh
+curl -X PATCH 'localhost:3000/api/media/01a1e0c1-7fd2-759e-9f5e-e53ebe463fa3?wait=true' \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"uploadEdits": {"crop": {"x": 10, "y": 0, "width": 80, "height": 100, "unit": "%"}, "focalPoint": {"x": 40, "y": 50}}}'
+```
+
+That keeps the middle 80% of the width, all of the height, and puts the focal point 40% in from the left of what's left. The 2400×1600 photo comes back 1920×1600 (trimmed to the file's fields):
+
+```json
+{
+  "filename": "harbour.jpg",
+  "filesize": 157186,
+  "width": 1920,
+  "height": 1600,
+  "focalX": 40,
+  "focalY": 50,
+  "url": "http://localhost:3000/api/media/file/harbour.jpg",
+  …
+}
+```
+
+The card is now `harbour-768x640.jpg`, made from the cropped picture. Crops happen before any resizing.
+
+- `unit` is `px`, the default, or `%`. A `%` value is a share of the width for `x` and `width`, and of the height for `y` and `height`. Every value, in either unit, is rounded to the nearest pixel on its own, halves away from zero, so a fractional `px` value is rounded rather than refused.
+- Coordinates are on the picture as it shows, upright, the same frame `width` and `height` describe. That holds for a photo stored with `withMetadata` and its EXIF still saying it's turned.
+- A crop of a moving GIF or WebP cuts every frame, and the result still moves.
+- A crop that reaches past the edge, starts on it, or has no area is a `422` naming the key.
+- Each edit stores a new file, so an older version keeps the picture it had.
+- If the file changes while the edit runs, because someone replaced or edited it at the same moment, the edit is a `409` and nothing changes. Read the document again and retry.
+
+`crop: false` and `focalPoint: false` on the collection turn each part off. Sending it then is a `422`, `this collection's images can't be cropped` or `this collection's images have no focal point`.
+
+## Paste from a URL
+
+Instead of the bytes, `file` can be a URL for the server to fetch, in a JSON body or inside `_payload`:
+
+```sh
+curl -X POST localhost:3000/api/screenshots \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"file": {"url": "https://example.com/release.png"}}'
+```
+
+The fetched file goes through the same checks as an upload, and the size limit applies while it streams in. Only `http` and `https` URLs are fetched, with up to 5 redirects. Every address the name resolves to is checked, at every redirect, and private, loopback, link-local and cloud metadata addresses are refused:
+
+```json
+{
+  "errors": [
+    {
+      "message": "this URL points at a private address",
+      "path": "file.url"
+    }
+  ],
+  "requestId": "01a1e0c3-b65d-731a-822f-8927fdb98c8c",
+  "status": 422,
+  "title": "Validation failed",
+  "type": "about:blank"
+}
+```
+
+`pasteURL` is on by default. `"pasteURL": false` turns it off, and an `allowList` limits it to the places you name:
+
+```json
+{"slug": "screenshots", "upload": {
+  "mimeTypes": ["image/*"],
+  "pasteURL": {"allowList": [
+    {"protocol": "https", "hostname": "*.githubusercontent.com"},
+    {"protocol": "http", "hostname": "127.0.0.1", "port": "8099"}
+  ]},
+  "skipSafeFetch": [{"protocol": "http", "hostname": "127.0.0.1", "port": "8099"}]
+}, "fields": []}
+```
+
+A URL that matches no entry gets ``this URL isn't on this collection's pasteURL allowList`` at `file.url`. Each entry needs a `hostname` and takes `protocol`, `port`, `pathname` and `search`:
+
+- `protocol` is `https` when you leave it out.
+- `*.example.com` matches one level of subdomain, and `**.example.com` any number.
+- `pathname` takes `*` within one segment and `**` across several. `search` must match exactly. An entry without a `port` matches the protocol's default port only, 80 for `http` and 443 for `https`, so `{"protocol": "http", "hostname": "127.0.0.1"}` doesn't match `http://127.0.0.1:8099/`.
+
+`skipSafeFetch` turns the private-address check off, for every URL (`true`) or for the URLs matching its list. That's for a development machine fetching from itself, as above. It lifts the check on every hop, so a skipped URL that redirects can reach any private address too. Don't set it on a server people can reach.
+
+## Read a file
+
+Every file is served at `GET /api/{collection}/file/{filename}`, and each size and format at its own filename. `HEAD` works too. The file route applies the collection's read rule and field rules to the document that holds the file, so a file is readable exactly when its document and its `filename` are:
+
+```sh
+curl -I localhost:3000/api/media/file/harbour.jpg
+```
+
+```text
+HTTP/1.1 200 OK
+etag: "01a1e0c1-7fcb-75e6-beba-08c2bc16b613-harbour.jpg-d0a26825e14ca36b"
+last-modified: Sun, 15 Nov 2026 19:48:59 GMT
+cache-control: public, no-cache
+content-type: image/jpeg
+content-disposition: inline; filename="harbour.jpg"; filename*=UTF-8''harbour.jpg
+accept-ranges: bytes
+content-length: 305749
+x-request-id: 01a1e0c1-b6d1-7579-937e-a615145e14d4
+x-content-type-options: nosniff
+x-frame-options: DENY
+referrer-policy: no-referrer
+date: Sun, 15 Nov 2026 19:49:14 GMT
+```
+
+- A file anyone signed out may read is `public, no-cache`: caches keep it but check back each time, and the `ETag` makes that check a cheap `304`. It isn't marked to keep for a year, because a filename freed by a deleted document can be used again by a new file. A CDN in front can still override it.
+- Any other file is `private, no-store`, and so is every refusal.
+- Sizes and formats have an `ETag` but no `Last-Modified`, since a size can be made again under the same name within the same second.
+- `Range` requests work, one range at a time: `range: bytes=0-99` gets a `206` with `content-range: bytes 0-99/305749`.
+- SVG, HTML, XML and any other text are served with `content-security-policy: sandbox`, so nothing in them runs as your site. Raster images, audio, video and PDF are served without it.
+- `modifyResponseHeaders` adds headers of your own, such as `{"access-control-allow-origin": "*"}`. It can't set the headers the server sets itself (`content-type`, `content-security-policy`, `cache-control`, `etag` and the like); saving one is a `422`.
+
+A file you can't read is a `404`, the same as one that doesn't exist, whether the document is hidden by a rule, is a draft you can't read or is in the trash. Signed out, on a collection that needs a sign-in, it's a `401`, whatever the filename.
+
+When `filenameCompoundIndex` lets two documents share a name, add `?id=<document id>` to pick one.
+
+### Drafts
+
+In a collection with [drafts](/drafts), the draft and the published copy share one file until the draft replaces it. A file only a draft holds is never public: signed out, it's a `404`. The document's `url` then carries `?draft=true`, and that request is always `private, no-store`, whoever makes it. A new image in a `gallery` with drafts, as its uploader reads it back (trimmed):
+
+```json
+{
+  "id": "01a1e0c5-50f1-72a3-b092-577cbf244ef5",
+  "status": "draft",
+  "url": "http://localhost:3000/api/gallery/file/sunrise.jpg?draft=true",
+  …
+}
+```
+
+Without `?draft=true`, the published copy's file comes first. A caller who may read the draft still gets a draft-only file, privately. After publishing, the same file is `public, no-cache` at its plain URL. A file that only an old version holds is never served.
+
+### Straight from the bucket
+
+When a collection's files sit in a bucket with a `public_url`, its `url` can point at the bucket instead of the file route, and so can every size's. That only happens when all of these hold, because the bucket can't check anyone's access:
+
+- the signed-out `read` rule lets every document through, with no condition;
+- no field rule hides `filename` or `sizes`;
+- the collection has no drafts, so a draft's file never gets a public address;
+- the storage doesn't sign its downloads.
+
+```json
+{
+  "filename": "launch.webp",
+  "mimeType": "image/webp",
+  "url": "https://media.example.com/site/covers/01a1e0c3-686a-71b0-ad8f-24b6315ab7c9/launch.webp",
+  …
+}
+```
+
+The file route still serves those files too. [Storage](/storage#public-buckets) has the settings.
+
+## Folders
+
+`"folders": true` on a collection, upload or not, gives its documents a `folder` field that links into the built-in `folders` collection. Folders are documents like any other, with a `name`, an optional parent `folder` and the `collections` they may hold:
+
+```sh
+curl -X POST localhost:3000/api/folders \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"name": "Blog covers", "collections": ["media"]}'
+```
+
+```json
+{
+  "collections": [
+    "media"
+  ],
+  "createdAt": "2026-11-15T19:51:53.958851Z",
+  "id": "01a1e0c4-2767-737b-899b-bab54b60d1fc",
+  "name": "Blog covers",
+  "status": "published",
+  "updatedAt": "2026-11-15T19:51:53.958851Z"
+}
+```
+
+File a document with `PATCH {"folder": "<folder id>"}`. List a folder with `where[folder][equals]=<id>`, and the top level with `where[folder][exists]=false`. A folder inside another names it as `folder`.
+
+Deleting a folder that still holds anything is a `409`, `1 other document links to this one; remove that link first`. Add `?moveContentsTo=<folder id>` to move what's in it first, or `?moveContentsTo=root` to take it to the top level; the delete is then a `204`.
+
+A folder can be read by whoever can read the collections it holds, and each document inside keeps its own rules. `folders` is made when the server starts, as `users` is. You can add fields to it with `PUT /api/admin/collections/folders`, but you can't create another collection called `folders`, and it can't hold files.
+
+## Refusals
+
+| Status | When |
+|---|---|
+| `400` | A part other than `file` and `_payload`, two `_payload` parts, or a `_payload` that isn't JSON. |
+| `401` | Signed out, on a collection or file that needs a sign-in. |
+| `404` | A file that doesn't exist or that you can't read. |
+| `409` | The file changed while an `uploadEdits` crop ran, or a folder still holds documents. |
+| `413` | The file is over the collection's limit. |
+| `415` | The type isn't in `mimeTypes`, or is on the restricted list. |
+| `422` | No file on a create, an image over the pixel cap, a file that can't be decoded, a server-set field with a new value, a bad crop, or a URL that can't be pasted. |
+
+A wrong type names what the file turned out to be:
+
+```json
+{
+  "detail": "this file is application/pdf; this collection takes image/*",
+  "requestId": "01a1e0c2-4faa-703e-8d7c-e7ccef3e9110",
+  "status": 415,
+  "title": "Unsupported media type",
+  "type": "about:blank"
+}
+```
+
+### The restricted list
+
+Executables and scripts are refused in every collection unless it sets `allowRestrictedFileTypes: true`, even one with no `mimeTypes`. The check looks at both the type read from the bytes and the name's extension. Windows and macOS programs and installers (`.exe`, `.dll`, `.msi`, `.dmg`, `.pkg`, `.app`), Linux packages, Java archives, shortcuts, PowerShell, VBScript and Windows Script Host files, HTML, PHP, JavaScript, ASP and JSP pages, Python, Ruby, Perl and shell scripts are all on it:
+
+```json
+{
+  "detail": "this file is text/x-shellscript, named `notes.txt`; this collection doesn't take executables or scripts",
+  "requestId": "01a1e0c2-6b0f-77c1-b12a-d722f0d28dd7",
+  "status": 415,
+  "title": "Unsupported media type",
+  "type": "about:blank"
+}
+```
+
+### The pixel cap
+
+An image that would decode to more than `[uploads] max_pixels`, 50 million unless you set it, is refused before it's decoded. Every frame of an animation counts:
+
+```json
+{
+  "errors": [
+    {
+      "message": "this image is 100000000 pixels, all its frames counted; the limit is 50000000",
+      "path": "file"
+    }
+  ],
+  "requestId": "01a1e0c7-3390-74f5-b551-8eeeffd3ea38",
+  "status": 422,
+  "title": "Validation failed",
+  "type": "about:blank"
+}
+```
+
+A collection can lower it with `constructorOptions.limitInputPixels`, but not raise it past `max_pixels` or turn it off.
+
+## Formats
+
+| Format | Read | Sizes made |
+|---|---|---|
+| JPEG, PNG, GIF, WebP, AVIF, TIFF, BMP, ICO | Yes | Yes |
+| SVG | Yes, cleaned | No, served as it is |
+| Anything else, such as PDF, video or audio | Yes, as it is | No |
+
+HEIC is refused for now. A moving GIF or WebP keeps its animation; its sizes come from the first frame. A WebP of 16384 pixels or more on a side is read as 0×0 and refused. Video and audio aren't transcoded.
+
+AVIF files carry a structure of boxes and items, and a hostile one can make that structure expensive to read. These caps keep it bounded. Real encoders stay far below them, and a file past any one is refused as corrupt:
+
+| What | At most |
+|---|---|
+| Items in `iinf`, `iloc` or `ipma` | 4,096 |
+| References in `iref` | 4,096 |
+| Property associations in `ipma` | 16,384 |
+| Alpha (`auxl`) references | 16 |
+| `auxC` bytes, counted once per association | 64 KiB |
+| Top-level boxes | 64 |
+| `mdat` boxes | 8 |
+| Boxes in `meta` | 64 |
+| Properties in `ipco` | 4,096 |
+| EXIF and XMP items | 64 |
+| Extents for one item, and in all | 1,024, and 65,536 |
+
+An `iinf`, `iloc`, `iref`, `iprp`, `ipma` or `ipco` box that appears twice, an item ID listed twice in `iloc`, or extents that add up to more than the file are refused too. Of the thumbnails an AVIF may embed, only one is kept.
+
+## Upload options
+
+Every option the collection's `upload` takes:
+
+| Option | Default | Does |
+|---|---|---|
+| `storage` | `"default"` | The `[storage.<name>]` its files go to. See [Storage](/storage). |
+| `mimeTypes` | any | Types it takes, such as `image/*` or `application/pdf`. |
+| `filesizeLimit` | `[uploads] max_file_size` | The largest file, in bytes. |
+| `imageSizes` | none | Sizes to make of each image: `name`, `width`, `height`, `fit` (`cover`, `contain`, `fill`, `inside`, `outside`), `position`, `withoutEnlargement`, `formatOptions`, `crop`. With only a `width` or a `height`, the other follows the picture's shape. |
+| `adminThumbnail` | none | The size `thumbnailURL` points at. |
+| `crop` | `true` | Allows `uploadEdits.crop`. |
+| `focalPoint` | `true` | Allows `uploadEdits.focalPoint`, and cropped sizes keep `focalX` and `focalY` in view. |
+| `formatOptions` | none | Converts the stored file: `{"format": "webp", "options": {"quality": 80}}`. Formats are `jpeg`, `png`, `webp`, `avif` and `gif`; options are `quality`, `lossless`, `effort` and `progressive`. |
+| `resizeOptions` | none | Resizes the stored file: `width`, `height`, `fit`, `position`, `withoutEnlargement`. |
+| `trimOptions` | none | Trims a plain border off the stored file: `background`, `threshold`. |
+| `withMetadata` | `false` | Keeps EXIF and other metadata. |
+| `constructorOptions` | none | `limitInputPixels`, at most `[uploads] max_pixels`, and `failOn` (`none`, `truncated`, `error`, `warning`). |
+| `staticDir` | none | A folder inside the storage for this collection's files. |
+| `disableLocalStorage` | `false` | Refuses a local storage, so the files must go to a bucket. |
+| `filesRequiredOnCreate` | `true` | A create needs a file. |
+| `filenameCompoundIndex` | none | Fields whose values, with `filename`, must be unique together, so two documents can share a name. |
+| `pasteURL` | `true` | `false`, `true`, or `{"allowList": [...]}`. See [Paste from a URL](#paste-from-a-url). |
+| `skipSafeFetch` | `false` | `true`, or a list of URL patterns the private-address check skips. Development only. |
+| `allowRestrictedFileTypes` | `false` | Takes executables and scripts. |
+| `modifyResponseHeaders` | none | Headers added to every file response. |
+| `bulkUpload`, `displayPreview`, `hideFileInputOnCreate`, `hideRemoveFile`, `cacheTags` | `false` | For the admin screens. Stored and returned; the API doesn't act on them. |
+
+`position` takes sharp's names: `centre` (or `center`), `top`, `right top`, `right`, `right bottom`, `bottom`, `left bottom`, `left` and `left top`, or the compass names `north`, `northeast` and so on. Left unset on a cropping size, the crop keeps the focal point in view.
+
+Anything else is refused by name when you save: ``upload: unknown option `handlers` ``.
+
+### Differences you'll notice
+
+If you've used another headless CMS's uploads, most of this will look familiar, and the option names and the document's shape are meant to. A few things work differently on purpose:
+
+- **Options that took a function take data here.** There's no JavaScript in a schema, so `withMetadata` is `true` or `false`, `modifyResponseHeaders` is a map of headers, signed downloads are chosen by type in the [storage settings](/storage#signed-downloads), and upload handlers, header filters and custom size names aren't available. Plugins will cover what data can't say.
+- **Sizes are made after the response.** A create answers before its sizes exist, with `?wait=true` for when you need them.
+- **Options that only mean something to sharp are refused**, never ignored. The `attention` and `entropy` positions, `constructorOptions` other than `limitInputPixels` and `failOn`, and `limitInputPixels: false` are each a `422` naming the option: ``upload.imageSizes.0.position: `attention` is a strategy only sharp has; name a position such as centre or top``.
+- **There's no Vercel Blob or Uploadthing storage.** They'll come as plugins. Every S3-compatible store, Azure and Google Cloud Storage work today; see [Storage](/storage).
+
+## Collections that hold files
+
+- `media` is an ordinary slug now, free for your own collection. `upload-instructions` is reserved, for [client uploads](/storage#client-uploads).
+- Removing `upload` from a collection that has documents is a `409`, `1 document holds files; they'll be removed`, and goes through when you send it again with `"confirm": true`. Their files are then deleted. While an `upload` field or a rich text field still points at the collection, it's a `409` naming those fields, `confirm` or not.
+- Collections can't be deleted yet, so there's no cleanup story for that: when they can be, their files will go with them.
+
+## Next
+
+- [Storage](/storage): local disk, S3, R2, Azure and Google Cloud Storage, signed downloads and client uploads.
+- [The `upload` field](/fields#upload): link documents to files.
+- [Rich text](/rich-text#upload-nodes): put images in the text.

@@ -77,6 +77,25 @@ The one known leak is [unique fields](/access-rules#known-limits): a duplicate v
 - Markdown input takes no raw HTML beyond `<u>` and `<br>`. One value can be 1 MiB, 32 levels deep and 50,000 nodes at most, and one write can name 1,000 documents by slug.
 - Saving a link, or a slug, that names a document you can't read gets the same `422` as one that doesn't exist. On read, a link to a document you can't read stays a bare ID in JSON and is its text alone in HTML, Markdown and text.
 
+## Uploads
+
+On `main`, arriving in the next release. What [uploads](/uploads) guarantee, and where they stop:
+
+- A file's type is read from its bytes, never from its name or the client's `Content-Type`. Executables and scripts are refused by type and by extension unless a collection allows them.
+- Files are stored under keys the server makes, `{collection}/{id}/{filename}`, with the name cleaned first. Nothing a request sends reaches a filesystem path, a bucket key, a shell or SQL text unchecked.
+- Uploads stream to disk under a size cap. Images decode on their own threads, under a pixel cap that counts every frame, and AVIF files are refused past [structure caps](/uploads#formats) that keep reading them cheap.
+- EXIF and other metadata, GPS positions included, are stripped unless a collection keeps them.
+- SVG is cleaned of scripts, event handlers, `foreignObject` and outside references, and every file that isn't a raster image, audio, video or PDF is served with `content-security-policy: sandbox` and `x-content-type-options: nosniff`.
+- The file route answers to the document's read rule and field rules: a file you can't read is a `404`, the same as one that isn't there. A file only a draft holds is never public, and one only an old version holds is never served.
+- Pasting from a URL refuses private, loopback, link-local and metadata addresses, checking every address a name resolves to at every redirect. `skipSafeFetch` turns that off, on every hop, and is for development only.
+
+Some things it doesn't do:
+
+- **Stripping isn't scrubbing.** A file that isn't re-encoded keeps any bytes hidden inside its format's own data: padding and metadata units in an AVIF's AV1 stream, data after a PNG's compressed stream ends, GIF sub-blocks past the end code, and the tail a BMP's declared size or a TIFF's strip and tile byte counts cover. Only re-encoding removes them. Set `formatOptions` on a collection to re-encode every image it takes.
+- **A taken filename shows.** Someone who may upload can tell that a name they guess is already taken, because their file gets `-1` added. They learn nothing about the file that has it.
+- **Hiding `filename` isn't enough to hide a file.** A field rule on `filename` empties `url` and `thumbnailURL`, but each entry in `sizes` still names its own file and serves it. To hide a file from someone, hide `sizes` too, or keep them from reading the document.
+- **Client uploads aren't size-bound until they're claimed.** A signed upload URL can't carry a size limit, so set one on the bucket. See [Client uploads](/storage#client-uploads).
+
 ## What you're responsible for
 
 - **HTTPS.** TachyonCMS serves plain HTTP. Put a reverse proxy that terminates TLS in front of it, and set `public_url` to the HTTPS address.
@@ -84,6 +103,7 @@ The one known leak is [unique fields](/access-rules#known-limits): a duplicate v
 - **Rate limiting.** Apart from the password lockout, TachyonCMS doesn't limit request rates. Do that at the proxy.
 - **Your proxy's address.** On `main`, the lockout counts per client address. Behind a proxy, list it in [`trusted_proxies`](/configuration#trusted_proxies), and list nothing else: a connection from a listed address can name any client it likes.
 - **The database.** Postgres holds everything. Protect its credentials, network access and backups.
+- **Uploaded files.** On `main`, files live in the storage you configure. Back up a local `root` with the database, keep buckets private unless their collection is meant to be public, and give them the [lifecycle rules](/storage#bucket-rules-to-set) they need.
 - **Upgrades.** Security fixes ship in the next 0.x release, and older 0.x releases don't get backports. Run the latest.
 
 ## Supply chain

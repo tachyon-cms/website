@@ -70,6 +70,8 @@ These cover what plain Markdown has no syntax for:
 | `::ref{collection="pages" slug="home"}` | A relationship node. On a line of its own. |
 | `::cta{label="Get started" href="/start"}` | A block node of type `cta`, with its fields as attributes. On a line of its own. |
 | `:::callout{kind="warning"}`, Markdown, then `:::` | A block node whose one rich text field holds the Markdown between the lines. |
+| `![](media:media/<id>)` | An upload node. On `main`; see [Images](#images). |
+| `::media:media/<id>{caption="…"}` | An upload node with fields. On `main`. |
 | `<u>…</u>` | Underline. |
 | `<br>`, `<br/>` or `<br />` | A hard break. |
 
@@ -106,6 +108,31 @@ This needs `callout`'s rich text field to offer an `aside` block. Inside a body,
 #### Where directives go
 
 Directives start their own line, indented less than four spaces. They can sit in a quote or a list item, after its marker.
+
+### Images
+
+On `main`, arriving in the next release. An image is an [upload node](/rich-text#upload-nodes), and Markdown names its file by ID: `media:<collection>/<id>`, or `media:<id>` when the field takes files from one collection. The image stands alone in its paragraph, with a blank line around it. A node with fields is a directive whose name is the file, with the fields as attributes:
+
+```sh
+curl -X POST localhost:3000/api/posts \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"title": "Back in the harbour", "body": {"format": "markdown", "value": "We were back by six.\n\n![](media:01a1e0c1-7fd2-759e-9f5e-e53ebe463fa3)\n\n::media:media/01a1e0c1-7fd2-759e-9f5e-e53ebe463fa3{caption=\"Taken from the pier\"}\n"}}'
+```
+
+`format=markdown` writes it back with the collection always named and the alt text filled in:
+
+```md
+We were back by six.
+
+![Fishing boats in the harbour at dawn](media:media/01a1e0c1-7fd2-759e-9f5e-e53ebe463fa3)
+
+::media:media/01a1e0c1-7fd2-759e-9f5e-e53ebe463fa3{caption="Taken from the pier"}
+```
+
+The alt text comes from the file's own `alt` field, so whatever you write between the brackets is dropped on the way in. A node whose fields hold rich text takes the body form, `:::media:media/<id>{credit="Ann"}`, the text, then `:::`.
+
+You can only name files you can read; anything else gets the same `422` as an ID that doesn't exist. Images that point anywhere else, at a URL or a path, are refused, since only files already in TachyonCMS can be named.
 
 ## When Markdown is refused
 
@@ -150,7 +177,10 @@ What's refused:
 | Markdown | Message |
 |---|---|
 | HTML other than `<u>` and `<br>` | `raw HTML isn't allowed; the only tags are <u>…</u> and <br>` |
-| An image | `images arrive with the media library` |
+| An image, in v0.2.0 | `images arrive with the media library` |
+| An image whose destination isn't `media:`, such as a URL, on `main` | `images must be media:<id>; local paths arrive with content push` |
+| An image beside other text, or in a heading, on `main` | `an image must stand alone in its paragraph, with a blank line around it` |
+| An image from a collection the field doesn't take, on `main` | ``can't link to `downloads`; expected one of: media``, at the node's `attrs.relationTo` |
 | A link with a title, `[x](/a "Title")` | `link titles aren't kept; leave out the quoted title` |
 | A table with aligned columns, `\|:--\|` | `tables can't align columns; leave the colons out of the line under the header` |
 | Task items and plain items in one list | `a list can't mix task items with plain ones` |
@@ -181,6 +211,8 @@ Markdown can't say everything the JSON tree can. When a value goes out as Markdo
 - A numbered list's `"start": 1` isn't written, and neither is a block node's empty `fields`.
 - A table without a header row gets its first row as the header.
 - A task item with no `checked` comes back unchecked.
+- An image's alt text is never read; the file's `alt` field is written out instead.
+- A table cell holding only an upload node writes it as `![alt](media:…)` and drops the node's fields. One beside other blocks in a cell becomes its alt text, as other blocks do.
 
 Some things have no Markdown at all, so `format=markdown` leaves them out:
 

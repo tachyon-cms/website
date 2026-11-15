@@ -23,13 +23,14 @@ Every field has a `name` and a `type`. The type decides what values it accepts; 
 | `point` | A location as `[longitude, latitude]` | none |
 | `json` | Any JSON value | none |
 | `relationship` | A link to a document in another collection, or a list of links | `relationTo`, `hasMany`, `maxDepth` |
+| `upload` | A link to a file: a document in an [upload collection](/uploads), or a list of them. On `main`. | `relationTo`, `hasMany`, `minRows`, `maxRows`, `filterOptions`, `maxDepth`, `displayPreview` |
 | `join` | Nothing: lists the documents that link here, on every read | `collection`, `on`, `where`, `defaultLimit`, `defaultSort` |
 | `group` | An object of other fields | `fields` |
 | `array` | A list of rows, each an object of other fields | `fields`, `minRows`, `maxRows` |
 | `blocks` | A list of rows, each one of several block types with its own fields. New in v0.2.0. | `blocks`, `minRows`, `maxRows` |
 | `richText` | Formatted text, stored as a JSON tree of nodes. New in v0.2.0. | `features`, `relationTo`, `blocks` |
 
-`relationship` is covered in [Relationships](/relationships), `join` in [Joins and virtual fields](/joins-and-virtual-fields), `blocks` in [Blocks](/blocks), and `richText` in [Rich text](/rich-text), which can also be written as [Markdown](/markdown-input).
+`relationship` is covered in [Relationships](/relationships), `upload` [below](#upload), `join` in [Joins and virtual fields](/joins-and-virtual-fields), `blocks` in [Blocks](/blocks), and `richText` in [Rich text](/rich-text), which can also be written as [Markdown](/markdown-input).
 
 A few details:
 
@@ -37,6 +38,57 @@ A few details:
 - A `slug` with `from` names a text field. When a document arrives without a slug, TachyonCMS makes one from that field: `Tate Modern` becomes `tate-modern`.
 - A `point` can be searched by distance with the [`near` filter](/querying#near-a-point).
 - Inside a `json` field, `null` is an ordinary value, not a way to clear the field.
+
+## `upload`
+
+An `upload` field links to a file, in the same way a [relationship](/relationships) links to a document. Its `relationTo` names [upload collections](/uploads) only. Upload fields are on `main` and arrive in the next release.
+
+```sh
+curl -X POST localhost:3000/api/admin/collections \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"slug": "posts", "url": "/blog/{slug}", "fields": [
+        {"name": "title", "type": "text", "required": true},
+        {"name": "slug", "type": "slug", "from": "title"},
+        {"name": "cover", "type": "upload", "relationTo": "media", "filterOptions": {"mimeType": {"like": "image/"}}},
+        {"name": "attachments", "type": "upload", "relationTo": ["media", "downloads"], "hasMany": true, "maxRows": 5}
+      ]}'
+```
+
+Links are stored and sent as a relationship's are: the file's document ID with one collection, `{"relationTo": "downloads", "value": "<id>"}` with several. Reads populate them, so `cover` comes back as the whole document, `url` and `sizes` included (trimmed):
+
+```json
+{
+  "id": "01a1e0c4-9c17-7362-9ef0-2a9a60914dcf",
+  "cover": {
+    "id": "01a1e0c1-7fd2-759e-9f5e-e53ebe463fa3",
+    "filename": "harbour.jpg",
+    "url": "http://localhost:3000/api/media/file/harbour.jpg",
+    …
+  },
+  "attachments": [
+    {
+      "relationTo": "downloads",
+      "value": {
+        "filename": "price-list.pdf",
+        "id": "01a1e0c2-6b21-7328-8cfe-ed6d63f922a2",
+        "mimeType": "application/pdf",
+        "title": "Price list",
+        "url": "http://localhost:3000/api/downloads/file/price-list.pdf",
+        …
+      }
+    }
+  ],
+  …
+}
+```
+
+Everything a relationship does, an upload field does too: `depth`, `maxDepth`, `select` and `populate`, delete protection, `/references`, and filters through it, such as `where[cover.mimeType][like]=image`.
+
+- `minRows` and `maxRows` bound a `hasMany` list. Too few is a `422`, `must have at least 2 rows`.
+- `filterOptions` is a `where` each linked file must match. A link that doesn't gets the same `422` as a link to a document that isn't there: `doesn't match any document in the related collection`. Since you write it in the schema, it can test fields the person saving can't read, as a join's `where` can. Whether their link is accepted then tells them whether the file matched, so test fields that everyone who links files may read.
+- `displayPreview` is for the admin screens. It's stored and returned, and the API doesn't act on it.
+- A `relationTo` that isn't an upload collection is refused when you save the schema: ``` `posts` doesn't hold files; an upload field links only to collections with upload on ```.
 
 ## Options every field takes
 

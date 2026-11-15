@@ -132,6 +132,8 @@ export default defineConfig({
               },
               // On main, arriving in the next release; each page says so.
               { label: 'Publishing', items: ['drafts', 'versions', 'scheduling', 'trash'] },
+              // On main too.
+              { label: 'Media', items: ['uploads', 'storage'] },
               { label: 'Users and access', items: ['sign-in', 'roles', 'api-keys', 'access-rules'] },
               {
                 label: 'Running it',
@@ -159,6 +161,7 @@ export default defineConfig({
                   'reference/http-api/collections',
                   'reference/http-api/documents',
                   'reference/http-api/drafts-and-history',
+                  'reference/http-api/uploads',
                 ],
               },
               'reference/field-types',

@@ -1,6 +1,6 @@
 ---
 title: Configuration keys
-description: Every TachyonCMS v0.2.0 setting and environment variable, with its type and default, plus the [jobs] section on main.
+description: Every TachyonCMS v0.2.0 setting and environment variable, with its type and default, plus the [jobs], [uploads] and [storage] sections on main.
 ---
 
 Every setting, in one table per section. For how settings are loaded and what each one is for, see [Configuration](/configuration).
@@ -60,6 +60,50 @@ On `main`, arriving in the next release. v0.2.0 stops on a `[jobs]` section as a
 
 An unknown key under `[jobs]` stops every command, as under `[auth]`.
 
+## `[uploads]`
+
+On `main`, arriving in the next release. v0.2.0 stops on an `[uploads]` section as an unknown top-level key. See [Storage](/storage#uploads).
+
+| Key | Variable | Type | Default | Description |
+|---|---|---|---|---|
+| `max_file_size` | `TACHYON_UPLOADS__MAX_FILE_SIZE` | size | `25MB` | The largest file, for collections that set no `filesizeLimit`. |
+| `max_pixels` | `TACHYON_UPLOADS__MAX_PIXELS` | integer, at least 1 | `50000000` | The most pixels an image may decode to, all its frames counted. |
+| `temp_dir` | `TACHYON_UPLOADS__TEMP_DIR` | path | `/var/tmp/tachyon` | Where uploads wait while they're checked, and size jobs work. Created if missing; must be writable. |
+| `timeout` | `TACHYON_UPLOADS__TIMEOUT` | duration, under 1 h | `10m` | How long a request carrying a file may take. |
+
+A size is a whole number followed by `B`, `KB`, `MB`, `GB`, `KiB`, `MiB` or `GiB`, or no unit for bytes. `MB` is 1,000,000 bytes and `MiB` 1,048,576.
+
+## `[storage.<name>]`
+
+On `main`, arriving in the next release. Each section is one storage, which collections pick with `upload.storage`. A name is lowercase letters and digits, with single `_` between them. `default` is `adapter = "local"`, `root = "./uploads"` unless set. See [Storage](/storage).
+
+| Key | Variable | Type | Default | Description |
+|---|---|---|---|---|
+| `adapter` | `TACHYON_STORAGE__<NAME>__ADAPTER` | `local`, `s3`, `azure` or `gcs` | none (required) | The kind of storage. `s3` covers R2, MinIO and other S3-compatible stores. |
+| `root` | `TACHYON_STORAGE__<NAME>__ROOT` | path | none | `local`: the folder. Required. |
+| `bucket` | `TACHYON_STORAGE__<NAME>__BUCKET` | string | none | `s3`, `gcs`: the bucket. Required. |
+| `container` | `TACHYON_STORAGE__<NAME>__CONTAINER` | string | none | `azure`: the blob container. Required. |
+| `account` | `TACHYON_STORAGE__<NAME>__ACCOUNT` | string | none | `azure`: the storage account, 3 to 24 lowercase letters and digits. Required. |
+| `prefix` | `TACHYON_STORAGE__<NAME>__PREFIX` | string | none | Buckets: put before every key. |
+| `endpoint` | `TACHYON_STORAGE__<NAME>__ENDPOINT` | URL | the service's own | Buckets: another address, for R2, MinIO or an emulator. An `s3` bucket with one needs both keys. |
+| `region` | `TACHYON_STORAGE__<NAME>__REGION` | string | none | `s3`: the bucket's region. |
+| `public_url` | `TACHYON_STORAGE__<NAME>__PUBLIC_URL` | `http` or `https` URL | none | Buckets: where browsers reach it, for [direct URLs](/storage#public-buckets). |
+| `client_uploads` | `TACHYON_STORAGE__<NAME>__CLIENT_UPLOADS` | boolean | `false` | Buckets: allow [client uploads](/storage#client-uploads). |
+| `sign_with_identity` | `TACHYON_STORAGE__<NAME>__SIGN_WITH_IDENTITY` | boolean | `false` | `azure`, `gcs`: sign links with the machine's identity instead of a key. |
+| `signed_downloads` | `TACHYON_STORAGE__<NAME>__SIGNED_DOWNLOADS` | boolean, or `{mime_types, expires_in}` | `false` | Buckets: serve files through [signed links](/storage#signed-downloads). `true` signs every file for `2h`; a link lasts 7 days at most. |
+
+Credentials are only ever environment variables, never keys in the file:
+
+| Variable | For |
+|---|---|
+| `TACHYON_STORAGE__<NAME>__ACCESS_KEY_ID`, `TACHYON_STORAGE__<NAME>__SECRET_ACCESS_KEY` | `s3` keys |
+| `TACHYON_STORAGE__<NAME>__SESSION_TOKEN` | `s3` temporary keys |
+| `TACHYON_STORAGE__<NAME>__ACCESS_KEY` | `azure` account key |
+| `TACHYON_STORAGE__<NAME>__SAS_TOKEN` | `azure` SAS token |
+| `TACHYON_STORAGE__<NAME>__SERVICE_ACCOUNT_PATH` | `gcs` service account key file |
+
+Setting any of them in the file stops the server, naming the variable to use. An unknown key under `[uploads]` or a storage stops every command, as under `[auth]`.
+
 ## Other environment variables
 
 | Variable | Default | Description |
@@ -102,6 +146,8 @@ The first nine rows, four of them on `main` only, stop every command before it t
 | A `client_ip_header` the server doesn't read, on `main` | ``Error: client_ip_header: `x-client-ip` isn't one the server reads; use one of x-forwarded-for, forwarded, x-real-ip, cf-connecting-ip, true-client-ip, fly-client-ip`` |
 | `workers` under `[jobs]` above 16, on `main` | `Error: jobs.workers is 17; it can be at most 16` |
 | A pool too small for the job workers, on `main` | `Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13` |
+
+On `main`, the `[uploads]` and `[storage]` settings stop `tachyon serve` too, and `tachyon schema diff` and `apply`; [Storage](/storage#when-the-server-wont-start) lists those messages.
 
 ## Example file
 
