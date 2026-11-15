@@ -96,7 +96,7 @@ These are the `detail` texts you're most likely to meet, by status.
 | `where[…]: …`, `sort: …` | A filter or sort that doesn't fit the collection. See [Filters and sorting](/reference/filters#errors). |
 | ``field `title`: unknown variant `string`, expected one of `text`, … `` | A schema with an unknown field type, or an unknown rich text feature. |
 | `format must be json, html, markdown or text` | A `format` other than those four. New in v0.2.0. |
-| `` `draft`: `users` has no drafts ``, `` `posts` has no drafts `` | `draft=true`, or a publish or schedule, where drafts are off. On `main`. |
+| `` `draft`: `users` has no drafts ``, `` `posts` has no drafts `` | `draft=true`, on a read or the file route, or a publish or schedule, where drafts are off. On `main`. |
 | `` `categories` keeps no versions `` | A versions route where versions are off. On `main`. |
 | `` `draft` must be true or false ``, `` `autosave` must be true or false `` | Those parameters with any other value. On `main`. |
 | `` `autosave`: `series` doesn't autosave `` | `PATCH ?autosave=true` where autosave is off. On `main`. |

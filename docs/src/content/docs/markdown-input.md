@@ -178,7 +178,8 @@ What's refused:
 |---|---|
 | HTML other than `<u>` and `<br>` | `raw HTML isn't allowed; the only tags are <u>…</u> and <br>` |
 | An image, in v0.2.0 | `images arrive with the media library` |
-| An image whose destination isn't `media:`, such as a URL, on `main` | `images must be media:<id>; local paths arrive with content push` |
+| An image pointing at a URL, on `main` | `an image must be an upload, as media:<collection>/<id>, not a URL` |
+| An image pointing at a local path, such as `images/a.jpg`, on `main` | `images must be media:<id>; local paths arrive with content push` |
 | An image beside other text, or in a heading, on `main` | `an image must stand alone in its paragraph, with a blank line around it` |
 | An image from a collection the field doesn't take, on `main` | ``can't link to `downloads`; expected one of: media``, at the node's `attrs.relationTo` |
 | A link with a title, `[x](/a "Title")` | `link titles aren't kept; leave out the quoted title` |

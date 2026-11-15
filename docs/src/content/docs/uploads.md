@@ -101,7 +101,7 @@ An upload collection gets these fields on top of your own. You can't remove them
 | `mimeType` | The type, read from the file's first bytes | The server |
 | `filesize` | Bytes | The server |
 | `width`, `height` | Pixels, for images; `null` for other files | The server |
-| `focalX`, `focalY` | The point a crop keeps in view, as a percentage from the left and from the top, `0` to `100`. `50` and `50` unless you set them. | You |
+| `focalX`, `focalY` | The point a crop keeps in view, as a percentage from the left and from the top, `0` to `100`. `50` and `50` unless you set them. Only with `focalPoint`, which is on by default. | You |
 | `url` | Where to fetch the file. Not stored. | Worked out on every read |
 | `thumbnailURL` | The `adminThumbnail` size's URL, or the file's own until that size is made | Worked out on every read |
 | `sizes` | One entry per `imageSizes` size | The size jobs |
@@ -317,7 +317,7 @@ The card is now `harbour-768x640.jpg`, made from the cropped picture. Crops happ
 - Each edit stores a new file, so an older version keeps the picture it had.
 - If the file changes while the edit runs, because someone replaced or edited it at the same moment, the edit is a `409` and nothing changes. Read the document again and retry.
 
-`crop: false` and `focalPoint: false` on the collection turn each part off. Sending it then is a `422`, `this collection's images can't be cropped` or `this collection's images have no focal point`.
+`crop: false` and `focalPoint: false` on the collection turn each part off. Sending it then is a `422`, `this collection's images can't be cropped` or `this collection's images have no focal point`. Without `focalPoint`, the collection has no `focalX` or `focalY` at all: they're left out of every response, and sending one is a `422`, `unknown field` at `focalX`. Turning `focalPoint` off on a collection that has documents removes both fields and their values, so it's a `409` that needs `"confirm": true`, like any change that loses data. Turning it on adds them at 50.
 
 ## Paste from a URL
 
@@ -416,7 +416,7 @@ In a collection with [drafts](/drafts), the draft and the published copy share o
 }
 ```
 
-Without `?draft=true`, the published copy's file comes first. A caller who may read the draft still gets a draft-only file, privately. After publishing, the same file is `public, no-cache` at its plain URL. A file that only an old version holds is never served.
+On a collection without drafts, `?draft=true` is a `400`, `` `draft`: `media` has no drafts ``, as it is on document reads. Without `?draft=true`, the published copy's file comes first. A caller who may read the draft still gets a draft-only file, privately. After publishing, the same file is `public, no-cache` at its plain URL. A file that only an old version holds is never served.
 
 ### Straight from the bucket
 
@@ -472,7 +472,7 @@ A folder can be read by whoever can read the collections it holds, and each docu
 
 | Status | When |
 |---|---|
-| `400` | A part other than `file` and `_payload`, two `_payload` parts, or a `_payload` that isn't JSON. |
+| `400` | A part other than `file` and `_payload`, two `_payload` parts, or a `_payload` that isn't JSON; `?draft=true` on the file route of a collection without drafts. |
 | `401` | Signed out, on a collection or file that needs a sign-in. |
 | `404` | A file that doesn't exist or that you can't read. |
 | `409` | The file changed while an `uploadEdits` crop ran, or a folder still holds documents. |
@@ -567,7 +567,7 @@ Every option the collection's `upload` takes:
 | `imageSizes` | none | Sizes to make of each image: `name`, `width`, `height`, `fit` (`cover`, `contain`, `fill`, `inside`, `outside`), `position`, `withoutEnlargement`, `formatOptions`, `crop`. With only a `width` or a `height`, the other follows the picture's shape. |
 | `adminThumbnail` | none | The size `thumbnailURL` points at. |
 | `crop` | `true` | Allows `uploadEdits.crop`. |
-| `focalPoint` | `true` | Allows `uploadEdits.focalPoint`, and cropped sizes keep `focalX` and `focalY` in view. |
+| `focalPoint` | `true` | Adds `focalX` and `focalY`, allows `uploadEdits.focalPoint`, and makes cropped sizes keep the focal point in view. Turning it off removes both fields. |
 | `formatOptions` | none | Converts the stored file: `{"format": "webp", "options": {"quality": 80}}`. Formats are `jpeg`, `png`, `webp`, `avif` and `gif`; options are `quality`, `lossless`, `effort` and `progressive`. |
 | `resizeOptions` | none | Resizes the stored file: `width`, `height`, `fit`, `position`, `withoutEnlargement`. |
 | `trimOptions` | none | Trims a plain border off the stored file: `background`, `threshold`. |
