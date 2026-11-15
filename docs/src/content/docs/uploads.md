@@ -378,17 +378,17 @@ curl -I localhost:3000/api/media/file/harbour.jpg
 
 ```text
 HTTP/1.1 200 OK
-etag: "f11904281af5232f-harbour.jpg-d0a26825e14ca36b"
-last-modified: Sun, 15 Nov 2026 19:48:59 GMT
+etag: "644ee6a88e41bd5d-harbour.jpg-993861afe3448018"
+last-modified: Sun, 15 Nov 2026 23:03:51 GMT
 cache-control: public, no-cache
 content-type: image/jpeg
 content-disposition: inline; filename="harbour.jpg"; filename*=UTF-8''harbour.jpg
 accept-ranges: bytes
 content-length: 305749
-x-request-id: 01a1e0c1-b6d1-7579-937e-a615145e14d4
+x-request-id: 01a1e173-e51f-74e3-ae7e-717295c5724c
 x-content-type-options: nosniff
 referrer-policy: no-referrer
-date: Sun, 15 Nov 2026 19:49:14 GMT
+date: Sun, 15 Nov 2026 23:03:51 GMT
 ```
 
 - A file anyone signed out may read is `public, no-cache`: caches keep it but check back each time, and the `ETag` makes that check a cheap `304`. It isn't marked to keep for a year, because a filename freed by a deleted document can be used again by a new file. A CDN in front can still override it.
@@ -537,7 +537,7 @@ A collection can lower it with `constructorOptions.limitInputPixels`, but not ra
 
 HEIC is refused for now. A moving GIF or WebP keeps its animation; its sizes come from the first frame. A WebP of 16384 pixels or more on a side is read as 0×0 and refused. Video and audio aren't transcoded.
 
-Making a file has limits of its own. A WebP can't be wider or taller than 16,383 pixels, a JPEG, GIF or AVIF than 65,535, an icon than 256, so converting a wider picture to one of them is a `422` naming the limit (`a WebP can't be 16400 pixels across; the limit is 16383`). AVIF is also slow to encode: above 16 megapixels it's encoded at `effort` 1 at most, whatever the collection asks, so a picture at the 50-megapixel cap takes about 27 seconds on 12 cores instead of a minute.
+Making a file has limits of its own. A WebP can't be wider or taller than 16,383 pixels, a JPEG, GIF or AVIF than 65,535, an icon than 256, so converting a wider picture to one of them is a `422` at `file` naming the limit: `this image can't be read: a WebP can't be 16400 pixels across; the limit is 16383`. AVIF is also slow to encode: above 16 megapixels it's encoded at `effort` 1 at most, whatever the collection asks, so a picture at the 50-megapixel cap takes up to about half a minute on 12 cores instead of a minute. A 49-megapixel photo took 16 seconds here.
 
 AVIF files carry a structure of boxes and items, and a hostile one can make that structure expensive to read. These caps keep it bounded. Real encoders stay far below them, and a file past any one is refused as corrupt:
 
