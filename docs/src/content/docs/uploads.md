@@ -378,7 +378,7 @@ curl -I localhost:3000/api/media/file/harbour.jpg
 
 ```text
 HTTP/1.1 200 OK
-etag: "01a1e0c1-7fcb-75e6-beba-08c2bc16b613-harbour.jpg-d0a26825e14ca36b"
+etag: "f11904281af5232f-harbour.jpg-d0a26825e14ca36b"
 last-modified: Sun, 15 Nov 2026 19:48:59 GMT
 cache-control: public, no-cache
 content-type: image/jpeg
@@ -387,7 +387,6 @@ accept-ranges: bytes
 content-length: 305749
 x-request-id: 01a1e0c1-b6d1-7579-937e-a615145e14d4
 x-content-type-options: nosniff
-x-frame-options: DENY
 referrer-policy: no-referrer
 date: Sun, 15 Nov 2026 19:49:14 GMT
 ```
@@ -397,6 +396,7 @@ date: Sun, 15 Nov 2026 19:49:14 GMT
 - Sizes and formats have an `ETag` but no `Last-Modified`, since a size can be made again under the same name within the same second.
 - `Range` requests work, one range at a time: `range: bytes=0-99` gets a `206` with `content-range: bytes 0-99/305749`.
 - SVG, HTML, XML and any other text are served with `content-security-policy: sandbox`, so nothing in them runs as your site. Raster images, audio, video and PDF are served without it.
+- Files can be framed. Every other response carries `x-frame-options: DENY`, but a file doesn't, so a PDF in an `<iframe>` or an SVG in an `<object>` shows on your site. Set `{"x-frame-options": "SAMEORIGIN"}` in `modifyResponseHeaders` to stop that.
 - `modifyResponseHeaders` adds headers of your own, such as `{"access-control-allow-origin": "*"}`. It can't set the headers the server sets itself (`content-type`, `content-security-policy`, `cache-control`, `etag` and the like); saving one is a `422`.
 
 A file you can't read is a `404`, the same as one that doesn't exist, whether the document is hidden by a rule, is a draft you can't read or is in the trash. Signed out, on a collection that needs a sign-in, it's a `401`, whatever the filename.
@@ -536,6 +536,8 @@ A collection can lower it with `constructorOptions.limitInputPixels`, but not ra
 | Anything else, such as PDF, video or audio | Yes, as it is | No |
 
 HEIC is refused for now. A moving GIF or WebP keeps its animation; its sizes come from the first frame. A WebP of 16384 pixels or more on a side is read as 0×0 and refused. Video and audio aren't transcoded.
+
+Making a file has limits of its own. A WebP can't be wider or taller than 16,383 pixels, a JPEG or GIF than 65,535, an icon than 256, so converting a wider picture to one of them is a `422` naming the limit (`a WebP can't be 16400 pixels across; the limit is 16383`). AVIF has no such limit, but it's slow to encode: above 16 megapixels it's encoded at `effort` 1 at most, whatever the collection asks, so a picture at the 50-megapixel cap takes about 27 seconds on 12 cores instead of a minute.
 
 AVIF files carry a structure of boxes and items, and a hostile one can make that structure expensive to read. These caps keep it bounded. Real encoders stay far below them, and a file past any one is refused as corrupt:
 

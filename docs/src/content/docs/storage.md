@@ -53,12 +53,14 @@ Without it, a collection uses `default`. Naming a storage the server doesn't hav
 |---|---|---|
 | `max_file_size` | `"25MB"` | The largest file a collection takes when it sets no `filesizeLimit`. `MB` is 1,000,000 bytes and `MiB` 1,048,576; `B`, `KB`, `GB`, `KiB` and `GiB` work too, and so does a plain number of bytes. |
 | `max_pixels` | `50000000` | The most pixels an image may decode to, every frame of an animation counted. A collection can set a lower cap, never a higher one. |
-| `temp_dir` | `"/var/tmp/tachyon"` | Where uploads wait while they're checked, and where size jobs work. Created if it's missing; the server must be able to write to it. |
+| `temp_dir` | `"/var/tmp/tachyon"` | Where uploads wait while they're checked, and where size jobs work. Created if it's missing; the server must be able to write to it. What a crash leaves there is deleted at the next start. |
 | `timeout` | `"10m"` | How long an upload request may take, instead of the 30 seconds other requests get. Under an hour. |
 
 Each one has a variable too: `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS`, `TACHYON_UPLOADS__TEMP_DIR` and `TACHYON_UPLOADS__TIMEOUT`.
 
 Give `temp_dir` room. An upload sits there whole while it's checked, and a size job keeps about three temporary files per size while it runs, so a few workers making five sizes of large photos at once can hold a fair amount.
+
+If the server is killed mid-upload, its temporary files stay behind. The next start deletes the ones it made (their names start `.tachyon-spool-`) that haven't been written for `timeout` plus an hour, which no live upload on the same machine can be. Anything else in the directory is left alone.
 
 The timeout has to stay under an hour because an upload that hasn't finished by then is taken for abandoned and cleaned up:
 
@@ -180,6 +182,15 @@ public_url = "https://media.example.com"
 ```
 
 The URL is `public_url` followed by the object's key, `prefix` included. Only collections that pass every check in [Straight from the bucket](/uploads#straight-from-the-bucket) get these URLs: signed-out readers see every document, no field rule hides `filename` or `sizes`, there are no drafts and downloads aren't signed. Every other collection's `url` stays on the file route, which checks access on each request. The bucket itself must not list or serve anything else publicly; TachyonCMS can't police what a bucket hands out.
+
+Put the bucket on a host of its own. Files served from it skip the file route, and with it the `sandbox` header an SVG or HTML file gets, so on the CMS's own address such a file could run as the CMS. The server won't start with a `public_url` on the same host and port as the top-level `public_url` (or, without one, `localhost` on the port it listens on).
+
+A bucket also can't take anything back:
+
+- **Objects stay until cleanup.** Trash a document or replace its file and the route stops serving it straight away, but the object is still at its bucket URL until nothing holds it, not the trash and not an old version, and cleanup has run. Changing a rule so a collection goes back to the file route doesn't move what's already there.
+- **Field rules hide fields, not objects.** A rule on `sizes` hides the entries from whoever can't read them, but the objects are still in the bucket, and anyone who has a key can fetch them.
+
+For anything that must stop being public the moment you say so, use a storage without `public_url`.
 
 ## Signed downloads
 
@@ -304,6 +315,7 @@ The `[uploads]` and `[storage]` settings are checked when `tachyon serve` starts
 | An adapter that doesn't exist | ``Error: storage.r2.adapter: `ftp` isn't one; use local, s3, azure or gcs`` |
 | A missing setting | ``Error: storage.r2.bucket is required for adapter `s3` `` |
 | A `public_url` that isn't a web address | `Error: storage.r2.public_url must be a full web address, like https://files.example.com` |
+| A `public_url` on the CMS's own address | `Error: storage.r2.public_url is on the CMS's own address (public_url), where an uploaded SVG or HTML file would run as the CMS; serve the bucket from another host, like https://files.example.com` |
 | A bucket with an endpoint and no keys | `Error: storage.r2: set TACHYON_STORAGE__R2__ACCESS_KEY_ID and TACHYON_STORAGE__R2__SECRET_ACCESS_KEY in the environment; a bucket with an endpoint needs its keys` |
 
 An unknown key under `[uploads]` or a `[storage.<name>]`, such as `max_size`, stops every command, `migrate` included:
