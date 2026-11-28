@@ -93,6 +93,8 @@ curl localhost:3000/api/admin/roles -H "authorization: Bearer $TOKEN"
 
 :::caution[`users: true` is as good as Admin]
 A role with the `users` ability can change anyone's role, its own included, to `admin`, and can make API keys with the `admin` scope. Treat it as Admin-equivalent, and give it only to people you'd make Admin.
+
+On `main`, arriving in the next release, a custom role with the `users` ability manages users but can't climb past itself. It can't give out the `admin` role, give out a role able to do more than its own, or add or edit a role to do more than its own. It can't change or delete an Admin's account, or any account whose role can do more than its own. Each of those is a `403`, and only an Admin may do them.
 :::
 
 ## Add a role
@@ -189,7 +191,7 @@ curl -X PATCH localhost:3000/api/users/01a18460-fc34-726a-859b-7c494b9f7192 \
 
 A few safeguards:
 
-- Only an Admin, or a role with the `users` ability, can change a role.
+- Only an Admin, or a role with the `users` ability, can change a role. On `main`, arriving in the next release, only an Admin can give out the `admin` role or a role able to do more than the giver's, or change or delete an account whose role can do more than theirs.
 - The last Admin can't be removed or given another role:
 
   ```json

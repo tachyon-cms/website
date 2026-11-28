@@ -113,6 +113,8 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types. |
 | `Manage API keys from a signed-in session, not with another key.` | Any `/api/auth/keys` route called with a key. |
 | `You can only see and change your own account.` | Reading or changing another user without the `users` ability. |
+| `Only an Admin can give out abilities you don't have yourself.` | On `main`: a caller other than an Admin giving out the `admin` role, or a role that can do more than theirs, to a user or by adding or editing a role. |
+| `Only an Admin can change or delete an account able to do more than yours.` | On `main`: a caller other than an Admin changing or deleting an Admin's account, or one whose role can do more than theirs. |
 
 ### `409`
 
