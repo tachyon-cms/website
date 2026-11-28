@@ -37,10 +37,13 @@ async function list(path: string, fetcher: typeof fetch, token: string | undefin
   return body;
 }
 
-/** Published releases, newest first. Throws on any failure; `npm run snapshot` wants to know. */
+/**
+ * Published releases, newest first. Throws on any failure; `npm run snapshot` wants to know.
+ * The tag ends up in HTML ids, so a release whose tag isn't a plain version is left out.
+ */
 export async function getReleases(fetcher: typeof fetch = fetch, token = process.env.GITHUB_TOKEN): Promise<Release[]> {
   return (await list('/releases?per_page=100', fetcher, token))
-    .filter((r) => !r.draft)
+    .filter((r) => !r.draft && /^v[\w.+-]+$/.test(String(r.tag_name)))
     .map((r) => ({
       tag: String(r.tag_name),
       name: String(r.name || r.tag_name),
@@ -92,7 +95,9 @@ export const fetchContributors = (fetcher: typeof fetch = fetch, token = process
  * - images become links to the image, because the CSP loads images only from this site;
  * - footnote ids take `prefix`, so several releases on one page don't share ids.
  */
-export function renderNotes(markdown: string, prefix = 'notes-'): string {
+export function renderNotes(markdown: string, rawPrefix = 'notes-'): string {
+  // micromark puts clobberPrefix into attributes as it is.
+  const prefix = rawPrefix.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const img = /<img src="([^"]*)" alt="([^"]*)"(?: title="[^"]*")? \/>/;
   return micromark(markdown, { extensions: [gfm()], htmlExtensions: [gfmHtml({ clobberPrefix: prefix })] })
     .replace(/<(\/?)h([1-5])((?:\s[^>]*)?)>/g, (_, slash: string, level: string, attrs: string) => `<${slash}h${Number(level) + 1}${attrs}>`)
