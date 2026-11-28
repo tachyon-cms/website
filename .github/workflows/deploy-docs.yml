@@ -15,8 +15,32 @@ concurrency:
   group: deploy-docs
   cancel-in-progress: false
 
+# The build's npm ci runs every dependency's install scripts, so it runs in
+# its own job with no secrets and hands on only the built files. deploy
+# installs wrangler with install scripts off and never runs the build.
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # From the root: the docs are a workspace and import ../scripts/csp.mjs.
+      - run: npm ci
+      - run: npm run build:docs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-dist
+          path: docs/dist
+          if-no-files-found: error
+          retention-days: 1
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       # Until the Cloudflare secrets exist, skip with a notice instead of failing.
@@ -39,16 +63,21 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      # From the root: the docs are a workspace and import ../scripts/csp.mjs.
+          package-manager-cache: false
+      # The docs workspace holds wrangler; the root's own dev tools aren't needed.
       - if: steps.secrets.outputs.ready == 'true'
-        run: npm ci
+        run: npm ci --ignore-scripts --workspace docs
       - if: steps.secrets.outputs.ready == 'true'
-        run: npm run build:docs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-dist
+          path: docs/dist
       - if: steps.secrets.outputs.ready == 'true'
         name: Deploy to Workers static assets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
-        run: npx wrangler deploy -c docs/wrangler.jsonc
+        # The docs workspace's own pinned wrangler, by path: npx would fetch one from
+        # the registry when the root has none installed.
+        run: '"$GITHUB_WORKSPACE/docs/node_modules/.bin/wrangler" deploy -c docs/wrangler.jsonc'

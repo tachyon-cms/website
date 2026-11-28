@@ -34,6 +34,9 @@ describe('GitHub data at build time', () => {
           body: '## Notes',
         },
         { tag_name: 'v0.3.0', name: '', published_at: null, html_url: 'x', prerelease: true, draft: true, body: '' },
+        // The tag becomes an HTML id and a footnote id prefix, so one that isn't a version is dropped.
+        { tag_name: 'v1"><script>', name: 'x', published_at: null, html_url: 'x', prerelease: false, draft: false, body: '' },
+        { tag_name: 'latest', name: 'x', published_at: null, html_url: 'x', prerelease: false, draft: false, body: '' },
       ])) as typeof fetch;
     expect(await fetchReleases(ok, '')).toEqual([
       {
@@ -86,6 +89,12 @@ describe('release notes', () => {
     expect(a).toMatch(/<h3[^>]*>Footnotes<\/h3>/);
     const ids = (html: string) => [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids(a).filter((id) => ids(b).includes(id))).toEqual([]);
+  });
+
+  it('escapes the footnote id prefix', () => {
+    const html = renderNotes('Hi[^1]\n\n[^1]: Note.', 'v1"><b>-');
+    expect(html).not.toContain('<b>');
+    expect(html).toContain('id="v1&#34;&#62;&#60;b&#62;-fn-1"');
   });
 });
 
