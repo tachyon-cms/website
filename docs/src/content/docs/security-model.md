@@ -47,7 +47,7 @@ Sign-in itself takes JSON. A cross-site form can't send JSON, and a cross-site s
 
 - Read rules become part of the SQL query for each caller, everywhere a document can appear: lists, single reads, references, joins, populated links and virtual fields. A hidden document never leaves the database.
 - A document you can't read is a `404`, the same as one that doesn't exist.
-- Filters can't probe what you can't see. Hidden documents never match, even through a relationship, and filtering or sorting on a field you can't read is a `403`, whatever else is wrong with the filter.
+- Filters can't probe what you can't see. Hidden documents never match, even through a relationship, and filtering or sorting on a field you can't read is a `403`, whatever else is wrong with the filter. On `main`, arriving in the next release, a field or collection you can't read answers exactly as one that doesn't exist, in `where`, `sort`, `select`, `populate`, `joins` and writes.
 - Updates and deletes are checked against the stored document inside the same database transaction as the write.
 - Admins pass every rule, so a rule can't lock everyone out.
 - On `main`, arriving in the next release, a write rule admits visitors only when it names `{"signedIn": false}`, so `true` alone no longer opens writes to everyone. See [Let visitors write](/access-rules#let-visitors-write).

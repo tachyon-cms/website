@@ -106,7 +106,7 @@ curl -g 'localhost:3000/api/posts/01a1845f-afdb-75d9-af23-79cecf8ebabc?select[ti
 }
 ```
 
-A filter through that link, such as `where[author.name][equals]=You`, matches nothing for the same key.
+A filter through that link, such as `where[author.name][equals]=You`, matches nothing for the same key. On `main`, arriving in the next release, it's a `400`, as if `users` didn't exist.
 
 ## List your keys
 

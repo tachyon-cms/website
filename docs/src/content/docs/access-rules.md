@@ -162,9 +162,18 @@ Filtering or sorting on a field you can't read is a `403` that names the paramet
 
 Sending it in a write you're not allowed, even as `null`, is a `403` that names the field: ``You don't have permission to write `internalNotes`.``
 
+On `main`, arriving in the next release, a field you can't read answers exactly as a field that doesn't exist, so nobody can learn it's there:
+
+- `where`, `sort`, `select`, `populate` and `joins` naming it are the `400` an unknown field gets, such as ``where[internalNotes][exists]: unknown field `internalNotes` `` or ``select[internalNotes]: unknown field``. In v0.2.0, filtering or sorting on it was the `403` above.
+- Sending it in a write is the `422` an unknown key gets, `unknown field` at its path, `null` included. A `null` inside a new list row, or inside a group not yet stored, sets nothing and the write goes through.
+- A field you can read but not write is still a `403` that names it.
+- Replacing a group or list that holds a field you can't write, without sending that field, is a `403` naming the group or list.
+
+An unknown key sent as `null` is reported as `unknown field` too, where v0.2.0 let it through.
+
 ## How rules are enforced
 
-**Reads.** The rule's filter becomes part of the database query wherever a document can appear: lists and single reads, references, joins, populated links (one you can't read stays a bare ID) and virtual fields (no value from a document you can't read). Filters through relationships are covered too, so nobody can probe hidden documents with `where[author.team]`. A document you can't read is a `404`. A list the rule refuses outright, such as `false` or a role you don't have, is a `401` when you're signed out and a `403` when you're signed in.
+**Reads.** The rule's filter becomes part of the database query wherever a document can appear: lists and single reads, references, joins, populated links (one you can't read stays a bare ID) and virtual fields (no value from a document you can't read). Filters through relationships are covered too, so nobody can probe hidden documents with `where[author.team]`. On `main`, arriving in the next release, a filter through a link into a collection you can't read at all, or into a join of one, is a `400`, ``collection `teams` doesn't exist``, where v0.2.0 matched nothing. A document you can't read is a `404`. A list the rule refuses outright, such as `false` or a role you don't have, is a `401` when you're signed out and a `403` when you're signed in.
 
 **Updates and deletes** are checked against the stored document inside the write. If you can't read the document it's a `404`; if you can read it but the rule says no, it's a `403`. A global's existence is no secret, so an update its rule refuses is always a `403`.
 

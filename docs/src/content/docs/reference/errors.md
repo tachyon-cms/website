@@ -110,7 +110,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `You can only change documents you created.` | An Author changing or deleting someone else's document. |
 | `An access rule doesn't let you change this document.` | An update or delete rule that the document doesn't match. |
 | ``You don't have permission to write `author`.`` | A field rule refuses a field in the body. |
-| `where[…]: you can't filter or sort by a field you can't read` | A filter or sort on a field a rule hides. |
+| `where[…]: you can't filter or sort by a field you can't read` | A filter or sort on a field a rule hides. On `main`, that's the `400` for an unknown field instead. |
 | `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. |
 | `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types. |
 | `Manage API keys from a signed-in session, not with another key.` | Any `/api/auth/keys` route called with a key. |
