@@ -13,6 +13,7 @@ v0.2.0 hasn't had an outside security review. Keep it off public networks for no
 
 - Hashed with **Argon2id**: 19,456 KiB of memory (the OWASP baseline, [configurable](/configuration#auth)), time cost 2, parallelism 1. Only the hash is stored.
 - 12 to 256 characters. The upper limit stops very long passwords being used to burn CPU.
+- On `main`, arriving in the next release, a password that is one character repeated, or the account's own email, is refused.
 - Checked against known breaches with the Have I Been Pwned range API. Only the first five characters of the password's SHA-1 leave the server, and responses are padded, so their size says nothing either.
 - Five wrong passwords in 15 minutes lock the account for 15 minutes.
 - Sign-in refusals all look the same and take about the same time, whether the email doesn't exist, the password is wrong or the account is locked. That keeps the API from revealing which emails have accounts.

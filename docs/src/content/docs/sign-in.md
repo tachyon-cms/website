@@ -200,6 +200,7 @@ Passwords change only from a signed-in session, never with an API key.
 
 - 12 to 256 characters.
 - Not known from a data breach. TachyonCMS asks the [Have I Been Pwned](https://haveibeenpwned.com/Passwords) range API, which sees only the first five characters of the password's SHA-1 hash. If the service can't be reached within 2 seconds, the password is accepted and a warning is logged. Turn the check off with [`breach_check`](/configuration#auth).
+- On `main`, arriving in the next release: not one character repeated, such as `aaaaaaaaaaaa`, and not the account's own email, in any case. The `422` says ``a password can't be one character repeated`` or ``a password can't be the account's email``. This applies at setup, when you change your password, when a user is created, when an Admin sets someone's password, and to the `currentPassword` sent with an email change: a new email that is the same as your password is refused at `email`.
 - Hashed with Argon2id before it's stored.
 
 A breached password is a `422` on the field:

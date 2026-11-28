@@ -60,8 +60,8 @@ Creates a user. The body mixes account keys with the profile's fields.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `email` | string | none | Required. |
-| `password` | string | none | Required. 12 to 256 characters, not known from a data breach. |
+| `email` | string | none | Required. On `main`, an address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
+| `password` | string | none | Required. 12 to 256 characters, not known from a data breach. On `main`, also not one character repeated or the account's email. |
 | `role` | string | `viewer` | A role slug that exists. |
 | Profile fields | | | The fields of the `users` collection. `name` is required. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 
@@ -113,7 +113,7 @@ Changes a user's profile fields and account. Profile fields merge like a documen
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `email` | string | unchanged | A new email. Changing your own also needs `currentPassword`. |
+| `email` | string | unchanged | A new email. Changing your own also needs `currentPassword`. On `main`, the same characters are refused as for [`POST /api/users`](#post-apiusers). |
 | `currentPassword` | string | none | Your password, to confirm an email change. |
 | `role` | string | unchanged | A role slug. Needs the `users` ability. |
 | `password` | string | unchanged | A new password. Needs the `users` ability, and ends the user's other sessions. Change your own with [`POST /api/auth/password`](/reference/http-api/auth#post-apiauthpassword). |

@@ -107,6 +107,8 @@ A date-time, or a plain date with `dateOnly`. A date-time is sent in RFC 3339 fo
 
 An email address, stored as a string. No options of its own.
 
+On `main`, arriving in the next release, an address holding any of these is refused with `expected an email address`, as one with a space already is: control characters, bidirectional overrides, invisible characters such as a zero-width space, `<`, `>` and `"`. They can disguise an address, or break out of the page that shows it. The same check applies to account emails.
+
 ### `url`
 
 An `http` or `https` URL with a host, stored as a string. No options of its own.
@@ -295,7 +297,7 @@ A document that doesn't fit gets a `422` with one entry per problem (see [Errors
 | Message | Field types |
 |---|---|
 | `is required` | any, with `required` |
-| `unknown field` | any: the body names a field the schema doesn't have |
+| `unknown field` | any: the body names a field the schema doesn't have. On `main`, arriving in the next release, one object lists at most 100; the 101st says `unknown field, and N more not listed` |
 | `expected text` | `text`, `textarea`, `code` |
 | `must be at least N characters`, `must be at most N characters` | `text`, `textarea` |
 | `expected a number`, `expected a whole number` | `number` |

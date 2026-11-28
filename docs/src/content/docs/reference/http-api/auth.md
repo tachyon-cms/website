@@ -40,9 +40,9 @@ Creates the first account, with the Admin role. Works once.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `email` | string | none | Required. The Admin's email address. |
+| `email` | string | none | Required. The Admin's email address. On `main`, an address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
 | `name` | string | none | Required. Their name. |
-| `password` | string | none | Required. 12 to 256 characters, not known from a data breach. |
+| `password` | string | none | Required. 12 to 256 characters, not known from a data breach. On `main`, also not one character repeated or the account's email. |
 
 ```sh
 curl -X POST localhost:3000/api/setup \
@@ -202,7 +202,7 @@ Changes your password and ends every other session of yours. The session that se
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `current` | string | none | Required. Your password now. |
-| `new` | string | none | Required. 12 to 256 characters, not known from a data breach. |
+| `new` | string | none | Required. 12 to 256 characters, not known from a data breach. On `main`, also not one character repeated or the account's email. |
 
 ```sh
 curl -X POST localhost:3000/api/auth/password \
