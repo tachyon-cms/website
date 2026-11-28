@@ -123,7 +123,7 @@ jobs:
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler.ndjson
           BRANCH: ${{ github.ref_name }}
         run: |
-          "$GITHUB_WORKSPACE/node_modules/.bin/wrangler" versions upload -c wrangler.jsonc --message "$BRANCH ${GITHUB_SHA::7}"
+          "$GITHUB_WORKSPACE/docs/node_modules/.bin/wrangler" versions upload -c wrangler.jsonc --message "$BRANCH ${GITHUB_SHA::7}"
           url=$(jq -r 'select(.type == "version-upload") | .preview_url // empty' "$WRANGLER_OUTPUT_FILE_PATH")
           if [ -z "$url" ]; then
             echo "::error::wrangler uploaded the version but gave no preview URL."
