@@ -45,6 +45,8 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `500` | Internal server error | Something failed on the server. The cause is logged with the `requestId`, never sent. |
 | `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. |
 
+On `main`, arriving in the next release, a route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
+
 ## Validation errors
 
 A `422` lists every problem at once. `path` is a dotted path to the field, with list rows by position, such as `links.0.url`. An empty `path` means the body as a whole, or, for a schema, the schema as a whole with the field named in the message.
@@ -108,11 +110,13 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `You can only change documents you created.` | An Author changing or deleting someone else's document. |
 | `An access rule doesn't let you change this document.` | An update or delete rule that the document doesn't match. |
 | ``You don't have permission to write `author`.`` | A field rule refuses a field in the body. |
-| `where[…]: you can't filter or sort by a field you can't read` | A filter or sort on a field a rule hides. |
+| `where[…]: you can't filter or sort by a field you can't read` | A filter or sort on a field a rule hides. On `main`, that's the `400` for an unknown field instead. |
 | `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. |
-| `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types. |
+| `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types. On `main`, reading content types is no longer one of them. |
 | `Manage API keys from a signed-in session, not with another key.` | Any `/api/auth/keys` route called with a key. |
 | `You can only see and change your own account.` | Reading or changing another user without the `users` ability. |
+| `Only an Admin can give out abilities you don't have yourself.` | On `main`: a caller other than an Admin giving out the `admin` role, or a role that can do more than theirs, to a user or by adding or editing a role. |
+| `Only an Admin can change or delete an account able to do more than yours.` | On `main`: a caller other than an Admin changing or deleting an Admin's account, or one whose role can do more than theirs. |
 
 ### `409`
 

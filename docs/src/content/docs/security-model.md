@@ -13,8 +13,10 @@ v0.2.0 hasn't had an outside security review. Keep it off public networks for no
 
 - Hashed with **Argon2id**: 19,456 KiB of memory (the OWASP baseline, [configurable](/configuration#auth)), time cost 2, parallelism 1. Only the hash is stored.
 - 12 to 256 characters. The upper limit stops very long passwords being used to burn CPU.
+- On `main`, arriving in the next release, a password that is one character repeated, or the account's own email, is refused.
 - Checked against known breaches with the Have I Been Pwned range API. Only the first five characters of the password's SHA-1 leave the server, and responses are padded, so their size says nothing either.
-- Five wrong passwords in 15 minutes lock the account for 15 minutes.
+- Five wrong passwords in 15 minutes lock the account for 15 minutes. On `main`, arriving in the next release, wrong current passwords on a password or email change count too.
+- On `main`, only as many passwords are checked at once as the server has CPU cores. A sign-in that waits more than 2 seconds for its turn gets a `429` with `Retry-After`.
 - Sign-in refusals all look the same and take about the same time, whether the email doesn't exist, the password is wrong or the account is locked. That keeps the API from revealing which emails have accounts.
 
 ## Sessions and tokens
@@ -24,6 +26,8 @@ v0.2.0 hasn't had an outside security review. Keep it off public networks for no
 - The browser cookie is `__Host-tachyon_session`, with `HttpOnly`, `Secure`, `SameSite=Strict` and `Path=/`.
 - Sessions end after 7 days idle and 30 days in all, by default.
 - Changing a password ends every other session. Deleting a user ends their sessions and revokes their API keys.
+- On `main`, arriving in the next release, a new password, set by you or by an Admin, also revokes every API key of the account, and a new email ends every other session. Ended sessions are deleted hourly.
+- On `main`, an answer to anyone signed in carries `Cache-Control: no-store`, unless it sets its own, as files do. When `public_url` is https, every answer carries `Strict-Transport-Security: max-age=31536000`.
 - Credentials that are present but don't work are a `401`, never a quiet fall back to signed out, so a broken client finds out.
 
 ## Cross-site requests
@@ -37,16 +41,17 @@ Sign-in itself takes JSON. A cross-site form can't send JSON, and a cross-site s
 - A key acts as its owner and can never do more than the owner's role and the access rules allow. Its scopes only narrow that.
 - Keys are made, rotated and revoked from a signed-in session, never with another key, so a leaked key can't mint more.
 - Only an Admin, or a role with the `users` ability, can make a key with the `admin` scope.
-- Without an `admin` scope, a key can't see content types, roles, accounts or sessions.
+- Without an `admin` scope, a key can't see content types, roles, accounts or sessions. On `main`, arriving in the next release, it sees the content types its owner can read and its scopes reach, pruned, like anyone without the `schemas` ability.
 
 ## Access rules
 
 - Read rules become part of the SQL query for each caller, everywhere a document can appear: lists, single reads, references, joins, populated links and virtual fields. A hidden document never leaves the database.
 - A document you can't read is a `404`, the same as one that doesn't exist.
-- Filters can't probe what you can't see. Hidden documents never match, even through a relationship, and filtering or sorting on a field you can't read is a `403`, whatever else is wrong with the filter.
+- Filters can't probe what you can't see. Hidden documents never match, even through a relationship, and filtering or sorting on a field you can't read is a `403`, whatever else is wrong with the filter. On `main`, arriving in the next release, a field or collection you can't read answers exactly as one that doesn't exist, in `where`, `sort`, `select`, `populate`, `joins` and writes.
 - Updates and deletes are checked against the stored document inside the same database transaction as the write.
 - Admins pass every rule, so a rule can't lock everyone out.
-- A custom role with the `users` ability can make itself, or anyone, an Admin and mint `admin`-scoped keys. Grant it only to people you'd make Admin. See [Roles](/roles#abilities).
+- On `main`, arriving in the next release, a write rule admits visitors only when it names `{"signedIn": false}`, so `true` alone no longer opens writes to everyone. See [Let visitors write](/access-rules#let-visitors-write).
+- A custom role with the `users` ability can make itself, or anyone, an Admin and mint `admin`-scoped keys. Grant it only to people you'd make Admin. See [Roles](/roles#abilities). On `main`, arriving in the next release, it can't: only an Admin gives out the `admin` role or abilities the giver lacks, or changes or deletes an account able to do more than the caller's.
 
 The one known leak is [unique fields](/access-rules#known-limits): a duplicate value is refused even when the document holding it is hidden.
 
@@ -54,7 +59,7 @@ The one known leak is [unique fields](/access-rules#known-limits): a duplicate v
 
 - Every database query is either checked against the schema at compile time or built from a validated filter tree. Request values are always bound parameters; index statements are built only from validated field names and server-generated IDs.
 - The Rust code forbids `unsafe` throughout the workspace.
-- Request bodies are limited to 10 MB, and requests to 30 seconds.
+- Request bodies are limited to 10 MB, and requests to 30 seconds. On `main`, arriving in the next release, Postgres also cancels a request's query after 35 seconds, so a request that timed out doesn't leave it running.
 - Queries are limited too: 100 query parameters, 50 filter conditions, nesting 5 deep, paths through 3 relationships, 100 documents per page and a population depth of 5.
 - Schemas reject unknown options, and query strings reject unknown parameters, rather than ignoring them.
 - When something fails inside the server, the response is a `500` with a request ID. The cause goes to the log, not to the caller.

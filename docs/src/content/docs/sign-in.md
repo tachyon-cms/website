@@ -96,9 +96,13 @@ A wrong email and a wrong password get the same answer, in about the same time, 
 
 Five wrong passwords within 15 minutes lock the account for 15 minutes. While it's locked, even the right password gets the same answer. You can change all three numbers in [`[auth]`](/configuration#auth).
 
+On `main`, arriving in the next release, a wrong current password counts too, when you [change your password](#change-your-password) or your email. A locked account refuses those as well.
+
+Checking a password is deliberately slow, so on `main` the server checks only as many at once as it has CPU cores. When every slot stays busy for 2 seconds, sign-in, setup and the other routes that check or set a password answer `429` with `Retry-After: 1`. Try again after that. A `429` isn't counted as a wrong password.
+
 ## How long a session lasts
 
-A session ends after 7 days without use, and after 30 days whatever happens. Both are [configurable](/configuration#auth). `exp` in the login response is the 30-day limit.
+A session ends after 7 days without use, and after 30 days whatever happens. Both are [configurable](/configuration#auth). `exp` in the login response is the 30-day limit. On `main`, arriving in the next release, the server deletes ended sessions once an hour.
 
 ## Cookie-signed changes and other sites
 
@@ -173,7 +177,7 @@ set-cookie: __Host-tachyon_session=; HttpOnly; Secure; SameSite=Strict; Path=/; 
 
 ## Change your password
 
-`POST /api/auth/password` with your `current` password and the `new` one. It answers `204`, and ends every other session you have, so a stolen session stops working. Here Ann changes hers:
+`POST /api/auth/password` with your `current` password and the `new` one. It answers `204`, and ends every other session you have, so a stolen session stops working. On `main`, arriving in the next release, it also revokes every API key you have, so make new ones afterwards. Changing your email ends your other sessions too. Here Ann changes hers:
 
 ```sh
 curl -X POST localhost:3000/api/auth/password \
@@ -200,6 +204,7 @@ Passwords change only from a signed-in session, never with an API key.
 
 - 12 to 256 characters.
 - Not known from a data breach. TachyonCMS asks the [Have I Been Pwned](https://haveibeenpwned.com/Passwords) range API, which sees only the first five characters of the password's SHA-1 hash. If the service can't be reached within 2 seconds, the password is accepted and a warning is logged. Turn the check off with [`breach_check`](/configuration#auth).
+- On `main`, arriving in the next release: not one character repeated, such as `aaaaaaaaaaaa`, and not the account's own email, in any case. The `422` says ``a password can't be one character repeated`` or ``a password can't be the account's email``. This applies at setup, when you change your password, when a user is created, when an Admin sets someone's password, and to the `currentPassword` sent with an email change: a new email that is the same as your password is refused at `email`.
 - Hashed with Argon2id before it's stored.
 
 A breached password is a `422` on the field:

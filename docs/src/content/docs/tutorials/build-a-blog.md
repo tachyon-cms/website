@@ -56,7 +56,7 @@ The warning is expected. You create the Admin next.
 
 ## 2. Create the Admin and sign in
 
-The first account is the Admin. Passwords need at least 12 characters, and ones known from data breaches are refused:
+The first account is the Admin. Passwords need at least 12 characters, and ones known from data breaches are refused. On `main`, arriving in the next release, a password that is one character repeated, or the account's own email in any case, is refused too:
 
 ```sh
 curl -X POST localhost:3000/api/setup \

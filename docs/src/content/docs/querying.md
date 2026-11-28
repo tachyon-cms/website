@@ -275,4 +275,4 @@ To trim the documents a relationship fills in, use `populate`. See [Relationship
 
 ## Filters and access
 
-Filters never reveal what you can't read. A document an [access rule](/access-rules) hides from you isn't matched, even through a relationship, and filtering or sorting on a field you can't read is a `403`.
+Filters never reveal what you can't read. A document an [access rule](/access-rules) hides from you isn't matched, even through a relationship, and filtering or sorting on a field you can't read is a `403`. On `main`, arriving in the next release, it's the `400` for an unknown field instead, as are `select` and `populate` on it, and a filter into a collection you can't read is the `400` for one that doesn't exist.

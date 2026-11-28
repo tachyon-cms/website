@@ -69,6 +69,8 @@ Without it, the server stops at startup:
 Error: missing field `database_url`
 ```
 
+On `main`, arriving in the next release, `tachyon serve` sets `statement_timeout` to 35 seconds on its connections, so Postgres cancels a query a little after its request has given up at 30. Schema changes, index builds and migrations lift the limit for themselves. If a connection pooler such as PgBouncer sits in front of Postgres, use session pooling: the server sets per-connection limits and holds advisory locks for index builds, and transaction pooling would hand those to someone else.
+
 ### `listen`
 
 The address and port to listen on.
@@ -107,12 +109,14 @@ Durations are a whole number and a unit: `s`, `m`, `h` or `d`, such as `15m` or 
 Error: auth.session_idle: `soon` isn't a duration; use a number and s, m, h or d, like 15m or 7d
 ```
 
+On `main`, arriving in the next release, a duration can be at most `3650d`, in any unit. A longer one stops the server: ``Error: auth.session_idle: `3651d` is too long; it can be at most 3650d``.
+
 | Setting | Default | Does |
 |---|---|---|
 | `session_idle` | `7d` | Ends a session after this long without use. |
 | `session_absolute` | `30d` | Ends a session after this long, however much it's used. |
 | `lockout_attempts` | `5` | Wrong passwords within `lockout_window` that lock an account. |
-| `lockout_window` | `15m` | The window for counting wrong passwords. |
+| `lockout_window` | `15m` | The window for counting wrong passwords. Keep it no longer than `lockout_duration`. If it's longer, the wrong passwords before a lock still count when the lock ends, so one more locks the account again. |
 | `lockout_duration` | `15m` | How long a locked account stays locked. |
 | `argon2_memory_kib` | `19456` | Memory for each Argon2id password hash, in KiB. Time cost 2 and parallelism 1 are fixed. |
 | `breach_check` | `true` | Refuse passwords known from data breaches, using the Have I Been Pwned range API. |

@@ -45,7 +45,7 @@ curl localhost:3000/api/setup
 {"needed":true}
 ```
 
-Create the Admin. This works once. Passwords need at least 12 characters, and ones known from data breaches are refused.
+Create the Admin. This works once. Passwords need at least 12 characters, and ones known from data breaches are refused. On `main`, arriving in the next release, a password that is one character repeated, or the account's own email in any case, is refused too.
 
 ```sh
 curl -X POST localhost:3000/api/setup \

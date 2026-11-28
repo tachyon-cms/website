@@ -40,9 +40,9 @@ Creates the first account, with the Admin role. Works once.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `email` | string | none | Required. The Admin's email address. |
+| `email` | string | none | Required. The Admin's email address. On `main`, an address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
 | `name` | string | none | Required. Their name. |
-| `password` | string | none | Required. 12 to 256 characters, not known from a data breach. |
+| `password` | string | none | Required. 12 to 256 characters, not known from a data breach. On `main`, also not one character repeated or the account's email. |
 
 ```sh
 curl -X POST localhost:3000/api/setup \
@@ -70,7 +70,7 @@ Signs in with an email and password. Always sets the session cookie; returns the
 |---|---|
 | Who | Anyone |
 | Returns | `200` with `user`, `exp` (when the session ends at the latest) and, with `bearer`, `token`. Sets `__Host-tachyon_session` (`HttpOnly; Secure; SameSite=Strict; Path=/`). |
-| Errors | `401 Email or password is wrong.`, for a wrong email, a wrong password or a [locked account](/sign-in#wrong-passwords-and-lockout) alike |
+| Errors | `401 Email or password is wrong.`, for a wrong email, a wrong password or a [locked account](/sign-in#wrong-passwords-and-lockout) alike; on `main`, `429` with `Retry-After` when the server is too busy checking passwords |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -191,7 +191,7 @@ curl -X DELETE localhost:3000/api/auth/sessions/01a18491-0248-7582-a154-eccce42d
 
 ### `POST /api/auth/password`
 
-Changes your password and ends every other session of yours. The session that sent the request stays signed in.
+Changes your password and ends every other session of yours. On `main`, arriving in the next release, it also revokes every API key of yours. The session that sent the request stays signed in.
 
 | | |
 |---|---|
@@ -202,7 +202,7 @@ Changes your password and ends every other session of yours. The session that se
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `current` | string | none | Required. Your password now. |
-| `new` | string | none | Required. 12 to 256 characters, not known from a data breach. |
+| `new` | string | none | Required. 12 to 256 characters, not known from a data breach. On `main`, also not one character repeated or the account's email. |
 
 ```sh
 curl -X POST localhost:3000/api/auth/password \

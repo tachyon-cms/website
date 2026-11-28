@@ -27,11 +27,13 @@ Every response wraps a schema as `{"id", "schemaVersion", "schema"}`. `schemaVer
 
 Lists every collection and global, including `users`.
 
+On `main`, arriving in the next release, a caller without the `schemas` ability, or a key without the `admin` scope, gets only what they can read, pruned. See [List and read content types](/content-types#list-and-read-content-types).
+
 | | |
 |---|---|
 | Who | Signed in |
 | Returns | `200` and `{"docs": [...]}` |
-| Errors | `401`; `403` a key without the `admin` scope |
+| Errors | `401`; `403` a key without the `admin` scope (on `main`, it gets the pruned list instead) |
 
 ```sh
 curl localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN"
@@ -126,8 +128,8 @@ Reads one collection or global.
 | | |
 |---|---|
 | Who | Signed in |
-| Returns | `200`, `{"id", "schemaVersion", "schema"}` |
-| Errors | `401`; `403` a key without the `admin` scope; `404` |
+| Returns | `200`, `{"id", "schemaVersion", "schema"}`. On `main`, pruned as for the list unless you have the `schemas` ability. |
+| Errors | `401`; `403` a key without the `admin` scope (on `main`, it gets the pruned schema instead); `404`, and on `main` a collection you can't read |
 
 ```sh
 curl localhost:3000/api/admin/collections/categories -H "authorization: Bearer $TOKEN"

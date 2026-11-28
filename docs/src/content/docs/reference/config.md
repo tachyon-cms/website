@@ -32,14 +32,14 @@ An unknown top-level key in the file stops every command, `serve`, `migrate` and
 | `session_idle` | `TACHYON_AUTH__SESSION_IDLE` | duration | `7d` | A session ends after this long unused. |
 | `session_absolute` | `TACHYON_AUTH__SESSION_ABSOLUTE` | duration | `30d` | A session ends this long after sign-in, however much it's used. Also the cookie's `Max-Age`. |
 | `lockout_attempts` | `TACHYON_AUTH__LOCKOUT_ATTEMPTS` | integer | `5` | Wrong passwords within `lockout_window` that lock an account. |
-| `lockout_window` | `TACHYON_AUTH__LOCKOUT_WINDOW` | duration | `15m` | The window for counting wrong passwords. |
+| `lockout_window` | `TACHYON_AUTH__LOCKOUT_WINDOW` | duration | `15m` | The window for counting wrong passwords. Keep it no longer than `lockout_duration`. If it's longer, the wrong passwords before a lock still count when the lock ends, so one more locks the account again. |
 | `lockout_duration` | `TACHYON_AUTH__LOCKOUT_DURATION` | duration | `15m` | How long a locked account stays locked. |
 | `argon2_memory_kib` | `TACHYON_AUTH__ARGON2_MEMORY_KIB` | integer, KiB | `19456` | Memory for each Argon2id hash. Time cost 2 and parallelism 1 are fixed. Below 8 the server won't start. |
 | `breach_check` | `TACHYON_AUTH__BREACH_CHECK` | boolean | `true` | Refuse new passwords found in data breaches, using the Have I Been Pwned range API. If the service doesn't answer within 2 seconds, the password is accepted and a warning is logged. |
 | `breach_check_url` | `TACHYON_AUTH__BREACH_CHECK_URL` | URL | `https://api.pwnedpasswords.com` | Where the breach check sends its range queries. |
 | `allowed_origins` | `TACHYON_AUTH__ALLOWED_ORIGINS` | list of origins | `[]` | Other sites allowed to send cookie-signed changes, such as a front end on `https://www.example.com`. |
 
-A duration is a whole number above zero followed by `s`, `m`, `h` or `d`: `90s`, `15m`, `12h`, `7d`.
+A duration is a whole number above zero followed by `s`, `m`, `h` or `d`: `90s`, `15m`, `12h`, `7d`. On `main`, arriving in the next release, it can be at most `3650d`, or the same span in another unit.
 
 An unknown key under `[auth]`, in the file or the environment, stops every command and lists the keys that exist.
 
@@ -71,6 +71,7 @@ The first five stop every command before it touches the database. The rest stop 
 | No `public_url` while listening beyond loopback | `Error: set public_url (such as https://cms.example.com) when listening beyond this machine` |
 | A `public_url` that isn't a full `http` or `https` address | `Error: public_url must be a full web address, like https://cms.example.com` |
 | A bad duration | ``Error: auth.session_idle: `soon` isn't a duration; use a number and s, m, h or d, like 15m or 7d`` |
+| A duration over `3650d`, on `main` | ``Error: auth.session_idle: `3651d` is too long; it can be at most 3650d`` |
 | `argon2_memory_kib` below 8 | `Error: memory cost is too small` |
 | An `allowed_origins` entry that isn't an origin: no scheme, not `http` or `https`, or with a user, password, path, query or fragment | ``Error: auth.allowed_origins: `https://www.example.com/admin` isn't an origin; use a scheme and host, like https://www.example.com`` |
 | An `allowed_origins` entry with a wildcard | ``Error: auth.allowed_origins: `https://*.example.com` uses a wildcard, which isn't supported; list each origin, like https://www.example.com`` |

@@ -140,7 +140,7 @@ Lists the documents you may read, a page at a time.
 |---|---|
 | Who | Content: anyone, unless a read rule says otherwise. A key needs `collection:read`, `collection:write`, `*:read`, `*:write` or `admin`. |
 | Returns | `200` and a page |
-| Errors | `400` a bad parameter; `401`, `403` a read rule or key scope refuses, or a filter or sort on a field you can't read; `404` no such collection |
+| Errors | `400` a bad parameter, or on `main` a field you can't read; `401`, `403` a read rule or key scope refuses, or (v0.2.0) a filter or sort on a field you can't read; `404` no such collection |
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
