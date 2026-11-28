@@ -45,6 +45,8 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `500` | Internal server error | Something failed on the server. The cause is logged with the `requestId`, never sent. |
 | `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. |
 
+On `main`, arriving in the next release, a route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
+
 ## Validation errors
 
 A `422` lists every problem at once. `path` is a dotted path to the field, with list rows by position, such as `links.0.url`. An empty `path` means the body as a whole, or, for a schema, the schema as a whole with the field named in the message.

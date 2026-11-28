@@ -184,4 +184,4 @@ The old key stops working straight away, so deploy the new one before you rotate
 
 ## Revoke a key
 
-`DELETE /api/auth/keys/{id}` revokes a key and answers `204`. Use the current `id`: after a rotation, that's the new one. Deleting a user revokes all of their keys.
+`DELETE /api/auth/keys/{id}` revokes a key and answers `204`. Use the current `id`: after a rotation, that's the new one. Deleting a user revokes all of their keys. On `main`, arriving in the next release, so does a new password, whether you change it or an Admin sets it.

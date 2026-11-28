@@ -70,7 +70,7 @@ Signs in with an email and password. Always sets the session cookie; returns the
 |---|---|
 | Who | Anyone |
 | Returns | `200` with `user`, `exp` (when the session ends at the latest) and, with `bearer`, `token`. Sets `__Host-tachyon_session` (`HttpOnly; Secure; SameSite=Strict; Path=/`). |
-| Errors | `401 Email or password is wrong.`, for a wrong email, a wrong password or a [locked account](/sign-in#wrong-passwords-and-lockout) alike |
+| Errors | `401 Email or password is wrong.`, for a wrong email, a wrong password or a [locked account](/sign-in#wrong-passwords-and-lockout) alike; on `main`, `429` with `Retry-After` when the server is too busy checking passwords |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -191,7 +191,7 @@ curl -X DELETE localhost:3000/api/auth/sessions/01a18491-0248-7582-a154-eccce42d
 
 ### `POST /api/auth/password`
 
-Changes your password and ends every other session of yours. The session that sent the request stays signed in.
+Changes your password and ends every other session of yours. On `main`, arriving in the next release, it also revokes every API key of yours. The session that sent the request stays signed in.
 
 | | |
 |---|---|

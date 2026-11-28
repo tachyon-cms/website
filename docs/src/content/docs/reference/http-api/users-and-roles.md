@@ -113,10 +113,10 @@ Changes a user's profile fields and account. Profile fields merge like a documen
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `email` | string | unchanged | A new email. Changing your own also needs `currentPassword`. On `main`, the same characters are refused as for [`POST /api/users`](#post-apiusers). |
+| `email` | string | unchanged | A new email. Changing your own also needs `currentPassword`. On `main`, a new email ends the user's sessions, except the one making the change, and a wrong `currentPassword` counts towards the lockout. On `main`, the same characters are refused as for [`POST /api/users`](#post-apiusers). |
 | `currentPassword` | string | none | Your password, to confirm an email change. |
 | `role` | string | unchanged | A role slug. Needs the `users` ability. |
-| `password` | string | unchanged | A new password. Needs the `users` ability, and ends the user's other sessions. Change your own with [`POST /api/auth/password`](/reference/http-api/auth#post-apiauthpassword). |
+| `password` | string | unchanged | A new password. Needs the `users` ability, and ends the user's other sessions. On `main`, it also revokes all of their API keys. Change your own with [`POST /api/auth/password`](/reference/http-api/auth#post-apiauthpassword). |
 | Profile fields | | unchanged | Fields of the `users` collection. `null` clears one. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 
 ```sh

@@ -15,7 +15,8 @@ v0.2.0 hasn't had an outside security review. Keep it off public networks for no
 - 12 to 256 characters. The upper limit stops very long passwords being used to burn CPU.
 - On `main`, arriving in the next release, a password that is one character repeated, or the account's own email, is refused.
 - Checked against known breaches with the Have I Been Pwned range API. Only the first five characters of the password's SHA-1 leave the server, and responses are padded, so their size says nothing either.
-- Five wrong passwords in 15 minutes lock the account for 15 minutes.
+- Five wrong passwords in 15 minutes lock the account for 15 minutes. On `main`, arriving in the next release, wrong current passwords on a password or email change count too.
+- On `main`, only as many passwords are checked at once as the server has CPU cores. A sign-in that waits more than 2 seconds for its turn gets a `429` with `Retry-After`.
 - Sign-in refusals all look the same and take about the same time, whether the email doesn't exist, the password is wrong or the account is locked. That keeps the API from revealing which emails have accounts.
 
 ## Sessions and tokens
@@ -25,6 +26,8 @@ v0.2.0 hasn't had an outside security review. Keep it off public networks for no
 - The browser cookie is `__Host-tachyon_session`, with `HttpOnly`, `Secure`, `SameSite=Strict` and `Path=/`.
 - Sessions end after 7 days idle and 30 days in all, by default.
 - Changing a password ends every other session. Deleting a user ends their sessions and revokes their API keys.
+- On `main`, arriving in the next release, a new password, set by you or by an Admin, also revokes every API key of the account, and a new email ends every other session. Ended sessions are deleted hourly.
+- On `main`, an answer to anyone signed in carries `Cache-Control: no-store`, unless it sets its own, as files do. When `public_url` is https, every answer carries `Strict-Transport-Security: max-age=31536000`.
 - Credentials that are present but don't work are a `401`, never a quiet fall back to signed out, so a broken client finds out.
 
 ## Cross-site requests
