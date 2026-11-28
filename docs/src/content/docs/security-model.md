@@ -59,7 +59,7 @@ The one known leak is [unique fields](/access-rules#known-limits): a duplicate v
 
 - Every database query is either checked against the schema at compile time or built from a validated filter tree. Request values are always bound parameters; index statements are built only from validated field names and server-generated IDs.
 - The Rust code forbids `unsafe` throughout the workspace.
-- Request bodies are limited to 10 MB, and requests to 30 seconds.
+- Request bodies are limited to 10 MB, and requests to 30 seconds. On `main`, arriving in the next release, Postgres also cancels a request's query after 35 seconds, so a request that timed out doesn't leave it running.
 - Queries are limited too: 100 query parameters, 50 filter conditions, nesting 5 deep, paths through 3 relationships, 100 documents per page and a population depth of 5.
 - Schemas reject unknown options, and query strings reject unknown parameters, rather than ignoring them.
 - When something fails inside the server, the response is a `500` with a request ID. The cause goes to the log, not to the caller.

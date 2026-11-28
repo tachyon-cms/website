@@ -69,6 +69,8 @@ Without it, the server stops at startup:
 Error: missing field `database_url`
 ```
 
+On `main`, arriving in the next release, `tachyon serve` sets `statement_timeout` to 35 seconds on its connections, so Postgres cancels a query a little after its request has given up at 30. Schema changes, index builds and migrations lift the limit for themselves. If a connection pooler such as PgBouncer sits in front of Postgres, use session pooling: the server sets per-connection limits and holds advisory locks for index builds, and transaction pooling would hand those to someone else.
+
 ### `listen`
 
 The address and port to listen on.
@@ -106,6 +108,8 @@ Durations are a whole number and a unit: `s`, `m`, `h` or `d`, such as `15m` or 
 ```text
 Error: auth.session_idle: `soon` isn't a duration; use a number and s, m, h or d, like 15m or 7d
 ```
+
+On `main`, arriving in the next release, a duration can be at most `3650d`, in any unit. A longer one stops the server: ``Error: auth.session_idle: `3651d` is too long; it can be at most 3650d``.
 
 | Setting | Default | Does |
 |---|---|---|
