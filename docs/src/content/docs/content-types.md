@@ -55,7 +55,7 @@ The schema is checked before it's saved. A misspelt option such as `maxLenght` i
 
 ## List and read content types
 
-`GET /api/admin/collections` lists every collection and global with its schema, and `GET /api/admin/collections/{slug}` returns one. Any signed-in user can read them. Trimmed to the first two:
+`GET /api/admin/collections` lists every collection and global with its schema, and `GET /api/admin/collections/{slug}` returns one. Any signed-in user can read them. On `main`, arriving in the next release, only a caller with the `schemas` ability (and, for a key, the `admin` scope) sees every schema whole. Anyone else signed in, or a key without the `admin` scope, sees only the collections and globals they can read, and the shared blocks those reach. Each is pruned to the fields they can read, without access rules, `defaultPopulate`, `url`, or a join's `where` and `defaultSort`. Links and joins into what they can't read are left out. A collection they can't read is a `404`. Trimmed to the first two:
 
 ```sh
 curl localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN"

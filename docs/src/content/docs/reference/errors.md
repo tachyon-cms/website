@@ -112,7 +112,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | ``You don't have permission to write `author`.`` | A field rule refuses a field in the body. |
 | `where[…]: you can't filter or sort by a field you can't read` | A filter or sort on a field a rule hides. On `main`, that's the `400` for an unknown field instead. |
 | `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. |
-| `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types. |
+| `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types. On `main`, reading content types is no longer one of them. |
 | `Manage API keys from a signed-in session, not with another key.` | Any `/api/auth/keys` route called with a key. |
 | `You can only see and change your own account.` | Reading or changing another user without the `users` ability. |
 | `Only an Admin can give out abilities you don't have yourself.` | On `main`: a caller other than an Admin giving out the `admin` role, or a role that can do more than theirs, to a user or by adding or editing a role. |

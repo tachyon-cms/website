@@ -41,7 +41,7 @@ Sign-in itself takes JSON. A cross-site form can't send JSON, and a cross-site s
 - A key acts as its owner and can never do more than the owner's role and the access rules allow. Its scopes only narrow that.
 - Keys are made, rotated and revoked from a signed-in session, never with another key, so a leaked key can't mint more.
 - Only an Admin, or a role with the `users` ability, can make a key with the `admin` scope.
-- Without an `admin` scope, a key can't see content types, roles, accounts or sessions.
+- Without an `admin` scope, a key can't see content types, roles, accounts or sessions. On `main`, arriving in the next release, it sees the content types its owner can read and its scopes reach, pruned, like anyone without the `schemas` ability.
 
 ## Access rules
 
