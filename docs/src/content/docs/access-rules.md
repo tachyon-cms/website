@@ -21,7 +21,7 @@ A rule replaces the role default for the action it covers, and only that action.
 |---|---|
 | `true`, `false` | Always, or never. |
 | `{"role": "editor"}` or `{"role": ["editor", "reviewer"]}` | The caller has one of these roles. Custom roles count. |
-| `{"signedIn": true}` | The caller is signed in (or, with `false`, isn't). |
+| `{"signedIn": true}` | The caller is signed in (or, with `false`, isn't). On a write rule, `false` is also how you let visitors write. See [Let visitors write](#let-visitors-write). |
 | `{"and": [rules]}`, `{"or": [rules]}` | All, or any, of the rules pass. |
 | Any other object | A filter, written as `where` takes it, matches the document. |
 
@@ -175,6 +175,18 @@ Sending it in a write you're not allowed, even as `null`, is a `403` that names 
 **Deletes blocked by links** are a `409`. Only an Admin whose credential isn't narrowed by key scopes sees how many documents link there.
 
 **API keys** stay narrowed by their scopes on top of every rule.
+
+## Let visitors write
+
+This is a breaking change on `main`, arriving in the next release. A write rule (`create`, `update` or `delete`) lets visitors in only when it names `{"signedIn": false}` somewhere, alone or inside `and`/`or`. Without it, `true` or a filter means anyone signed in, and a visitor gets a `401`. In v0.2.0, `"create": true` let visitors create too.
+
+A contact form that anyone may post to, signed in or not, says so:
+
+```json
+{"access": {"create": {"or": [{"signedIn": true}, {"signedIn": false}]}}}
+```
+
+Naming it is what opts in, even in a branch nobody can pass: `{"and": [{"signedIn": false}, false]}` still admits nobody. Read rules aren't affected. If a v0.2.0 schema has a write rule of `true` that visitors rely on, change it to the `or` above before you upgrade.
 
 ## What am I allowed to do?
 
