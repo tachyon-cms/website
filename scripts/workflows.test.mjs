@@ -62,7 +62,7 @@ test("the upload job skips without the secrets, then uploads with main's wrangle
   const [check, ...rest] = upload.steps;
   assert.equal(check.id, "secrets");
   for (const step of rest) assert.equal(step.if, "steps.secrets.outputs.ready == 'true'", step.name ?? step.uses);
-  assert.match(runs(upload), /"\$GITHUB_WORKSPACE\/node_modules\/\.bin\/wrangler" versions upload -c wrangler\.jsonc/);
+  assert.match(runs(upload), /"\$GITHUB_WORKSPACE\/docs\/node_modules\/\.bin\/wrangler" versions upload -c wrangler\.jsonc/);
   assert.doesNotMatch(runs(upload), /npx/);
   assert.doesNotMatch(runs(upload), /wrangler(@\S+)? (deploy|versions deploy)/);
   assert.match(runs(upload), /GITHUB_STEP_SUMMARY/);
@@ -72,4 +72,23 @@ test("the docs Worker serves preview URLs but no workers.dev route", () => {
   const config = jsonc("docs/wrangler.jsonc");
   assert.equal(config.preview_urls, true);
   assert.equal(config.workers_dev, false);
+});
+
+// The upload and the deploy install only the docs workspace and run its wrangler by
+// path, so the lockfile must keep the docs workspace's own copy under docs/.
+test("the docs workspace's pinned wrangler is where both jobs run it", () => {
+  const lock = JSON.parse(read("package-lock.json"));
+  const pinned = JSON.parse(read("docs/package.json")).devDependencies?.wrangler
+    ?? JSON.parse(read("docs/package.json")).dependencies?.wrangler;
+  assert.equal(lock.packages["docs/node_modules/wrangler"]?.version, pinned);
+});
+
+test("the docs deploy builds without secrets and deploys with the docs workspace's wrangler", () => {
+  const deploy = parse(read(".github/workflows/deploy-docs.yml"));
+  const build = deploy.jobs.build;
+  assert.doesNotMatch(JSON.stringify(build), /secrets\./);
+  const job = deploy.jobs.deploy;
+  assert.match(runs(job), /^npm ci --ignore-scripts --workspace docs$/m);
+  assert.match(runs(job), /"\$GITHUB_WORKSPACE\/docs\/node_modules\/\.bin\/wrangler" deploy -c docs\/wrangler\.jsonc/);
+  assert.doesNotMatch(runs(job), /npx/);
 });
