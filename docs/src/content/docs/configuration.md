@@ -71,6 +71,29 @@ Error: missing field `database_url`
 
 On `main`, arriving in the next release, `tachyon serve` sets `statement_timeout` to 35 seconds on its connections, so Postgres cancels a query a little after its request has given up at 30. Schema changes, index builds and migrations lift the limit for themselves. If a connection pooler such as PgBouncer sits in front of Postgres, use session pooling: the server sets per-connection limits and holds advisory locks for index builds, and transaction pooling would hand those to someone else.
 
+### `database_pool`
+
+On `main`, arriving in the next release. The most Postgres connections the server keeps open, from 3 to 1000. One more, outside the pool, listens for schema changes made by other servers. v0.2.0 has no `database_pool`, and stops on it as an unknown key.
+
+| | |
+|---|---|
+| Variable | `TACHYON_DATABASE_POOL` |
+| Default | `10` |
+
+A schema change that builds a unique index holds two connections while requests need a third, so fewer than 3 stops every command:
+
+```text
+Error: database_pool is 2; the server needs at least 3 connections
+```
+
+`tachyon serve` also runs job workers, 2 unless you set `workers` under `[jobs]`. Each can hold three connections, and requests need one left over, so the pool needs `3 × workers + 1`. With too few, `serve` stops before it connects and names both ways out:
+
+```text
+Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13
+```
+
+What's left after the workers and that one connection goes to [schema saves](/content-types#when-the-server-is-busy), two connections each, and always at least one save at a time.
+
 ### `listen`
 
 The address and port to listen on.

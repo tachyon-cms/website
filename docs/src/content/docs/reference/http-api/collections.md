@@ -76,7 +76,7 @@ Creates a collection or global. Its routes work straight away.
 | Who | `schemas` ability |
 | Body | A schema |
 | Returns | `201`, `{"id", "schemaVersion": 1, "schema"}` |
-| Errors | `400` a schema that can't be read, such as an unknown field type; `401`; `403`; `409` the slug exists, or is `users`; `422` a schema that breaks a rule, such as an unknown option, a `relationTo` that doesn't exist or a `blockRef` that doesn't match a shared block |
+| Errors | `400` a schema that can't be read, such as an unknown field type; `401`; `403`; `409` the slug exists, or is `users`, or, on `main`, the server is [busy with another schema save](/content-types#when-the-server-is-busy); `422` a schema that breaks a rule, such as an unknown option, a `relationTo` that doesn't exist or a `blockRef` that doesn't match a shared block |
 
 ```sh
 curl -X POST localhost:3000/api/admin/collections \
@@ -145,7 +145,7 @@ Replaces a content type's schema. A change that keeps every value is saved at on
 |---|---|
 | Who | `schemas` ability |
 | Returns | `200`, `{"collection": {"id", "schemaVersion", "schema"}, "preview": {...}}` |
-| Errors | `400`; `401`; `403`; `404`; `409 Confirmation required`, with `preview`; `422` an invalid schema, values that aren't unique for a new `unique`, or a change that would break another collection's join, virtual field or access rule |
+| Errors | `400`; `401`; `403`; `404`; `409 Confirmation required`, with `preview`; on `main`, `409` when the server is [busy with another schema save](/content-types#when-the-server-is-busy); `422` an invalid schema, values that aren't unique for a new `unique`, or a change that would break another collection's join, virtual field or access rule |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -232,7 +232,7 @@ Works out what a `PUT` with the same body would do, and saves nothing.
 | Who | `schemas` ability |
 | Body | As for [`PUT`](#put-apiadmincollectionsslug); `confirm` is ignored |
 | Returns | `200` and the preview object |
-| Errors | As for `PUT`, without the `409 Confirmation required` |
+| Errors | As for `PUT`, without the `409 Confirmation required` or, on `main`, the busy `409` |
 
 Here `posts` would lose its `tags` field, so the change needs confirming:
 

@@ -23,6 +23,8 @@ Lists in environment variables use TOML syntax: `TACHYON_AUTH__ALLOWED_ORIGINS='
 | `listen` | `TACHYON_LISTEN` | `address:port` | `127.0.0.1:3000` | Address and port to serve on. The Docker image sets `0.0.0.0:3000`. |
 | `public_url` | `TACHYON_PUBLIC_URL` | `http` or `https` URL | `http://localhost:` plus the `listen` port | The address browsers use. Cookie-signed changes are accepted only from this origin and `allowed_origins`. Required when `listen` isn't a loopback address. |
 
+On `main`, arriving in the next release, there's also `database_pool` (`TACHYON_DATABASE_POOL`), the most connections in the server's pool: an integer from 3 to 1000, `10` by default. `tachyon serve` needs at least `3 × workers + 1`, `workers` being its job workers. See [`database_pool`](/configuration#database_pool).
+
 An unknown top-level key in the file stops every command, `serve`, `migrate` and `schema` alike, and lists the keys that exist. `TACHYON_` variables that aren't settings are ignored.
 
 ## `[auth]`
@@ -59,7 +61,7 @@ The subcommands are listed in the [CLI reference](/cli).
 
 ## Startup errors
 
-The first five stop every command before it touches the database. The rest stop `tachyon serve` after it connects and runs migrations, before it listens:
+The first five, and the two `database_pool` rows on `main`, stop every command before it touches the database. The rest stop `tachyon serve` after it connects and runs migrations, before it listens. On `main`, the `public_url` checks and the one for job workers come before it connects:
 
 | Cause | Message |
 |---|---|
@@ -68,6 +70,8 @@ The first five stop every command before it touches the database. The rest stop 
 | No `database_url` | `` Error: missing field `database_url` `` |
 | An empty `database_url` | `Error: database_url is empty` |
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |
+| `database_pool` below 3, on `main` | `Error: database_pool is 2; the server needs at least 3 connections` |
+| `database_pool` above 1000, on `main` | `Error: database_pool is 1001; it can be at most 1000` |
 | No `public_url` while listening beyond loopback | `Error: set public_url (such as https://cms.example.com) when listening beyond this machine` |
 | A `public_url` that isn't a full `http` or `https` address | `Error: public_url must be a full web address, like https://cms.example.com` |
 | A bad duration | ``Error: auth.session_idle: `soon` isn't a duration; use a number and s, m, h or d, like 15m or 7d`` |
@@ -77,6 +81,7 @@ The first five stop every command before it touches the database. The rest stop 
 | An `allowed_origins` entry with a wildcard | ``Error: auth.allowed_origins: `https://*.example.com` uses a wildcard, which isn't supported; list each origin, like https://www.example.com`` |
 | `lockout_attempts` below 1 | `Error: auth.lockout_attempts is 0; it has to be at least 1` |
 | `session_absolute` shorter than `session_idle` | `Error: auth.session_absolute (1d) is shorter than auth.session_idle (7d), so the idle limit would never apply` |
+| A pool too small for the job workers, on `main` | `Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13` |
 
 ## Example file
 
