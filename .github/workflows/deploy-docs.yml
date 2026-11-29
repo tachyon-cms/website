@@ -40,6 +40,7 @@ jobs:
           retention-days: 1
 
   deploy:
+    environment: production
     needs: build
     runs-on: ubuntu-latest
     steps:

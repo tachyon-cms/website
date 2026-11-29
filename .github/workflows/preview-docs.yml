@@ -50,6 +50,7 @@ jobs:
           retention-days: 1
 
   upload:
+    environment: preview
     if: github.repository == 'tachyon-cms/website'
     needs: build
     runs-on: ubuntu-latest
