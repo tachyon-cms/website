@@ -123,7 +123,7 @@ A URL-friendly name: lowercase letters, digits and single hyphens, like `my-firs
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `from` | string | none | A top-level `text` field (without `hasMany`) to make the slug from when a document arrives without one: `Shipping v0.1.0` becomes `shipping-v0-1-0`. On `main`, arriving in the next release, a slug made this way is cut to 200 bytes, so a long title no longer fails the create. Two titles that share their first 200 bytes then clash, as two equal titles do. |
+| `from` | string | none | A top-level `text` field (without `hasMany`) to make the slug from when a document arrives without one: `Shipping v0.1.0` becomes `shipping-v0-1-0`. On `main`, arriving in the next release, a slug made this way is cut to 200 bytes, so a long title no longer fails the create. Two titles whose slugs share their first 200 bytes then clash, as two titles with the same slug do. |
 
 ## Links
 

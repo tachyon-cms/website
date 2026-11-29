@@ -61,12 +61,13 @@ The subcommands are listed in the [CLI reference](/cli).
 
 ## Startup errors
 
-The first five, and the two `database_pool` rows on `main`, stop every command before it touches the database. The rest stop `tachyon serve` after it connects and runs migrations, before it listens. On `main`, the `public_url` checks and the one for job workers come before it connects:
+The first eight rows, three of them on `main` only, stop every command before it touches the database. The rest stop `tachyon serve` after it connects and runs migrations, before it listens. On `main`, the `public_url` checks and the two for job workers come before it connects:
 
 | Cause | Message |
 |---|---|
 | A `--config` file that doesn't exist | `Error: the config file prod.toml doesn't exist` |
 | An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, listen, public_url, auth`` |
+| An unknown top-level key in the file, on `main` | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, auth, jobs, uploads, storage`` |
 | No `database_url` | `` Error: missing field `database_url` `` |
 | An empty `database_url` | `Error: database_url is empty` |
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |
@@ -81,6 +82,7 @@ The first five, and the two `database_pool` rows on `main`, stop every command b
 | An `allowed_origins` entry with a wildcard | ``Error: auth.allowed_origins: `https://*.example.com` uses a wildcard, which isn't supported; list each origin, like https://www.example.com`` |
 | `lockout_attempts` below 1 | `Error: auth.lockout_attempts is 0; it has to be at least 1` |
 | `session_absolute` shorter than `session_idle` | `Error: auth.session_absolute (1d) is shorter than auth.session_idle (7d), so the idle limit would never apply` |
+| `workers` under `[jobs]` above 16, on `main` | `Error: jobs.workers is 17; it can be at most 16` |
 | A pool too small for the job workers, on `main` | `Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13` |
 
 ## Example file

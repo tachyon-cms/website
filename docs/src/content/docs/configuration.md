@@ -86,7 +86,7 @@ A schema change that builds a unique index holds two connections while requests 
 Error: database_pool is 2; the server needs at least 3 connections
 ```
 
-`tachyon serve` also runs job workers, 2 unless you set `workers` under `[jobs]`. Each can hold three connections, and requests need one left over, so the pool needs `3 × workers + 1`. With too few, `serve` stops before it connects and names both ways out:
+`tachyon serve` runs job workers too, new on `main` as well. There are 2 unless you set `workers` under `[jobs]` (`TACHYON_JOBS__WORKERS`), from 0 to 16; `0` runs none. v0.2.0 has no `[jobs]` section and stops on one as an unknown key, and on `main` more than 16 stops `serve` with ``Error: jobs.workers is 17; it can be at most 16``. Each worker can hold three connections, and requests need one left over, so the pool needs `3 × workers + 1`. With too few, `serve` stops before it connects and names both ways out:
 
 ```text
 Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13

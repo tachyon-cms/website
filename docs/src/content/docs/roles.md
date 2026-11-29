@@ -155,7 +155,7 @@ Users are managed at `/api/users` by Admins, or anyone whose role has the `users
 | `GET /api/users` | Lists users with their email and role. Takes the same query parameters as any list. |
 | `POST /api/users` | Creates a user. |
 | `GET /api/users/{id}` | Reads a user. Anyone signed in can read their own. |
-| `PATCH /api/users/{id}` | Changes a user. Anyone signed in can change their own profile, except, on `main`, a field an access rule reads as [`$user`](/access-rules#compare-with-the-caller). |
+| `PATCH /api/users/{id}` | Changes a user. Anyone signed in can change their own profile. On `main`, they can't set a field an access rule reads as [`$user`](/access-rules#compare-with-the-caller) to a new value, though they can clear it, unless the field's own `update` rule lets them. |
 | `DELETE /api/users/{id}` | Deletes a user, and ends their sessions and API keys. |
 
 Create a user with `email`, `password`, `role` and the profile fields. The role defaults to `viewer`:
