@@ -70,6 +70,8 @@ A `422` lists every problem at once. `path` is a dotted path to the field, with 
 }
 ```
 
+On `main`, arriving in the next release, a document's `422` lists at most 1,000 problems. When there are more, a last entry with an empty `path` says `and more errors, not listed`. Fix what you see and send it again. A 10 MB body of bad rows could otherwise answer with millions of errors.
+
 The messages for each field type are in [Field types](/reference/field-types#validation-messages). In rich text, `path` names the node, such as `body.content.1.content.0.marks.0.attrs.href`. Rich text sent as Markdown adds the line to the message, `line 3: …`. See [When Markdown is refused](/markdown-input#when-markdown-is-refused).
 
 ## Common messages
