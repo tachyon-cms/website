@@ -311,11 +311,14 @@ Lists the documents that link to this one, among those you can read, through fie
 | | |
 |---|---|
 | Who | Content, as for reading the document |
-| Returns | `200` and `{"docs": [...]}`, each with `collection`, `id` and `path`, the field that holds the link |
-| Errors | `401`, `403` a read rule or key scope refuses; `404` no such document, or one you can't read |
+| Query | On `main`: `limit`, links per page, default `10`, above 100 counts as 100; `page`, default `1` |
+| Returns | `200` and `{"docs": [...]}`, each with `collection`, `id` and `path`, the field that holds the link. On `main`, also `limit`, `page` and `hasNextPage` |
+| Errors | `400` on `main`, a `limit` or `page` below 1, or any other query parameter; `401`, `403` a read rule or key scope refuses; `404` no such document, or one you can't read |
+
+This is a breaking change on `main`, arriving in the next release. v0.2.0 returns every link at once. On `main` you get one page of them, 10 unless you ask for more, so follow `hasNextPage` until it's `false`:
 
 ```sh
-curl localhost:3000/api/categories/01a18491-0169-744b-b4c2-75708f5b1426/references
+curl 'localhost:3000/api/categories/01a18491-0169-744b-b4c2-75708f5b1426/references?limit=100'
 ```
 
 ```json
@@ -326,6 +329,9 @@ curl localhost:3000/api/categories/01a18491-0169-744b-b4c2-75708f5b1426/referenc
       "id": "01a18491-016c-7521-861e-dff9974d0737",
       "path": "category"
     }
-  ]
+  ],
+  "hasNextPage": false,
+  "limit": 100,
+  "page": 1
 }
 ```
