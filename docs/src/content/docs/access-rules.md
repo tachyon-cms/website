@@ -39,6 +39,12 @@ A filter can use values from the person asking:
 
 The profile field has to store one value or a list of them. Virtual and join fields are filled on read, not stored, so rules can't use them. A list works with `in` and `not_in` only. For someone who isn't signed in there's no `$user`, so a condition that uses it matches nothing.
 
+A rule that reads `$user.team` trusts whatever `team` holds, so on `main`, arriving in the next release, people can't hand themselves a team. Only an Admin can set a profile field that any rule reads to any value. Everyone else, editing their own profile or managing other users, can set it only to the value their own profile holds, or clear it. A team lead can add people to their own team, never to another. Anything else is a `403`, ``You don't have permission to write `team`.`` A new user is checked with its defaults filled in, so a manager creating one is refused when the field's default isn't the manager's own value, even if the request leaves the field out. In v0.2.0, anyone could change their own `team` and pass every rule that reads it.
+
+If you do want people to set such a field themselves, give it an `update` [field rule](#field-rules) that lets them. That's your call as the schema author, and the check above then stands aside for whoever the rule lets through.
+
+The same trust shapes who a [user manager](/roles#abilities) can reach. See [What a user manager can't do](/roles#what-a-user-manager-cant-do).
+
 ## A blog with drafts
 
 Everyone reads what's published, and authors also read their own drafts. This adds a `published` checkbox to `posts` and gives it a read rule (the other `posts` fields are left out here):
@@ -166,10 +172,24 @@ On `main`, arriving in the next release, a field you can't read answers exactly 
 
 - `where`, `sort`, `select`, `populate` and `joins` naming it are the `400` an unknown field gets, such as ``where[internalNotes][exists]: unknown field `internalNotes` `` or ``select[internalNotes]: unknown field``. In v0.2.0, filtering or sorting on it was the `403` above.
 - Sending it in a write is the `422` an unknown key gets, `unknown field` at its path, `null` included. A `null` inside a new list row, or inside a group not yet stored, sets nothing and the write goes through.
+- A [virtual field](/joins-and-virtual-fields#virtual-fields) whose path runs through a field you can't read, here or in a linked collection, counts as one you can't read. It's left out of responses and schemas, and `select` naming it is the `400` for an unknown field.
 - A field you can read but not write is still a `403` that names it.
 - Replacing a group or list that holds a field you can't write, without sending that field, is a `403` naming the group or list.
 
 An unknown key sent as `null` is reported as `unknown field` too, where v0.2.0 let it through.
+
+### A read rule guards writes too
+
+This is a breaking change on `main`, arriving in the next release. When a field has a `read` rule but no `create` or `update` rule, the read rule decides that write as well. If you can't see a field, you can't write it blind either, and the answer is the `422` for an unknown field. In v0.2.0 a field with only a read rule took writes from anyone the collection let write.
+
+That changes one pattern: a write-only field, which people fill in but only some can read back. Give it its own write rules. A phone number that any signed-in user may send but only Editors may read:
+
+```json
+{"name": "phone", "type": "text",
+ "access": {"read": {"role": "editor"}, "create": {"signedIn": true}, "update": {"signedIn": true}}}
+```
+
+Without the `create` and `update` rules, only Editors and Admins could set it.
 
 ## How rules are enforced
 

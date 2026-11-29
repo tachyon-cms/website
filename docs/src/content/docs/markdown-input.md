@@ -81,7 +81,7 @@ That's all the HTML there is. Any other tag is refused.
 
 #### Attributes
 
-Values are double-quoted, with `\\`, `\"`, `\n` and `\r` as escapes, and a key appears once. A value for a field that stores text is kept as written. For any other field it's read as JSON where it can be, and kept as text where it can't, which validation then refuses for a field that doesn't store text.
+Values are double-quoted, with `\\`, `\"`, `\n` and `\r` as escapes, and a key appears once. On `main`, arriving in the next release, a backslash also escapes any of `` ` * _ [ ] < > ~ | & ! ``, and `format=markdown` writes every one of those escaped inside an attribute, as it does in body text. A label of `<b>Hi</b>` goes out as `::cta{label="\<b\>Hi\</b\>"}`, so a Markdown renderer that doesn't know directives shows the line as text, never as HTML or a link. A value for a field that stores text is kept as written. For any other field it's read as JSON where it can be, and kept as text where it can't, which validation then refuses for a field that doesn't store text.
 
 Say `body` also offered a `video` block type, `{"slug": "video", "fields": [{"name": "url", "type": "text", "required": true}, {"name": "start", "type": "number"}, {"name": "autoplay", "type": "checkbox"}]}`. Then `::video{url="/v.mp4" start="30" autoplay="true"}` stores `start` as the number 30 and `autoplay` as `true`, and `start="soon"` is a `422`: `line 1: expected a number` at `body.content.0.attrs.fields.start`.
 

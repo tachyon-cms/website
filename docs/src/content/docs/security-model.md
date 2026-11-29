@@ -51,7 +51,8 @@ Sign-in itself takes JSON. A cross-site form can't send JSON, and a cross-site s
 - Updates and deletes are checked against the stored document inside the same database transaction as the write.
 - Admins pass every rule, so a rule can't lock everyone out.
 - On `main`, arriving in the next release, a write rule admits visitors only when it names `{"signedIn": false}`, so `true` alone no longer opens writes to everyone. See [Let visitors write](/access-rules#let-visitors-write).
-- A custom role with the `users` ability can make itself, or anyone, an Admin and mint `admin`-scoped keys. Grant it only to people you'd make Admin. See [Roles](/roles#abilities). On `main`, arriving in the next release, it can't: only an Admin gives out the `admin` role or abilities the giver lacks, or changes or deletes an account able to do more than the caller's.
+- A custom role with the `users` ability can make itself, or anyone, an Admin and mint `admin`-scoped keys. Grant it only to people you'd make Admin. See [Roles](/roles#abilities). On `main`, arriving in the next release, it can't: only an Admin gives out the `admin` role or abilities the giver lacks, changes the caller's own role, or changes or deletes an account out of the caller's reach. See [What a user manager can't do](/roles#what-a-user-manager-cant-do).
+- On `main`, arriving in the next release, a profile field that a rule reads as `$user` can be set only by an Admin, or by others to their own value or nothing, so nobody hands themselves a team. A field with only a read rule can't be written by those it hides from. See [Compare with the caller](/access-rules#compare-with-the-caller) and [A read rule guards writes too](/access-rules#a-read-rule-guards-writes-too).
 
 The one known leak is [unique fields](/access-rules#known-limits): a duplicate value is refused even when the document holding it is hidden.
 

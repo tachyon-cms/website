@@ -91,11 +91,22 @@ curl localhost:3000/api/admin/roles -H "authorization: Bearer $TOKEN"
 | `schemas` | `true` to create and change content types. |
 | `users` | `true` to manage users and roles, and other people's sessions. |
 
-:::caution[`users: true` is as good as Admin]
-A role with the `users` ability can change anyone's role, its own included, to `admin`, and can make API keys with the `admin` scope. Treat it as Admin-equivalent, and give it only to people you'd make Admin.
-
-On `main`, arriving in the next release, a custom role with the `users` ability manages users but can't climb past itself. It can't give out the `admin` role, give out a role able to do more than its own, or add or edit a role to do more than its own. It can't change or delete an Admin's account, or any account whose role can do more than its own. Each of those is a `403`, and only an Admin may do them.
+:::caution[`users: true` is as good as Admin in v0.2.0]
+In v0.2.0, a role with the `users` ability can change anyone's role, its own included, to `admin`, and can make API keys with the `admin` scope. Treat it as Admin-equivalent, and give it only to people you'd make Admin.
 :::
+
+### What a user manager can't do
+
+On `main`, arriving in the next release, a custom role with the `users` ability manages users but can't climb past itself. Each of these is a `403`, and only an Admin may do it:
+
+- Give out the `admin` role, or a role able to do more than its own: ``Only an Admin can give out abilities you don't have yourself.`` The same goes for adding or editing a role to do more than its own.
+- Change its own role, to anything: ``Only an Admin can change your own role.``
+- Give out a role that [access rules](/access-rules) let further than its own, such as one a read rule names with `{"role": "reviewer"}`: ``Only an Admin can give out a role access rules let further than yours.``
+- Change or delete an account it can't reach: ``Only an Admin can change or delete an account able to do more than yours.``
+
+An account is out of reach when its role is `admin`, can do more than the manager's, or is another role that some access rule lets further than the manager's own. A rule that reads a profile field, such as `{"team": "$user.team"}`, counts only when it lets the manager's role in outright, since someone else holding that role may have a different `team`. So once any rule reads a profile field, a manager reaches only accounts with its own role, unless every such rule lets its role in whatever the profile says.
+
+An account is also out of reach when it holds a value in a profile field some rule reads that the manager's own profile doesn't hold. A manager on the red team can't reset the password of someone on the blue team. An empty value doesn't count, and neither does the manager's own account.
 
 ## Add a role
 
@@ -144,7 +155,7 @@ Users are managed at `/api/users` by Admins, or anyone whose role has the `users
 | `GET /api/users` | Lists users with their email and role. Takes the same query parameters as any list. |
 | `POST /api/users` | Creates a user. |
 | `GET /api/users/{id}` | Reads a user. Anyone signed in can read their own. |
-| `PATCH /api/users/{id}` | Changes a user. Anyone signed in can change their own profile. |
+| `PATCH /api/users/{id}` | Changes a user. Anyone signed in can change their own profile. On `main`, they can't set a field an access rule reads as [`$user`](/access-rules#compare-with-the-caller) to a new value, though they can clear it, unless the field's own `update` rule lets them. |
 | `DELETE /api/users/{id}` | Deletes a user, and ends their sessions and API keys. |
 
 Create a user with `email`, `password`, `role` and the profile fields. The role defaults to `viewer`:
@@ -191,7 +202,7 @@ curl -X PATCH localhost:3000/api/users/01a18460-fc34-726a-859b-7c494b9f7192 \
 
 A few safeguards:
 
-- Only an Admin, or a role with the `users` ability, can change a role. On `main`, arriving in the next release, only an Admin can give out the `admin` role or a role able to do more than the giver's, or change or delete an account whose role can do more than theirs.
+- Only an Admin, or a role with the `users` ability, can change a role. On `main`, arriving in the next release, only an Admin can give out the `admin` role or a role able to do more than the giver's, change their own role, or change or delete an account out of their reach. See [What a user manager can't do](#what-a-user-manager-cant-do).
 - The last Admin can't be removed or given another role:
 
   ```json
@@ -211,4 +222,4 @@ A few safeguards:
 
 A user's email, role and password stay private: only `/api/users` and `/api/auth/me` show them. Their profile is different. `name` and every other profile field show wherever a document [links to them](/relationships#linking-to-users), to anyone who can read that document.
 
-For a profile field that shouldn't travel, such as a phone number, add the field to `users` with a [field rule](/access-rules#field-rules): `"access": {"read": {"role": "admin"}}`. Then only Admins see it in a populated author or can filter on it.
+For a profile field that shouldn't travel, such as a phone number, add the field to `users` with a [field rule](/access-rules#field-rules): `"access": {"read": {"role": "admin"}}`. Then only Admins see it in a populated author or can filter on it. On `main`, arriving in the next release, that rule also stops anyone else writing it, users editing their own profile included. To let them fill it in, add `"create": true, "update": true`. See [A read rule guards writes too](/access-rules#a-read-rule-guards-writes-too).

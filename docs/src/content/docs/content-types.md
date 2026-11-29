@@ -274,6 +274,12 @@ curl -g 'localhost:3000/api/posts?select[headline]=true'
 
 `POST /api/admin/collections/{slug}/preview` takes the same body as `PUT` and returns only the preview. Nothing is saved.
 
+### When the server is busy
+
+On `main`, arriving in the next release, each server runs one schema create or change at a time by default, so a burst of them can't take the database connections that requests need. A save that can't start within 5 seconds is a `409`, ``another schema change or index build is running; try again in a moment``. Nothing was saved, so send it again shortly. Raising `database_pool` above its default of 10 connections lets more run at once.
+
+The same `409` comes after up to 20 seconds when the save needs a unique index on a collection that another change or index build is working on. A bigger pool doesn't help there. Wait for the other change to finish.
+
 ### Changes that are refused
 
 Some changes are refused whatever you confirm, with a `422` that says why. For example, a change that would break another collection's [join or virtual field](/joins-and-virtual-fields), or remove a profile field an [access rule](/access-rules) reads. Collections and globals can't be deleted yet. A [shared block](/blocks#delete-a-shared-block) can be, once no schema names it.
