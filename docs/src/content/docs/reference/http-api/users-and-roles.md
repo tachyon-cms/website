@@ -56,7 +56,7 @@ Creates a user. The body mixes account keys with the profile's fields.
 |---|---|
 | Who | `users` ability |
 | Returns | `201` and the user |
-| Errors | `401`; `403` (including a field rule refusing a profile field); `409` the email is taken; `422` a bad email, password, role or profile field |
+| Errors | `401`; `403` (including a field rule refusing a profile field; on `main`, also a role [out of the caller's reach](/roles#what-a-user-manager-cant-do), or a profile field an access rule reads set to a value the caller doesn't hold); `409` the email is taken; `422` a bad email, password, role or profile field |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -109,7 +109,7 @@ Changes a user's profile fields and account. Profile fields merge like a documen
 |---|---|
 | Who | Signed in as that user, or `users` ability |
 | Returns | `200` and the user |
-| Errors | `401`; `403` another user's account, a role or password change without the `users` ability, an email change without `currentPassword`, or a field rule; `404`; `409` the email can't be used, or the last Admin would lose the role; `422` |
+| Errors | `401`; `403` another user's account, a role or password change without the `users` ability, an email change without `currentPassword`, or a field rule; on `main`, also an account or role [out of the caller's reach](/roles#what-a-user-manager-cant-do), a change to the caller's own role, or a profile field an access rule reads set to a value the caller doesn't hold; `404`; `409` the email can't be used, or the last Admin would lose the role; `422` |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -146,7 +146,7 @@ Deletes a user and ends their sessions and API keys.
 |---|---|
 | Who | `users` ability |
 | Returns | `204` |
-| Errors | `401`; `403`; `404`; `409` the last Admin, or other documents link to the user |
+| Errors | `401`; `403`, on `main` also an account [out of the caller's reach](/roles#what-a-user-manager-cant-do); `404`; `409` the last Admin, or other documents link to the user |
 
 ```sh
 curl -X DELETE localhost:3000/api/users/01a18491-0224-77b7-b789-10e9e8eb6fd8 \
