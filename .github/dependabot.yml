@@ -8,6 +8,9 @@ updates:
       # @astrojs/check supports TypeScript 5 and 6 only; lift this once it accepts 7.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
+      # The typings track the Node major in .nvmrc; bump both together by hand.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
     groups:
       npm-minor:
         update-types: [minor, patch]
