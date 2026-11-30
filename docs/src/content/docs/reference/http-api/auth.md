@@ -70,7 +70,7 @@ Signs in with an email and password. Always sets the session cookie; returns the
 |---|---|
 | Who | Anyone |
 | Returns | `200` with `user`, `exp` (when the session ends at the latest) and, with `bearer`, `token`. Sets `__Host-tachyon_session` (`HttpOnly; Secure; SameSite=Strict; Path=/`). |
-| Errors | `401 Email or password is wrong.`, for a wrong email, a wrong password or a [locked account](/sign-in#wrong-passwords-and-lockout) alike; on `main`, `429` with `Retry-After` when the server is too busy checking passwords |
+| Errors | `401 Email or password is wrong.`, for a wrong email, a wrong password or a [locked account](/sign-in#wrong-passwords-and-lockout) alike; on `main`, `429` with `Retry-After` when the server is too busy checking passwords, or when your address has too many [wrong passwords](/sign-in#wrong-passwords-and-lockout) across accounts |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -146,6 +146,8 @@ curl localhost:3000/api/auth/me -H "authorization: Bearer $TOKEN"
 
 Lists your live sessions, most recently used first. `current` marks the one making the request.
 
+In v0.2.0, `ip` is always `null`. On `main`, arriving in the next release, it's the address the session signed in from, worked out through [`trusted_proxies`](/configuration#trusted_proxies) as for the lockout. Sessions from before the upgrade keep `null`.
+
 | | |
 |---|---|
 | Who | Signed in |
@@ -197,7 +199,7 @@ Changes your password and ends every other session of yours. On `main`, arriving
 |---|---|
 | Who | Session |
 | Returns | `204` |
-| Errors | `401`; `403 Your current password is wrong.`; `403` an API key; `422` a new password that breaks the [password rules](/sign-in#password-rules), at path `new` |
+| Errors | `401`; `403 Your current password is wrong.`; `403` an API key; on `main`, `429` as for [sign-in](#post-apiauthlogin); `422` a new password that breaks the [password rules](/sign-in#password-rules), at path `new` |
 
 | Field | Type | Default | Description |
 |---|---|---|---|

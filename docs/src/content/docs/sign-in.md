@@ -94,9 +94,28 @@ A wrong email and a wrong password get the same answer, in about the same time, 
 }
 ```
 
-Five wrong passwords within 15 minutes lock the account for 15 minutes. While it's locked, even the right password gets the same answer. You can change all three numbers in [`[auth]`](/configuration#auth).
+In v0.2.0, five wrong passwords within 15 minutes lock the account for 15 minutes, wherever they come from. While it's locked, even the right password gets the same answer. You can change all three numbers in [`[auth]`](/configuration#auth).
 
-On `main`, arriving in the next release, a wrong current password counts too, when you [change your password](#change-your-password) or your email. A locked account refuses those as well.
+That lets anyone who knows your email keep you locked out. So on `main`, arriving in the next release, wrong passwords are counted per address, and three limits apply within `lockout_window` (15 minutes by default):
+
+| Wrong passwords | From | Result, for `lockout_duration` |
+|---|---|---|
+| `lockout_attempts` (5) | one address, on one account | The account is locked for that address. You can still sign in from anywhere else. |
+| 10 × `lockout_attempts` (50) | all addresses, on one account | The account is locked for everyone, except addresses where you're already signed in. |
+| 20 × `lockout_attempts` (100) | one address, on any accounts | That address gets `429 Too many requests` with `Retry-After`, on every account. |
+
+A locked account answers `401 Email or password is wrong.`, the same as a wrong password. The `429` says ``Too many wrong passwords from your network. Try again later.``, and `Retry-After` is the number of seconds until that lock ends. It looks the same whichever accounts were tried, and emails that have no account count towards it too.
+
+Some details of how the counting works:
+
+- An address is one IPv4 address, or one IPv6 `/64`. Everyone behind one office router or NAT shares an address, and so shares its limits.
+- Only wrong passwords count. A right one clears that account's count for that address, so a busy office signing in all day isn't locked out.
+- Behind a reverse proxy or a CDN, every request arrives from the proxy's address. Set [`trusted_proxies`](/configuration#trusted_proxies) so the server can read the real address from a header. Without it, all your visitors share one address, and 100 wrong passwords from anyone turn everyone away.
+- The lock for everyone doesn't stop an address that has a live session on the account: one that hasn't ended and has been used within `session_idle`. A session needs the right password, so someone guessing can't make one. That address's own wrong passwords still lock it, and the `429` still applies.
+- A wrong current password counts too, when you [change your password](#change-your-password) or your email. A locked account refuses those as well, and an address over its limit gets the `429` there too.
+- Upgrading from v0.2.0 clears any lockouts in place.
+
+Each session records the address it signed in from, worked out the same way. You see it as `ip` when you [list your sessions](/reference/http-api/auth#get-apiauthsessions).
 
 Checking a password is deliberately slow, so on `main` the server checks only as many at once as it has CPU cores. When every slot stays busy for 2 seconds, sign-in, setup and the other routes that check or set a password answer `429` with `Retry-After: 1`. Try again after that. A `429` isn't counted as a wrong password.
 

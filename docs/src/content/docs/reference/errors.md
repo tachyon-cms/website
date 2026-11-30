@@ -47,6 +47,8 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 
 On `main`, arriving in the next release, a route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
 
+Also on `main`, an address with too many wrong passwords across accounts gets `429 Too many requests`, ``Too many wrong passwords from your network. Try again later.``, with `Retry-After` set to the seconds until its lock ends. The limits are in the same section.
+
 ## Validation errors
 
 A `422` lists every problem at once. `path` is a dotted path to the field, with list rows by position, such as `links.0.url`. An empty `path` means the body as a whole, or, for a schema, the schema as a whole with the field named in the message.
@@ -70,7 +72,7 @@ A `422` lists every problem at once. `path` is a dotted path to the field, with 
 }
 ```
 
-On `main`, arriving in the next release, a document's `422` lists at most 1,000 problems. When there are more, a last entry with an empty `path` says `and more errors, not listed`. Fix what you see and send it again. A 10 MB body of bad rows could otherwise answer with millions of errors.
+On `main`, arriving in the next release, a document's `422` lists at most 1,000 problems. When there are more, a last entry with an empty `path` says `and more errors, not listed`. Fix what you see and send it again. A 10 MB body of bad rows could otherwise answer with millions of errors. Only problems on fields you can read count towards the 1,000. Problems on fields you can't read become one entry with an empty `path`, ``a field you can't see needs fixing; ask someone who can see it``, however many there are.
 
 The messages for each field type are in [Field types](/reference/field-types#validation-messages). In rich text, `path` names the node, such as `body.content.1.content.0.marks.0.attrs.href`. Rich text sent as Markdown adds the line to the message, `line 3: …`. See [When Markdown is refused](/markdown-input#when-markdown-is-refused).
 
