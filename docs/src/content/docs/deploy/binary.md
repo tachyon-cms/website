@@ -78,7 +78,7 @@ This database already had an Admin. On first start against an empty one it also 
 
 For a long-running server, put the settings in a `tachyon.toml` (or the environment) and run `tachyon serve` under your service manager, such as a systemd unit. The server stops cleanly on `SIGTERM` or Ctrl+C, finishing the requests in flight.
 
-Put a reverse proxy that terminates HTTPS in front of it, and set `public_url` to the HTTPS address. Browsers only send the session cookie over HTTPS, `localhost` aside.
+Put a reverse proxy that terminates HTTPS in front of it, and set `public_url` to the HTTPS address. Browsers only send the session cookie over HTTPS, `localhost` aside. On `main`, arriving in the next release, also list the proxy's address in [`trusted_proxies`](/configuration#trusted_proxies), such as `["127.0.0.1", "::1"]` for a proxy on the same machine. Otherwise every visitor counts as the proxy's address for the [wrong-password limits](/sign-in#wrong-passwords-and-lockout).
 
 ## Upgrade
 

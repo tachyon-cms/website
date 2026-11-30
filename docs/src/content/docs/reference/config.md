@@ -25,6 +25,11 @@ Lists in environment variables use TOML syntax: `TACHYON_AUTH__ALLOWED_ORIGINS='
 
 On `main`, arriving in the next release, there's also `database_pool` (`TACHYON_DATABASE_POOL`), the most connections in the server's pool: an integer from 3 to 1000, `10` by default. `tachyon serve` needs at least `3 × workers + 1`, `workers` being its job workers. See [`database_pool`](/configuration#database_pool).
 
+Also on `main`, two keys say where a client's address comes from, for the [per-address lockout](/sign-in#wrong-passwords-and-lockout) and the address each session records:
+
+- `trusted_proxies` (`TACHYON_TRUSTED_PROXIES`): a list of addresses or CIDR ranges, `[]` by default. Only a connection from one of these has its client read from a header. With none, the connecting address is the client. See [`trusted_proxies`](/configuration#trusted_proxies).
+- `client_ip_header` (`TACHYON_CLIENT_IP_HEADER`): the header read, one of `x-forwarded-for` (the default), `forwarded`, `x-real-ip`, `cf-connecting-ip`, `true-client-ip` or `fly-client-ip`. See [`client_ip_header`](/configuration#client_ip_header).
+
 An unknown top-level key in the file stops every command, `serve`, `migrate` and `schema` alike, and lists the keys that exist. `TACHYON_` variables that aren't settings are ignored.
 
 ## `[auth]`
@@ -33,9 +38,9 @@ An unknown top-level key in the file stops every command, `serve`, `migrate` and
 |---|---|---|---|---|
 | `session_idle` | `TACHYON_AUTH__SESSION_IDLE` | duration | `7d` | A session ends after this long unused. |
 | `session_absolute` | `TACHYON_AUTH__SESSION_ABSOLUTE` | duration | `30d` | A session ends this long after sign-in, however much it's used. Also the cookie's `Max-Age`. |
-| `lockout_attempts` | `TACHYON_AUTH__LOCKOUT_ATTEMPTS` | integer | `5` | Wrong passwords within `lockout_window` that lock an account. |
+| `lockout_attempts` | `TACHYON_AUTH__LOCKOUT_ATTEMPTS` | integer | `5` | Wrong passwords within `lockout_window` that lock an account. On `main`, from one address; 10 times as many from all addresses lock it for everyone, and 20 times as many from one address on any accounts get that address a `429`. |
 | `lockout_window` | `TACHYON_AUTH__LOCKOUT_WINDOW` | duration | `15m` | The window for counting wrong passwords. Keep it no longer than `lockout_duration`. If it's longer, the wrong passwords before a lock still count when the lock ends, so one more locks the account again. |
-| `lockout_duration` | `TACHYON_AUTH__LOCKOUT_DURATION` | duration | `15m` | How long a locked account stays locked. |
+| `lockout_duration` | `TACHYON_AUTH__LOCKOUT_DURATION` | duration | `15m` | How long a locked account stays locked. On `main`, also how long an address over its limit gets the `429`. |
 | `argon2_memory_kib` | `TACHYON_AUTH__ARGON2_MEMORY_KIB` | integer, KiB | `19456` | Memory for each Argon2id hash. Time cost 2 and parallelism 1 are fixed. Below 8 the server won't start. |
 | `breach_check` | `TACHYON_AUTH__BREACH_CHECK` | boolean | `true` | Refuse new passwords found in data breaches, using the Have I Been Pwned range API. If the service doesn't answer within 2 seconds, the password is accepted and a warning is logged. |
 | `breach_check_url` | `TACHYON_AUTH__BREACH_CHECK_URL` | URL | `https://api.pwnedpasswords.com` | Where the breach check sends its range queries. |
@@ -67,7 +72,7 @@ The first eight rows, three of them on `main` only, stop every command before it
 |---|---|
 | A `--config` file that doesn't exist | `Error: the config file prod.toml doesn't exist` |
 | An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, listen, public_url, auth`` |
-| An unknown top-level key in the file, on `main` | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, auth, jobs, uploads, storage`` |
+| An unknown top-level key in the file, on `main` | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, auth, jobs, uploads, storage`` |
 | No `database_url` | `` Error: missing field `database_url` `` |
 | An empty `database_url` | `Error: database_url is empty` |
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |
@@ -82,6 +87,8 @@ The first eight rows, three of them on `main` only, stop every command before it
 | An `allowed_origins` entry with a wildcard | ``Error: auth.allowed_origins: `https://*.example.com` uses a wildcard, which isn't supported; list each origin, like https://www.example.com`` |
 | `lockout_attempts` below 1 | `Error: auth.lockout_attempts is 0; it has to be at least 1` |
 | `session_absolute` shorter than `session_idle` | `Error: auth.session_absolute (1d) is shorter than auth.session_idle (7d), so the idle limit would never apply` |
+| A `trusted_proxies` entry that isn't an address or range, on `main` | ``Error: trusted_proxies: `10.0.0.0/33` isn't an address or range; use one like 10.0.0.1 or 10.0.0.0/8`` |
+| A `client_ip_header` the server doesn't read, on `main` | ``Error: client_ip_header: `x-client-ip` isn't one the server reads; use one of x-forwarded-for, forwarded, x-real-ip, cf-connecting-ip, true-client-ip, fly-client-ip`` |
 | `workers` under `[jobs]` above 16, on `main` | `Error: jobs.workers is 17; it can be at most 16` |
 | A pool too small for the job workers, on `main` | `Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13` |
 

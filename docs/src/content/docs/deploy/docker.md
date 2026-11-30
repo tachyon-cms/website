@@ -79,6 +79,7 @@ Then create the first Admin as in [Install](/install#create-the-first-admin).
 
 - Publish the port on `127.0.0.1` and put a reverse proxy that terminates HTTPS in front. Browsers only send the session cookie over HTTPS, `localhost` aside.
 - Set `TACHYON_PUBLIC_URL` to the HTTPS address people use.
+- On `main`, arriving in the next release, set `TACHYON_TRUSTED_PROXIES` to the proxy's address as the container sees it, such as `'["172.18.0.1"]'`. Otherwise every visitor counts as the proxy for the [wrong-password limits](/sign-in#wrong-passwords-and-lockout). To find the address, sign in through the proxy and look at your session's `ip` in [`GET /api/auth/sessions`](/reference/http-api/auth#get-apiauthsessions).
 - TachyonCMS connects to Postgres once at startup and exits if it can't. `restart: unless-stopped` brings it back once the database is up.
 - Other settings go in as `TACHYON_` variables. See [Configuration](/configuration).
 

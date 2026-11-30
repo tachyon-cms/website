@@ -124,6 +124,59 @@ It must be a full `http` or `https` address:
 Error: public_url must be a full web address, like https://cms.example.com
 ```
 
+### `trusted_proxies`
+
+On `main`, arriving in the next release. The reverse proxies, load balancers or CDN in front of TachyonCMS, as a list of addresses or CIDR ranges. v0.2.0 has no `trusted_proxies`, and stops on it as an unknown key.
+
+| | |
+|---|---|
+| Variable | `TACHYON_TRUSTED_PROXIES` |
+| Default | `[]` |
+
+The server counts [wrong passwords](/sign-in#wrong-passwords-and-lockout) per client address, and records it on each session. With the default empty list, the client is whatever opened the connection, and every forwarding header is ignored. That's right when nothing sits in front of the server. Behind a proxy, it means every visitor arrives from the proxy's address and shares one set of limits.
+
+List your proxies, and a connection from one of them is believed when it names the client in [`client_ip_header`](#client_ip_header). A connection from anywhere else is counted against its own address, whatever headers it sends, so nobody can pick their own address by sending a header.
+
+An entry that isn't an address or a range stops the server:
+
+```text
+Error: trusted_proxies: `10.0.0.0/33` isn't an address or range; use one like 10.0.0.1 or 10.0.0.0/8
+```
+
+### `client_ip_header`
+
+On `main`, arriving in the next release. The one header a trusted proxy names the client in. v0.2.0 has no `client_ip_header`, and stops on it as an unknown key.
+
+| | |
+|---|---|
+| Variable | `TACHYON_CLIENT_IP_HEADER` |
+| Default | `x-forwarded-for` |
+
+It's one of `x-forwarded-for`, `forwarded`, `x-real-ip`, `cf-connecting-ip`, `true-client-ip` or `fly-client-ip`. Any other stops the server:
+
+```text
+Error: client_ip_header: `x-client-ip` isn't one the server reads; use one of x-forwarded-for, forwarded, x-real-ip, cf-connecting-ip, true-client-ip, fly-client-ip
+```
+
+The header is read only when the connection comes from a trusted proxy. `x-forwarded-for` and `forwarded` are lists that each proxy adds to, and a client can start one off with any address it likes. So the server reads the list from the right, where your nearest proxy wrote, skips each address in `trusted_proxies`, and takes the first one that isn't. The other headers hold one address. A header that's missing or doesn't parse leaves the last trusted proxy's address as the client, never an address the client chose.
+
+With nginx on the same machine adding to `x-forwarded-for` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`), trust the loopback addresses:
+
+```toml
+trusted_proxies = ["127.0.0.1", "::1"]
+```
+
+Behind Cloudflare, with that same nginx passing Cloudflare's `CF-Connecting-IP` header through, read that header instead:
+
+```toml
+trusted_proxies = ["127.0.0.1", "::1"]
+client_ip_header = "cf-connecting-ip"
+```
+
+Do this only when your server accepts connections from Cloudflare alone. If people can reach nginx directly, they can send their own `CF-Connecting-IP`, and nginx passes it on.
+
+To check the setting, sign in through the proxy and [list your sessions](/reference/http-api/auth#get-apiauthsessions). The current session's `ip` should be your own address, not the proxy's.
+
 ## `[auth]`
 
 Durations are a whole number and a unit: `s`, `m`, `h` or `d`, such as `15m` or `7d`. A duration the server can't read stops it at startup and names the setting:
@@ -138,9 +191,9 @@ On `main`, arriving in the next release, a duration can be at most `3650d`, in a
 |---|---|---|
 | `session_idle` | `7d` | Ends a session after this long without use. |
 | `session_absolute` | `30d` | Ends a session after this long, however much it's used. |
-| `lockout_attempts` | `5` | Wrong passwords within `lockout_window` that lock an account. |
+| `lockout_attempts` | `5` | Wrong passwords within `lockout_window` that lock an account. On `main`, from one address; 10 times as many from all addresses lock it for everyone, and 20 times as many from one address on any accounts get that address a `429`. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout). |
 | `lockout_window` | `15m` | The window for counting wrong passwords. Keep it no longer than `lockout_duration`. If it's longer, the wrong passwords before a lock still count when the lock ends, so one more locks the account again. |
-| `lockout_duration` | `15m` | How long a locked account stays locked. |
+| `lockout_duration` | `15m` | How long a locked account stays locked. On `main`, also how long an address over its limit gets the `429`. |
 | `argon2_memory_kib` | `19456` | Memory for each Argon2id password hash, in KiB. Time cost 2 and parallelism 1 are fixed. |
 | `breach_check` | `true` | Refuse passwords known from data breaches, using the Have I Been Pwned range API. |
 | `breach_check_url` | `https://api.pwnedpasswords.com` | Where the breach check sends its range queries. |

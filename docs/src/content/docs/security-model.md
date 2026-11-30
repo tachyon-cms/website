@@ -15,7 +15,12 @@ v0.2.0 hasn't had an outside security review. Keep it off public networks for no
 - 12 to 256 characters. The upper limit stops very long passwords being used to burn CPU.
 - On `main`, arriving in the next release, a password that is one character repeated, or the account's own email, is refused.
 - Checked against known breaches with the Have I Been Pwned range API. Only the first five characters of the password's SHA-1 leave the server, and responses are padded, so their size says nothing either.
-- Five wrong passwords in 15 minutes lock the account for 15 minutes. On `main`, arriving in the next release, wrong current passwords on a password or email change count too.
+- In v0.2.0, five wrong passwords in 15 minutes lock the account for 15 minutes, from wherever they come. On `main`, arriving in the next release, they're counted per address, so someone who knows your email can't keep you out:
+  - Five from one address lock the account for that address only.
+  - Fifty from all addresses lock it for everyone, except addresses already signed in to it.
+  - A hundred from one address, on any accounts, get that address a `429` with `Retry-After`.
+  - An IPv6 `/64`, or everyone behind one NAT, counts as one address. Behind a proxy, set [`trusted_proxies`](/configuration#trusted_proxies), or every visitor shares the proxy's address.
+  - Wrong current passwords on a password or email change count too.
 - On `main`, only as many passwords are checked at once as the server has CPU cores. A sign-in that waits more than 2 seconds for its turn gets a `429` with `Retry-After`.
 - Sign-in refusals all look the same and take about the same time, whether the email doesn't exist, the password is wrong or the account is locked. That keeps the API from revealing which emails have accounts.
 
@@ -77,6 +82,7 @@ The one known leak is [unique fields](/access-rules#known-limits): a duplicate v
 - **HTTPS.** TachyonCMS serves plain HTTP. Put a reverse proxy that terminates TLS in front of it, and set `public_url` to the HTTPS address.
 - **Where it listens.** It listens on `127.0.0.1` by default, and won't listen anywhere else until `public_url` is set.
 - **Rate limiting.** Apart from the password lockout, TachyonCMS doesn't limit request rates. Do that at the proxy.
+- **Your proxy's address.** On `main`, the lockout counts per client address. Behind a proxy, list it in [`trusted_proxies`](/configuration#trusted_proxies), and list nothing else: a connection from a listed address can name any client it likes.
 - **The database.** Postgres holds everything. Protect its credentials, network access and backups.
 - **Upgrades.** Security fixes ship in the next 0.x release, and older 0.x releases don't get backports. Run the latest.
 
