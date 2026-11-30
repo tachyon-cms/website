@@ -197,7 +197,9 @@ History is data too, so it follows the same rights as the document:
 
 - `readVersions` lets you see a document's versions. Built in, that's Admins and Editors for every document, Authors for their own.
 - A version that was a draft needs `readDrafts` as well. Without it, those versions are missing from the list and a `404` when asked for.
-- History goes by the copy you can read. Without `readDrafts`, you see a document's versions only when you can read what's published of it, so a post that was never published has no history for you.
+- History goes by the copy you can read. When you can't read this document's draft, because you lack `readDrafts` or a rule or ownership keeps you from this one, you see only the versions that were published, and only when you can read what's published of it.
+
+So a post that was never published, or has been unpublished, is a `404` for you, not an empty list. That holds even when a `readVersions` rule lets Authors see every post's history: on someone else's post, an Author gets only what was published, since her `readDrafts` reaches only her own.
 
 A document whose history you can't see is a `404`, like one that doesn't exist. A global's history is a `403` instead, since a global's existence is no secret. A collection that keeps no versions is a `400`: `` `categories` keeps no versions ``.
 

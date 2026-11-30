@@ -56,7 +56,7 @@ On `main`, arriving in the next release. v0.2.0 stops on a `[jobs]` section as a
 
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
-| `workers` | `TACHYON_JOBS__WORKERS` | integer, 0 to 16 | `2` | Workers in `tachyon serve` that run [scheduled publishing](/scheduling). `0` runs none, leaving jobs to other servers on the same database. Needs `2 × workers + 1` of the database pool's 10 connections, so at most 4 today. |
+| `workers` | `TACHYON_JOBS__WORKERS` | integer, 0 to 16 | `2` | Workers in `tachyon serve` that run [scheduled publishing](/scheduling) and [large schema changes](/content-types#large-changes-run-as-a-job). `0` runs none, leaving jobs to other servers on the same database. Needs `3 × workers + 1` of the database pool's connections, so at most 3 with the default `database_pool` of 10. |
 
 An unknown key under `[jobs]` stops every command, as under `[auth]`.
 

@@ -282,7 +282,11 @@ The same `409` comes after up to 20 seconds when the save needs a unique index o
 
 ### Large changes run as a job
 
-On `main`, arriving in the next release. A request gets 30 seconds, and carrying tens of thousands of documents across a change can take longer. So past 2,000 rows (documents, trashed ones too, and their versions) a change or a preview goes to a [job worker](/scheduling#the-workers) instead, and you get `202 Accepted` straight away:
+On `main`, arriving in the next release. A request gets 30 seconds, and carrying tens of thousands of documents across a change can take longer. So past 2,000 rows (documents, trashed ones too, and their versions) a change or a preview goes to a [job worker](/scheduling#the-workers) instead.
+
+Building an index counts too. A change that makes a field `unique` or `filterable` reads every document in the database, however small the collection it's for, so once the database holds more than 100,000 documents across all collections, that change goes to a worker whatever its own row count. So does creating a collection with a `unique` or `filterable` field: its job's `kind` is `schema_create`, and on `done` its `result` is the `201` body. A preview builds nothing, so only its 2,000 rows count.
+
+Either way, you get `202 Accepted` straight away:
 
 ```http
 HTTP/1.1 202 Accepted
@@ -303,7 +307,7 @@ location: /api/admin/jobs/01a1be49-e220-733a-9878-bb827c8a47e3
 }
 ```
 
-Poll the `location`. Once `state` reads `done` or `failed`, `result` holds what the request would have answered: on `done`, the same `collection` and `preview` as the `200`; on `failed`, the `status` and `problem` it would have sent back.
+Poll the `location`. Once `state` reads `done` or `failed`, `result` holds what the request would have answered: on `done`, the same body as the `200`, or the `201` for a create; on `failed`, the `status` and `problem` it would have sent back.
 
 Nothing is taken on trust from when you asked. The job checks everything again, as you, against the data as it is when it runs. A change that loses data without `"confirm": true` fails with the `409` and a fresh `preview`, so you can look before you send it again:
 

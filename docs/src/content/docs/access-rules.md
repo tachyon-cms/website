@@ -139,7 +139,7 @@ On `main`, arriving in the next release, a collection or global with [drafts](/d
 | `readVersions` | Who sees a document's [history](/versions). | `versions` |
 | `publish` | Who publishes, unpublishes and [schedules](/scheduling). | `versions.drafts` |
 
-They take everything `read` takes, filters and `$user` included. Without one, the [role default](/roles#drafts-versions-and-publishing) decides: every document for Admins and Editors, their own for Authors (no `publish`), nothing for Viewers and signed-out callers.
+They take everything `read` takes, filters and `$user` included. `publish` is a write rule, though, so like `update` it [lets visitors in](#let-visitors-write) only when it names `{"signedIn": false}`. Without one, the [role default](/roles#drafts-versions-and-publishing) decides: every document for Admins and Editors, their own for Authors (no `publish`), nothing for Viewers and signed-out callers.
 
 This `tips` collection lets only Editors read drafts, so an Author's own drafts are out of reach too:
 
@@ -259,7 +259,7 @@ Without the `create` and `update` rules, only Editors and Admins could set it.
 
 ## Let visitors write
 
-This is a breaking change on `main`, arriving in the next release. A write rule (`create`, `update` or `delete`) lets visitors in only when it names `{"signedIn": false}` somewhere, alone or inside `and`/`or`. Without it, `true` or a filter means anyone signed in, and a visitor gets a `401`. In v0.2.0, `"create": true` let visitors create too.
+This is a breaking change on `main`, arriving in the next release. A write rule (`create`, `update`, `delete`, or, with drafts on, `publish`) lets visitors in only when it names `{"signedIn": false}` somewhere, alone or inside `and`/`or`. Without it, `true` or a filter means anyone signed in, and a visitor gets a `401`. In v0.2.0, `"create": true` let visitors create too.
 
 A contact form that anyone may post to, signed in or not, says so:
 

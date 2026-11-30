@@ -76,7 +76,7 @@ Creates a collection or global. Its routes work straight away.
 |---|---|
 | Who | `schemas` ability |
 | Body | A schema |
-| Returns | `201`, `{"id", "schemaVersion": 1, "schema"}` |
+| Returns | `201`, `{"id", "schemaVersion": 1, "schema"}`; on `main`, a `unique` or `filterable` field in a database of more than 100,000 documents, `202` with a `schema_create` [job](#get-apiadminjobsid) |
 | Errors | `400` a schema that can't be read, such as an unknown field type; `401`; `403`; `409` the slug exists, or is `users`, or, on `main`, the server is [busy with another schema save](/content-types#when-the-server-is-busy); `422` a schema that breaks a rule, such as an unknown option, a `relationTo` that doesn't exist or a `blockRef` that doesn't match a shared block |
 
 ```sh
@@ -145,7 +145,7 @@ Replaces a content type's schema. A change that keeps every value is saved at on
 | | |
 |---|---|
 | Who | `schemas` ability |
-| Returns | `200`, `{"collection": {"id", "schemaVersion", "schema"}, "preview": {...}}`; on `main`, past 2,000 rows, `202` with `{"job": {...}}` and a `Location` to poll with [`GET /api/admin/jobs/{id}`](#get-apiadminjobsid) |
+| Returns | `200`, `{"collection": {"id", "schemaVersion", "schema"}, "preview": {...}}`; on `main`, past 2,000 rows, or building an index in a database of more than 100,000 documents, `202` with `{"job": {...}}` and a `Location` to poll with [`GET /api/admin/jobs/{id}`](#get-apiadminjobsid) |
 | Errors | `400`; `401`; `403`; `404`; `409 Confirmation required`, with `preview`; on `main`, `409` when the server is [busy with another schema save](/content-types#when-the-server-is-busy); on `main`, `409` while a change to this schema is already queued, naming its job; on `main`, `409` turning drafts off while documents have unpublished drafts, which no `confirm` overrides; `422` an invalid schema, values that aren't unique for a new `unique`, or a change that would break another collection's join, virtual field or access rule |
 
 | Field | Type | Default | Description |
@@ -333,20 +333,20 @@ curl -X POST localhost:3000/api/admin/collections/cta/preview \
 
 ### `GET /api/admin/jobs/{id}`
 
-On `main`. A schema change or preview that went to a job worker. See [Large changes run as a job](/content-types#large-changes-run-as-a-job).
+On `main`. A schema create, change or preview that went to a job worker. See [Large changes run as a job](/content-types#large-changes-run-as-a-job).
 
 | | |
 |---|---|
 | Who | `schemas` ability |
 | Returns | `200`, `{"id", "kind", "state", "attempts", "runAt", "finishedAt", "result"}` |
-| Errors | `401`; `403`; `404` an unknown ID, or a job that isn't a schema change or preview |
+| Errors | `401`; `403`; `404` an unknown ID, or a job that isn't a schema create, change or preview |
 
 | Key | Type | Description |
 |---|---|---|
-| `kind` | string | `schema_change` or `schema_preview`. |
+| `kind` | string | `schema_create`, `schema_change` or `schema_preview`. |
 | `state` | string | `queued`, `running`, `done`, `failed` or `cancelled`. |
 | `attempts` | number | Runs so far. A run that hits a deadlock or loses its worker runs again. |
-| `result` | object or null | `null` until the job ends. On `done`, the body the request would have returned. On `failed`, `{"status", "problem"}`: the status and problem body it would have sent. |
+| `result` | object or null | `null` until the job ends. On `done`, the body the request would have returned. On `failed`, `{"status", "problem"}`: the status and problem body it would have sent. A job that ran out of attempts fails with a `500`, ``the job ran out of attempts; queue the change again``. |
 
 ### `DELETE /api/admin/collections/{slug}`
 
