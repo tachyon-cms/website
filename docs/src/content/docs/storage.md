@@ -53,12 +53,18 @@ Without it, a collection uses `default`. Naming a storage the server doesn't hav
 |---|---|---|
 | `max_file_size` | `"25MB"` | The largest file a collection takes when it sets no `filesizeLimit`. `MB` is 1,000,000 bytes and `MiB` 1,048,576; `B`, `KB`, `GB`, `KiB` and `GiB` work too, and so does a plain number of bytes. |
 | `max_pixels` | `50000000` | The most pixels an image may decode to, every frame of an animation counted. A collection can set a lower cap, never a higher one. |
-| `temp_dir` | `"/var/tmp/tachyon"` | Where uploads wait while they're checked, and where size jobs work. Created if it's missing; the server must be able to write to it. What a crash leaves there is deleted at the next start. |
+| `temp_dir` | `"/var/tmp/tachyon"` | Where uploads wait while they're checked, and where size jobs work. Created if it's missing, readable by the server's user alone; it must be the server's own, and nobody else may write to it. What a crash leaves there is deleted at the next start. |
 | `timeout` | `"10m"` | How long an upload request may take, instead of the 30 seconds other requests get. Under an hour. |
 
 Each one has a variable too: `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS`, `TACHYON_UPLOADS__TEMP_DIR` and `TACHYON_UPLOADS__TIMEOUT`.
 
 Give `temp_dir` room. An upload sits there whole while it's checked, and a size job keeps about three temporary files per size while it runs, so a few workers making five sizes of large photos at once can hold a fair amount.
+
+Keep `temp_dir` private. Every upload sits there before it's checked, so another user who could write to it could read or swap a file on its way in. The server makes a missing directory with mode `0700`, and won't start with one that's a symbolic link, that group or others can write to, or that belongs to another user:
+
+```text
+Error: uploads.temp_dir: /var/tmp/tachyon can be written by other users; run `chmod go-w /var/tmp/tachyon` or set temp_dir to a private directory
+```
 
 If the server is killed mid-upload, its temporary files stay behind. The next start deletes the ones it made (their names start `.tachyon-spool-`) that haven't been written for `timeout` plus an hour, which no live upload on the same machine can be. Anything else in the directory is left alone.
 
@@ -183,7 +189,9 @@ public_url = "https://media.example.com"
 
 The URL is `public_url` followed by the object's key, `prefix` included. Only collections that pass every check in [Straight from the bucket](/uploads#straight-from-the-bucket) get these URLs: signed-out readers see every document, no field rule hides `filename` or `sizes`, there are no drafts and downloads aren't signed. Every other collection's `url` stays on the file route, which checks access on each request. The bucket itself must not list or serve anything else publicly; TachyonCMS can't police what a bucket hands out.
 
-Put the bucket on a host of its own. Files served from it skip the file route, and with it the `sandbox` header an SVG or HTML file gets, so on the CMS's own address such a file could run as the CMS. The server won't start with a `public_url` on the same host and port as the top-level `public_url` (or, without one, `localhost` on the port it listens on).
+Put the bucket on a host of its own. Files served from it skip the file route, and with it the `sandbox` header an SVG or HTML file gets, so on the CMS's own host such a file could run beside the CMS. The server won't start with a bucket `public_url` on the host of the top-level `public_url` (or, without one, `localhost`), on any port, or on a host under it: for `https://cms.example.com`, that refuses `https://cms.example.com:8443` and `https://files.cms.example.com`. Cookies aren't kept apart by port, and a host under the CMS's counts as the same site. A sibling such as `https://files.example.com` is fine.
+
+As a second guard, a file the file route would sandbox, HTML, XML and other text, is stored with `content-disposition: attachment`, so the bucket hands it over as a download. A cleaned SVG is stored to show inline.
 
 A bucket also can't take anything back:
 
@@ -242,10 +250,11 @@ curl -X POST localhost:3000/api/downloads/upload-instructions \
   },
   "request": {
     "headers": {
+      "content-disposition": "attachment",
       "content-type": "application/pdf"
     },
     "method": "PUT",
-    "url": "http://127.0.0.1:9000/tachyon-media/_staging/9b50b55e-7123-4157-aae2-48fad77069f1?X-Amz-Algorithm=AWS4-HMAC-SHA256&…&X-Amz-Expires=900&X-Amz-SignedHeaders=content-type%3Bhost&X-Amz-Signature=…"
+    "url": "http://127.0.0.1:9000/tachyon-media/_staging/9b50b55e-7123-4157-aae2-48fad77069f1?X-Amz-Algorithm=AWS4-HMAC-SHA256&…&X-Amz-Expires=900&X-Amz-SignedHeaders=content-disposition%3Bcontent-type%3Bhost&X-Amz-Signature=…"
   },
   "type": "http"
 }
@@ -256,8 +265,21 @@ curl -X POST localhost:3000/api/downloads/upload-instructions \
 Then put the bytes at `request.url`, with `request.method` and every header in `request.headers`, within 15 minutes:
 
 ```sh
-curl -X PUT "$UPLOAD_URL" -H 'content-type: application/pdf' --data-binary @brochure.pdf
+curl -X PUT "$UPLOAD_URL" \
+  -H 'content-disposition: attachment' \
+  -H 'content-type: application/pdf' \
+  --data-binary @brochure.pdf
 ```
+
+Send them all, exactly as given. They're part of the signature, so a `PUT` that leaves one out is refused by the bucket. Which ones you get depends on the storage:
+
+| Adapter | Headers |
+|---|---|
+| `s3` | `content-type` and `content-disposition: attachment` |
+| `gcs` | `content-type`, `content-disposition: attachment`, and `x-goog-content-length-range: 0,<filesize>`, which holds the upload to the size you asked for |
+| `azure` | `content-type` and `x-ms-blob-type: BlockBlob`. Azure signs no headers, so the server's checks after the upload do the work. |
+
+`content-disposition: attachment` means a public bucket hands back what a client put as a download, never as a page. Build your client from `request.headers` rather than a fixed list, so it keeps working when the list changes.
 
 Last, create the document, with `file` set to the instructions' `file` object:
 
@@ -279,7 +301,7 @@ Before the document is saved, the server reads the object back, checks its size 
 A few things to know:
 
 - **The create's answer is the truth.** The instructions name the file as it would be stored if nothing changed, but the name is settled when you create the document. A collection whose `formatOptions` converts files gets a new extension, and a name taken in the meantime gets a `-1`. Instructions for `launch.jpg`, in a collection that stores WebP and already has a `launch.webp`, end up as `launch-1.webp`. Read `filename` and `url` from the create's response.
-- **The size limit isn't part of the signed URL.** The storage libraries can't sign a length, so a client can put more bytes than it said. They're refused when the document is created, but they sit in the bucket until then. Set a size limit on the bucket where your provider has one.
+- **On S3 and Azure, the size limit isn't part of the signed URL.** Neither can sign a length, so a client can put more bytes than it said. They're refused when the document is created, but they sit in the bucket until then. Set a size limit on the bucket where your provider has one. Google Cloud Storage holds the upload to the size given, through `x-goog-content-length-range`.
 - **Unused uploads are swept.** An object nobody creates a document for is deleted about 16 minutes after its instructions were issued. Anything else left in the staging folder goes within a couple of hours, by a sweep that runs every hour.
 - **Each person has at most 100 uploads waiting** in each collection, whatever became of them, while their URLs still work. Past that it's a `429` with `Retry-After`: `100 uploads wait for you to use them here; use or let some expire first`.
 
@@ -311,11 +333,14 @@ The `[uploads]` and `[storage]` settings are checked when `tachyon serve` starts
 | A size it can't read | ``Error: uploads.max_file_size: `25 megs` isn't a size; use a number and B, KB, MB, GB, KiB, MiB or GiB, like 25MB`` |
 | A timeout of an hour or more | `Error: uploads.timeout is 1h; it has to be under 60 min, after which an unfinished upload is cleaned up` |
 | A `temp_dir` it can't write to | `Error: uploads.temp_dir: can't write to /proc/nope: Read-only file system (os error 30)` |
+| A `temp_dir` that's a symbolic link | `Error: uploads.temp_dir: /var/tmp/tachyon is a symbolic link; set temp_dir to the directory itself` |
+| A `temp_dir` others can write to | ``Error: uploads.temp_dir: /var/tmp/tachyon can be written by other users; run `chmod go-w /var/tmp/tachyon` or set temp_dir to a private directory`` |
+| A `temp_dir` of another user's | `Error: uploads.temp_dir: /var/tmp/tachyon belongs to another user; make it the server's own, or set temp_dir to a directory that is` |
 | A storage name it can't use | `Error: storage.R2: a storage name is lowercase letters and digits, with single _ between them` |
 | An adapter that doesn't exist | ``Error: storage.r2.adapter: `ftp` isn't one; use local, s3, azure or gcs`` |
 | A missing setting | ``Error: storage.r2.bucket is required for adapter `s3` `` |
 | A `public_url` that isn't a web address | `Error: storage.r2.public_url must be a full web address, like https://files.example.com` |
-| A `public_url` on the CMS's own address | `Error: storage.r2.public_url is on the CMS's own address (public_url), where an uploaded SVG or HTML file would run as the CMS; serve the bucket from another host, like https://files.example.com` |
+| A `public_url` on the CMS's own host, on any port, or a host under it | `Error: storage.r2.public_url is on the CMS's own host (public_url) or under it, where an uploaded SVG or HTML file would run beside the CMS on any port; serve the bucket from another host, like https://files.example.com` |
 | Two storages in one place (same adapter, bucket or root, and prefix) | `Error: storage.a and storage.b are the same place (adapter, bucket or root, and prefix), so each would sweep the other's _staging/; give one its own prefix` |
 | A bucket with an endpoint and no keys | `Error: storage.r2: set TACHYON_STORAGE__R2__ACCESS_KEY_ID and TACHYON_STORAGE__R2__SECRET_ACCESS_KEY in the environment; a bucket with an endpoint needs its keys` |
 

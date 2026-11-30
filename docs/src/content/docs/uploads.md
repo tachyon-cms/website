@@ -109,6 +109,8 @@ An upload collection gets these fields on top of your own. You can't remove them
 
 Sending a server-set field with a value other than the stored one is a `422` at that field, `set by the server`. Sending it back unchanged is fine, so a document you read can be sent straight back. `url`, `thumbnailURL` and every URL inside `sizes` are dropped from writes.
 
+A name counts as taken when another file is served under it, as its original or as one of its sizes. Upload `hero-40x30.png` beside a `hero.png` whose 40×30 size already has that name, and yours is stored as `hero-40x30-1.png`. Sizes keep clear the same way: upload `logo.bmp` after `logo.png`, and its thumbnail is `logo-40x30-1.png`, its WebP copy `logo-40x30-1.webp`.
+
 `filename` is for display and URLs. It never reaches the disk or the bucket as a path: the file is stored under a key the server makes, `{collection}/{id}/{filename}`, with path separators, control characters, leading dots and reserved Windows names taken out of the name first, and the name cut to 255 bytes.
 
 ## Upload a file
@@ -157,14 +159,15 @@ Creating a document without a file is a `422` at `file`, `a file is required`, u
 Before anything is saved, the upload goes through these steps, in order:
 
 1. It's streamed to a temporary file, never held in memory. Past the size limit, it's cut off with a `413`.
-2. Its type is read from its first bytes. The name and the `Content-Type` the client sent are ignored, so a renamed executable is still an executable.
-3. The type is checked against `mimeTypes` and against the [restricted list](#the-restricted-list). A refusal is a `415`.
-4. An image is decoded on its own thread, under the [pixel cap](/storage#uploads). A bigger one is a `422` before decoding starts.
-5. Metadata is stripped, and `trimOptions`, `resizeOptions` and `formatOptions` are applied to the stored file.
-6. An SVG is cleaned: scripts, event handlers, `foreignObject` and references to anything outside the file are removed.
-7. The blurhash is made, the file is stored, and the document is saved through the same access checks and validation as any other write.
+2. The other fields are checked against your rights. A key that names no field is a `422`, `unknown field`, before the file is looked at, so it never turns into a `415` for the file's type. A field you can't see gets the same answer.
+3. Its type is read from its first bytes. The name and the `Content-Type` the client sent are ignored, so a renamed executable is still an executable.
+4. The type is checked against `mimeTypes` and against the [restricted list](#the-restricted-list). A refusal is a `415`.
+5. An image is decoded on its own thread, under the [pixel cap](/storage#uploads). A bigger one is a `422` before decoding starts.
+6. Metadata is stripped, and `trimOptions`, `resizeOptions` and `formatOptions` are applied to the stored file.
+7. An SVG is cleaned: scripts, event handlers, `foreignObject` and references to anything outside the file are removed.
+8. The blurhash is made, the file is stored, and the document is saved through the same access checks and validation as any other write.
 
-If the save fails, at step 7 or anywhere before, nothing is left behind. The stored object is removed after the request ends, and anything a crash leaves part-way is tidied up about an hour later.
+If the save fails, at step 8 or anywhere before, nothing is left behind. The stored object is removed after the request ends, and anything a crash leaves part-way is tidied up about an hour later.
 
 ### The size limit
 
@@ -282,6 +285,8 @@ curl -X PATCH localhost:3000/api/media/01a1e0c1-b2c8-71ea-81e5-200c95d1465f \
 
 The document keeps its fields and takes the new file's `filename`, type, dimensions and blurhash, with every size `null` until it's made again. The old file isn't deleted while anything still holds it: a [version](/versions) from before the replacement, or the published copy while a [draft](/drafts) has the new one. Restoring that version brings its file back. A file nothing holds any more, after a replace, a version pruned past `maxVersions` or a document [purged from the trash](/trash), is deleted from storage once the change is saved, and the delete is retried until it succeeds. A document in the trash keeps its file, so restoring it brings the file back too.
 
+If another file has taken its name, or one of its sizes' names, in the meantime, a file that comes back this way gets the next free one: `a.png` comes back as `a-1.png`. Restoring a version is judged like replacing the file. If the version's file would change `filename`, `mimeType` or another file field you may not change, the restore is a `403`, so restoring an older version is no way round a field rule on `filename`. A restore that leaves those fields as they are works as before.
+
 ### Crop and focal point
 
 `uploadEdits` crops the stored file, moves the focal point, or both, without uploading it again:
@@ -330,7 +335,7 @@ curl -X POST localhost:3000/api/screenshots \
   -d '{"file": {"url": "https://example.com/release.png"}}'
 ```
 
-The fetched file goes through the same checks as an upload, and the size limit applies while it streams in. Only `http` and `https` URLs are fetched, with up to 5 redirects. Every address the name resolves to is checked, at every redirect, and private, loopback, link-local and cloud metadata addresses are refused:
+The fetched file goes through the same checks as an upload, and the size limit applies while it streams in. Only `http` and `https` URLs are fetched, with up to 5 redirects. Every address the name resolves to is checked, at every redirect, and private, loopback, link-local and cloud metadata addresses are refused, Azure's WireServer at `168.63.129.16` among them:
 
 ```json
 {
@@ -436,7 +441,7 @@ When a collection's files sit in a bucket with a `public_url`, its `url` can poi
 }
 ```
 
-The file route still serves those files too. [Storage](/storage#public-buckets) has the settings.
+The file route still serves those files too. In a bucket, a file the file route would sandbox, such as HTML, XML or other text, is stored as a download, with `content-disposition: attachment`, so the bucket's own URL never shows it as a page. A cleaned SVG is the exception. [Storage](/storage#public-buckets) has the settings.
 
 ## Folders
 
@@ -474,11 +479,12 @@ A folder can be read by whoever can read the collections it holds, and each docu
 |---|---|
 | `400` | A part other than `file` and `_payload`, two `_payload` parts, or a `_payload` that isn't JSON; `?draft=true` on the file route of a collection without drafts. |
 | `401` | Signed out, on a collection or file that needs a sign-in. |
+| `403` | A field you may not change, including a version restore that would change the file's fields. |
 | `404` | A file that doesn't exist or that you can't read. |
-| `409` | The file changed while an `uploadEdits` crop ran, or a folder still holds documents. |
+| `409` | The file changed while an `uploadEdits` crop or a version restore ran, a folder still holds documents, or a `filenameCompoundIndex` change would leave two documents sharing a name. |
 | `413` | The file is over the collection's limit. |
 | `415` | The type isn't in `mimeTypes`, or is on the restricted list. |
-| `422` | No file on a create, an image over the pixel cap, a file that can't be decoded, a server-set field with a new value, a bad crop, or a URL that can't be pasted. |
+| `422` | A key that names no field, no file on a create, an image over the pixel cap, a file that can't be decoded, a server-set field with a new value, a bad crop, or a URL that can't be pasted. |
 
 A wrong type names what the file turned out to be:
 
@@ -601,6 +607,7 @@ If you've used another headless CMS's uploads, most of this will look familiar, 
 ## Collections that hold files
 
 - `media` is an ordinary slug now, free for your own collection. `upload-instructions` is reserved, for [client uploads](/storage#client-uploads).
+- Changing `filenameCompoundIndex`, by adding, changing or removing it, works out every file's scope again. If two documents would then share a file name, the change is a `409`, ``upload.filenameCompoundIndex: with this change, documents would share the file names `harbour.jpg`; replace or delete the files that share each name first``, and its preview lists up to 10 of them under `nameClashes`. `confirm` doesn't override it.
 - Removing `upload` from a collection that has documents is a `409`, `1 document holds files; they'll be removed`, and goes through when you send it again with `"confirm": true`. Their files are then deleted. While an `upload` field or a rich text field still points at the collection, it's a `409` naming those fields, `confirm` or not.
 - Collections can't be deleted yet, so there's no cleanup story for that: when they can be, their files will go with them.
 

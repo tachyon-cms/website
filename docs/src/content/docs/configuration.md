@@ -215,7 +215,7 @@ Error: auth.allowed_origins: `www.example.com` isn't an origin; use a scheme and
 
 ## `[jobs]`
 
-On `main`, arriving in the next release. Workers inside `tachyon serve` run [scheduled publishing](/scheduling) and [large schema changes](/content-types#large-changes-run-as-a-job). v0.2.0 has no `[jobs]` section, and stops on one as an unknown key.
+On `main`, arriving in the next release. Workers inside `tachyon serve` run [scheduled publishing](/scheduling), [large schema changes](/content-types#large-changes-run-as-a-job) and [image sizes](/uploads#sizes). v0.2.0 has no `[jobs]` section, and stops on one as an unknown key.
 
 | Setting | Default | Does |
 |---|---|---|
@@ -238,7 +238,7 @@ On `main`, arriving in the next release. Limits for [file uploads](/uploads). v0
 |---|---|---|
 | `max_file_size` | `"25MB"` | The largest file, for collections that set no `filesizeLimit`. `MB` is 1,000,000 bytes, `MiB` 1,048,576. |
 | `max_pixels` | `50000000` | The most pixels an image may decode to, all its frames counted. |
-| `temp_dir` | `"/var/tmp/tachyon"` | Where uploads wait while they're checked, and size jobs work. |
+| `temp_dir` | `"/var/tmp/tachyon"` | Where uploads wait while they're checked, and size jobs work. Must be the server's own, and writable by nobody else. |
 | `timeout` | `"10m"` | How long an upload request may take. Under an hour. |
 
 ```toml

@@ -187,7 +187,7 @@ curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/versi
 }
 ```
 
-The version replaces the copy whole: `series` wasn't in it, so the draft lost its series. The public still sees "What is new in November" until someone publishes. A field you may not change keeps its current value, and the result is checked as any save of that copy would be. The restore is recorded as a new `draft` version, so you can undo it the same way.
+The version replaces the copy whole: `series` wasn't in it, so the draft lost its series. The public still sees "What is new in November" until someone publishes. A field you may not change keeps its current value, and the result is checked as any save of that copy would be. In an [upload collection](/uploads#change-a-document), the version's file comes back too, and a restore that would change a file field you may not change, such as `filename`, is a `403` instead. The restore is recorded as a new `draft` version, so you can undo it the same way.
 
 Restoring takes the `update` right, and `readDrafts` too with drafts on, as any change of a draft does.
 

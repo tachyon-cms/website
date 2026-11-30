@@ -56,7 +56,7 @@ On `main`, arriving in the next release. v0.2.0 stops on a `[jobs]` section as a
 
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
-| `workers` | `TACHYON_JOBS__WORKERS` | integer, 0 to 16 | `2` | Workers in `tachyon serve` that run [scheduled publishing](/scheduling) and [large schema changes](/content-types#large-changes-run-as-a-job). `0` runs none, leaving jobs to other servers on the same database. Needs `3 × workers + 1` of the database pool's connections, so at most 3 with the default `database_pool` of 10. |
+| `workers` | `TACHYON_JOBS__WORKERS` | integer, 0 to 16 | `2` | Workers in `tachyon serve` that run [scheduled publishing](/scheduling), [large schema changes](/content-types#large-changes-run-as-a-job) and [image sizes](/uploads#sizes). `0` runs none, leaving jobs to other servers on the same database. Needs `3 × workers + 1` of the database pool's connections, so at most 3 with the default `database_pool` of 10. |
 
 An unknown key under `[jobs]` stops every command, as under `[auth]`.
 
@@ -68,7 +68,7 @@ On `main`, arriving in the next release. v0.2.0 stops on an `[uploads]` section 
 |---|---|---|---|---|
 | `max_file_size` | `TACHYON_UPLOADS__MAX_FILE_SIZE` | size | `25MB` | The largest file, for collections that set no `filesizeLimit`. |
 | `max_pixels` | `TACHYON_UPLOADS__MAX_PIXELS` | integer, at least 1 | `50000000` | The most pixels an image may decode to, all its frames counted. |
-| `temp_dir` | `TACHYON_UPLOADS__TEMP_DIR` | path | `/var/tmp/tachyon` | Where uploads wait while they're checked, and size jobs work. Created if missing; must be writable. |
+| `temp_dir` | `TACHYON_UPLOADS__TEMP_DIR` | path | `/var/tmp/tachyon` | Where uploads wait while they're checked, and size jobs work. Created if missing, with mode `0700`; must be writable, the server's own, writable by no one else and not a symbolic link. |
 | `timeout` | `TACHYON_UPLOADS__TIMEOUT` | duration, under 1 h | `10m` | How long a request carrying a file may take. |
 
 A size is a whole number followed by `B`, `KB`, `MB`, `GB`, `KiB`, `MiB` or `GiB`, or no unit for bytes. `MB` is 1,000,000 bytes and `MiB` 1,048,576.

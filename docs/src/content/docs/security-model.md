@@ -83,19 +83,19 @@ On `main`, arriving in the next release. What [uploads](/uploads) guarantee, and
 
 - A file's type is read from its bytes, never from its name or the client's `Content-Type`. Executables and scripts are refused by type and by extension unless a collection allows them.
 - Files are stored under keys the server makes, `{collection}/{id}/{filename}`, with the name cleaned first. Nothing a request sends reaches a filesystem path, a bucket key, a shell or SQL text unchecked.
-- Uploads stream to disk under a size cap. Images decode on their own threads, under a pixel cap that counts every frame, and AVIF files are refused past [structure caps](/uploads#formats) that keep reading them cheap.
+- Uploads stream to a private directory, under a size cap. The server won't start if another user can write to it. Images decode on their own threads, under a pixel cap that counts every frame, and AVIF files are refused past [structure caps](/uploads#formats) that keep reading them cheap.
 - EXIF and other metadata, GPS positions included, are stripped unless a collection keeps them.
 - SVG is cleaned of scripts, event handlers, `foreignObject` and outside references, and every file that isn't a raster image, audio, video or PDF is served with `content-security-policy: sandbox` and `x-content-type-options: nosniff`.
 - The file route answers to the document's read rule and field rules: a file you can't read is a `404`, the same as one that isn't there. A file only a draft holds is never public, and one only an old version holds is never served.
 - Every response carries `x-frame-options: DENY` except a served file, so a PDF or an image can be embedded on your own site. What a file could run is already sandboxed, and a collection's `modifyResponseHeaders` can put the header back.
-- Pasting from a URL refuses private, loopback, link-local and metadata addresses, checking every address a name resolves to at every redirect. `skipSafeFetch` turns that off, on every hop, and is for development only.
+- Pasting from a URL refuses private, loopback, link-local and metadata addresses, Azure's WireServer included, checking every address a name resolves to at every redirect. `skipSafeFetch` turns that off, on every hop, and is for development only.
 
 Some things it doesn't do:
 
 - **Stripping isn't scrubbing.** A file that isn't re-encoded keeps any bytes hidden inside its format's own data: padding and metadata units in an AVIF's AV1 stream, data after a PNG's compressed stream ends, GIF sub-blocks past the end code, and the tail a BMP's declared size or a TIFF's strip and tile byte counts cover. Colour profiles stay too, since dropping one changes the colours. A profile that isn't shaped like one goes, but a real one can carry private tags, so it's a channel stripping keeps. Only re-encoding removes all of these, and even then the profile is carried over. Set `formatOptions` on a collection to re-encode every image it takes.
 - **A taken filename shows.** Someone who may upload can tell that a name they guess is already taken, because their file gets `-1` added. They learn nothing about the file that has it. Timing tells a little more, and to anyone: a name that only a hidden file has takes one more database lookup to refuse than a name nothing has, so with enough requests someone could tell that such a name is in use. The `404` itself is the same.
-- **Hiding `filename` isn't enough to hide a file.** A field rule on `filename` empties `url` and `thumbnailURL`, but each entry in `sizes` still names its own file and serves it. To hide a file from someone, hide `sizes` too, or keep them from reading the document.
-- **Client uploads aren't size-bound until they're claimed.** A signed upload URL can't carry a size limit, so set one on the bucket. See [Client uploads](/storage#client-uploads).
+- **Hiding `filename` isn't enough to hide a file.** A field rule on `filename` hides the original and empties `url`, but each entry in `sizes` still names its own file and serves it, and `thumbnailURL` points at the `adminThumbnail` size when the collection has one. To hide a file from someone, hide `sizes` too, which empties `thumbnailURL` as well, or keep them from reading the document.
+- **Client uploads on S3 and Azure aren't size-bound until they're claimed.** Their signed upload URLs can't carry a size limit, so set one on the bucket. Google Cloud Storage's can. See [Client uploads](/storage#client-uploads).
 
 ## What you're responsible for
 
