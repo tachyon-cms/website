@@ -11,6 +11,10 @@ import { Font } from 'astro:assets';
   setTimeout(() => document.documentElement.classList.remove('mark-pending'), 1500);
 </script>
 <Default />
+<!-- The first frame waits until the article is parsed (MarkdownContent.astro). Without
+     this, the parser can stall behind the stylesheet on the header's inline scripts, and
+     Chrome paints the header alone a frame or more before the text below it. -->
+<link rel="expect" href="#content-end" blocking="render" />
 <!-- The weights the site preloads: body text, then headings, bold and the title. -->
 <Font cssVariable="--font-sans" preload={[{ weight: 400 }, { weight: 600 }]} />
 <Font cssVariable="--font-mono" preload={[{ weight: 400 }]} />

@@ -1,0 +1,8 @@
+---
+// Starlight's article body, then a marker where it ends: Head.astro holds the first
+// frame until the parser reaches it.
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+---
+
+<Default><slot /></Default>
+<span id="content-end" hidden></span>
