@@ -19,10 +19,10 @@ An [upload collection](/uploads) takes its creates and updates at the usual [`PO
 
 | | |
 |---|---|
-| Body | `multipart/form-data` with the file under `file` and the other fields as JSON under `_payload`; or JSON, where `file` may be `{"url": "https://…"}` to paste from a URL, or the `file` object from [upload instructions](#post-apicollectionupload-instructions). A `PATCH` may send `uploadEdits` to crop or move the focal point. |
+| Body | `multipart/form-data` with the file under `file` and the other fields as JSON under `_data`; or JSON, where `file` may be `{"url": "https://…"}` to paste from a URL, or the `file` object from [upload instructions](#post-apicollectionupload-instructions). A `PATCH` may send `uploadEdits` to crop or move the focal point. |
 | Query | `wait=true` waits for the image sizes, up to the request's time limit less a second. |
 | Limits | The file: the collection's `filesizeLimit`, else `[uploads] max_file_size`. A part's headers: 16 KiB. Time: `[uploads] timeout`, 10 minutes by default. |
-| Errors | `400` a part other than `file` and `_payload`, or a `_payload` that isn't JSON; `409` the file changed during an `uploadEdits` crop; `413` over the size limit; `415` a type the collection doesn't take, or an executable or script; `422` a key that names no field, checked before the file's type, so never a `415` for it; no file on a create, over the pixel cap, a file that can't be read, a server-set field with a new value, a bad crop, or a URL that can't be pasted |
+| Errors | `400` a part other than `file` and `_data`, or a `_data` that isn't JSON; `409` the file changed during an `uploadEdits` crop; `413` over the size limit; `415` a type the collection doesn't take, or an executable or script; `422` a key that names no field, checked before the file's type, so never a `415` for it; no file on a create, over the pixel cap, a file that can't be read, a server-set field with a new value, a bad crop, or a URL that can't be pasted |
 
 ## Files
 

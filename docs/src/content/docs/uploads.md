@@ -115,13 +115,13 @@ A name counts as taken when another file is served under it, as its original or 
 
 ## Upload a file
 
-Send `multipart/form-data` with the file under `file` and every other field, as JSON, under `_payload`:
+Send `multipart/form-data` with the file under `file` and every other field, as JSON, under `_data`:
 
 ```sh
 curl -X POST localhost:3000/api/media \
   -H "authorization: Bearer $TOKEN" \
   -F file=@harbour.jpg \
-  -F '_payload={"alt": "Boats in the harbour at dawn"}'
+  -F '_data={"alt": "Boats in the harbour at dawn"}'
 ```
 
 ```json
@@ -150,7 +150,7 @@ curl -X POST localhost:3000/api/media \
 
 The `filesize` is a little under what was sent, because the photo's metadata was taken out. EXIF, GPS positions included, is stripped unless the collection sets `withMetadata: true`. A photo whose EXIF says it's turned on its side is turned upright first, so it never shows sideways once the metadata has gone; `width` and `height` are always the picture as it shows.
 
-The body takes only `file` and `_payload`. Any other part is a `400`, ``unknown part `title`; send `file` and `_payload` ``. A part's headers may take up to 16 KiB.
+The body takes only `file` and `_data`. Any other part is a `400`, ``unknown part `title`; send `file` and `_data` ``. A part's headers may take up to 16 KiB.
 
 Creating a document without a file is a `422` at `file`, `a file is required`, unless the collection sets `filesRequiredOnCreate: false`. Then a plain JSON create works, and the file can come later.
 
@@ -253,7 +253,7 @@ When the caller needs the sizes in the response, say a script that uploads a cov
 curl -X POST 'localhost:3000/api/media?wait=true' \
   -H "authorization: Bearer $TOKEN" \
   -F file=@pier.jpg \
-  -F '_payload={"alt": "The pier"}'
+  -F '_data={"alt": "The pier"}'
 ```
 
 The request waits for the job, up to its time limit less a second. Past that it answers anyway, with the sizes made so far and the rest still `null`. The status is the same as without `wait`: `201` for a create, `200` for an update. `wait` works on creates, updates and `uploadEdits`.
@@ -326,7 +326,7 @@ The card is now `harbour-768x640.jpg`, made from the cropped picture. Crops happ
 
 ## Paste from a URL
 
-Instead of the bytes, `file` can be a URL for the server to fetch, in a JSON body or inside `_payload`:
+Instead of the bytes, `file` can be a URL for the server to fetch, in a JSON body or inside `_data`:
 
 ```sh
 curl -X POST localhost:3000/api/screenshots \
@@ -477,7 +477,7 @@ A folder can be read by whoever can read the collections it holds, and each docu
 
 | Status | When |
 |---|---|
-| `400` | A part other than `file` and `_payload`, two `_payload` parts, or a `_payload` that isn't JSON; `?draft=true` on the file route of a collection without drafts. |
+| `400` | A part other than `file` and `_data`, two `_data` parts, or a `_data` that isn't JSON; `?draft=true` on the file route of a collection without drafts. |
 | `401` | Signed out, on a collection or file that needs a sign-in. |
 | `403` | A field you may not change, including a version restore that would change the file's fields. |
 | `404` | A file that doesn't exist or that you can't read. |
