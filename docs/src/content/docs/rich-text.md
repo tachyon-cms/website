@@ -275,6 +275,10 @@ Rich text can only be filtered on whether it has a value: `where[body][exists]=t
 
 Taking a feature off a field, or a block type out of its `blocks`, while documents use it works like removing a `select` option. You get a `409` with a [preview](/content-types#change-a-content-type) that counts the documents that won't validate, with examples, and the change goes through when you send it again with `"confirm": true`. Stored text is never rewritten: it stays as it is, and the next write to it has to fit the new rules.
 
+Taking a collection out of `relationTo`, say `pages` from the `body` above, is gentler. A link that's already stored stays where it is until a write sends it. Change the title and leave `body` out, and the save goes through with the old link inside. Publish, scheduled publish and restoring from the trash keep it too, because they carry the stored copy rather than new input. The link still counts as a reference, so the document it points at can't be deleted from under it.
+
+What you send is judged in full, though. Send `body` back with the old link in it, even unchanged, and you get a `422` naming the link: ``can't link to `pages`; expected one of: articles``. Take the node out to save the text. Restoring a version keeps an old link only where the restored text matches the current text at that path, or sits at a path you can't read. A Markdown save puts the old links you can't see back, as it does any other hidden node.
+
 ## Read it as HTML, Markdown or text
 
 Add `format` to any read of a collection or a global, single or list, and every rich text field comes back as a string, in populated and joined documents too:
