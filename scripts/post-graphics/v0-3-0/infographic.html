@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>v0.3.0: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  .eyebrow span { text-transform: none; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1100px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  h2 { margin-bottom: 24px; }
+  .get { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .get .box { padding: 32px 36px; }
+  .get h3 { font-size: 30px; margin-bottom: 14px; }
+  .get p { font-size: 24px; line-height: 1.45; color: var(--muted); }
+  .get code { color: var(--blue-soft); font-size: 21px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .grid .box { padding: 30px 32px; }
+  .grid h3 { font-size: 28px; line-height: 1.2; margin-bottom: 12px; }
+  .grid p { font-size: 22px; line-height: 1.45; color: var(--muted); }
+  .grid code { color: var(--blue-soft); font-size: 19px; }
+  .chain { display: flex; flex-wrap: wrap; gap: 14px; padding: 0; list-style: none; }
+  .chain li { padding: 14px 22px; border: 2px solid var(--line-2); border-radius: 999px; font: 400 22px/1 var(--mono); color: var(--text); }
+  .note { padding: 28px 36px; border-left: 6px solid var(--blue); background: var(--panel); border-radius: 0 18px 18px 0; font-size: 26px; line-height: 1.45; }
+  .note b { color: var(--blue); }
+  .up { padding: 32px 36px; }
+  .up h3 { font-size: 30px; margin-bottom: 16px; }
+  .up ul { display: grid; gap: 12px; padding-left: 28px; font-size: 24px; line-height: 1.45; color: var(--muted); }
+  .up code { color: var(--blue-soft); font-size: 21px; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Release · <span>v0.3.0</span></span></div>
+  <header>
+    <h1>v0.3.0 <span class="accent">at a glance</span></h1>
+    <p class="lede">Drafts, versions, scheduled publishing and a trash you can restore from. Uploads with image sizes, and storage on your disk or your bucket.</p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">Get it</h2>
+    <div class="get">
+      <div class="box"><h3>A binary</h3><p>Linux x86_64 and arm64, both static. macOS on Intel and Apple silicon.</p></div>
+      <div class="box"><h3>A Docker image</h3><p><code>ghcr.io/tachyon-cms/tachyoncms:v0.3.0</code><br>Set <code>TACHYON_DATABASE_URL</code> and <code>TACHYON_PUBLIC_URL</code>; it serves on port 3000.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">What's in it</h2>
+    <div class="grid">
+      <div class="box"><h3>Drafts</h3><p>Readers keep the published copy until someone with <code>publish</code> publishes. <code>?draft=true</code> reads the draft.</p></div>
+      <div class="box"><h3>Versions</h3><p>Every save and publish keeps a copy. List, read, diff any two, restore. Cap them with <code>maxVersions</code>.</p></div>
+      <div class="box"><h3>Scheduled publishing</h3><p><code>PUT …/schedule</code> publishes or unpublishes at a set time, once, even across several servers.</p></div>
+      <div class="box"><h3>A trash you can restore from</h3><p>List what's trashed, restore it against today's schema, or purge it for good.</p></div>
+      <div class="box"><h3>Uploads and image sizes</h3><p>Sizes made in the background, in WebP and AVIF, cropped around a focal point you can move.</p></div>
+      <div class="box"><h3>Storage where you want it</h3><p>Local disk, S3 (R2 and MinIO included), Azure Blob or Google Cloud Storage.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Upgrading from v0.2.0</h2>
+    <div class="box up">
+      <h3>Not a swap this time. Read the breaking list in the release notes first.</h3>
+      <ul>
+        <li>Back up first. Some migrations rewrite big tables, and writes wait while they run.</li>
+        <li>Behind a proxy? Set <code>trusted_proxies</code>. Lockouts now count per address.</li>
+        <li>Visitors can't write unless a rule names <code>{"signedIn": false}</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Supply chain</h2>
+    <ul class="chain">
+      <li>cargo deny on every PR</li>
+      <li>SPDX SBOM per archive</li>
+      <li>cosign-signed checksums</li>
+      <li>build provenance</li>
+      <li>signed image</li>
+      <li>tagged only after every build passes</li>
+    </ul>
+  </section>
+
+  <p class="note"><b>Pre-alpha.</b> The admin screen doesn't exist yet, so keep it off public networks for now.</p>
+</div>
+</body>
+</html>
