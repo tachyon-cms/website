@@ -40,10 +40,13 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `405` | Method not allowed | The route exists, but not with this method. |
 | `409` | Conflict | The request clashes with stored data: setup already done, a slug or role that exists, a document other documents link to, a shared block a schema still names. On `main` also: unpublishing what isn't published, turning drafts off with unpublished drafts, or a write that collided with another. |
 | `409` | Confirmation required | A schema change would remove or retype fields, or leave documents that won't validate. Send it again with `"confirm": true`. |
-| `413` | Content too large | The body is over 10 MB. |
+| `413` | Content too large | The body is over 10 MB. On `main`, also a file over its collection's limit. |
+| `415` | Unsupported media type | On `main`. A file of a type its collection doesn't take, or an executable or script. |
+| `416` | Range not satisfiable | On `main`. A `Range` that starts past the end of a file. |
 | `422` | Validation failed | A document, schema, account or key doesn't pass its checks. |
+| `429` | Too many requests | On `main`. 100 client uploads already wait for you in that collection. `Retry-After` says when one expires. |
 | `500` | Internal server error | Something failed on the server. The cause is logged with the `requestId`, never sent. |
-| `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. |
+| `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. On `main`, also a file being written while you read it, or a storage that can't sign links for now. |
 
 On `main`, arriving in the next release, a route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
 
@@ -93,7 +96,7 @@ These are the `detail` texts you're most likely to meet, by status.
 | `where[…]: …`, `sort: …` | A filter or sort that doesn't fit the collection. See [Filters and sorting](/reference/filters#errors). |
 | ``field `title`: unknown variant `string`, expected one of `text`, … `` | A schema with an unknown field type, or an unknown rich text feature. |
 | `format must be json, html, markdown or text` | A `format` other than those four. New in v0.2.0. |
-| `` `draft`: `users` has no drafts ``, `` `posts` has no drafts `` | `draft=true`, or a publish or schedule, where drafts are off. On `main`. |
+| `` `draft`: `users` has no drafts ``, `` `posts` has no drafts `` | `draft=true`, on a read or the file route, or a publish or schedule, where drafts are off. On `main`. |
 | `` `categories` keeps no versions `` | A versions route where versions are off. On `main`. |
 | `` `draft` must be true or false ``, `` `autosave` must be true or false `` | Those parameters with any other value. On `main`. |
 | `` `autosave`: `series` doesn't autosave `` | `PATCH ?autosave=true` where autosave is off. On `main`. |

@@ -1,13 +1,13 @@
 ---
 title: Reference
-description: Every endpoint, field type, filter operator, setting and error in TachyonCMS v0.2.0, plus the drafts and history work on main.
+description: Every endpoint, field type, filter operator, setting and error in TachyonCMS v0.2.0, plus the drafts, history and uploads work on main.
 ---
 
-The reference lists everything TachyonCMS v0.2.0 offers, one subject per page, in tables you can scan. What v0.2.0 added, blocks and rich text, is marked as new. Drafts, versions, scheduling and the trash are on `main` and arrive in the next release; they're marked "on `main`", and none of it is in v0.2.0. It describes; the [Docs](/) topic explains, and the [Tutorials](/tutorials) build something.
+The reference lists everything TachyonCMS v0.2.0 offers, one subject per page, in tables you can scan. What v0.2.0 added, blocks and rich text, is marked as new. Drafts, versions, scheduling, the trash and uploads are on `main` and arrive in the next release; they're marked "on `main`", and none of it is in v0.2.0. It describes; the [Docs](/) topic explains, and the [Tutorials](/tutorials) build something.
 
 | Page | Covers |
 |---|---|
-| [HTTP API](/reference/http-api) | Every endpoint: who can call it, its parameters, body, response and errors, with a real example. [Drafts and history](/reference/http-api/drafts-and-history) holds the ones on `main`. |
+| [HTTP API](/reference/http-api) | Every endpoint: who can call it, its parameters, body, response and errors, with a real example. [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads) hold the ones on `main`. |
 | [Field types](/reference/field-types) | Every field type and option, the values each accepts, and the validation messages. |
 | [Filters and sorting](/reference/filters) | Every `where` operator, which fields it works on, paths, sorting and limits. |
 | [Configuration keys](/reference/config) | Every setting and `TACHYON_` environment variable, with types and defaults. |

@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Every TachyonCMS v0.2.0 setting, in tachyon.toml or as TACHYON_ environment variables, plus the [jobs] section on main.
+description: Every TachyonCMS v0.2.0 setting, in tachyon.toml or as TACHYON_ environment variables, plus the [jobs], [uploads] and [storage] sections on main.
 ---
 
 TachyonCMS reads its settings from three places, each overriding the one before:
@@ -17,7 +17,7 @@ A top-level key TachyonCMS doesn't know, such as a misspelt `publc_url`, stops `
 unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, listen, public_url, auth
 ```
 
-Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. On `main`, the list also names `database_pool`, `trusted_proxies`, `client_ip_header`, [`jobs`](#jobs), `uploads` and `storage`.
+Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. On `main`, the list also names `database_pool`, `trusted_proxies`, `client_ip_header`, [`jobs`](#jobs), [`uploads`](#uploads) and [`storage`](#storage).
 
 ## A complete file
 
@@ -215,7 +215,7 @@ Error: auth.allowed_origins: `www.example.com` isn't an origin; use a scheme and
 
 ## `[jobs]`
 
-On `main`, arriving in the next release. Workers inside `tachyon serve` run [scheduled publishing](/scheduling) and [large schema changes](/content-types#large-changes-run-as-a-job). v0.2.0 has no `[jobs]` section, and stops on one as an unknown key.
+On `main`, arriving in the next release. Workers inside `tachyon serve` run [scheduled publishing](/scheduling), [large schema changes](/content-types#large-changes-run-as-a-job) and [image sizes](/uploads#sizes). v0.2.0 has no `[jobs]` section, and stops on one as an unknown key.
 
 | Setting | Default | Does |
 |---|---|---|
@@ -229,6 +229,43 @@ workers = 3
 The variable is `TACHYON_JOBS__WORKERS`. The count can be at most 16, but the pool decides the real limit: each worker can hold three connections, so 3 is the most the default pool of 10 starts. [`database_pool`](#database_pool) has the arithmetic and the error a count that doesn't fit gets.
 
 An unknown key under `[jobs]`, such as `wokers`, stops every command, as one under `[auth]` does.
+
+## `[uploads]`
+
+On `main`, arriving in the next release. Limits for [file uploads](/uploads). v0.2.0 stops on an `[uploads]` section as an unknown key.
+
+| Setting | Default | Does |
+|---|---|---|
+| `max_file_size` | `"25MB"` | The largest file, for collections that set no `filesizeLimit`. `MB` is 1,000,000 bytes, `MiB` 1,048,576. |
+| `max_pixels` | `50000000` | The most pixels an image may decode to, all its frames counted. |
+| `temp_dir` | `"/var/tmp/tachyon"` | Where uploads wait while they're checked, and size jobs work. Must be the server's own, and writable by nobody else. |
+| `timeout` | `"10m"` | How long an upload request may take. Under an hour. |
+
+```toml
+[uploads]
+max_file_size = "25MB"
+max_pixels = 50_000_000
+temp_dir = "/var/tmp/tachyon"
+timeout = "10m"
+```
+
+The variables are `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS`, `TACHYON_UPLOADS__TEMP_DIR` and `TACHYON_UPLOADS__TIMEOUT`. [Storage](/storage#uploads) explains each one and the errors that stop the server.
+
+## `[storage]`
+
+On `main`, arriving in the next release. Each `[storage.<name>]` is a place files go: a local folder, or a bucket on S3, Cloudflare R2, MinIO, Azure or Google Cloud Storage. A collection picks one with `upload.storage`; `default` is a local `./uploads` unless you set it.
+
+```toml
+[storage.r2]
+adapter = "s3"
+bucket = "tachyon-media"
+endpoint = "https://<account>.r2.cloudflarestorage.com"
+public_url = "https://media.tachyoncms.com"
+client_uploads = true
+signed_downloads = false
+```
+
+The settings are `adapter`, `root`, `bucket`, `container`, `account`, `prefix`, `endpoint`, `region`, `public_url`, `client_uploads`, `signed_downloads` and `sign_with_identity`. Each takes a variable named after the storage, such as `TACHYON_STORAGE__R2__BUCKET`. Keys and tokens are never settings: they come only from variables like `TACHYON_STORAGE__R2__ACCESS_KEY_ID` and `TACHYON_STORAGE__R2__SECRET_ACCESS_KEY`, and one written in the file stops the server. [Storage](/storage) covers every setting and adapter.
 
 ## Logs
 

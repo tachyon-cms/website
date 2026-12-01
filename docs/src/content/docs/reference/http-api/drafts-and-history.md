@@ -221,7 +221,7 @@ Writes a version back into the draft, or into what's live without drafts. It nev
 |---|---|
 | Who | `update` on the document, and `readDrafts` with drafts, as for a [`PATCH`](/reference/http-api/documents#patch-apicollectionid); and the right to read the version |
 | Returns | `200` and the copy written, links filled in to depth 1 |
-| Errors | `400`; `401`; `403`; `404`; `422` the version doesn't validate against today's schema, or a link no longer reaches a document you can read |
+| Errors | `400`; `401`; `403`, also, on an [upload collection](/uploads#change-a-document), a version whose file would change a file field you may not change; `404`; `409` the file was renamed while the restore ran, ``its file was renamed while the version was being restored; try again``; `422` the version doesn't validate against today's schema, or a link no longer reaches a document you can read |
 
 ### `GET /api/{collection}/{id}/diff`
 

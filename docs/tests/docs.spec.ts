@@ -95,6 +95,7 @@ test('a reference page marks the Reference tab current and shows only the Refere
     '/reference/http-api/collections',
     '/reference/http-api/documents',
     '/reference/http-api/drafts-and-history',
+    '/reference/http-api/uploads',
     '/reference/field-types',
     '/reference/filters',
     '/reference/config',

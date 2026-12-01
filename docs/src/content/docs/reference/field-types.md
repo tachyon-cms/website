@@ -137,6 +137,20 @@ A link to a document, or a list of links with `hasMany`. With one collection in 
 | `hasMany` | boolean | `false` | Store a list of links. |
 | `maxDepth` | integer, 0 to 5 | none | Populate through this field at most this deep, whatever `depth` asks for. |
 
+### `upload`
+
+On `main`, arriving in the next release. A link to a file: a document in an [upload collection](/uploads), or a list of them with `hasMany`. Stored, sent and populated as a `relationship` is. See [The `upload` field](/fields#upload).
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `relationTo` | string or array | none | Required. Upload collections only. |
+| `hasMany` | boolean | `false` | Store a list of links. |
+| `minRows` | integer | none | With `hasMany`, the fewest links. |
+| `maxRows` | integer | none | With `hasMany`, the most links. |
+| `filterOptions` | object | none | A `where` each linked file must match, checked when it's saved. |
+| `displayPreview` | boolean | none | For the admin screens; stored, not acted on. |
+| `maxDepth` | integer, 0 to 5 | none | Populate through this field at most this deep, whatever `depth` asks for. |
+
 ### `join`
 
 The documents of another collection whose relationship links here, read fresh on every request and never stored. Returned as `{"docs": […], "hasNextPage": …}`. A join can't be `required`, `unique`, `filterable` or `virtual`, have a `default`, sit inside an `array`, or belong to a global. See [Join fields](/joins-and-virtual-fields#join-fields).
@@ -201,9 +215,10 @@ Formatted text, stored as a tree of nodes: `{"type": "doc", "content": […]}`. 
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `features` | array | everything | What the field allows, from `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `code`, `link`, `heading`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `horizontalRule`, `hardBreak`, `table`, `codeBlock`, `relationship` and `block`. Each at most once. Paragraphs and plain text are always allowed. |
+| `features` | array | everything | What the field allows, from `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `code`, `link`, `heading`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `horizontalRule`, `hardBreak`, `table`, `codeBlock`, `relationship`, `block` and, on `main`, `upload`. Each at most once. Paragraphs and plain text are always allowed. |
 | `relationTo` | array | `[]` | Collections that links and relationship nodes may point at. Each must exist. With `features`, needs `link` or `relationship` in it. |
 | `blocks` | array | `[]` | Block types the text may hold as block nodes, as for a [`blocks`](#blocks) field. With `features`, needs `block` in it. |
+| `upload` | object | none | On `main`. `{"collections": {"media": {"fields": [...]}}}`: the upload collections the text may hold as [upload nodes](/rich-text#upload-nodes), each also in `relationTo`, and the fields each node carries. With `features`, needs `upload` in it. |
 
 One value nests at most 32 levels deep and holds at most 50,000 nodes, counting the rich text inside its block nodes.
 

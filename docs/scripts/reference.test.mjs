@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { configKeys, errors, fieldOptions, fieldTypes, operators, routes } from './main-surface.mjs';
+import { configKeys, errors, fieldOptions, fieldTypes, operators, routes, storageKeys } from './main-surface.mjs';
 
 const page = (name) =>
   readFileSync(new URL(`../src/content/docs/reference/${name}.md`, import.meta.url), 'utf8');
@@ -23,7 +23,7 @@ const tableNames = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((m) =>
 
 const sorted = (xs) => [...xs].sort();
 
-const apiAreas = ['auth', 'users-and-roles', 'collections', 'documents', 'drafts-and-history'];
+const apiAreas = ['auth', 'users-and-roles', 'collections', 'documents', 'drafts-and-history', 'uploads'];
 
 test('the http-api area pages have one section per endpoint between them', () => {
   const headings = apiAreas.flatMap((area) =>
@@ -64,11 +64,19 @@ test('config lists exactly the keys, each with its own variable', () => {
     ...section(text, '## Top-level keys').matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm),
     ...section(text, '## `[auth]`').matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm),
     ...section(text, '## `[jobs]`').matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm),
+    ...section(text, '## `[uploads]`').matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm),
   ];
   const found = Object.fromEntries(rows.map((m) => [m[1], m[2]]));
   const want = Object.fromEntries(
     configKeys.map((k) => [k.split('.').pop(), `TACHYON_${k.replace('.', '__').toUpperCase()}`]),
   );
+  assert.deepEqual(found, want);
+});
+
+test('config lists every storage key, each with its own variable', () => {
+  const rows = [...section(page('config'), '## `[storage.<name>]`').matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm)];
+  const found = Object.fromEntries(rows.map((m) => [m[1], m[2]]));
+  const want = Object.fromEntries(storageKeys.map((k) => [k, `TACHYON_STORAGE__<NAME>__${k.toUpperCase()}`]));
   assert.deepEqual(found, want);
 });
 

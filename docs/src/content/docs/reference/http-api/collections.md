@@ -13,7 +13,7 @@ Collections, globals and shared blocks share these routes. A schema is a JSON ob
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `slug` | string | none | Required. Lowercase letters, digits and underscores, starting with a letter, up to 64 characters. Not `access`, `admin`, `auth`, `blocks`, `globals`, `media`, `search`, `graphql`, `plugins` or `setup`. |
+| `slug` | string | none | Required. Lowercase letters, digits and underscores, starting with a letter, up to 64 characters. Not `access`, `admin`, `auth`, `blocks`, `globals`, `media`, `search`, `graphql`, `plugins` or `setup`. On `main`, `media` is allowed, `upload-instructions` isn't, and `folders` is the built-in folders collection. |
 | `kind` | string | `collection` | `collection`, `global`, or `block` for a [shared block](/blocks#shared-blocks) (new in v0.2.0). A shared block has no documents or routes of its own, and takes no `access`, `defaultPopulate` or `url`. |
 | `fields` | array | none | Required. See [Field types](/reference/field-types). |
 | `access` | object | none | Collection rules: `read`, `create`, `update`, `delete`, and on `main`, `readDrafts`, `readVersions` and `publish`, which need `versions`. See [Access rules](/access-rules). |

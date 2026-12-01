@@ -1,19 +1,19 @@
 ---
 title: HTTP API
-description: How requests to the TachyonCMS v0.2.0 HTTP API work, and a table of every endpoint, plus the drafts and history endpoints on main.
+description: How requests to the TachyonCMS v0.2.0 HTTP API work, and a table of every endpoint, plus the drafts, history and upload endpoints on main.
 ---
 
-Every endpoint TachyonCMS v0.2.0 serves, plus the drafts, versions, scheduling and trash endpoints on `main`, which arrive in the next release and are marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents) and, on `main`, [Drafts and history](/reference/http-api/drafts-and-history).
+Every endpoint TachyonCMS v0.2.0 serves, plus the drafts, versions, scheduling, trash and upload endpoints on `main`, which arrive in the next release and are marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents) and, on `main`, [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
 
 The guides explain the ideas behind them: [Sign-in](/sign-in), [API keys](/api-keys), [Roles](/roles), [Content types](/content-types), [Querying](/querying) and [Access rules](/access-rules).
 
 ## Requests and responses
 
 - Every path starts with `/api`. The examples call `localhost:3000` and send `$TOKEN`, the Admin's bearer token from [`POST /api/auth/login`](/reference/http-api/auth#post-apiauthlogin), or `$AUTHOR_TOKEN`, an Author's.
-- Request bodies are JSON with `content-type: application/json`, up to 10 MB.
+- Request bodies are JSON with `content-type: application/json`, up to 10 MB. On `main`, an [upload](/reference/http-api/uploads) can be `multipart/form-data` instead, up to its collection's file size limit.
 - Responses are JSON. Errors are `application/problem+json`; see [Errors](/reference/errors).
 - Every response carries an `x-request-id` header.
-- A request that runs for more than 30 seconds is stopped with a `503`.
+- A request that runs for more than 30 seconds is stopped with a `503`. On `main`, a request carrying a file gets `[uploads] timeout`, 10 minutes by default.
 - Documents come back with `id`, `createdAt`, `updatedAt` and `status` (always `"published"` in v0.2.0) besides their fields. On `main`, a collection with [drafts](/drafts) can also say `"draft"`, and its published documents carry `publishedAt`. Keys are in alphabetical order.
 
 ### Credentials
@@ -107,3 +107,6 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`DELETE /api/{collection}/trash`](/reference/http-api/drafts-and-history#delete-apicollectiontrash) | Empties the trash. On `main`. | Content: `delete` |
 | [`POST /api/{collection}/trash/{id}/restore`](/reference/http-api/drafts-and-history#post-apicollectiontrashidrestore) | Restores a document. On `main`. | Content: `delete` |
 | [`DELETE /api/{collection}/trash/{id}`](/reference/http-api/drafts-and-history#delete-apicollectiontrashid) | Deletes a document for good. On `main`. | Content: `delete` |
+| [`GET /api/{collection}/file/{filename}`](/reference/http-api/uploads#get-apicollectionfilefilename) | Serves a file. On `main`. | Content |
+| [`POST /api/{collection}/upload-instructions`](/reference/http-api/uploads#post-apicollectionupload-instructions) | Signs a URL for a client upload. On `main`. | Content: `create` |
+| [`POST /api/upload-instructions`](/reference/http-api/uploads#post-apiupload-instructions) | The same, naming the collection in the body. On `main`. | Content: `create` |

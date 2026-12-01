@@ -36,10 +36,11 @@ curl -X POST localhost:3000/api/admin/collections \
 | `features` | What editors may use. Paragraphs and plain text are always allowed. | everything |
 | `relationTo` | The collections links and relationship nodes may point at. | none, so no links to documents |
 | `blocks` | Block types the text may hold as block nodes, written in place or as `{"blockRef": "…"}`, as in a [blocks field](/blocks#add-a-blocks-field). | none |
+| `upload` | The [upload collections](/uploads) whose files the text may hold as [upload nodes](#upload-nodes), and the fields each node carries. On `main`. | none |
 
-The features are `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `code`, `link`, `heading`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `horizontalRule`, `hardBreak`, `table`, `codeBlock`, `relationship` and `block`.
+The features are `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `code`, `link`, `heading`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `horizontalRule`, `hardBreak`, `table`, `codeBlock`, `relationship`, `block` and, on `main`, `upload`.
 
-With a `features` list, `blocks` needs `block` in it, and `relationTo` needs `link` or `relationship`. Otherwise the save is refused, so a field never offers something no editor could use.
+With a `features` list, `blocks` needs `block` in it, `upload` needs `upload`, and `relationTo` needs `link`, `relationship` or `upload`. Otherwise the save is refused, so a field never offers something no editor could use.
 
 The collection's `url` says where its documents live on your site. `{slug}` is filled from the document's `slug` field; any stored top-level `text` or `slug` field works, and the URL must start with `http://`, `https://`, `/` or `#`. Only collections take one. It's what links to these documents point at in [HTML output](#read-it-as-html-markdown-or-text).
 
@@ -187,10 +188,9 @@ A `PATCH` replaces a rich text value whole. A required rich text field counts as
 | `tableCell`, `tableHeader` | block-level nodes | `colspan` and `rowspan`, 1 to 1,000; `colwidth`, a width in pixels per column spanned | with its table |
 | `relationship` | nothing | `relationTo` and `value`, a document | `relationship` |
 | `block` | nothing | `blockType`, `fields` and `id` | `block` |
+| `upload` | nothing | `relationTo` and `value`, a file; `fields` | `upload`, on `main` |
 
-The block-level nodes are `paragraph`, `heading`, the three lists, `blockquote`, `horizontalRule`, `codeBlock`, `table`, `relationship` and `block`. A node that holds block-level nodes, or list items, or rows, needs at least one. Every row of a table spans the same number of columns, and no cell reaches past the last row.
-
-Images aren't here yet. They're coming with the media library.
+The block-level nodes are `paragraph`, `heading`, the three lists, `blockquote`, `horizontalRule`, `codeBlock`, `table`, `relationship`, `block` and `upload`. A node that holds block-level nodes, or list items, or rows, needs at least one. Every row of a table spans the same number of columns, and no cell reaches past the last row.
 
 ## Marks
 
@@ -236,6 +236,25 @@ It's populated on read like a link.
 A `block` node holds one row of any block type the field's `blocks` lists. `fields` holds that type's fields, checked as a [blocks](/blocks) row's are, and field rules apply to them per node type in the same way. Each node gets an `id` if it has none. An `id` can appear only once in a whole value, rich text inside block nodes included.
 
 A relationship field in a block node can feed a [join](/blocks#joins-through-blocks): `"on": "body.who"` lists the documents whose `body` has a block node with `who` linking here.
+
+### Upload nodes
+
+On `main`, arriving in the next release. An `upload` node puts a file in the text: an image in the flow of a post, or a PDF to download. The field names the upload collections it takes in `upload.collections`, each with the fields its nodes carry, such as a caption. Every one must be in `relationTo` too:
+
+```json
+{"name": "body", "type": "richText", "relationTo": ["media"],
+ "upload": {"collections": {"media": {"fields": [{"name": "caption", "type": "text"}]}}}}
+```
+
+A node names its file as a relationship node names a document, with its fields under `fields`:
+
+```json
+{"type": "upload", "attrs": {"relationTo": "media", "value": "01a1e0c1-7fd2-759e-9f5e-e53ebe463fa3", "fields": {"caption": "Taken from the pier"}}}
+```
+
+It's populated on read like a link, so at the default depth `value` is the whole file document, `url`, `sizes` and `alt` included. Its fields are checked as a block node's are, and [field rules](/access-rules#field-rules) apply to them in the same way. One thing follows from that: a `PATCH` replaces the whole text, so someone who can't write one of a node's fields can't replace text that holds, or would hold, a node of that collection, even if they leave the field out. They get a `403`: ``You don't have permission to write `body.credit`.`` Text without such a node is theirs to write.
+
+A file the person saving can't read gets the same `422` as one that doesn't exist.
 
 ## Limits
 
@@ -327,15 +346,20 @@ And with `format=text`:
 - A link to a document goes to its collection's `url`, here `/{slug}` for `pages`. Without a `url`, it's the link text alone. `newTab` links get `target="_blank" rel="noopener noreferrer"`.
 - A block node is a `<div data-block="…">` with its fields as `data-*` attributes. A camelCase name is dashed: `ctaLabel` becomes `data-cta-label`. Anything that isn't a plain value is written as JSON, rich text in the block included, as `data-text` shows above. Render those blocks yourself from the attributes, or read them with `format=json`.
 - A relationship node is a `<div data-relationship>` around the linked document's first text field: `<div data-relationship>Home</div>`.
+- An upload node holding an image is a `<picture>`. Its `<source>`s offer the AVIF and WebP copies of the sizes, and its `<img>` has `width`, `height`, `alt` from the file's `alt` field (empty when it has none) and a `srcset` of the sizes in the original's own type, one candidate per width. Each set holds only candidates of its own type, so the `<img>` set, in the original's type, is the one that ends with the original itself when it's wider than all the sizes. A TIFF, BMP or ICO, which browsers can't show, uses its PNG sizes instead, with the widest as `src`, and becomes a link when it has none; an AVIF original offers its own AVIF `<source>` first. An image with no other types made is a bare `<img>`. Any other file is a link to it, `<a href="http://localhost:3000/api/downloads/file/price-list.pdf">price-list.pdf</a>`. The node's own `fields` become `data-*` attributes on the outermost element, as a block node's do: `<picture data-caption="Taken from the pier">`, or `<a … data-note="Prices from May">` for a file. Here's a paragraph, the image, and the same image with a caption:
+
+  ```html
+  <p>We were back by six.</p><picture><source type="image/avif" srcset="http://localhost:3000/api/media/file/harbour-400x300.avif 400w, http://localhost:3000/api/media/file/harbour-768x640.avif 768w" sizes="(max-width: 1920px) 100vw, 1920px"><source type="image/webp" srcset="http://localhost:3000/api/media/file/harbour-400x300.webp 400w, http://localhost:3000/api/media/file/harbour-768x640.webp 768w" sizes="(max-width: 1920px) 100vw, 1920px"><img src="http://localhost:3000/api/media/file/harbour.jpg" width="1920" height="1600" alt="Fishing boats in the harbour at dawn" srcset="http://localhost:3000/api/media/file/harbour-400x300.jpg 400w, http://localhost:3000/api/media/file/harbour-768x640.jpg 768w, http://localhost:3000/api/media/file/harbour.jpg 1920w" sizes="(max-width: 1920px) 100vw, 1920px"></picture><picture data-caption="Taken from the pier"><source type="image/avif" srcset="http://localhost:3000/api/media/file/harbour-400x300.avif 400w, http://localhost:3000/api/media/file/harbour-768x640.avif 768w" sizes="(max-width: 1920px) 100vw, 1920px"><source type="image/webp" srcset="http://localhost:3000/api/media/file/harbour-400x300.webp 400w, http://localhost:3000/api/media/file/harbour-768x640.webp 768w" sizes="(max-width: 1920px) 100vw, 1920px"><img src="http://localhost:3000/api/media/file/harbour.jpg" width="1920" height="1600" alt="Fishing boats in the harbour at dawn" srcset="http://localhost:3000/api/media/file/harbour-400x300.jpg 400w, http://localhost:3000/api/media/file/harbour-768x640.jpg 768w, http://localhost:3000/api/media/file/harbour.jpg 1920w" sizes="(max-width: 1920px) 100vw, 1920px"></picture>
+  ```
 - A task list is `<ul data-task-list>`, its items `<li data-checked="true">` or `"false"`. A code block with a language is `<pre><code class="language-sh">`.
 
 ### Text
 
-Blocks are a blank line apart, list items and table rows a line each, and table cells a tab apart. Links are their text, and relationship nodes and horizontal rules leave nothing. A block node gives the text of the rich text in its fields.
+Blocks are a blank line apart, list items and table rows a line each, and table cells a tab apart. Links are their text, an upload node is its file's `alt` text, or its `filename` when there's none, and relationship nodes and horizontal rules leave nothing. A block node gives the text of the rich text in its fields.
 
 ### Markdown
 
-[Markdown input](/markdown-input) covers the syntax, including what doesn't survive the trip. A link to a document is written `doc:<collection>/<slug>` when the document has a slug you can read, and is its text alone otherwise.
+[Markdown input](/markdown-input) covers the syntax, including what doesn't survive the trip. A link to a document is written `doc:<collection>/<slug>` when the document has a slug you can read, and is its text alone otherwise. An upload node is `![alt](media:<collection>/<id>)`, or a `::media:` directive when it has fields; see [Images](/markdown-input#images).
 
 ## What stays hidden
 
@@ -344,3 +368,4 @@ What you can't read stays hidden in every format:
 - A field you can't read isn't there, inside block nodes too.
 - A link to a document you can't read is its text alone. In JSON it stays a bare ID, whatever the `depth`.
 - A relationship node pointing at a document you can't read is left out of HTML, Markdown and text. In JSON it stays, with a bare ID as its `value`, as a hidden link does.
+- So is an upload node whose file you can't read: it's left out of HTML, Markdown and text, and stays a bare ID in JSON. A file only a draft holds shows only to someone reading drafts who may read it.
