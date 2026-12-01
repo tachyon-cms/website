@@ -43,4 +43,4 @@ Site settings, the footer, the main navigation. There's only ever one of each, s
 
 ## The parts you'd otherwise build yourself
 
-Every document gets a UUIDv7 ID, so IDs sort by when they were made. Deletes are soft. Date-times are stored in UTC to the millisecond, which means what you filter on is exactly what was saved. And every error comes back as RFC 9457 problem+json with a request ID you'll find in the logs.
+Every document gets a UUIDv7 ID, so IDs sort by when they were made. Deletes are soft. Date fields are stored in UTC to the millisecond, which means what you filter on is exactly what was saved. And every error comes back as RFC 9457 problem+json with a request ID you'll find in the logs.

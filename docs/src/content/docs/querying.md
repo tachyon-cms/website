@@ -72,6 +72,8 @@ curl -g 'localhost:3000/api/posts?where[kind][equals]=note&select[title]=true&se
 
 "Text" covers every field stored as text: `text`, `textarea`, `email`, `url`, `select`, `radio`, `slug` and `code`. `id`, `createdAt` and `updatedAt` can be filtered too, though not with `like` or `exists`.
 
+On `main`, arriving in the next release, `createdAt` and `updatedAt` compare to the microsecond, as they're stored, so a value copied from a read finds its own document. Anything finer is cut off. In a URL, a raw `+` reads as a space, so send an offset like `+02:00` as `%2B02:00`. Forget, and the `400` says so: ``where[at][gt]: expected a date-time like 2026-10-12T09:30:00Z; if you sent this in a URL, a `+` there reads as a space, so write it as %2B``.
+
 `like` finds the value anywhere in the text:
 
 ```sh
