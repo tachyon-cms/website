@@ -62,7 +62,7 @@ An unknown key under `[jobs]` stops every command, as under `[auth]`.
 
 ## `[uploads]`
 
-New in v0.3.0. See [Storage](/storage#uploads).
+New in v0.3.0. See [Storage](/storage#uploads). `decodes` and `job_decodes` are on `main`, arriving in the next release; v0.3.0 stops on either as an unknown key, and decodes two images at once, one of them at most for size jobs.
 
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
@@ -70,6 +70,8 @@ New in v0.3.0. See [Storage](/storage#uploads).
 | `max_pixels` | `TACHYON_UPLOADS__MAX_PIXELS` | integer, at least 1 | `50000000` | The most pixels an image may decode to, all its frames counted. |
 | `temp_dir` | `TACHYON_UPLOADS__TEMP_DIR` | path | `/var/tmp/tachyon` | Where uploads wait while they're checked, and size jobs work. Created if missing, with mode `0700`; must be writable, the server's own, writable by no one else and not a symbolic link. |
 | `timeout` | `TACHYON_UPLOADS__TIMEOUT` | duration, under 1 h | `10m` | How long a request carrying a file may take. |
+| `decodes` | `TACHYON_UPLOADS__DECODES` | integer, 1 to 64 | `2` | On `main`. Images decoding at once, each holding up to `max_pixels` in memory. The rest wait their turn. |
+| `job_decodes` | `TACHYON_UPLOADS__JOB_DECODES` | integer, 1 to `decodes` minus 1 (1 when `decodes` is 1) | `1` | On `main`. Of those, the most that [size jobs](/uploads#sizes) take, so uploads keep a decode of their own. With `decodes = 1`, the two take turns. |
 
 A size is a whole number followed by `B`, `KB`, `MB`, `GB`, `KiB`, `MiB` or `GiB`, or no unit for bytes. `MB` is 1,000,000 bytes and `MiB` 1,048,576.
 

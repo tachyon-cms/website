@@ -240,6 +240,8 @@ New in v0.3.0. Limits for [file uploads](/uploads). v0.2.0 stops on an `[uploads
 | `max_pixels` | `50000000` | The most pixels an image may decode to, all its frames counted. |
 | `temp_dir` | `"/var/tmp/tachyon"` | Where uploads wait while they're checked, and size jobs work. Must be the server's own, and writable by nobody else. |
 | `timeout` | `"10m"` | How long an upload request may take. Under an hour. |
+| `decodes` | `2` | On `main`. Images decoding at once, each holding up to `max_pixels` in memory. 1 to 64. |
+| `job_decodes` | `1` | On `main`. Of those, the most that size jobs take. Below `decodes`, or 1 when `decodes` is 1. |
 
 ```toml
 [uploads]
@@ -249,7 +251,7 @@ temp_dir = "/var/tmp/tachyon"
 timeout = "10m"
 ```
 
-The variables are `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS`, `TACHYON_UPLOADS__TEMP_DIR` and `TACHYON_UPLOADS__TIMEOUT`. [Storage](/storage#uploads) explains each one and the errors that stop the server.
+The variables are `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS`, `TACHYON_UPLOADS__TEMP_DIR` and `TACHYON_UPLOADS__TIMEOUT`, and on `main` `TACHYON_UPLOADS__DECODES` and `TACHYON_UPLOADS__JOB_DECODES`. Leave `decodes` and `job_decodes` out of the file for v0.3.0, which stops on them as unknown keys. [Storage](/storage#uploads) explains each one and the errors that stop the server.
 
 ## `[storage]`
 

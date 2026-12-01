@@ -53,8 +53,10 @@ Without it, a collection uses `default`. Naming a storage the server doesn't hav
 | `max_pixels` | `50000000` | The most pixels an image may decode to, every frame of an animation counted. A collection can set a lower cap, never a higher one. |
 | `temp_dir` | `"/var/tmp/tachyon"` | Where uploads wait while they're checked, and where size jobs work. Created if it's missing, readable by the server's user alone; it must be the server's own, and nobody else may write to it. What a crash leaves there is deleted at the next start. |
 | `timeout` | `"10m"` | How long an upload request may take, instead of the 30 seconds other requests get. Under an hour. |
+| `decodes` | `2` | On `main`. How many images decode at once, 1 to 64. |
+| `job_decodes` | `1` | On `main`. Of those, the most that size jobs take. |
 
-Each one has a variable too: `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS`, `TACHYON_UPLOADS__TEMP_DIR` and `TACHYON_UPLOADS__TIMEOUT`.
+Each one has a variable too: `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS`, `TACHYON_UPLOADS__TEMP_DIR` and `TACHYON_UPLOADS__TIMEOUT`, and on `main` `TACHYON_UPLOADS__DECODES` and `TACHYON_UPLOADS__JOB_DECODES`.
 
 Give `temp_dir` room. An upload sits there whole while it's checked, and a size job keeps about three temporary files per size while it runs, so a few workers making five sizes of large photos at once can hold a fair amount.
 
@@ -71,6 +73,26 @@ The timeout has to stay under an hour because an upload that hasn't finished by 
 ```text
 Error: uploads.timeout is 1h; it has to be under 60 min, after which an unfinished upload is cleaned up
 ```
+
+### How many images decode at once
+
+On `main`, arriving in the next release. Each decode can hold a whole `max_pixels` image in memory, so the server limits how many run at once and the rest wait their turn. Two by default, which is what v0.3.0 always uses. A big machine can raise `decodes`; a small shared one can drop it to 1. At the default `max_pixels` of 50 million, 64 decodes can hold about 12.8 GB, which is why 64 is the most.
+
+Background [size jobs](/uploads#sizes) take at most `job_decodes` of them, one by default, so uploads always keep one of their own. That's why `job_decodes` has to be below `decodes`, unless `decodes` is 1, when uploads and jobs take turns:
+
+```toml
+[uploads]
+decodes = 8
+job_decodes = 3
+```
+
+Out of range stops the server:
+
+```text
+Error: uploads.job_decodes is 8; with decodes = 8 it has to be 1 to 7, so uploads keep a decode of their own
+```
+
+The limits are per server process.
 
 ## `[storage.<name>]`
 
@@ -330,6 +352,8 @@ The `[uploads]` and `[storage]` settings are checked when `tachyon serve` starts
 | A credential in the file | `Error: storage.r2.secret_access_key can't be in the config file; set TACHYON_STORAGE__R2__SECRET_ACCESS_KEY in the environment instead` |
 | A size it can't read | ``Error: uploads.max_file_size: `25 megs` isn't a size; use a number and B, KB, MB, GB, KiB, MiB or GiB, like 25MB`` |
 | A timeout of an hour or more | `Error: uploads.timeout is 1h; it has to be under 60 min, after which an unfinished upload is cleaned up` |
+| `decodes` outside 1 to 64, on `main` | `Error: uploads.decodes is 65; it has to be 1 to 64` |
+| `job_decodes` that leaves uploads no decode of their own, on `main` | `Error: uploads.job_decodes is 2; with decodes = 2 it has to be 1, so uploads keep a decode of their own` |
 | A `temp_dir` it can't write to | `Error: uploads.temp_dir: can't write to /proc/nope: Read-only file system (os error 30)` |
 | A `temp_dir` that's a symbolic link | `Error: uploads.temp_dir: /var/tmp/tachyon is a symbolic link; set temp_dir to the directory itself` |
 | A `temp_dir` others can write to | ``Error: uploads.temp_dir: /var/tmp/tachyon can be written by other users; run `chmod go-w /var/tmp/tachyon` or set temp_dir to a private directory`` |
