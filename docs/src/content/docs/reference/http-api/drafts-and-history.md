@@ -1,6 +1,6 @@
 ---
 title: Drafts and history API
-description: The publish, schedule, version, diff and trash endpoints in TachyonCMS. New in v0.3.0.
+description: The publish, schedule, version, diff and trash endpoints in TachyonCMS, new in v0.3.0, and the preview endpoints on main.
 sidebar:
   label: Drafts and history
 ---
@@ -8,10 +8,10 @@ sidebar:
 Part of the [HTTP API](/reference/http-api) reference. [Requests and responses](/reference/http-api#requests-and-responses) covers what every endpoint shares, and [Who can call what](/reference/http-api#who-can-call-what) explains the **Who** rows.
 
 :::note[New in v0.3.0]
-Every endpoint on this page arrived in v0.3.0. v0.2.0 answers them with a `404`.
+Every endpoint on this page arrived in v0.3.0, except the [preview](#previews) ones, which are on `main`, arriving in the next release. v0.2.0 answers them with a `404`.
 :::
 
-The guides explain the ideas: [Drafts and publishing](/drafts), [Version history](/versions), [Scheduled publishing](/scheduling) and [The trash](/trash).
+The guides explain the ideas: [Drafts and publishing](/drafts), [Live preview](/live-preview), [Version history](/versions), [Scheduled publishing](/scheduling) and [The trash](/trash).
 
 None of these endpoints take query parameters except where a **Query** row says so. An unknown one is a `400` that names it.
 
@@ -21,7 +21,7 @@ The **Who** rows name these rights. Each follows the role's `content` ability un
 
 | Right | `content: all` | `content: own` | `content: read`, signed out | Key scopes |
 |---|---|---|---|---|
-| `readDrafts` | every document | their own | no | `collection:write`, `*:write`, `admin` |
+| `readDrafts` | every document | their own | no | `collection:write`, `*:write`, `admin`; on `main`, `collection:read:drafts` and `*:read:drafts` too |
 | `readVersions` | every document | their own | no | `collection:write`, `*:write`, `admin` |
 | `publish` | every document | no | no | `collection:publish`, `*:publish`, `admin` |
 | `delete` | every document | their own | no | `collection:write`, `*:write`, `admin` |
@@ -158,6 +158,72 @@ Cancels both sides of a global's schedule.
 | Who | `publish` and `readDrafts` on the global |
 | Returns | `200` and `{"publishAt": null, "unpublishAt": null}` |
 | Errors | `400`; `401`; `403`; `404` |
+
+## Previews
+
+On `main`, arriving in the next release. The routes behind [Live preview](/live-preview). They take no query parameters. The two live preview routes are the only ones in the API that answer CORS: for the origin of [`[live_preview] site_url`](/reference/config#live_preview) alone, never with credentials. Without a `site_url`, each is ``409 Set [live_preview] site_url to preview.``, checked after the `403` and `404`.
+
+### `POST /api/{collection}/{id}/preview`
+
+Fills the document's `admin.preview.url` and `admin.livePreview.url` from its draft, as you may read it, and mints the tokens they need.
+
+| | |
+|---|---|
+| Who | Session: a session cookie or session token, with `readDrafts` on the document (read, in a collection without drafts). An API key gets ``403 Previews are for signed-in users, not API keys.``; a preview token gets ``403 A preview token can't do that.`` |
+| Body | None, or `{"rotate": true}` for only a fresh live preview token |
+| Returns | `200`, `Cache-Control: no-store`, and `{"preview", "livePreview"}`. `preview` is a URL or `null`. `livePreview` is `null`, or `{"url", "breakpoints", "token", "expiresAt"}`, with `token` and `expiresAt` `null` when `url` is. `{token}` in `preview` is a read token for five minutes; `livePreview.token` lasts ten. With `rotate`, `{"livePreview": {"token", "expiresAt"}}` or `{"livePreview": null}`. |
+| Errors | `400` a query parameter, or a body other than `rotate`; ``401 Sign in first.``; ``401 This session has ended. Sign in again.`` signed out while minting; `403` as above, or ``You don't have permission to preview the drafts of `posts`.``; `404` no such collection or document, or one you can't read; `409` no `site_url` |
+
+```sh
+curl -X POST localhost:3000/api/posts/0196f0b2-…/preview \
+  -H "authorization: Bearer $TOKEN"
+```
+
+Each session keeps its newest 200 tokens; minting more deletes the oldest. See [How long tokens last](/live-preview#how-long-tokens-last).
+
+### `POST /api/globals/{slug}/preview`
+
+The same, for a global.
+
+| | |
+|---|---|
+| Who | As for a document, with the global's read rule too |
+| Body | As for a document |
+| Returns | As for a document |
+| Errors | As for a document; `404` no such global |
+
+### `POST /api/{collection}/{id}/live-preview`
+
+The document as it would read with the form's unsaved `data` over its draft. Nothing is saved.
+
+| | |
+|---|---|
+| Who | The `livePreview.token` minted for this document, or a session with `readDrafts` on it. An API key gets ``403 Previews are for signed-in users, not API keys.``; any other preview token gets ``403 A preview token can't do that.`` |
+| Body | `{"data": {…}, "depth": n}`. `data` is required and an object; `depth` is 0 to 5, `1` by default. No other key. |
+| Returns | `200` and the document, read as `GET ?draft=true` reads it, populated to `depth` with the minter's rights. Join fields are filled for a session, never for a token. |
+| Errors | `400` a query parameter, a body of the wrong shape, ``depth must be between 0 and 5``, or an answer over the [32 MiB budget](/relationships#how-big-an-answer-can-get); `401`; `403`; `404`; `409` no `site_url`; `413` a body over 10 MB |
+
+Each top-level key in `data` replaces the stored one, and `null` clears it. A key is dropped, keeping what's stored, when it names no field, a field you can't change, or one of the server's own; when its value is the wrong type, or rich text or a link a save would refuse; or when it would take the links `data` adds past 1,000. [What `data` drops](/live-preview#what-data-drops) has the whole list.
+
+```sh
+curl -X POST localhost:3000/api/posts/0196f0b2-…/live-preview \
+  -H "authorization: Bearer tcp_…" \
+  -H 'content-type: application/json' \
+  -d '{"data": {"title": "Not saved yet"}, "depth": 0}'
+```
+
+A preflight from `site_url`'s origin gets `204` with `Access-Control-Allow-Methods: POST`, `Access-Control-Allow-Headers: authorization, content-type` and `Access-Control-Max-Age: 600`. Every answer to that origin, errors included, carries `Access-Control-Allow-Origin`, and every answer carries `Vary: Origin`. Never `Access-Control-Allow-Credentials`.
+
+### `POST /api/globals/{slug}/live-preview`
+
+The same, for a global. A global's join fields are never filled.
+
+| | |
+|---|---|
+| Who | The `livePreview.token` minted for this global, or a session with `readDrafts` on it |
+| Body | As for a document |
+| Returns | `200` and the global |
+| Errors | As for a document; `404` no such global |
 
 ## Versions
 

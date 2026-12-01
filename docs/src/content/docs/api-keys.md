@@ -49,7 +49,8 @@ curl -X POST localhost:3000/api/auth/keys \
 | `posts:read` | Reading one collection, here `posts`. |
 | `posts:write` | Creating, changing and deleting in one collection, which includes reading it. Also drafts, versions, restoring and the trash, but not publishing. |
 | `posts:publish` | Publishing, unpublishing and scheduling in one collection, and nothing else. See [Publish-only keys](#publish-only-keys). |
-| `*:read`, `*:write`, `*:publish` | The same, for every collection. |
+| `posts:read:drafts` | Reading one collection, drafts included, and nothing else. On `main`, arriving in the next release. See [Read-drafts keys](#read-drafts-keys). |
+| `*:read`, `*:write`, `*:publish` | The same, for every collection. On `main`, `*:read:drafts` too. |
 | `admin` | Everything the owner can do: content types, users and roles too. Only an Admin, or a role with the `users` ability, can make an `admin` key. |
 
 A scope that doesn't fit the pattern is refused, and the message names the scopes that exist:
@@ -69,7 +70,7 @@ A scope that doesn't fit the pattern is refused, and the message names the scope
 }
 ```
 
-Before v0.3.0, the message left out `:publish`: ``use collection:read, collection:write, *:read, *:write or admin``.
+Before v0.3.0, the message left out `:publish`: ``use collection:read, collection:write, *:read, *:write or admin``. On `main`, it names `collection:read:drafts` too: ``use collection:read, collection:read:drafts, collection:write, collection:publish (or * for every collection) or admin``.
 
 ### Publish-only keys
 
@@ -89,6 +90,12 @@ curl -X POST localhost:3000/api/posts/01a1aedc-09b8-700b-bf86-cf0980314258/publi
 ```
 
 Asking the same key for the post's schedule gets `{"id"}` too, and `?draft=true` or a `PATCH` is a `403`.
+
+### Read-drafts keys
+
+On `main`, arriving in the next release. Your site's preview route has to read drafts, and `posts:write` can also change them. `posts:read:drafts`, or `*:read:drafts`, reads drafts as well as what's published, and nothing more. That covers what comes with a draft: `?draft=true` on lists and single reads, its files, its [schedule](/scheduling), and the [diff](/versions) between it and what's published. It can't write, publish, read versions, or do more than its owner, so a Viewer's key reads no drafts.
+
+Give it to your site's server. A [preview token](/live-preview#let-your-site-read-the-draft) proves an editor may see a draft; this key reads it after that.
 
 ## Use a key
 

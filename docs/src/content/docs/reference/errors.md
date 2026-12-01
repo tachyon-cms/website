@@ -102,6 +102,7 @@ These are the `detail` texts you're most likely to meet, by status.
 | `` `autosave`: `series` doesn't autosave `` | `PATCH ?autosave=true` where autosave is off. New in v0.3.0. |
 | `` `to` is required: a version ID, `draft` or `published` `` | A diff without `from` or `to`. New in v0.3.0. |
 | ``unknown key `at`; use publishAt or unpublishAt`` | A schedule body with another key. New in v0.3.0. |
+| ``the answer would be over 32 MiB with its links, joins and virtual fields filled in; ask for a lower `depth`, fewer fields with `select` or `populate`, or `joins=false` `` | A read, or a [live preview](/live-preview), that would copy in more than 32 MiB of linked, joined and virtual values. A write is saved and answers as a `depth=0` read instead. See [How big an answer can get](/relationships#how-big-an-answer-can-get). On `main`, arriving in the next release. |
 
 ### `401`
 
@@ -109,9 +110,10 @@ These are the `detail` texts you're most likely to meet, by status.
 |---|---|
 | `Sign in first.` | No credentials, for something that needs them. |
 | `Email or password is wrong.` | A failed sign-in, including a locked account. |
-| `This session has ended. Sign in again.` | A bearer session token that expired or was signed out. |
+| `This session has ended. Sign in again.` | A bearer session token that expired or was signed out. On `main`, also a session that ends while a preview route mints its tokens. |
 | `This API key isn't valid, or has expired or been revoked.` | An API key that doesn't work, including one replaced by rotation. |
 | `Use Authorization: Bearer followed by an API key or a session token.` | An `Authorization` header in any other form. |
+| `This preview token isn't valid, or has expired.` | A [preview token](/live-preview#how-long-tokens-last) past its five or ten minutes, or whose session ended. On `main`, arriving in the next release. |
 
 A session cookie that has expired counts as signed out rather than a `401`, since browsers keep sending old cookies.
 
@@ -129,6 +131,9 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types, except reading content types, where a key without the scope gets the pruned list instead. |
 | `Only a role that can manage users can make a key with the admin scope.` | Making a key with the `admin` scope without the `users` ability. On `main`, arriving in the next release; v0.3.0 says `Only an Admin can make a key with the admin scope.` for the same check. |
 | `Manage API keys from a signed-in session, not with another key.` | Any `/api/auth/keys` route called with a key. |
+| `Previews are for signed-in users, not API keys.` | An API key on a [preview or live preview route](/reference/http-api/drafts-and-history#previews). On `main`, arriving in the next release. |
+| `A preview token can't do that.` | A preview token used for anything but the one read or live preview it was minted for. On `main`, arriving in the next release. |
+| ``You don't have permission to preview the drafts of `posts`.`` | A preview or live preview without `readDrafts` on that collection. On `main`, arriving in the next release. |
 | `You can only see and change your own account.` | Reading or changing another user without the `users` ability. |
 | `Only an Admin can give out abilities you don't have yourself.` | A caller other than an Admin giving out the `admin` role, or a role that can do more than theirs, to a user or by adding or editing a role. |
 | `Only an Admin can change or delete an account able to do more than yours.` | A caller other than an Admin changing or deleting an Admin's account, or one whose role can do more than theirs. |
@@ -151,6 +156,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `3 documents have unpublished drafts; publish or delete them first` | Turning drafts off while drafts differ from what's published. No `confirm` overrides it. New in v0.3.0. |
 | `Another change to the same documents got in the way; try again.` | A write that met another in the database, a deadlock or serialization failure. Nothing was saved; retry. New in v0.3.0. |
 | `the schedule changed at the same time; try again` | Two schedule changes to one document at once. New in v0.3.0. |
+| `Set [live_preview] site_url to preview.` | A preview or live preview on a server without [`site_url`](/reference/config#live_preview). On `main`, arriving in the next release. |
 | `a document with this value already exists` | A unique value that's taken, where no single field can be named. Usually this comes as a `422` on the field instead. |
 
 ## Examples

@@ -1,6 +1,6 @@
 ---
 title: Configuration keys
-description: Every TachyonCMS v0.3.0 setting and environment variable, with its type and default, including the [jobs], [uploads] and [storage] sections.
+description: Every TachyonCMS v0.3.0 setting and environment variable, with its type and default, including the [jobs], [uploads] and [storage] sections, and [live_preview] on main.
 ---
 
 Every setting, in one table per section. For how settings are loaded and what each one is for, see [Configuration](/configuration).
@@ -106,6 +106,20 @@ Credentials are only ever environment variables, never keys in the file:
 
 Setting any of them in the file stops the server, naming the variable to use. An unknown key under `[uploads]` or a storage stops every command, as under `[auth]`.
 
+## `[live_preview]`
+
+On `main`, arriving in the next release; v0.3.0 stops on the section as an unknown key. Where previews open, and live preview defaults. See [Live preview](/live-preview).
+
+| Key | Variable | Type | Default | Description |
+|---|---|---|---|---|
+| `site_url` | `TACHYON_LIVE_PREVIEW__SITE_URL` | `http` or `https` URL, no query or fragment | none | Your site. Every preview template is a path added after it, and its origin is the only one the live preview routes answer CORS for. Without it, the preview routes are a `409`. |
+| `url` | `TACHYON_LIVE_PREVIEW__URL` | path template | none | The default `admin.livePreview.url` for what `collections` and `globals` list. |
+| `breakpoints` | `TACHYON_LIVE_PREVIEW__BREAKPOINTS` | list of `{name, label, width, height}` | none | The default `admin.livePreview.breakpoints`: 1 to 20, sizes 1 to 10000. |
+| `collections` | `TACHYON_LIVE_PREVIEW__COLLECTIONS` | list of slugs | `[]` | Collections the defaults apply to. A schema's own `livePreview` wins key by key. |
+| `globals` | `TACHYON_LIVE_PREVIEW__GLOBALS` | list of slugs | `[]` | Globals the defaults apply to. |
+
+A slug in `collections` or `globals` that doesn't exist logs a warning and doesn't stop the server. An unknown key under `[live_preview]` stops every command, as under `[auth]`.
+
 ## Other environment variables
 
 | Variable | Default | Description |
@@ -147,6 +161,10 @@ The first eight rows stop every command before it touches the database. The rest
 | A `client_ip_header` the server doesn't read | ``Error: client_ip_header: `x-client-ip` isn't one the server reads; use one of x-forwarded-for, forwarded, x-real-ip, cf-connecting-ip, true-client-ip, fly-client-ip`` |
 | `workers` under `[jobs]` above 16 | `Error: jobs.workers is 17; it can be at most 16` |
 | A pool too small for the job workers | `Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13` |
+| A `site_url` that isn't an `http` or `https` address, or has a query, fragment or user. On `main` | ``Error: live_preview.site_url: `www.example.com` must be a web address with no query, like https://www.example.com`` |
+| A default `url` or `breakpoints` a schema would refuse. On `main` | `Error: live_preview.url: must be a path starting with /, such as /blog/{slug}`, and the other messages in [When a template is refused](/live-preview#when-a-template-is-refused) |
+
+On `main`, the unknown top-level key message ends `uploads, storage, live_preview`.
 
 The `[uploads]` and `[storage]` settings stop `tachyon serve` too, and `tachyon schema diff` and `apply`; [Storage](/storage#when-the-server-wont-start) lists those messages.
 
