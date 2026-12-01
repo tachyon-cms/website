@@ -123,11 +123,35 @@ curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
 
 She can read the published post, but she didn't create it, so her role stops her changing it: a `403` with the detail `You can only change documents you created.`
 
-`create`, `update` and `delete` have no rule here, so the [role table](/roles#built-in-roles) still decides them. That's deliberate. An Author's "own" means the user who created the document, which TachyonCMS records itself. `author` is whatever the client sends, and a create rule can't compare it with the caller, so any post can name any user as its author. A rule like `"update": {"author": "$user.id"}` would replace the creator check with that field, and hand edit rights to whoever a post names. To stop a byline being reassigned after the fact, give `author` a field rule such as `"access": {"update": {"role": "admin"}}`, as the [Build a blog](/tutorials/build-a-blog) tutorial does.
+`create`, `update` and `delete` have no rule here, so the [role table](/roles#built-in-roles) still decides them. That's deliberate. An Author's "own" means the user who created the document, which TachyonCMS records itself. `author` is whatever the client sends, and a create rule can't compare it with the caller, so any post can name any user as its author. A rule like `"update": {"author": "$user.id"}` would replace the creator check with that field, and hand edit rights to whoever a post names. To stop a byline being reassigned after the fact, give `author` a field rule such as `"access": {"update": {"role": "admin"}}`, as the [Build a blog](/tutorials/build-a-blog) tutorial does. On `main`, arriving in the next release, the server can [fill `author` from the caller](#fill-author-from-the-caller) and close the gap at create time too.
 
 :::caution[Rules bind Editors too]
 With this rule, Editors also see only published posts and their own drafts, and a draft they can't see is one they can't change. To let them work on every post, add `{"role": "editor"}` to the read rule's `or`.
 :::
+
+### Fill `author` from the caller
+
+On `main`, arriving in the next release, the server can set `author` itself, so nobody can name someone else. Give the field `"default": "$user.id"` and field rules for `create` and `update`:
+
+```json
+{"name": "author", "type": "relationship", "relationTo": "users",
+ "default": "$user.id", "access": {"create": false, "update": false}}
+```
+
+When a create doesn't send `author`, the server fills it with whoever is asking, or with the key's owner for an [API key](/api-keys). Sending `author` at all, even your own ID or `null`, is the usual `403` for anyone the field rules refuse: ``You don't have permission to write `author`.`` The `update` rule stops it being reassigned later. Admins pass every rule, so with `false` only an Admin can name a user or change it, and an Admin who sends `"author": null` gets a post with no author. Name roles instead of `false`, such as `{"role": "editor"}`, to let others choose the author too.
+
+With that in place, `author` always names the person who created the post unless an Admin or a role you named set it, and a rule like `"update": {"author": "$user.id"}` is safe to use.
+
+Where it fits, and what's refused with a `422` when you save the schema:
+
+- Only a top-level `relationship` to `users` that holds one user: `"relationTo": "users"`, the string, not `["users"]`, and no `hasMany`. Rows, collapsibles and unnamed tabs count as top level; groups and named tabs don't. Anywhere else, including any other field type, the message is ``field `author`: default: `$user.id` names whoever creates the document, so it fits only a top-level relationship to users holding one user``.
+- Only in a collection, not a global or `users` itself.
+- The field needs both an `access.create` and an `access.update` rule, and neither may let in everyone signed in or everyone signed out: `true`, `{"signedIn": true}`, `{"signedIn": false}`, or an `and` or `or` that comes to one of them. Roles and `false` are fine.
+- It can't have `filterOptions`.
+
+Nobody signed in means nobody to name, so a create by a visitor (where a rule lets one in) leaves the field empty. So does every document that existed before you added the field. A restore never fills it from the caller either: an Admin restoring an older version gets back the author that version held, and anyone who can't write `author` keeps the current one whatever version they restore.
+
+In v0.3.0, `"$user.id"` was a default like any other string. A field elsewhere, such as a `text` field, whose stored schema already has it keeps filling in the string `$user.id` until you save that schema again, which is then refused.
 
 ## Rules for drafts and history
 
@@ -360,6 +384,8 @@ Both the API and [`tachyon schema apply`](/schema-files) refuse a rule that can'
 ```
 
 A filter in a create rule gets `access.create: can use only roles, signedIn, true and false, since there's no document to compare yet`. Also refused: bad syntax, a `$user` value that isn't `id`, `role` or a stored `users` profile field, a filter field or operator that doesn't exist, a list-valued `$user` field with anything but `in` or `not_in`, `create` or `delete` on a global, a rule on a layout field, and `readDrafts`, `readVersions` or `publish` where drafts or versions are off. A change elsewhere that would break a rule is refused too, such as removing a profile field another collection's rule reads as `$user.team`, or deleting a role a rule names.
+
+On `main`, arriving in the next release, a `"$user.id"` default is checked here too: see [Fill `author` from the caller](#fill-author-from-the-caller) for where it fits and what it needs.
 
 ## Known limits
 

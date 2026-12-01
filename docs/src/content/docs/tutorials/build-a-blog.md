@@ -193,7 +193,7 @@ The response is the saved schema, with `"schemaVersion": 1`. Notice that `checkb
 
 ## 5. Write some posts
 
-Ann writes one published post and one draft. Ben writes a published post. Each sets `author` to their own ID, since TachyonCMS doesn't fill it in for them. (The `'"$ANN_ID"'` part closes the single quotes so the shell can insert the variable.)
+Ann writes one published post and one draft. Ben writes a published post. Each sets `author` to their own ID, since TachyonCMS v0.3.0 doesn't fill it in for them. (The `'"$ANN_ID"'` part closes the single quotes so the shell can insert the variable.)
 
 ```sh
 curl -X POST localhost:3000/api/posts \
@@ -308,6 +308,15 @@ Here's what each part does:
 - **The field rule on `author`** lets only Admins change the byline once a post exists.
 
 Why the field rule? `author` is whatever the client sends. A create rule can only check roles, `signedIn` and `true`/`false`, so it can't compare `author` with the caller: a post can name any user as its author, and that user can then read it while it's a draft. The field rule doesn't stop that at create time, but it stops anyone except an Admin reassigning a post's byline later.
+
+On `main`, arriving in the next release, the server can close that gap. Give `author` `"default": "$user.id"` and a `create` rule as well as the `update` one:
+
+```json
+{"name": "author", "type": "relationship", "relationTo": "users", "required": true,
+ "default": "$user.id", "access": {"create": false, "update": false}}
+```
+
+Authors then leave `author` out of a new post, and the server fills in whoever is asking. Sending it at all, even their own ID, gets the same `403` you'll see in step 8, so nobody but an Admin can name someone else. [Fill `author` from the caller](/access-rules#fill-author-from-the-caller) has the details. The rest of this tutorial uses v0.3.0, where authors send their own ID.
 
 `$user.id` is single-quoted here on purpose: it goes to TachyonCMS as written, not through your shell.
 

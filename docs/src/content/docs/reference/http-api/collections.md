@@ -146,7 +146,7 @@ Replaces a content type's schema. A change that keeps every value is saved at on
 |---|---|
 | Who | `schemas` ability |
 | Returns | `200`, `{"collection": {"id", "schemaVersion", "schema"}, "preview": {...}}`; past 2,000 rows, or building an index in a database of more than 100,000 documents, `202` with `{"job": {...}}` and a `Location` to poll with [`GET /api/admin/jobs/{id}`](#get-apiadminjobsid) |
-| Errors | `400`; `401`; `403`; `404`; `409 Confirmation required`, with `preview`; `409` when the server is [busy with another schema save](/content-types#when-the-server-is-busy); `409` while a change to this schema is already queued, naming its job; `409` turning drafts off while documents have unpublished drafts, which no `confirm` overrides; `422` an invalid schema, values that aren't unique for a new `unique`, or a change that would break another collection's join, virtual field or access rule |
+| Errors | `400`; `401`; `403`; `404`; `409 Confirmation required`, with `preview`; `409` when the server is [busy with another schema save](/content-types#when-the-server-is-busy); `409` while a change to this schema is already queued, naming its job; `409` turning drafts off while documents have unpublished drafts, which no `confirm` overrides; `422` an invalid schema, values that aren't unique for a new `unique`, or a change that would break another collection's join, virtual field, access rule or `filterOptions` |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
