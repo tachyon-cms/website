@@ -16,7 +16,7 @@ const { split } = Astro.props;
     color: var(--c-muted);
     overflow-wrap: break-word;
   }
-  .prose :global(:where(h2, h3)) {
+  .prose :global(:where(h2, h3, h4)) {
     color: var(--c-text);
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -28,6 +28,9 @@ const { split } = Astro.props;
   }
   .prose :global(h3) {
     font-size: 1.25rem;
+  }
+  .prose :global(h4) {
+    font-size: 1.0625rem;
   }
   .prose :global(:where(p, ul, ol, blockquote, pre)) {
     margin: 0 0 1.25rem;
@@ -55,6 +58,13 @@ const { split } = Astro.props;
     color: var(--c-text);
     background: none;
     border: 0;
+  }
+  .prose :global(.table-scroll) {
+    margin: 0 0 1.25rem;
+    overflow-x: auto;
+  }
+  .prose :global(.table-scroll table) {
+    margin: 0;
   }
   .prose :global(table) {
     width: 100%;
