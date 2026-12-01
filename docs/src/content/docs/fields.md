@@ -22,7 +22,7 @@ Every field has a `name` and a `type`. The type decides what values it accepts; 
 | `code` | Source code as text | `language` |
 | `point` | A location as `[longitude, latitude]` | none |
 | `json` | Any JSON value | none |
-| `relationship` | A link to a document in another collection, or a list of links | `relationTo`, `hasMany`, `maxDepth` |
+| `relationship` | A link to a document in another collection, or a list of links | `relationTo`, `hasMany`, `maxDepth`; on `main`, also `minRows`, `maxRows` and `filterOptions` |
 | `upload` | A link to a file: a document in an [upload collection](/uploads), or a list of them. | `relationTo`, `hasMany`, `minRows`, `maxRows`, `filterOptions`, `maxDepth`, `displayPreview` |
 | `join` | Nothing: lists the documents that link here, on every read | `collection`, `on`, `where`, `defaultLimit`, `defaultSort` |
 | `group` | An object of other fields | `fields` |
@@ -87,6 +87,7 @@ Everything a relationship does, an upload field does too: `depth`, `maxDepth`, `
 
 - `minRows` and `maxRows` bound a `hasMany` list. Too few is a `422`, `must have at least 2 rows`.
 - `filterOptions` is a `where` each linked file must match. A link that doesn't gets the same `422` as a link to a document that isn't there: `doesn't match any document in the related collection`. Since you write it in the schema, it can test fields the person saving can't read, as a join's `where` can. Whether their link is accepted then tells them whether the file matched, so test fields that everyone who links files may read.
+- On `main`, arriving in the next release, adding or tightening `filterOptions` while documents already link to files that don't match counts those documents in the [preview](/content-types#change-a-content-type) as not validating, so the change needs `"confirm": true`. In v0.3.0 the change went through, and those documents failed on their next write or publish. A `relationship` takes `minRows`, `maxRows` and `filterOptions` the same way: see [Limit what a link may point at](/relationships#limit-what-a-link-may-point-at).
 - `displayPreview` is for the admin screens. It's stored and returned, and the API doesn't act on it.
 - A `relationTo` that isn't an upload collection is refused when you save the schema: ``` `posts` doesn't hold files; an upload field links only to collections with upload on ```.
 

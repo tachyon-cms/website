@@ -21,6 +21,8 @@ Those are the two fields this page adds to the `posts` schema from [Fields](/fie
 | `relationTo` | The collection to link to, or a list of them. See [Links to several collections](#links-to-several-collections). |
 | `hasMany` | Store a list of links instead of one. |
 | `maxDepth` | Populate through this field at most this deep, whatever `depth` a request asks for. |
+| `minRows`, `maxRows` | With `hasMany`, the fewest and most links. On `main`. See [Limit what a link may point at](#limit-what-a-link-may-point-at). |
+| `filterOptions` | A `where` each linked document must match. On `main`. See [Limit what a link may point at](#limit-what-a-link-may-point-at). |
 
 ## Link documents
 
@@ -51,6 +53,27 @@ An ID that doesn't match a document in the target collection is a `422`:
 ```
 
 A link to a document you can't read gets the same answer, so a write can't be used to find hidden documents.
+
+## Limit what a link may point at
+
+On `main`, arriving in the next release. A relationship takes the three options an [`upload` field](/fields#upload) has, with the same rules and messages.
+
+`filterOptions` is a [`where`](/querying#filter-with-where) each linked document must match. This `category` field takes only categories marked as sections:
+
+```json
+{"name": "category", "type": "relationship", "relationTo": "categories",
+ "filterOptions": {"section": {"equals": true}}}
+```
+
+A link to a category that doesn't match is refused like a link to one that isn't there: a `422` with `doesn't match any document in the related collection`. The check runs when a document is saved, published or restored, so a draft can't slip a link past it on the way to being published. Links to `users` are checked against each user's published profile, whoever is asking.
+
+With a list `relationTo`, one filter covers every collection in it, so it has to make sense for each of them. A field one of them lacks is a `422` when you save the schema, at `fields.category.filterOptions`, such as ``in pages: where[section][equals]: unknown field `section` ``. Anything other than an object is ``field `category`: filterOptions must be an object of conditions, like {"category": {"equals": "news"}}``.
+
+You write the filter in the schema, so it's checked with the server's view, not the editor's. It can test a field the person saving can't read, as a join's `where` can, and whether their link is accepted then tells them whether the document matched. Keep filters to fields your editors may read.
+
+Adding a filter, or tightening one, while documents already link to ones that don't fit doesn't change those documents. The [preview](/content-types#change-a-content-type) counts them as not validating, with examples, so the change waits for `"confirm": true`. Tightening `maxRows` or raising `minRows` over stored lists is counted the same way. Nothing stored is rewritten, but publishing one of those documents, or a write that sends the field, is refused until its links fit. A field renamed in the same change is read through its rename, so renaming a field and the filter that names it together counts nothing. Renaming or dropping a field while a filter in another collection still names it is a `422` that names both, such as ``this change would break posts: fields.category.filterOptions: …``.
+
+With `hasMany`, `minRows` and `maxRows` set how few and how many links the field takes. Too few or too many is a `422`, ``must have at least 2 rows`` or ``must have at most 5 rows``. Without `hasMany`, either option is refused when you save: ``field `category`: minRows and maxRows only apply with hasMany``.
 
 ## Populate with `depth`
 
