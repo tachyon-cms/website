@@ -98,6 +98,8 @@ export default defineConfig({
         SiteTitle: './src/components/SiteTitle.astro',
         // Topic roots open on a slim, still streak band, like the site's page header.
         PageTitle: './src/components/PageTitle.astro',
+        // Marks where the article ends, so the first frame can wait for it (Head.astro).
+        MarkdownContent: './src/components/MarkdownContent.astro',
         // GitHub and tachyoncms.com at the foot of the phone menu.
         MobileMenuFooter: './src/components/MobileMenuFooter.astro',
         Sidebar: '@astrojs/starlight/components/Sidebar.astro',
