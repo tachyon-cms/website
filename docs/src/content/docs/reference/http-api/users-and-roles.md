@@ -91,7 +91,7 @@ Reads one user, with email and role.
 | | |
 |---|---|
 | Who | Signed in as that user, or `users` ability |
-| Query | `format` only, as for a [document](/reference/http-api/documents#get-apicollection). Any other parameter, `depth` and `select` included, is a `400`. |
+| Query | v0.3.0: `format` only, as for a [document](/reference/http-api/documents#get-apicollection); any other parameter, `depth` and `select` included, is a `400`. On `main`, arriving in the next release: `depth`, `select`, `populate`, `joins` and `format`, as for [`GET /api/{collection}/{id}`](/reference/http-api/documents#get-apicollectionid). Any other parameter is a `400`. |
 | Returns | `200` and the user |
 | Errors | `400`; `401`; `403 You can only see and change your own account.`; `404` |
 
@@ -100,6 +100,8 @@ curl localhost:3000/api/users/01a18491-0224-77b7-b789-10e9e8eb6fd8 -H "authoriza
 ```
 
 The response has the same shape as [`POST /api/users`](#post-apiusers).
+
+On `main`, arriving in the next release, this read populates relationships to depth 1 when you send no parameters, as every other single read does, where v0.3.0 returned IDs. Send `?depth=0` to keep IDs. [`GET /api/auth/me`](/reference/http-api/auth#get-apiauthme) and the user that `POST` and `PATCH` return are unchanged.
 
 ### `PATCH /api/users/{id}`
 
