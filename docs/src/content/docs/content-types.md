@@ -47,7 +47,7 @@ curl -X POST localhost:3000/api/admin/collections \
 
 The collection's routes exist straight away: `/api/posts` and `/api/posts/{id}`.
 
-A slug starts with a lowercase letter and uses only lowercase letters, digits and underscores, up to 64 characters. These slugs are reserved for the server's own routes: `access`, `admin`, `auth`, `blocks`, `globals`, `upload-instructions`, `search`, `graphql`, `plugins` and `setup`. `media` is free for your own [upload collection](/uploads) (before v0.3.0 it was reserved), and `folders` is taken by the built-in [folders](/uploads#folders) collection, made at startup like `users`.
+A slug starts with a lowercase letter and uses only lowercase letters, digits and underscores, up to 64 characters. These slugs are reserved for the server's own routes: `access`, `admin`, `auth`, `blocks`, `globals`, `upload-instructions`, `search`, `graphql`, `plugins` and `setup`. `media` is free for your own [upload collection](/uploads) (before v0.3.0 it was reserved), and `folders` is taken by the built-in [folders](/uploads#folders) collection, made at startup like `users`. If you made a collection called `folders` before v0.3.0, it stays yours and works as it did; built-in folders are then off on that server, and turning `folders` on for a collection is a `409`.
 
 From v0.2.0 a collection can also take a `url`, such as `"/blog/{slug}"`, saying where its documents live on your site. Links to them in [rich text](/rich-text#add-a-rich-text-field) point there when read as HTML.
 
