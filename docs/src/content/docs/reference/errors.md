@@ -127,6 +127,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `where[…]: you can't filter or sort by a field you can't read` | Before v0.3.0, a filter or sort on a field a rule hides. Since v0.3.0, that's the `400` for an unknown field instead. |
 | `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. |
 | `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types, except reading content types, where a key without the scope gets the pruned list instead. |
+| `Only a role that can manage users can make a key with the admin scope.` | Making a key with the `admin` scope without the `users` ability. On `main`, arriving in the next release; v0.3.0 says `Only an Admin can make a key with the admin scope.` for the same check. |
 | `Manage API keys from a signed-in session, not with another key.` | Any `/api/auth/keys` route called with a key. |
 | `You can only see and change your own account.` | Reading or changing another user without the `users` ability. |
 | `Only an Admin can give out abilities you don't have yourself.` | A caller other than an Admin giving out the `admin` role, or a role that can do more than theirs, to a user or by adding or editing a role. |

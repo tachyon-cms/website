@@ -95,7 +95,7 @@ Everything a relationship does, an upload field does too: `depth`, `maxDepth`, `
 | Option | Does |
 |---|---|
 | `required` | The field must have a value. |
-| `default` | The value to use when a new document doesn't send one. |
+| `default` | The value to use when a new document doesn't send one. On `main`, arriving in the next release, `"$user.id"` on a relationship to `users` fills in whoever creates the document: see [Fill `author` from the caller](/access-rules#fill-author-from-the-caller). |
 | `unique` | No two documents in the collection may share a value. Deleted documents don't count. |
 | `filterable` | Builds a database index on the field, so filters and sorts on it stay fast. |
 | `label` | A human name for the field. |

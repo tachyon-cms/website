@@ -15,7 +15,7 @@ A field is a JSON object in a schema's `fields` list, such as `{"name": "title",
 | `type` | string | none | Required. One of the types on this page. |
 | `label` | string | none | A human name. Titles a `collapsible`. |
 | `required` | boolean | `false` | The field must have a value. |
-| `default` | any | none | Used when a new document doesn't send the field. Must itself be a valid value. |
+| `default` | any | none | Used when a new document doesn't send the field. Must itself be a valid value. On `main`, arriving in the next release, `"$user.id"` means the user creating the document, or an API key's owner, and fits only a top-level `relationship` with `"relationTo": "users"` and no `hasMany`, in a collection other than `users`, with `access.create` and `access.update` rules that don't let in everyone. Anywhere else it's a `422` when you save. See [Fill `author` from the caller](/access-rules#fill-author-from-the-caller). |
 | `unique` | boolean | `false` | No two live documents may share a value. Top-level fields only, and only the types in [Unique and filterable](#unique-and-filterable). |
 | `filterable` | boolean | `false` | Builds a database index so filters and sorts on the field stay fast. Same limits as `unique`. |
 | `admin` | object | `{}` | Hints for an editing screen. See [Admin hints](#admin-hints). |
