@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Every TachyonCMS v0.2.0 setting, in tachyon.toml or as TACHYON_ environment variables.
+description: Every TachyonCMS v0.2.0 setting, in tachyon.toml or as TACHYON_ environment variables, plus the [jobs] section on main.
 ---
 
 TachyonCMS reads its settings from three places, each overriding the one before:
@@ -17,7 +17,7 @@ A top-level key TachyonCMS doesn't know, such as a misspelt `publc_url`, stops `
 unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, listen, public_url, auth
 ```
 
-Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone.
+Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. On `main`, the list also names `database_pool`, `trusted_proxies`, `client_ip_header`, [`jobs`](#jobs), `uploads` and `storage`.
 
 ## A complete file
 
@@ -212,6 +212,23 @@ Turn `breach_check` off on a server with no internet access. Otherwise, if the s
 ```text
 Error: auth.allowed_origins: `www.example.com` isn't an origin; use a scheme and host, like https://www.example.com
 ```
+
+## `[jobs]`
+
+On `main`, arriving in the next release. Workers inside `tachyon serve` run [scheduled publishing](/scheduling) and [large schema changes](/content-types#large-changes-run-as-a-job). v0.2.0 has no `[jobs]` section, and stops on one as an unknown key.
+
+| Setting | Default | Does |
+|---|---|---|
+| `workers` | `2` | How many workers this server runs. `0` runs none, leaving jobs to other servers on the same database. |
+
+```toml
+[jobs]
+workers = 3
+```
+
+The variable is `TACHYON_JOBS__WORKERS`. The count can be at most 16, but the pool decides the real limit: each worker can hold three connections, so 3 is the most the default pool of 10 starts. [`database_pool`](#database_pool) has the arithmetic and the error a count that doesn't fit gets.
+
+An unknown key under `[jobs]`, such as `wokers`, stops every command, as one under `[auth]` does.
 
 ## Logs
 
