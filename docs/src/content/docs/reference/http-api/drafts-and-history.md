@@ -1,14 +1,14 @@
 ---
 title: Drafts and history API
-description: The publish, schedule, version, diff and trash endpoints in TachyonCMS. On main, arriving in the next release.
+description: The publish, schedule, version, diff and trash endpoints in TachyonCMS. New in v0.3.0.
 sidebar:
   label: Drafts and history
 ---
 
 Part of the [HTTP API](/reference/http-api) reference. [Requests and responses](/reference/http-api#requests-and-responses) covers what every endpoint shares, and [Who can call what](/reference/http-api#who-can-call-what) explains the **Who** rows.
 
-:::note[Not in v0.2.0]
-Every endpoint on this page is on `main` and arrives in the next release. v0.2.0 answers them with a `404`.
+:::note[New in v0.3.0]
+Every endpoint on this page arrived in v0.3.0. v0.2.0 answers them with a `404`.
 :::
 
 The guides explain the ideas: [Drafts and publishing](/drafts), [Version history](/versions), [Scheduled publishing](/scheduling) and [The trash](/trash).

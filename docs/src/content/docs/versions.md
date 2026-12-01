@@ -1,13 +1,11 @@
 ---
 title: Version history
-description: See every saved version of a document, compare any two field by field, and restore an old one. On main, arriving in the next release.
+description: See every saved version of a document, compare any two field by field, and restore an old one. New in v0.3.0.
 ---
 
 Someone rewrote the intro last Tuesday and nobody can remember what it said before. With `versions` on, you don't have to remember: each document keeps its past versions, and you can list them, read one, compare any two, and write an old one back.
 
-:::note[Not in v0.2.0]
-Version history is on `main` and arrives in the next release. v0.2.0 keeps no versions.
-:::
+Version history arrived in v0.3.0. Before that, no versions were kept.
 
 ## What gets recorded
 

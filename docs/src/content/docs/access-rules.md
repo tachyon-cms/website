@@ -39,7 +39,7 @@ A filter can use values from the person asking:
 
 The profile field has to store one value or a list of them. Virtual and join fields are filled on read, not stored, so rules can't use them. A list works with `in` and `not_in` only. For someone who isn't signed in there's no `$user`, so a condition that uses it matches nothing.
 
-A rule that reads `$user.team` trusts whatever `team` holds, so on `main`, arriving in the next release, people can't hand themselves a team. Only an Admin can set a profile field that any rule reads to any value. Everyone else, editing their own profile or managing other users, can set it only to the value their own profile holds, or clear it. A team lead can add people to their own team, never to another. Anything else is a `403`, ``You don't have permission to write `team`.`` A new user is checked with its defaults filled in, so a manager creating one is refused when the field's default isn't the manager's own value, even if the request leaves the field out. In v0.2.0, anyone could change their own `team` and pass every rule that reads it.
+A rule that reads `$user.team` trusts whatever `team` holds, so people can't hand themselves a team. Only an Admin can set a profile field that any rule reads to any value. Everyone else, editing their own profile or managing other users, can set it only to the value their own profile holds, or clear it. A team lead can add people to their own team, never to another. Anything else is a `403`, ``You don't have permission to write `team`.`` A new user is checked with its defaults filled in, so a manager creating one is refused when the field's default isn't the manager's own value, even if the request leaves the field out. In v0.2.0, anyone could change their own `team` and pass every rule that reads it.
 
 If you do want people to set such a field themselves, give it an `update` [field rule](#field-rules) that lets them. That's your call as the schema author, and the check above then stands aside for whoever the rule lets through.
 
@@ -72,7 +72,7 @@ curl -X POST localhost:3000/api/posts \
   -d '{"title": "Ann'\''s draft", "author": "01a18460-fbba-75ad-be56-f085bab18202"}'
 ```
 
-Signed out, only the published post shows. (`status` still says `"published"` on every document in v0.2.0; the rule reads your own `published` field. On `main`, arriving in the next release, [real drafts](/drafts) replace this pattern: see [Rules for drafts and history](#rules-for-drafts-and-history).)
+Signed out, only the published post shows. (The rule reads your own `published` field, not `status`. [Real drafts](/drafts) replace this pattern: see [Rules for drafts and history](#rules-for-drafts-and-history).)
 
 ```sh
 curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true'
@@ -131,7 +131,7 @@ With this rule, Editors also see only published posts and their own drafts, and 
 
 ## Rules for drafts and history
 
-On `main`, arriving in the next release, a collection or global with [drafts](/drafts) or [versions](/versions) takes three more rules:
+A collection or global with [drafts](/drafts) or [versions](/versions) takes three more rules:
 
 | Rule | Decides | Needs |
 |---|---|---|
@@ -220,9 +220,9 @@ Filtering or sorting on a field you can't read is a `403` that names the paramet
 
 Sending it in a write you're not allowed, even as `null`, is a `403` that names the field: ``You don't have permission to write `internalNotes`.``
 
-On `main`, arriving in the next release, a field you can't read answers exactly as a field that doesn't exist, so nobody can learn it's there:
+A field you can't read answers exactly as a field that doesn't exist, so nobody can learn it's there:
 
-- `where`, `sort`, `select`, `populate` and `joins` naming it are the `400` an unknown field gets, such as ``where[internalNotes][exists]: unknown field `internalNotes` `` or ``select[internalNotes]: unknown field``. In v0.2.0, filtering or sorting on it was the `403` above.
+- `where`, `sort`, `select`, `populate` and `joins` naming it are the `400` an unknown field gets, such as ``where[internalNotes][exists]: unknown field `internalNotes` `` or ``select[internalNotes]: unknown field``. Before v0.3.0, filtering or sorting on it was a `403`.
 - Sending it in a write is the `422` an unknown key gets, `unknown field` at its path, `null` included. A `null` inside a new list row, or inside a group not yet stored, sets nothing and the write goes through.
 - A [virtual field](/joins-and-virtual-fields#virtual-fields) whose path runs through a field you can't read, here or in a linked collection, counts as one you can't read. It's left out of responses and schemas, and `select` naming it is the `400` for an unknown field.
 - A field you can read but not write is still a `403` that names it.
@@ -232,7 +232,7 @@ An unknown key sent as `null` is reported as `unknown field` too, where v0.2.0 l
 
 ### A read rule guards writes too
 
-This is a breaking change on `main`, arriving in the next release. When a field has a `read` rule but no `create` or `update` rule, the read rule decides that write as well. If you can't see a field, you can't write it blind either, and the answer is the `422` for an unknown field. In v0.2.0 a field with only a read rule took writes from anyone the collection let write.
+This is a breaking change in v0.3.0. When a field has a `read` rule but no `create` or `update` rule, the read rule decides that write as well. If you can't see a field, you can't write it blind either, and the answer is the `422` for an unknown field. In v0.2.0 a field with only a read rule took writes from anyone the collection let write.
 
 That changes one pattern: a write-only field, which people fill in but only some can read back. Give it its own write rules. A phone number that any signed-in user may send but only Editors may read:
 
@@ -245,7 +245,7 @@ Without the `create` and `update` rules, only Editors and Admins could set it.
 
 ## How rules are enforced
 
-**Reads.** The rule's filter becomes part of the database query wherever a document can appear: lists and single reads, references, joins, populated links (one you can't read stays a bare ID) and virtual fields (no value from a document you can't read). Filters through relationships are covered too, so nobody can probe hidden documents with `where[author.team]`. On `main`, arriving in the next release, a filter through a link into a collection you can't read at all, or into a join of one, is a `400`, ``collection `teams` doesn't exist``, where v0.2.0 matched nothing. A document you can't read is a `404`. A list the rule refuses outright, such as `false` or a role you don't have, is a `401` when you're signed out and a `403` when you're signed in.
+**Reads.** The rule's filter becomes part of the database query wherever a document can appear: lists and single reads, references, joins, populated links (one you can't read stays a bare ID) and virtual fields (no value from a document you can't read). Filters through relationships are covered too, so nobody can probe hidden documents with `where[author.team]`. A filter through a link into a collection you can't read at all, or into a join of one, is a `400`, ``collection `teams` doesn't exist``, where v0.2.0 matched nothing. A document you can't read is a `404`. A list the rule refuses outright, such as `false` or a role you don't have, is a `401` when you're signed out and a `403` when you're signed in.
 
 **Updates and deletes** are checked against the stored document inside the write. With drafts on, that's the draft: see [Writes go through the draft](#writes-go-through-the-draft). If you can't read the document it's a `404`; if you can read it but the rule says no, it's a `403`. A global's existence is no secret, so an update its rule refuses is always a `403`.
 
@@ -259,7 +259,7 @@ Without the `create` and `update` rules, only Editors and Admins could set it.
 
 ## Let visitors write
 
-This is a breaking change on `main`, arriving in the next release. A write rule (`create`, `update`, `delete`, or, with drafts on, `publish`) lets visitors in only when it names `{"signedIn": false}` somewhere, alone or inside `and`/`or`. Without it, `true` or a filter means anyone signed in, and a visitor gets a `401`. In v0.2.0, `"create": true` let visitors create too.
+This is a breaking change in v0.3.0. A write rule (`create`, `update`, `delete`, or, with drafts on, `publish`) lets visitors in only when it names `{"signedIn": false}` somewhere, alone or inside `and`/`or`. Without it, `true` or a filter means anyone signed in, and a visitor gets a `401`. In v0.2.0, `"create": true` let visitors create too.
 
 A contact form that anyone may post to, signed in or not, says so:
 
@@ -267,7 +267,7 @@ A contact form that anyone may post to, signed in or not, says so:
 {"access": {"create": {"or": [{"signedIn": true}, {"signedIn": false}]}}}
 ```
 
-Naming it is what opts in, even in a branch nobody can pass: `{"and": [{"signedIn": false}, false]}` still admits nobody. Read rules aren't affected. If a v0.2.0 schema has a write rule of `true` that visitors rely on, change it to the `or` above before you upgrade.
+Naming it is what opts in, even in a branch nobody can pass: `{"and": [{"signedIn": false}, false]}` still admits nobody. Read rules aren't affected. If a schema from before v0.3.0 has a write rule of `true` that visitors rely on, change it to the `or` above before you upgrade.
 
 ## What am I allowed to do?
 
@@ -319,12 +319,12 @@ curl localhost:3000/api/access -H "authorization: Bearer $ANN_TOKEN"
 - A collection or global answers `true`, `false` or `"conditional"`. Conditional means it depends on the document: the rule is a filter, or the role only reaches documents the caller created. It stays conditional even when every stored document would pass, because it's an answer about the rules, not the data.
 - A field answers `true` or `false`, and never allows more than its collection. Fields go by their dotted path: `seo.title`, and `links.url` for a field in every row of a list. Virtual and join fields can't be written, so `create` and `update` are `false`.
 - `internalNotes` is missing. Anything you can't do at all is left out, so a missing collection, global or field means no.
-- With drafts on, a collection or global also answers `readDrafts` and `publish`, and with versions on, `readVersions`. These are on `main` and arrive in the next release; see [Drafts and history answers](#drafts-and-history-answers).
+- With drafts on, a collection or global also answers `readDrafts` and `publish`, and with versions on, `readVersions`. See [Drafts and history answers](#drafts-and-history-answers).
 - `schemas` and `users` say whether you may change content types and manage users. Under `collections.users`, `read` is about profiles as links show them, and `update` is about the account routes, where you change only your own unless you manage users.
 
 ### Drafts and history answers
 
-Here's Ann again, on the `main` build, for the `posts` collection from [Drafts and publishing](/drafts), which has drafts and keeps versions, and no rules of its own (trimmed to the collection's answers):
+Here's Ann again, for the `posts` collection from [Drafts and publishing](/drafts), which has drafts and keeps versions, and no rules of its own (trimmed to the collection's answers):
 
 ```json
 {

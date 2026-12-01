@@ -13,11 +13,11 @@ Collections, globals and shared blocks share these routes. A schema is a JSON ob
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `slug` | string | none | Required. Lowercase letters, digits and underscores, starting with a letter, up to 64 characters. Not `access`, `admin`, `auth`, `blocks`, `globals`, `media`, `search`, `graphql`, `plugins` or `setup`. On `main`, `media` is allowed, `upload-instructions` isn't, and `folders` is the built-in folders collection. |
+| `slug` | string | none | Required. Lowercase letters, digits and underscores, starting with a letter, up to 64 characters. Not `access`, `admin`, `auth`, `blocks`, `globals`, `search`, `graphql`, `plugins`, `setup` or `upload-instructions`, and `folders` is the built-in folders collection. Before v0.3.0, `media` was reserved too. |
 | `kind` | string | `collection` | `collection`, `global`, or `block` for a [shared block](/blocks#shared-blocks) (new in v0.2.0). A shared block has no documents or routes of its own, and takes no `access`, `defaultPopulate` or `url`. |
 | `fields` | array | none | Required. See [Field types](/reference/field-types). |
-| `access` | object | none | Collection rules: `read`, `create`, `update`, `delete`, and on `main`, `readDrafts`, `readVersions` and `publish`, which need `versions`. See [Access rules](/access-rules). |
-| `versions` | `true`, `false` or object | none | Collections and globals, on `main`. `true` keeps history; `{"drafts": true, "maxVersions": 100}` adds drafts, and `"drafts": {"autosave": {"interval": 2000}}` allows autosave too. `interval` is 100 to 600000 milliseconds; `maxVersions` defaults to 100, and 0 keeps every version. With drafts on, a top-level field can't be called `publishedAt`. See [Drafts and publishing](/drafts#turn-drafts-on). |
+| `access` | object | none | Collection rules: `read`, `create`, `update`, `delete`, `readDrafts`, `readVersions` and `publish`, which need `versions`. See [Access rules](/access-rules). |
+| `versions` | `true`, `false` or object | none | Collections and globals, new in v0.3.0. `true` keeps history; `{"drafts": true, "maxVersions": 100}` adds drafts, and `"drafts": {"autosave": {"interval": 2000}}` allows autosave too. `interval` is 100 to 600000 milliseconds; `maxVersions` defaults to 100, and 0 keeps every version. With drafts on, a top-level field can't be called `publishedAt`. See [Drafts and publishing](/drafts#turn-drafts-on). |
 | `defaultPopulate` | object | none | A `select` for documents that populate a link to this collection. Not on globals. See [Relationships](/relationships#trim-populated-documents). |
 | `url` | string | none | Collections only, new in v0.2.0. Where a document lives on your site, such as `/blog/{slug}`, with `{field}` naming a stored top-level `text` or `slug` field. Starts with `http://`, `https://`, `/` or `#`. Rich text links to these documents point here in [HTML output](/rich-text#html). |
 | `labels` | object | none | Shared blocks only, new in v0.2.0. `{"singular": "…", "plural": "…"}`. |
@@ -28,13 +28,13 @@ Every response wraps a schema as `{"id", "schemaVersion", "schema"}`. `schemaVer
 
 Lists every collection and global, including `users`.
 
-On `main`, arriving in the next release, a caller without the `schemas` ability, or a key without the `admin` scope, gets only what they can read, pruned. See [List and read content types](/content-types#list-and-read-content-types).
+A caller without the `schemas` ability, or a key without the `admin` scope, gets only what they can read, pruned. See [List and read content types](/content-types#list-and-read-content-types).
 
 | | |
 |---|---|
 | Who | Signed in |
 | Returns | `200` and `{"docs": [...]}` |
-| Errors | `401`; `403` a key without the `admin` scope (on `main`, it gets the pruned list instead) |
+| Errors | `401` |
 
 ```sh
 curl localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN"
@@ -76,8 +76,8 @@ Creates a collection or global. Its routes work straight away.
 |---|---|
 | Who | `schemas` ability |
 | Body | A schema |
-| Returns | `201`, `{"id", "schemaVersion": 1, "schema"}`; on `main`, a `unique` or `filterable` field in a database of more than 100,000 documents, `202` with a `schema_create` [job](#get-apiadminjobsid) |
-| Errors | `400` a schema that can't be read, such as an unknown field type; `401`; `403`; `409` the slug exists, or is `users`, or, on `main`, the server is [busy with another schema save](/content-types#when-the-server-is-busy); `422` a schema that breaks a rule, such as an unknown option, a `relationTo` that doesn't exist or a `blockRef` that doesn't match a shared block |
+| Returns | `201`, `{"id", "schemaVersion": 1, "schema"}`; for a `unique` or `filterable` field in a database of more than 100,000 documents, `202` with a `schema_create` [job](#get-apiadminjobsid) |
+| Errors | `400` a schema that can't be read, such as an unknown field type; `401`; `403`; `409` the slug exists, or is `users`, or the server is [busy with another schema save](/content-types#when-the-server-is-busy); `422` a schema that breaks a rule, such as an unknown option, a `relationTo` that doesn't exist or a `blockRef` that doesn't match a shared block |
 
 ```sh
 curl -X POST localhost:3000/api/admin/collections \
@@ -129,8 +129,8 @@ Reads one collection or global.
 | | |
 |---|---|
 | Who | Signed in |
-| Returns | `200`, `{"id", "schemaVersion", "schema"}`. On `main`, pruned as for the list unless you have the `schemas` ability. |
-| Errors | `401`; `403` a key without the `admin` scope (on `main`, it gets the pruned schema instead); `404`, and on `main` a collection you can't read |
+| Returns | `200`, `{"id", "schemaVersion", "schema"}`, pruned as for the list unless you have the `schemas` ability. |
+| Errors | `401`; `404`, including a collection you can't read |
 
 ```sh
 curl localhost:3000/api/admin/collections/categories -H "authorization: Bearer $TOKEN"
@@ -145,8 +145,8 @@ Replaces a content type's schema. A change that keeps every value is saved at on
 | | |
 |---|---|
 | Who | `schemas` ability |
-| Returns | `200`, `{"collection": {"id", "schemaVersion", "schema"}, "preview": {...}}`; on `main`, past 2,000 rows, or building an index in a database of more than 100,000 documents, `202` with `{"job": {...}}` and a `Location` to poll with [`GET /api/admin/jobs/{id}`](#get-apiadminjobsid) |
-| Errors | `400`; `401`; `403`; `404`; `409 Confirmation required`, with `preview`; on `main`, `409` when the server is [busy with another schema save](/content-types#when-the-server-is-busy); on `main`, `409` while a change to this schema is already queued, naming its job; on `main`, `409` turning drafts off while documents have unpublished drafts, which no `confirm` overrides; `422` an invalid schema, values that aren't unique for a new `unique`, or a change that would break another collection's join, virtual field or access rule |
+| Returns | `200`, `{"collection": {"id", "schemaVersion", "schema"}, "preview": {...}}`; past 2,000 rows, or building an index in a database of more than 100,000 documents, `202` with `{"job": {...}}` and a `Location` to poll with [`GET /api/admin/jobs/{id}`](#get-apiadminjobsid) |
+| Errors | `400`; `401`; `403`; `404`; `409 Confirmation required`, with `preview`; `409` when the server is [busy with another schema save](/content-types#when-the-server-is-busy); `409` while a change to this schema is already queued, naming its job; `409` turning drafts off while documents have unpublished drafts, which no `confirm` overrides; `422` an invalid schema, values that aren't unique for a new `unique`, or a change that would break another collection's join, virtual field or access rule |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -158,13 +158,13 @@ The `preview` object:
 
 | Key | Type | Description |
 |---|---|---|
-| `diff.changes` | array | Each field added, removed, renamed or changed. On `main`, a change to `versions` is `{"type": "versionsChanged", "drafts": [before, after], "maxVersions": [before, after]}`. |
+| `diff.changes` | array | Each field added, removed, renamed or changed. A change to `versions` is `{"type": "versionsChanged", "drafts": [before, after], "maxVersions": [before, after]}`. |
 | `documents` | number | Documents in the collection. |
 | `invalid` | number | Documents that won't validate against the new fields. |
 | `examples` | array | Up to five of them. |
 | `duplicates` | array | `unique` fields whose stored values repeat. |
 | `cleared` | number | Documents that lose a link their relationship no longer allows. |
-| `pruned` | number | On `main`. Versions the change deletes: removing `versions`, or lowering `maxVersions` below what documents hold. |
+| `pruned` | number | New in v0.3.0. Versions the change deletes: removing `versions`, or lowering `maxVersions` below what documents hold. |
 | `indexes` | object | `create` and `drop`: indexes the change builds and removes. |
 | `needsConfirmation` | boolean | Whether the change needs `"confirm": true`. |
 
@@ -233,8 +233,8 @@ Works out what a `PUT` with the same body would do, and saves nothing.
 |---|---|
 | Who | `schemas` ability |
 | Body | As for [`PUT`](#put-apiadmincollectionsslug); `confirm` is ignored |
-| Returns | `200` and the preview object; on `main`, past 2,000 rows, `202` and a job, as for `PUT` |
-| Errors | As for `PUT`, without the `409 Confirmation required` or, on `main`, the busy `409` |
+| Returns | `200` and the preview object; past 2,000 rows, `202` and a job, as for `PUT` |
+| Errors | As for `PUT`, without the `409 Confirmation required` or the busy `409` |
 
 Here `posts` would lose its `tags` field, so the change needs confirming:
 
@@ -333,7 +333,7 @@ curl -X POST localhost:3000/api/admin/collections/cta/preview \
 
 ### `GET /api/admin/jobs/{id}`
 
-On `main`. A schema create, change or preview that went to a job worker. See [Large changes run as a job](/content-types#large-changes-run-as-a-job).
+New in v0.3.0. A schema create, change or preview that went to a job worker. See [Large changes run as a job](/content-types#large-changes-run-as-a-job).
 
 | | |
 |---|---|

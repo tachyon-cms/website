@@ -34,7 +34,7 @@ An access rule becomes part of the query for whoever is asking, so a document th
 
 ### Passwords
 
-Hashed with Argon2id at the OWASP baseline and refused if they appear in a known breach, checked through Have I Been Pwned's range API so only five characters of a hash ever leave the server. Five wrong guesses in 15 minutes lock the account for 15 more.
+Hashed with Argon2id at the OWASP baseline and refused if they appear in a known breach, checked through Have I Been Pwned's range API so only five characters of a hash ever leave the server. Five wrong guesses in 15 minutes lock the account for 15 more, for the address they came from only.
 
 ### Sessions and keys
 

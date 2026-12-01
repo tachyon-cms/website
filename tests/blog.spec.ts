@@ -3,6 +3,7 @@ import { overflowing } from './fit';
 
 // Each post with the day it was published.
 const dated: [string, string][] = [
+  ['/blog/v0-3-0', '2026-12-01'],
   ['/blog/v0-2-0', '2026-11-05'],
   ['/blog/v0-1-0', '2026-10-28'],
   ['/blog/where-tachyoncms-is-headed', '2026-10-28'],
@@ -21,7 +22,10 @@ test('/blog lists every post and marks Blog in the nav', async ({ page }) => {
 
 test('the home page shows the latest posts', async ({ page }) => {
   await page.goto('/');
-  for (const path of posts) await expect(page.locator(`#latest a[href="${path}"]`)).toBeVisible();
+  // Three newest; the third is a tie between two posts of the same day, so only the two
+  // newest are named.
+  await expect(page.locator('#latest a[href^="/blog/"]')).toHaveCount(3);
+  for (const path of posts.slice(0, 2)) await expect(page.locator(`#latest a[href="${path}"]`)).toBeVisible();
 });
 
 for (const [path, day] of dated) {
@@ -47,7 +51,7 @@ test('copy link puts the post URL on the clipboard', async ({ page, context }) =
   await page.goto(posts[0]);
   await page.getByRole('button', { name: 'Copy link' }).click();
   await expect(page.getByRole('status')).toHaveText('Link copied');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://tachyoncms.com/blog/v0-2-0');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`https://tachyoncms.com${posts[0]}`);
 });
 
 test.describe('without JavaScript', () => {

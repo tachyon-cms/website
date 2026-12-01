@@ -1,13 +1,11 @@
 ---
 title: Scheduled publishing
-description: Publish and unpublish at a set time, what a scheduled publish ships, the workers that run it, and why a rotated key's schedules fail. On main, arriving in the next release.
+description: Publish and unpublish at a set time, what a scheduled publish ships, the workers that run it, and why a rotated key's schedules fail. New in v0.3.0.
 ---
 
 Want the post out at nine on Monday and gone at the end of the month, without anyone awake to press the button? Schedule it. TachyonCMS runs the publish and the unpublish itself, as the person who set them up.
 
-:::note[Not in v0.2.0]
-Scheduled publishing is on `main` and arrives in the next release. v0.2.0 can't schedule anything.
-:::
+Scheduled publishing arrived in v0.3.0.
 
 Scheduling works on collections and globals with [drafts](/drafts) on.
 

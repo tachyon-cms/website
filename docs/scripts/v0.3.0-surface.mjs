@@ -1,9 +1,8 @@
-// The public surface on TachyonCMS main, for the next release: v0.2.0's, plus drafts,
-// versions, scheduled publishing and the trash (tachyon-cms/tachyoncms#57, 939571e), and
-// large schema changes on the jobs worker (#189, 0c0f6f7), and uploads, storage and folders
-// (the media milestone, branch feat/media-uploads).
+// The public surface of TachyonCMS v0.3.0: v0.2.0's, plus drafts, versions, scheduled
+// publishing and the trash (tachyon-cms/tachyoncms#57, 939571e), large schema changes on the
+// jobs worker (#189, 0c0f6f7), and uploads, storage and folders (the media milestone).
 // Copied by hand from the source as for v0.2.0-surface.mjs; re-check with
-// `git show main:<file>`. Rename it after the release it becomes. Field types and options,
+// `git show v0.3.0:<file>`. Field types and options,
 // operators and error statuses didn't change.
 import * as v020 from './v0.2.0-surface.mjs';
 

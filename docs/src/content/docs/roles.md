@@ -91,13 +91,11 @@ curl localhost:3000/api/admin/roles -H "authorization: Bearer $TOKEN"
 | `schemas` | `true` to create and change content types. |
 | `users` | `true` to manage users and roles, and other people's sessions. |
 
-:::caution[`users: true` is as good as Admin in v0.2.0]
-In v0.2.0, a role with the `users` ability can change anyone's role, its own included, to `admin`, and can make API keys with the `admin` scope. Treat it as Admin-equivalent, and give it only to people you'd make Admin.
-:::
+Before v0.3.0, a role with the `users` ability could change anyone's role, its own included, to `admin`, and could make API keys with the `admin` scope. If you run an older version, treat it as Admin-equivalent.
 
 ### What a user manager can't do
 
-On `main`, arriving in the next release, a custom role with the `users` ability manages users but can't climb past itself. Each of these is a `403`, and only an Admin may do it:
+A custom role with the `users` ability manages users but can't climb past itself. Each of these is a `403`, and only an Admin may do it:
 
 - Give out the `admin` role, or a role able to do more than its own: ``Only an Admin can give out abilities you don't have yourself.`` The same goes for adding or editing a role to do more than its own.
 - Change its own role, to anything: ``Only an Admin can change your own role.``
@@ -110,7 +108,7 @@ An account is also out of reach when it holds a value in a profile field some ru
 
 ## Drafts, versions and publishing
 
-On `main`, arriving in the next release, collections and globals can keep [drafts](/drafts) and [versions](/versions), which bring three more rights. A role has no new abilities to set: each right follows its `content` ability.
+Collections and globals can keep [drafts](/drafts) and [versions](/versions), which bring three more rights. A role has no new abilities to set: each right follows its `content` ability.
 
 | Right | `content: all` (Admin, Editor) | `content: own` (Author) | `content: read` (Viewer), signed out |
 |---|---|---|---|
@@ -169,7 +167,7 @@ Users are managed at `/api/users` by Admins, or anyone whose role has the `users
 | `GET /api/users` | Lists users with their email and role. Takes the same query parameters as any list. |
 | `POST /api/users` | Creates a user. |
 | `GET /api/users/{id}` | Reads a user. Anyone signed in can read their own. |
-| `PATCH /api/users/{id}` | Changes a user. Anyone signed in can change their own profile. On `main`, they can't set a field an access rule reads as [`$user`](/access-rules#compare-with-the-caller) to a new value, though they can clear it, unless the field's own `update` rule lets them. |
+| `PATCH /api/users/{id}` | Changes a user. Anyone signed in can change their own profile. They can't set a field an access rule reads as [`$user`](/access-rules#compare-with-the-caller) to a new value, though they can clear it, unless the field's own `update` rule lets them. |
 | `DELETE /api/users/{id}` | Deletes a user, and ends their sessions and API keys. |
 
 Create a user with `email`, `password`, `role` and the profile fields. The role defaults to `viewer`:
@@ -216,7 +214,7 @@ curl -X PATCH localhost:3000/api/users/01a18460-fc34-726a-859b-7c494b9f7192 \
 
 A few safeguards:
 
-- Only an Admin, or a role with the `users` ability, can change a role. On `main`, arriving in the next release, only an Admin can give out the `admin` role or a role able to do more than the giver's, change their own role, or change or delete an account out of their reach. See [What a user manager can't do](#what-a-user-manager-cant-do).
+- Only an Admin, or a role with the `users` ability, can change a role. Only an Admin can give out the `admin` role or a role able to do more than the giver's, change their own role, or change or delete an account out of their reach. See [What a user manager can't do](#what-a-user-manager-cant-do).
 - The last Admin can't be removed or given another role:
 
   ```json
@@ -236,4 +234,4 @@ A few safeguards:
 
 A user's email, role and password stay private: only `/api/users` and `/api/auth/me` show them. Their profile is different. `name` and every other profile field show wherever a document [links to them](/relationships#linking-to-users), to anyone who can read that document.
 
-For a profile field that shouldn't travel, such as a phone number, add the field to `users` with a [field rule](/access-rules#field-rules): `"access": {"read": {"role": "admin"}}`. Then only Admins see it in a populated author or can filter on it. On `main`, arriving in the next release, that rule also stops anyone else writing it, users editing their own profile included. To let them fill it in, add `"create": true, "update": true`. See [A read rule guards writes too](/access-rules#a-read-rule-guards-writes-too).
+For a profile field that shouldn't travel, such as a phone number, add the field to `users` with a [field rule](/access-rules#field-rules): `"access": {"read": {"role": "admin"}}`. Then only Admins see it in a populated author or can filter on it. That rule also stops anyone else writing it, users editing their own profile included. To let them fill it in, add `"create": true, "update": true`. See [A read rule guards writes too](/access-rules#a-read-rule-guards-writes-too).

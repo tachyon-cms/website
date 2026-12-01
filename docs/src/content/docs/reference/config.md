@@ -1,6 +1,6 @@
 ---
 title: Configuration keys
-description: Every TachyonCMS v0.2.0 setting and environment variable, with its type and default, plus the [jobs], [uploads] and [storage] sections on main.
+description: Every TachyonCMS v0.3.0 setting and environment variable, with its type and default, including the [jobs], [uploads] and [storage] sections.
 ---
 
 Every setting, in one table per section. For how settings are loaded and what each one is for, see [Configuration](/configuration).
@@ -23,9 +23,9 @@ Lists in environment variables use TOML syntax: `TACHYON_AUTH__ALLOWED_ORIGINS='
 | `listen` | `TACHYON_LISTEN` | `address:port` | `127.0.0.1:3000` | Address and port to serve on. The Docker image sets `0.0.0.0:3000`. |
 | `public_url` | `TACHYON_PUBLIC_URL` | `http` or `https` URL | `http://localhost:` plus the `listen` port | The address browsers use. Cookie-signed changes are accepted only from this origin and `allowed_origins`. Required when `listen` isn't a loopback address. |
 
-On `main`, arriving in the next release, there's also `database_pool` (`TACHYON_DATABASE_POOL`), the most connections in the server's pool: an integer from 3 to 1000, `10` by default. `tachyon serve` needs at least `3 × workers + 1`, `workers` being its job workers. See [`database_pool`](/configuration#database_pool).
+There's also `database_pool` (`TACHYON_DATABASE_POOL`), the most connections in the server's pool: an integer from 3 to 1000, `10` by default. `tachyon serve` needs at least `3 × workers + 1`, `workers` being its job workers. See [`database_pool`](/configuration#database_pool).
 
-Also on `main`, two keys say where a client's address comes from, for the [per-address lockout](/sign-in#wrong-passwords-and-lockout) and the address each session records:
+Two keys say where a client's address comes from, for the [per-address lockout](/sign-in#wrong-passwords-and-lockout) and the address each session records:
 
 - `trusted_proxies` (`TACHYON_TRUSTED_PROXIES`): a list of addresses or CIDR ranges, `[]` by default. Only a connection from one of these has its client read from a header. With none, the connecting address is the client. See [`trusted_proxies`](/configuration#trusted_proxies).
 - `client_ip_header` (`TACHYON_CLIENT_IP_HEADER`): the header read, one of `x-forwarded-for` (the default), `forwarded`, `x-real-ip`, `cf-connecting-ip`, `true-client-ip` or `fly-client-ip`. See [`client_ip_header`](/configuration#client_ip_header).
@@ -38,21 +38,21 @@ An unknown top-level key in the file stops every command, `serve`, `migrate` and
 |---|---|---|---|---|
 | `session_idle` | `TACHYON_AUTH__SESSION_IDLE` | duration | `7d` | A session ends after this long unused. |
 | `session_absolute` | `TACHYON_AUTH__SESSION_ABSOLUTE` | duration | `30d` | A session ends this long after sign-in, however much it's used. Also the cookie's `Max-Age`. |
-| `lockout_attempts` | `TACHYON_AUTH__LOCKOUT_ATTEMPTS` | integer | `5` | Wrong passwords within `lockout_window` that lock an account. On `main`, from one address; 10 times as many from all addresses lock it for everyone, and 20 times as many from one address on any accounts get that address a `429`. |
+| `lockout_attempts` | `TACHYON_AUTH__LOCKOUT_ATTEMPTS` | integer | `5` | Wrong passwords within `lockout_window` that lock an account, from one address; 10 times as many from all addresses lock it for everyone, and 20 times as many from one address on any accounts get that address a `429`. |
 | `lockout_window` | `TACHYON_AUTH__LOCKOUT_WINDOW` | duration | `15m` | The window for counting wrong passwords. Keep it no longer than `lockout_duration`. If it's longer, the wrong passwords before a lock still count when the lock ends, so one more locks the account again. |
-| `lockout_duration` | `TACHYON_AUTH__LOCKOUT_DURATION` | duration | `15m` | How long a locked account stays locked. On `main`, also how long an address over its limit gets the `429`. |
+| `lockout_duration` | `TACHYON_AUTH__LOCKOUT_DURATION` | duration | `15m` | How long a locked account stays locked, and how long an address over its limit gets the `429`. |
 | `argon2_memory_kib` | `TACHYON_AUTH__ARGON2_MEMORY_KIB` | integer, KiB | `19456` | Memory for each Argon2id hash. Time cost 2 and parallelism 1 are fixed. Below 8 the server won't start. |
 | `breach_check` | `TACHYON_AUTH__BREACH_CHECK` | boolean | `true` | Refuse new passwords found in data breaches, using the Have I Been Pwned range API. If the service doesn't answer within 2 seconds, the password is accepted and a warning is logged. |
 | `breach_check_url` | `TACHYON_AUTH__BREACH_CHECK_URL` | URL | `https://api.pwnedpasswords.com` | Where the breach check sends its range queries. |
 | `allowed_origins` | `TACHYON_AUTH__ALLOWED_ORIGINS` | list of origins | `[]` | Other sites allowed to send cookie-signed changes, such as a front end on `https://www.example.com`. |
 
-A duration is a whole number above zero followed by `s`, `m`, `h` or `d`: `90s`, `15m`, `12h`, `7d`. On `main`, arriving in the next release, it can be at most `3650d`, or the same span in another unit.
+A duration is a whole number above zero followed by `s`, `m`, `h` or `d`: `90s`, `15m`, `12h`, `7d`. It can be at most `3650d`, or the same span in another unit.
 
 An unknown key under `[auth]`, in the file or the environment, stops every command and lists the keys that exist.
 
 ## `[jobs]`
 
-On `main`, arriving in the next release. v0.2.0 stops on a `[jobs]` section as an unknown top-level key.
+New in v0.3.0.
 
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ An unknown key under `[jobs]` stops every command, as under `[auth]`.
 
 ## `[uploads]`
 
-On `main`, arriving in the next release. v0.2.0 stops on an `[uploads]` section as an unknown top-level key. See [Storage](/storage#uploads).
+New in v0.3.0. See [Storage](/storage#uploads).
 
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
@@ -75,7 +75,7 @@ A size is a whole number followed by `B`, `KB`, `MB`, `GB`, `KiB`, `MiB` or `GiB
 
 ## `[storage.<name>]`
 
-On `main`, arriving in the next release. Each section is one storage, which collections pick with `upload.storage`. A name is lowercase letters and digits, with single `_` between them. `default` is `adapter = "local"`, `root = "./uploads"` unless set. See [Storage](/storage).
+New in v0.3.0. Each section is one storage, which collections pick with `upload.storage`. A name is lowercase letters and digits, with single `_` between them. `default` is `adapter = "local"`, `root = "./uploads"` unless set. See [Storage](/storage).
 
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
@@ -120,34 +120,33 @@ The subcommands are listed in the [CLI reference](/cli).
 
 ## Startup errors
 
-The first nine rows, four of them on `main` only, stop every command before it touches the database. The rest stop `tachyon serve` after it connects and runs migrations, before it listens. On `main`, the `public_url` checks and the two for job workers come before it connects:
+The first eight rows stop every command before it touches the database. The rest stop `tachyon serve` before it listens: the `public_url` checks and the two for job workers before it connects, the others after it connects and runs migrations:
 
 | Cause | Message |
 |---|---|
 | A `--config` file that doesn't exist | `Error: the config file prod.toml doesn't exist` |
-| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, listen, public_url, auth`` |
-| An unknown top-level key in the file, on `main` | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, auth, jobs, uploads, storage`` |
+| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, auth, jobs, uploads, storage`` |
 | No `database_url` | `` Error: missing field `database_url` `` |
 | An empty `database_url` | `Error: database_url is empty` |
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |
-| `database_pool` below 3, on `main` | `Error: database_pool is 2; the server needs at least 3 connections` |
-| `database_pool` above 1000, on `main` | `Error: database_pool is 1001; it can be at most 1000` |
-| An unknown `[jobs]` key, on `main` | ```Error: unknown field: found `wokers`, expected ``workers`` for key "default.jobs.wokers" in tachyon.toml TOML file``` |
+| `database_pool` below 3 | `Error: database_pool is 2; the server needs at least 3 connections` |
+| `database_pool` above 1000 | `Error: database_pool is 1001; it can be at most 1000` |
+| An unknown `[jobs]` key | ```Error: unknown field: found `wokers`, expected ``workers`` for key "default.jobs.wokers" in tachyon.toml TOML file``` |
 | No `public_url` while listening beyond loopback | `Error: set public_url (such as https://cms.example.com) when listening beyond this machine` |
 | A `public_url` that isn't a full `http` or `https` address | `Error: public_url must be a full web address, like https://cms.example.com` |
 | A bad duration | ``Error: auth.session_idle: `soon` isn't a duration; use a number and s, m, h or d, like 15m or 7d`` |
-| A duration over `3650d`, on `main` | ``Error: auth.session_idle: `3651d` is too long; it can be at most 3650d`` |
+| A duration over `3650d` | ``Error: auth.session_idle: `3651d` is too long; it can be at most 3650d`` |
 | `argon2_memory_kib` below 8 | `Error: memory cost is too small` |
 | An `allowed_origins` entry that isn't an origin: no scheme, not `http` or `https`, or with a user, password, path, query or fragment | ``Error: auth.allowed_origins: `https://www.example.com/admin` isn't an origin; use a scheme and host, like https://www.example.com`` |
 | An `allowed_origins` entry with a wildcard | ``Error: auth.allowed_origins: `https://*.example.com` uses a wildcard, which isn't supported; list each origin, like https://www.example.com`` |
 | `lockout_attempts` below 1 | `Error: auth.lockout_attempts is 0; it has to be at least 1` |
 | `session_absolute` shorter than `session_idle` | `Error: auth.session_absolute (1d) is shorter than auth.session_idle (7d), so the idle limit would never apply` |
-| A `trusted_proxies` entry that isn't an address or range, on `main` | ``Error: trusted_proxies: `10.0.0.0/33` isn't an address or range; use one like 10.0.0.1 or 10.0.0.0/8`` |
-| A `client_ip_header` the server doesn't read, on `main` | ``Error: client_ip_header: `x-client-ip` isn't one the server reads; use one of x-forwarded-for, forwarded, x-real-ip, cf-connecting-ip, true-client-ip, fly-client-ip`` |
-| `workers` under `[jobs]` above 16, on `main` | `Error: jobs.workers is 17; it can be at most 16` |
-| A pool too small for the job workers, on `main` | `Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13` |
+| A `trusted_proxies` entry that isn't an address or range | ``Error: trusted_proxies: `10.0.0.0/33` isn't an address or range; use one like 10.0.0.1 or 10.0.0.0/8`` |
+| A `client_ip_header` the server doesn't read | ``Error: client_ip_header: `x-client-ip` isn't one the server reads; use one of x-forwarded-for, forwarded, x-real-ip, cf-connecting-ip, true-client-ip, fly-client-ip`` |
+| `workers` under `[jobs]` above 16 | `Error: jobs.workers is 17; it can be at most 16` |
+| A pool too small for the job workers | `Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13` |
 
-On `main`, the `[uploads]` and `[storage]` settings stop `tachyon serve` too, and `tachyon schema diff` and `apply`; [Storage](/storage#when-the-server-wont-start) lists those messages.
+The `[uploads]` and `[storage]` settings stop `tachyon serve` too, and `tachyon schema diff` and `apply`; [Storage](/storage#when-the-server-wont-start) lists those messages.
 
 ## Example file
 

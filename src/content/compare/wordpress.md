@@ -1,6 +1,6 @@
 ---
 name: WordPress
-summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.2.0 is an API with no admin screen yet. Here's where each one really stands."
+summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.3.0 is an API with no admin screen yet. Here's where each one really stands."
 checked: 2026-10-28
 rows:
   - topic: Built with
@@ -24,11 +24,11 @@ rows:
     them: Cookie sign-in from inside WordPress, and Application Passwords over HTTPS for everything else.
     source: https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/
   - topic: Drafts and history
-    tachyon: Not yet. Drafts, versions and scheduled publishing are next on the roadmap, and under way.
+    tachyon: Drafts, a version for every save and publish that you can diff and restore, and scheduled publishing.
     them: Every saved draft or update is a revision you can compare and restore, and autosave keeps a backup while you write.
     source: https://wordpress.org/documentation/article/revisions/
   - topic: Media
-    tachyon: Not yet. Media is on the roadmap, after drafts.
+    tachyon: Any collection can hold uploads, with image sizes in WebP and AVIF cropped around a focal point. Over the API only, for now.
     them: A Media Library for images, video, audio and files, with crop, rotate and scale for images.
     source: https://wordpress.org/documentation/article/media-library-screen/
   - topic: Roles
@@ -49,7 +49,6 @@ rows:
     source: https://wordpress.com/pricing/
 notYet:
   - There's no admin screen. If you can't send an HTTP request, you can't publish with TachyonCMS yet.
-  - No media uploads, drafts, revisions or scheduled posts.
   - No themes and no front end. TachyonCMS serves JSON, and the site that shows it is yours to build.
   - No plugins and no translations.
   - No WordPress importer. Bulk import is on the roadmap, after live preview.
@@ -58,7 +57,7 @@ notYet:
 
 ## Who should pick which
 
-**Pick WordPress** if the person publishing needs to log in tomorrow and get on with it. Revisions, a media library, themes and plugins are all there today, and none of them are in TachyonCMS yet. That's most people with a website to run, and I'd tell a friend the same thing.
+**Pick WordPress** if the person publishing needs to log in tomorrow and get on with it. Revisions and a media library are there today with a screen to use them, and themes and plugins aren't in TachyonCMS at all yet. That's most people with a website to run, and I'd tell a friend the same thing.
 
 **Pick TachyonCMS** if you're a developer building your own front end and you want the content model, the roles and the rules about who reads what as JSON in version control. You'll also need to be happy on pre-alpha software, and to wait for the admin.
 

@@ -47,15 +47,15 @@ curl -X POST localhost:3000/api/admin/collections \
 
 The collection's routes exist straight away: `/api/posts` and `/api/posts/{id}`.
 
-A slug starts with a lowercase letter and uses only lowercase letters, digits and underscores, up to 64 characters. These slugs are reserved for the server's own routes: `access`, `admin`, `auth`, `blocks`, `globals`, `media`, `search`, `graphql`, `plugins` and `setup`. On `main`, `media` is free for your own [upload collection](/uploads), `upload-instructions` is reserved in its place, and `folders` is taken by the built-in [folders](/uploads#folders) collection, made at startup like `users`.
+A slug starts with a lowercase letter and uses only lowercase letters, digits and underscores, up to 64 characters. These slugs are reserved for the server's own routes: `access`, `admin`, `auth`, `blocks`, `globals`, `upload-instructions`, `search`, `graphql`, `plugins` and `setup`. `media` is free for your own [upload collection](/uploads) (before v0.3.0 it was reserved), and `folders` is taken by the built-in [folders](/uploads#folders) collection, made at startup like `users`. If you made a collection called `folders` before v0.3.0, it stays yours and works as it did; built-in folders are then off on that server, and turning `folders` on for a collection is a `409`.
 
 From v0.2.0 a collection can also take a `url`, such as `"/blog/{slug}"`, saying where its documents live on your site. Links to them in [rich text](/rich-text#add-a-rich-text-field) point there when read as HTML.
 
-The schema is checked before it's saved. A misspelt option such as `maxLenght` is refused by name rather than ignored, and so is a field called `id`, `createdAt`, `updatedAt` or `status`, which the server adds to every document. In a collection with [drafts](/drafts) on, `publishedAt` is reserved too, since every published copy carries one. Turning drafts on while the schema has a top-level `publishedAt` field is a `422`, ``field name `publishedAt` is reserved``; collections without drafts keep any `publishedAt` field they already have. Drafts are on `main` and arrive in the next release.
+The schema is checked before it's saved. A misspelt option such as `maxLenght` is refused by name rather than ignored, and so is a field called `id`, `createdAt`, `updatedAt` or `status`, which the server adds to every document. In a collection with [drafts](/drafts) on, `publishedAt` is reserved too, since every published copy carries one. Turning drafts on while the schema has a top-level `publishedAt` field is a `422`, ``field name `publishedAt` is reserved``; collections without drafts keep any `publishedAt` field they already have.
 
 ## List and read content types
 
-`GET /api/admin/collections` lists every collection and global with its schema, and `GET /api/admin/collections/{slug}` returns one. Any signed-in user can read them. On `main`, arriving in the next release, only a caller with the `schemas` ability (and, for a key, the `admin` scope) sees every schema whole. Anyone else signed in, or a key without the `admin` scope, sees only the collections and globals they can read, and the shared blocks those reach. Each is pruned to the fields they can read, without access rules, `defaultPopulate`, `url`, or a join's `where` and `defaultSort`. Links and joins into what they can't read are left out. A collection they can't read is a `404`. Trimmed to the first two:
+`GET /api/admin/collections` lists every collection and global with its schema, and `GET /api/admin/collections/{slug}` returns one. Any signed-in user can read them. Only a caller with the `schemas` ability (and, for a key, the `admin` scope) sees every schema whole. Anyone else signed in, or a key without the `admin` scope, sees only the collections and globals they can read, and the shared blocks those reach. Each is pruned to the fields they can read, without access rules, `defaultPopulate`, `url`, or a join's `where` and `defaultSort`. Links and joins into what they can't read are left out. A collection they can't read is a `404`. Trimmed to the first two:
 
 ```sh
 curl localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN"
@@ -276,13 +276,13 @@ curl -g 'localhost:3000/api/posts?select[headline]=true'
 
 ### When the server is busy
 
-On `main`, arriving in the next release, each server runs one schema create or change at a time by default, so a burst of them can't take the database connections that requests need. A save that can't start within 5 seconds is a `409`, ``another schema change or index build is running; try again in a moment``. Nothing was saved, so send it again shortly. Raising `database_pool` above its default of 10 connections lets more run at once.
+Each server runs one schema create or change at a time by default, so a burst of them can't take the database connections that requests need. A save that can't start within 5 seconds is a `409`, ``another schema change or index build is running; try again in a moment``. Nothing was saved, so send it again shortly. Raising `database_pool` above its default of 10 connections lets more run at once.
 
 The same `409` comes after up to 20 seconds when the save needs a unique index on a collection that another change or index build is working on. A bigger pool doesn't help there. Wait for the other change to finish.
 
 ### Large changes run as a job
 
-On `main`, arriving in the next release. A request gets 30 seconds, and carrying tens of thousands of documents across a change can take longer. So past 2,000 rows (documents, trashed ones too, and their versions) a change or a preview goes to a [job worker](/scheduling#the-workers) instead.
+New in v0.3.0. A request gets 30 seconds, and carrying tens of thousands of documents across a change can take longer. So past 2,000 rows (documents, trashed ones too, and their versions) a change or a preview goes to a [job worker](/scheduling#the-workers) instead.
 
 Building an index counts too. A change that makes a field `unique` or `filterable` reads every document in the database, however small the collection it's for, so once the database holds more than 100,000 documents across all collections, that change goes to a worker whatever its own row count. So does creating a collection with a `unique` or `filterable` field: its job's `kind` is `schema_create`, and on `done` its `result` is the `201` body. A preview builds nothing, so only its 2,000 rows count.
 

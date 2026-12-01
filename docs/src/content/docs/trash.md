@@ -1,13 +1,11 @@
 ---
 title: The trash
-description: See what's been deleted, bring a document back, or delete it for good. On main, arriving in the next release.
+description: See what's been deleted, bring a document back, or delete it for good. New in v0.3.0.
 ---
 
 A deleted document has always been kept, out of every read. You just couldn't get at it. Now you can: list the trash, restore what was deleted by mistake, and empty what you really meant to lose.
 
-:::note[Not in v0.2.0]
-The trash routes are on `main` and arrive in the next release. v0.2.0 keeps deleted documents but has no way to reach them.
-:::
+The trash routes arrived in v0.3.0. Before that, deleted documents were kept with no way to reach them.
 
 The trash works on every collection, with or without drafts. Globals have no trash, and `users` isn't in it yet.
 

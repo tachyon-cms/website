@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Every TachyonCMS v0.2.0 setting, in tachyon.toml or as TACHYON_ environment variables, plus the [jobs], [uploads] and [storage] sections on main.
+description: Every TachyonCMS v0.3.0 setting, in tachyon.toml or as TACHYON_ environment variables, including the [jobs], [uploads] and [storage] sections.
 ---
 
 TachyonCMS reads its settings from three places, each overriding the one before:
@@ -17,7 +17,7 @@ A top-level key TachyonCMS doesn't know, such as a misspelt `publc_url`, stops `
 unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, listen, public_url, auth
 ```
 
-Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. On `main`, the list also names `database_pool`, `trusted_proxies`, `client_ip_header`, [`jobs`](#jobs), [`uploads`](#uploads) and [`storage`](#storage).
+Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. The list also names `database_pool`, `trusted_proxies`, `client_ip_header`, [`jobs`](#jobs), [`uploads`](#uploads) and [`storage`](#storage).
 
 ## A complete file
 
@@ -69,11 +69,11 @@ Without it, the server stops at startup:
 Error: missing field `database_url`
 ```
 
-On `main`, arriving in the next release, `tachyon serve` sets `statement_timeout` to 35 seconds on its connections, so Postgres cancels a query a little after its request has given up at 30. Schema changes, index builds and migrations lift the limit for themselves. If a connection pooler such as PgBouncer sits in front of Postgres, use session pooling: the server sets per-connection limits and holds advisory locks for index builds, and transaction pooling would hand those to someone else.
+`tachyon serve` sets `statement_timeout` to 35 seconds on its connections, so Postgres cancels a query a little after its request has given up at 30. Schema changes, index builds and migrations lift the limit for themselves. If a connection pooler such as PgBouncer sits in front of Postgres, use session pooling: the server sets per-connection limits and holds advisory locks for index builds, and transaction pooling would hand those to someone else.
 
 ### `database_pool`
 
-On `main`, arriving in the next release. The most Postgres connections the server keeps open, from 3 to 1000. One more, outside the pool, listens for schema changes made by other servers. v0.2.0 has no `database_pool`, and stops on it as an unknown key.
+New in v0.3.0. The most Postgres connections the server keeps open, from 3 to 1000. One more, outside the pool, listens for schema changes made by other servers. v0.2.0 has no `database_pool`, and stops on it as an unknown key.
 
 | | |
 |---|---|
@@ -86,7 +86,7 @@ A schema change that builds a unique index holds two connections while requests 
 Error: database_pool is 2; the server needs at least 3 connections
 ```
 
-`tachyon serve` runs job workers too, new on `main` as well. There are 2 unless you set `workers` under `[jobs]` (`TACHYON_JOBS__WORKERS`), from 0 to 16; `0` runs none. v0.2.0 has no `[jobs]` section and stops on one as an unknown key, and on `main` more than 16 stops `serve` with ``Error: jobs.workers is 17; it can be at most 16``. Each worker can hold three connections, and requests need one left over, so the pool needs `3 × workers + 1`. With too few, `serve` stops before it connects and names both ways out:
+`tachyon serve` runs job workers too, new in v0.3.0 as well. There are 2 unless you set `workers` under `[jobs]` (`TACHYON_JOBS__WORKERS`), from 0 to 16; `0` runs none. v0.2.0 has no `[jobs]` section and stops on one as an unknown key, and in v0.3.0 more than 16 stops `serve` with ``Error: jobs.workers is 17; it can be at most 16``. Each worker can hold three connections, and requests need one left over, so the pool needs `3 × workers + 1`. With too few, `serve` stops before it connects and names both ways out:
 
 ```text
 Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13
@@ -126,7 +126,7 @@ Error: public_url must be a full web address, like https://cms.example.com
 
 ### `trusted_proxies`
 
-On `main`, arriving in the next release. The reverse proxies, load balancers or CDN in front of TachyonCMS, as a list of addresses or CIDR ranges. v0.2.0 has no `trusted_proxies`, and stops on it as an unknown key.
+New in v0.3.0. The reverse proxies, load balancers or CDN in front of TachyonCMS, as a list of addresses or CIDR ranges. v0.2.0 has no `trusted_proxies`, and stops on it as an unknown key.
 
 | | |
 |---|---|
@@ -145,7 +145,7 @@ Error: trusted_proxies: `10.0.0.0/33` isn't an address or range; use one like 10
 
 ### `client_ip_header`
 
-On `main`, arriving in the next release. The one header a trusted proxy names the client in. v0.2.0 has no `client_ip_header`, and stops on it as an unknown key.
+New in v0.3.0. The one header a trusted proxy names the client in. v0.2.0 has no `client_ip_header`, and stops on it as an unknown key.
 
 | | |
 |---|---|
@@ -185,15 +185,15 @@ Durations are a whole number and a unit: `s`, `m`, `h` or `d`, such as `15m` or 
 Error: auth.session_idle: `soon` isn't a duration; use a number and s, m, h or d, like 15m or 7d
 ```
 
-On `main`, arriving in the next release, a duration can be at most `3650d`, in any unit. A longer one stops the server: ``Error: auth.session_idle: `3651d` is too long; it can be at most 3650d``.
+A duration can be at most `3650d`, in any unit. A longer one stops the server: ``Error: auth.session_idle: `3651d` is too long; it can be at most 3650d``.
 
 | Setting | Default | Does |
 |---|---|---|
 | `session_idle` | `7d` | Ends a session after this long without use. |
 | `session_absolute` | `30d` | Ends a session after this long, however much it's used. |
-| `lockout_attempts` | `5` | Wrong passwords within `lockout_window` that lock an account. On `main`, from one address; 10 times as many from all addresses lock it for everyone, and 20 times as many from one address on any accounts get that address a `429`. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout). |
+| `lockout_attempts` | `5` | Wrong passwords within `lockout_window` that lock an account. From one address; 10 times as many from all addresses lock it for everyone, and 20 times as many from one address on any accounts get that address a `429`. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout). |
 | `lockout_window` | `15m` | The window for counting wrong passwords. Keep it no longer than `lockout_duration`. If it's longer, the wrong passwords before a lock still count when the lock ends, so one more locks the account again. |
-| `lockout_duration` | `15m` | How long a locked account stays locked. On `main`, also how long an address over its limit gets the `429`. |
+| `lockout_duration` | `15m` | How long a locked account stays locked. Also how long an address over its limit gets the `429`. |
 | `argon2_memory_kib` | `19456` | Memory for each Argon2id password hash, in KiB. Time cost 2 and parallelism 1 are fixed. |
 | `breach_check` | `true` | Refuse passwords known from data breaches, using the Have I Been Pwned range API. |
 | `breach_check_url` | `https://api.pwnedpasswords.com` | Where the breach check sends its range queries. |
@@ -215,7 +215,7 @@ Error: auth.allowed_origins: `www.example.com` isn't an origin; use a scheme and
 
 ## `[jobs]`
 
-On `main`, arriving in the next release. Workers inside `tachyon serve` run [scheduled publishing](/scheduling), [large schema changes](/content-types#large-changes-run-as-a-job) and [image sizes](/uploads#sizes). v0.2.0 has no `[jobs]` section, and stops on one as an unknown key.
+New in v0.3.0. Workers inside `tachyon serve` run [scheduled publishing](/scheduling), [large schema changes](/content-types#large-changes-run-as-a-job) and [image sizes](/uploads#sizes). v0.2.0 has no `[jobs]` section, and stops on one as an unknown key.
 
 | Setting | Default | Does |
 |---|---|---|
@@ -232,7 +232,7 @@ An unknown key under `[jobs]`, such as `wokers`, stops every command, as one und
 
 ## `[uploads]`
 
-On `main`, arriving in the next release. Limits for [file uploads](/uploads). v0.2.0 stops on an `[uploads]` section as an unknown key.
+New in v0.3.0. Limits for [file uploads](/uploads). v0.2.0 stops on an `[uploads]` section as an unknown key.
 
 | Setting | Default | Does |
 |---|---|---|
@@ -253,7 +253,7 @@ The variables are `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS
 
 ## `[storage]`
 
-On `main`, arriving in the next release. Each `[storage.<name>]` is a place files go: a local folder, or a bucket on S3, Cloudflare R2, MinIO, Azure or Google Cloud Storage. A collection picks one with `upload.storage`; `default` is a local `./uploads` unless you set it.
+New in v0.3.0. Each `[storage.<name>]` is a place files go: a local folder, or a bucket on S3, Cloudflare R2, MinIO, Azure or Google Cloud Storage. A collection picks one with `upload.storage`; `default` is a local `./uploads` unless you set it.
 
 ```toml
 [storage.r2]

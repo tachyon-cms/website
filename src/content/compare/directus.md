@@ -16,7 +16,7 @@ rows:
     them: The Data Studio, a web app for your team's content, files, users and dashboards.
     source: https://directus.com/docs/getting-started/overview
   - topic: Drafts and versions
-    tachyon: Not yet. They're next on the roadmap, and under way.
+    tachyon: Drafts beside what's published, a version for every save and publish, a diff between any two, and restore.
     them: Content versioning. Draft changes in a version, publish it when it's ready, and revert through revisions.
     source: https://directus.com/docs/guides/content/content-versioning
   - topic: Translations
@@ -45,8 +45,7 @@ rows:
     source: https://directus.com/pricing
 notYet:
   - There's no admin screen, so nobody who doesn't write code can edit content yet.
-  - No file storage or media library.
-  - No content versions, translations or GraphQL.
+  - No translations or GraphQL.
   - It won't sit on a database you already have. TachyonCMS wants its own Postgres.
   - No extensions, and no hosted service.
   - It's pre-alpha, so keep it off the public internet for now.

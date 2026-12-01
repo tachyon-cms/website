@@ -1,6 +1,6 @@
 ---
 title: Users and roles API
-description: The user and role endpoints in TachyonCMS v0.2.0.
+description: The user and role endpoints in TachyonCMS v0.3.0.
 sidebar:
   label: Users and roles
 ---
@@ -56,12 +56,12 @@ Creates a user. The body mixes account keys with the profile's fields.
 |---|---|
 | Who | `users` ability |
 | Returns | `201` and the user |
-| Errors | `401`; `403` (including a field rule refusing a profile field; on `main`, also a role [out of the caller's reach](/roles#what-a-user-manager-cant-do), or a profile field an access rule reads set to a value the caller doesn't hold); `409` the email is taken; `422` a bad email, password, role or profile field |
+| Errors | `401`; `403` (including a field rule refusing a profile field, a role [out of the caller's reach](/roles#what-a-user-manager-cant-do), or a profile field an access rule reads set to a value the caller doesn't hold); `409` the email is taken; `422` a bad email, password, role or profile field |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `email` | string | none | Required. On `main`, an address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
-| `password` | string | none | Required. 12 to 256 characters, not known from a data breach. On `main`, also not one character repeated or the account's email. |
+| `email` | string | none | Required. An address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
+| `password` | string | none | Required. 12 to 256 characters, not known from a data breach, and not one character repeated or the account's email. |
 | `role` | string | `viewer` | A role slug that exists. |
 | Profile fields | | | The fields of the `users` collection. `name` is required. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 
@@ -109,14 +109,14 @@ Changes a user's profile fields and account. Profile fields merge like a documen
 |---|---|
 | Who | Signed in as that user, or `users` ability |
 | Returns | `200` and the user |
-| Errors | `401`; `403` another user's account, a role or password change without the `users` ability, an email change without `currentPassword`, or a field rule; on `main`, also an account or role [out of the caller's reach](/roles#what-a-user-manager-cant-do), a change to the caller's own role, or a profile field an access rule reads set to a value the caller doesn't hold; `404`; `409` the email can't be used, or the last Admin would lose the role; `422` |
+| Errors | `401`; `403` another user's account, a role or password change without the `users` ability, an email change without `currentPassword`, or a field rule; an account or role [out of the caller's reach](/roles#what-a-user-manager-cant-do), a change to the caller's own role, or a profile field an access rule reads set to a value the caller doesn't hold; `404`; `409` the email can't be used, or the last Admin would lose the role; `422` |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `email` | string | unchanged | A new email. Changing your own also needs `currentPassword`. On `main`, a new email ends the user's sessions, except the one making the change, and a wrong `currentPassword` counts towards the [lockout](/sign-in#wrong-passwords-and-lockout), so an address with too many wrong passwords gets a `429`. On `main`, the same characters are refused as for [`POST /api/users`](#post-apiusers). |
+| `email` | string | unchanged | A new email. Changing your own also needs `currentPassword`. A new email ends the user's sessions, except the one making the change, and a wrong `currentPassword` counts towards the [lockout](/sign-in#wrong-passwords-and-lockout), so an address with too many wrong passwords gets a `429`. The same characters are refused as for [`POST /api/users`](#post-apiusers). |
 | `currentPassword` | string | none | Your password, to confirm an email change. |
 | `role` | string | unchanged | A role slug. Needs the `users` ability. |
-| `password` | string | unchanged | A new password. Needs the `users` ability, and ends the user's other sessions. On `main`, it also revokes all of their API keys. Change your own with [`POST /api/auth/password`](/reference/http-api/auth#post-apiauthpassword). |
+| `password` | string | unchanged | A new password. Needs the `users` ability, and ends the user's other sessions. It also revokes all of their API keys. Change your own with [`POST /api/auth/password`](/reference/http-api/auth#post-apiauthpassword). |
 | Profile fields | | unchanged | Fields of the `users` collection. `null` clears one. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 
 ```sh
@@ -146,7 +146,7 @@ Deletes a user and ends their sessions and API keys.
 |---|---|
 | Who | `users` ability |
 | Returns | `204` |
-| Errors | `401`; `403`, on `main` also an account [out of the caller's reach](/roles#what-a-user-manager-cant-do); `404`; `409` the last Admin, or other documents link to the user |
+| Errors | `401`; `403`, including an account [out of the caller's reach](/roles#what-a-user-manager-cant-do); `404`; `409` the last Admin, or other documents link to the user |
 
 ```sh
 curl -X DELETE localhost:3000/api/users/01a18491-0224-77b7-b789-10e9e8eb6fd8 \

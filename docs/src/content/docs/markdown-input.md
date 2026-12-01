@@ -70,8 +70,8 @@ These cover what plain Markdown has no syntax for:
 | `::ref{collection="pages" slug="home"}` | A relationship node. On a line of its own. |
 | `::cta{label="Get started" href="/start"}` | A block node of type `cta`, with its fields as attributes. On a line of its own. |
 | `:::callout{kind="warning"}`, Markdown, then `:::` | A block node whose one rich text field holds the Markdown between the lines. |
-| `![](media:media/<id>)` | An upload node. On `main`; see [Images](#images). |
-| `::media:media/<id>{caption="…"}` | An upload node with fields. On `main`. |
+| `![](media:media/<id>)` | An upload node. See [Images](#images). |
+| `::media:media/<id>{caption="…"}` | An upload node with fields. |
 | `<u>…</u>` | Underline. |
 | `<br>`, `<br/>` or `<br />` | A hard break. |
 
@@ -83,7 +83,7 @@ That's all the HTML there is. Any other tag is refused.
 
 #### Attributes
 
-Values are double-quoted, with `\\`, `\"`, `\n` and `\r` as escapes, and a key appears once. On `main`, arriving in the next release, a backslash also escapes any of `` ` * _ [ ] < > ~ | & ! ``, and `format=markdown` writes every one of those escaped inside an attribute, as it does in body text. A label of `<b>Hi</b>` goes out as `::cta{label="\<b\>Hi\</b\>"}`, so a Markdown renderer that doesn't know directives shows the line as text, never as HTML or a link. A value for a field that stores text is kept as written. For any other field it's read as JSON where it can be, and kept as text where it can't, which validation then refuses for a field that doesn't store text.
+Values are double-quoted, with `\\`, `\"`, `\n` and `\r` as escapes, and a key appears once. A backslash also escapes any of `` ` * _ [ ] < > ~ | & ! ``, and `format=markdown` writes every one of those escaped inside an attribute, as it does in body text. A label of `<b>Hi</b>` goes out as `::cta{label="\<b\>Hi\</b\>"}`, so a Markdown renderer that doesn't know directives shows the line as text, never as HTML or a link. A value for a field that stores text is kept as written. For any other field it's read as JSON where it can be, and kept as text where it can't, which validation then refuses for a field that doesn't store text.
 
 Say `body` also offered a `video` block type, `{"slug": "video", "fields": [{"name": "url", "type": "text", "required": true}, {"name": "start", "type": "number"}, {"name": "autoplay", "type": "checkbox"}]}`. Then `::video{url="/v.mp4" start="30" autoplay="true"}` stores `start` as the number 30 and `autoplay` as `true`, and `start="soon"` is a `422`: `line 1: expected a number` at `body.content.0.attrs.fields.start`.
 
@@ -111,7 +111,7 @@ Directives start their own line, indented less than four spaces. They can sit in
 
 ### Images
 
-On `main`, arriving in the next release. An image is an [upload node](/rich-text#upload-nodes), and Markdown names its file by ID: `media:<collection>/<id>`, or `media:<id>` when the field takes files from one collection. The image stands alone in its paragraph, with a blank line around it. A node with fields is a directive whose name is the file, with the fields as attributes:
+New in v0.3.0. An image is an [upload node](/rich-text#upload-nodes), and Markdown names its file by ID: `media:<collection>/<id>`, or `media:<id>` when the field takes files from one collection. The image stands alone in its paragraph, with a blank line around it. A node with fields is a directive whose name is the file, with the fields as attributes:
 
 ```sh
 curl -X POST localhost:3000/api/posts \
@@ -177,11 +177,10 @@ What's refused:
 | Markdown | Message |
 |---|---|
 | HTML other than `<u>` and `<br>` | `raw HTML isn't allowed; the only tags are <u>…</u> and <br>` |
-| An image, in v0.2.0 | `images arrive with the media library` |
-| An image pointing at a URL, on `main` | `an image must be an upload, as media:<collection>/<id>, not a URL` |
-| An image pointing at a local path, such as `images/a.jpg`, on `main` | `images must be media:<id>; local paths arrive with content push` |
-| An image beside other text, or in a heading, on `main` | `an image must stand alone in its paragraph, with a blank line around it` |
-| An image from a collection the field doesn't take, on `main` | ``can't link to `downloads`; expected one of: media``, at the node's `attrs.relationTo` |
+| An image pointing at a URL | `an image must be an upload, as media:<collection>/<id>, not a URL` |
+| An image pointing at a local path, such as `images/a.jpg` | `images must be media:<id>; local paths arrive with content push` |
+| An image beside other text, or in a heading | `an image must stand alone in its paragraph, with a blank line around it` |
+| An image from a collection the field doesn't take | ``can't link to `downloads`; expected one of: media``, at the node's `attrs.relationTo` |
 | A link with a title, `[x](/a "Title")` | `link titles aren't kept; leave out the quoted title` |
 | A table with aligned columns, `\|:--\|` | `tables can't align columns; leave the colons out of the line under the header` |
 | Task items and plain items in one list | `a list can't mix task items with plain ones` |

@@ -102,6 +102,8 @@ export function renderNotes(markdown: string, rawPrefix = 'notes-'): string {
   return micromark(markdown, { extensions: [gfm()], htmlExtensions: [gfmHtml({ clobberPrefix: prefix })] })
     .replace(/<(\/?)h([1-5])((?:\s[^>]*)?)>/g, (_, slash: string, level: string, attrs: string) => `<${slash}h${Number(level) + 1}${attrs}>`)
     .replaceAll('footnote-label', `${prefix}footnote-label`)
+    // A wide table scrolls inside its own box instead of widening a phone's page.
+    .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-scroll"><table>$1</table></div>')
     .replace(new RegExp(`(<a [^>]*>)${img.source}</a>`, 'g'), (_, open: string, src: string, alt: string) => `${open}${alt || src}</a>`)
     .replace(new RegExp(img.source, 'g'), (_, src: string, alt: string) => `<a href="${src}">${alt || src}</a>`);
 }
