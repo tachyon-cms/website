@@ -159,7 +159,7 @@ Shape each join with `joins[field][option]`:
 
 | Option | Does |
 |---|---|
-| `limit` | Documents per page, 1 to 100. On `main`, arriving in the next release, one join field loads at most 1,000 documents for a whole page of results, so on a page of 100 documents each gets up to 10, and `hasNextPage` tells you when there are more. |
+| `limit` | Documents per page, 1 to 100. One join field loads at most 1,000 documents for a whole page of results, so on a page of 100 documents each gets up to 10, and `hasNextPage` tells you when there are more. |
 | `page` | Which page. |
 | `sort` | A field to sort by, `-` for descending. |
 | `where` | A filter, added to the schema's own: `joins[posts][where][kind][equals]=note`. |

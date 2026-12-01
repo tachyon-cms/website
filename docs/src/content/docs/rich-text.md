@@ -36,9 +36,9 @@ curl -X POST localhost:3000/api/admin/collections \
 | `features` | What editors may use. Paragraphs and plain text are always allowed. | everything |
 | `relationTo` | The collections links and relationship nodes may point at. | none, so no links to documents |
 | `blocks` | Block types the text may hold as block nodes, written in place or as `{"blockRef": "…"}`, as in a [blocks field](/blocks#add-a-blocks-field). | none |
-| `upload` | The [upload collections](/uploads) whose files the text may hold as [upload nodes](#upload-nodes), and the fields each node carries. On `main`. | none |
+| `upload` | The [upload collections](/uploads) whose files the text may hold as [upload nodes](#upload-nodes), and the fields each node carries. | none |
 
-The features are `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `code`, `link`, `heading`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `horizontalRule`, `hardBreak`, `table`, `codeBlock`, `relationship`, `block` and, on `main`, `upload`.
+The features are `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `code`, `link`, `heading`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `horizontalRule`, `hardBreak`, `table`, `codeBlock`, `relationship`, `block` and `upload`.
 
 With a `features` list, `blocks` needs `block` in it, `upload` needs `upload`, and `relationTo` needs `link`, `relationship` or `upload`. Otherwise the save is refused, so a field never offers something no editor could use.
 
@@ -188,7 +188,7 @@ A `PATCH` replaces a rich text value whole. A required rich text field counts as
 | `tableCell`, `tableHeader` | block-level nodes | `colspan` and `rowspan`, 1 to 1,000; `colwidth`, a width in pixels per column spanned | with its table |
 | `relationship` | nothing | `relationTo` and `value`, a document | `relationship` |
 | `block` | nothing | `blockType`, `fields` and `id` | `block` |
-| `upload` | nothing | `relationTo` and `value`, a file; `fields` | `upload`, on `main` |
+| `upload` | nothing | `relationTo` and `value`, a file; `fields` | `upload` |
 
 The block-level nodes are `paragraph`, `heading`, the three lists, `blockquote`, `horizontalRule`, `codeBlock`, `table`, `relationship`, `block` and `upload`. A node that holds block-level nodes, or list items, or rows, needs at least one. Every row of a table spans the same number of columns, and no cell reaches past the last row.
 
@@ -239,7 +239,7 @@ A relationship field in a block node can feed a [join](/blocks#joins-through-blo
 
 ### Upload nodes
 
-On `main`, arriving in the next release. An `upload` node puts a file in the text: an image in the flow of a post, or a PDF to download. The field names the upload collections it takes in `upload.collections`, each with the fields its nodes carry, such as a caption. Every one must be in `relationTo` too:
+New in v0.3.0. An `upload` node puts a file in the text: an image in the flow of a post, or a PDF to download. The field names the upload collections it takes in `upload.collections`, each with the fields its nodes carry, such as a caption. Every one must be in `relationTo` too:
 
 ```json
 {"name": "body", "type": "richText", "relationTo": ["media"],
@@ -342,7 +342,7 @@ And with `format=text`:
 
 ### HTML
 
-- Each heading gets an `id` made from its text, unique within the value: `intro`, then `intro-2`. On `main`, arriving in the next release, each `id` starts with `h-`: `h-intro`, then `h-intro-2`, and `h-heading` for a heading with no letters or digits. The prefix keeps an `id` from clashing with your page's own ids or with a global name in the browser, such as `<h1 id="config">` becoming `window.config`. Change any `#intro` links you wrote by hand to `#h-intro`.
+- Each heading gets an `id` made from its text, unique within the value: `intro`, then `intro-2`. Each `id` starts with `h-`: `h-intro`, then `h-intro-2`, and `h-heading` for a heading with no letters or digits. The prefix keeps an `id` from clashing with your page's own ids or with a global name in the browser, such as `<h1 id="config">` becoming `window.config`. Change any `#intro` links you wrote by hand to `#h-intro`.
 - A link to a document goes to its collection's `url`, here `/{slug}` for `pages`. Without a `url`, it's the link text alone. `newTab` links get `target="_blank" rel="noopener noreferrer"`.
 - A block node is a `<div data-block="…">` with its fields as `data-*` attributes. A camelCase name is dashed: `ctaLabel` becomes `data-cta-label`. Anything that isn't a plain value is written as JSON, rich text in the block included, as `data-text` shows above. Render those blocks yourself from the attributes, or read them with `format=json`.
 - A relationship node is a `<div data-relationship>` around the linked document's first text field: `<div data-relationship>Home</div>`.

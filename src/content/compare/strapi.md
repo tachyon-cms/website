@@ -1,6 +1,6 @@
 ---
 name: Strapi
-summary: "Strapi's Community edition and TachyonCMS are both open-source headless CMSs under MIT. Strapi has an admin panel, media, drafts and translations today. TachyonCMS has a REST API, access rules, blocks and rich text, and no admin, media or drafts yet."
+summary: "Strapi's Community edition and TachyonCMS are both open-source headless CMSs under MIT. Strapi has an admin panel, media, drafts and translations today. TachyonCMS has a REST API, access rules, blocks and rich text, drafts and uploads, and no admin or translations yet."
 checked: 2026-10-28
 rows:
   - topic: Built with
@@ -20,7 +20,7 @@ rows:
     them: REST by default, and GraphQL through Strapi's built-in GraphQL plugin.
     source: https://docs.strapi.io/cms/api/content-api
   - topic: Drafts
-    tachyon: Not yet. Drafts, versions and scheduled publishing are next on the roadmap, and under way.
+    tachyon: Drafts, versions and scheduled publishing, switched on per collection or global.
     them: Draft & Publish, free, switched on per content type.
     source: https://docs.strapi.io/cms/features/draft-and-publish
   - topic: Content history
@@ -32,7 +32,7 @@ rows:
     them: Internationalization, free, with content kept per locale.
     source: https://docs.strapi.io/cms/features/internationalization
   - topic: Media
-    tachyon: Not yet. Media is on the roadmap, after drafts.
+    tachyon: Any collection can hold uploads, with image sizes in WebP and AVIF, on local disk, S3, Azure Blob or Google Cloud Storage.
     them: A free Media Library for every uploaded asset.
     source: https://docs.strapi.io/cms/features/media-library
   - topic: Roles
@@ -53,7 +53,7 @@ rows:
     source: https://strapi.io/pricing-cloud
 notYet:
   - There's no admin panel. Content types, users and documents are managed over HTTP or with the `tachyon` command.
-  - No media library, no drafts and no translations.
+  - No translations.
   - No GraphQL. It's planned, with OpenAPI, and has no date.
   - No plugins and no marketplace.
   - No hosted option. You run the binary or the Docker image, and the database.

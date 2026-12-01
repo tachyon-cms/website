@@ -1,12 +1,12 @@
 ---
 title: Deploy with Docker
-description: Run the signed TachyonCMS v0.2.0 container image with Postgres, keep its data, and verify the image.
+description: Run the signed TachyonCMS v0.3.0 container image with Postgres, keep its data, and verify the image.
 ---
 
 Each release publishes a container image at `ghcr.io/tachyon-cms/tachyoncms`, for `linux/amd64` and `linux/arm64`.
 
 :::caution[Pre-alpha]
-v0.2.0 isn't ready for a public network. These steps suit a private server, a staging setup or a local machine.
+v0.3.0 isn't ready for a public network. These steps suit a private server, a staging setup or a local machine.
 :::
 
 ## The image
@@ -17,20 +17,20 @@ v0.2.0 isn't ready for a public network. These steps suit a private server, a st
 - Runs `tachyon serve` by default. Pass another command, such as `migrate` or `schema export`, as the container's arguments.
 - Needs `TACHYON_DATABASE_URL`, and `TACHYON_PUBLIC_URL` because it listens beyond loopback. See [Configuration](/configuration).
 
-Pin the version tag, `v0.2.0`, rather than a moving tag.
+Pin the version tag, `v0.3.0`, rather than a moving tag.
 
 ## Verify the image
 
 The image is signed with [cosign](https://docs.sigstore.dev/cosign/) by the release workflow. Check it before you run it:
 
 ```sh
-cosign verify ghcr.io/tachyon-cms/tachyoncms:v0.2.0 \
+cosign verify ghcr.io/tachyon-cms/tachyoncms:v0.3.0 \
   --certificate-identity 'https://github.com/tachyon-cms/tachyoncms/.github/workflows/release.yml@refs/heads/main' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ```text
-Verification for ghcr.io/tachyon-cms/tachyoncms:v0.2.0 --
+Verification for ghcr.io/tachyon-cms/tachyoncms:v0.3.0 --
 The following checks were performed on each of these signatures:
   - The cosign claims were validated
   - Existence of the claims in the transparency log was verified offline
@@ -56,7 +56,7 @@ services:
     restart: unless-stopped
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.2.0
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.3.0
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:change-me@db:5432/tachyon
       TACHYON_PUBLIC_URL: https://cms.example.com
@@ -79,7 +79,7 @@ Then create the first Admin as in [Install](/install#create-the-first-admin).
 
 - Publish the port on `127.0.0.1` and put a reverse proxy that terminates HTTPS in front. Browsers only send the session cookie over HTTPS, `localhost` aside.
 - Set `TACHYON_PUBLIC_URL` to the HTTPS address people use.
-- On `main`, arriving in the next release, set `TACHYON_TRUSTED_PROXIES` to the proxy's address as the container sees it, such as `'["172.18.0.1"]'`. Otherwise every visitor counts as the proxy for the [wrong-password limits](/sign-in#wrong-passwords-and-lockout). To find the address, sign in through the proxy and look at your session's `ip` in [`GET /api/auth/sessions`](/reference/http-api/auth#get-apiauthsessions).
+- Set `TACHYON_TRUSTED_PROXIES` to the proxy's address as the container sees it, such as `'["172.18.0.1"]'`. Otherwise every visitor counts as the proxy for the [wrong-password limits](/sign-in#wrong-passwords-and-lockout). To find the address, sign in through the proxy and look at your session's `ip` in [`GET /api/auth/sessions`](/reference/http-api/auth#get-apiauthsessions).
 - TachyonCMS connects to Postgres once at startup and exits if it can't. `restart: unless-stopped` brings it back once the database is up.
 - Other settings go in as `TACHYON_` variables. See [Configuration](/configuration).
 

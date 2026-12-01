@@ -20,7 +20,7 @@ rows:
     them: A read-only GraphQL API generated from your schema and deployed with the Sanity CLI. Writes go through the Mutation API.
     source: https://www.sanity.io/docs/graphql
   - topic: History
-    tachyon: Not yet. Drafts and versions are next on the roadmap, and under way.
+    tachyon: Drafts and versions. Every save and publish keeps a version, 100 per document unless `maxVersions` says otherwise, or every one with `0`.
     them: Every edit is kept as revision history. Free keeps 3 days, Growth 90 and Enterprise 365.
     source: https://www.sanity.io/docs/content-lake/history-experience
   - topic: Roles
@@ -37,7 +37,7 @@ rows:
     source: https://www.sanity.io/pricing
 notYet:
   - There's no editor of any kind, let alone a real-time collaborative one.
-  - No revision history, drafts, media library or translations.
+  - No translations.
   - No GraphQL and no query language beyond REST parameters.
   - No hosted service. Running the server and its database is your job.
   - It's pre-alpha, so keep it off the public internet for now.

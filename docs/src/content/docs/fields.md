@@ -23,7 +23,7 @@ Every field has a `name` and a `type`. The type decides what values it accepts; 
 | `point` | A location as `[longitude, latitude]` | none |
 | `json` | Any JSON value | none |
 | `relationship` | A link to a document in another collection, or a list of links | `relationTo`, `hasMany`, `maxDepth` |
-| `upload` | A link to a file: a document in an [upload collection](/uploads), or a list of them. On `main`. | `relationTo`, `hasMany`, `minRows`, `maxRows`, `filterOptions`, `maxDepth`, `displayPreview` |
+| `upload` | A link to a file: a document in an [upload collection](/uploads), or a list of them. | `relationTo`, `hasMany`, `minRows`, `maxRows`, `filterOptions`, `maxDepth`, `displayPreview` |
 | `join` | Nothing: lists the documents that link here, on every read | `collection`, `on`, `where`, `defaultLimit`, `defaultSort` |
 | `group` | An object of other fields | `fields` |
 | `array` | A list of rows, each an object of other fields | `fields`, `minRows`, `maxRows` |
@@ -41,7 +41,7 @@ A few details:
 
 ## `upload`
 
-An `upload` field links to a file, in the same way a [relationship](/relationships) links to a document. Its `relationTo` names [upload collections](/uploads) only. Upload fields are on `main` and arrive in the next release.
+An `upload` field links to a file, in the same way a [relationship](/relationships) links to a document. Its `relationTo` names [upload collections](/uploads) only.
 
 ```sh
 curl -X POST localhost:3000/api/admin/collections \
@@ -277,7 +277,7 @@ A tab with a `name` is the exception: it nests its fields under that name, like 
 
 ## Admin hints
 
-`admin` on any field holds hints for an editing screen. The API stores them and returns them with the schema, but doesn't enforce them. v0.2.0 has no admin screen yet.
+`admin` on any field holds hints for an editing screen. The API stores them and returns them with the schema, but doesn't enforce them. v0.3.0 has no admin screen yet.
 
 | Hint | Value |
 |---|---|

@@ -1,6 +1,6 @@
 ---
 title: Sign-in and keys API
-description: The setup, sign-in, session, password and API key endpoints in TachyonCMS v0.2.0.
+description: The setup, sign-in, session, password and API key endpoints in TachyonCMS v0.3.0.
 sidebar:
   label: Sign-in and keys
 ---
@@ -40,9 +40,9 @@ Creates the first account, with the Admin role. Works once.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `email` | string | none | Required. The Admin's email address. On `main`, an address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
+| `email` | string | none | Required. The Admin's email address. An address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
 | `name` | string | none | Required. Their name. |
-| `password` | string | none | Required. 12 to 256 characters, not known from a data breach. On `main`, also not one character repeated or the account's email. |
+| `password` | string | none | Required. 12 to 256 characters, not known from a data breach, and not one character repeated or the account's email. |
 
 ```sh
 curl -X POST localhost:3000/api/setup \
@@ -70,7 +70,7 @@ Signs in with an email and password. Always sets the session cookie; returns the
 |---|---|
 | Who | Anyone |
 | Returns | `200` with `user`, `exp` (when the session ends at the latest) and, with `bearer`, `token`. Sets `__Host-tachyon_session` (`HttpOnly; Secure; SameSite=Strict; Path=/`). |
-| Errors | `401 Email or password is wrong.`, for a wrong email, a wrong password or a [locked account](/sign-in#wrong-passwords-and-lockout) alike; on `main`, `429` with `Retry-After` when the server is too busy checking passwords, or when your address has too many [wrong passwords](/sign-in#wrong-passwords-and-lockout) across accounts |
+| Errors | `401 Email or password is wrong.`, for a wrong email, a wrong password or a [locked account](/sign-in#wrong-passwords-and-lockout) alike; `429` with `Retry-After` when the server is too busy checking passwords, or when your address has too many [wrong passwords](/sign-in#wrong-passwords-and-lockout) across accounts |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -146,7 +146,7 @@ curl localhost:3000/api/auth/me -H "authorization: Bearer $TOKEN"
 
 Lists your live sessions, most recently used first. `current` marks the one making the request.
 
-In v0.2.0, `ip` is always `null`. On `main`, arriving in the next release, it's the address the session signed in from, worked out through [`trusted_proxies`](/configuration#trusted_proxies) as for the lockout. Sessions from before the upgrade keep `null`.
+`ip` is the address the session signed in from, worked out through [`trusted_proxies`](/configuration#trusted_proxies) as for the lockout. Sessions from before v0.3.0 keep `null`, as v0.2.0 never recorded it.
 
 | | |
 |---|---|
@@ -193,18 +193,18 @@ curl -X DELETE localhost:3000/api/auth/sessions/01a18491-0248-7582-a154-eccce42d
 
 ### `POST /api/auth/password`
 
-Changes your password and ends every other session of yours. On `main`, arriving in the next release, it also revokes every API key of yours. The session that sent the request stays signed in.
+Changes your password and ends every other session of yours. It also revokes every API key of yours. The session that sent the request stays signed in.
 
 | | |
 |---|---|
 | Who | Session |
 | Returns | `204` |
-| Errors | `401`; `403 Your current password is wrong.`; `403` an API key; on `main`, `429` as for [sign-in](#post-apiauthlogin); `422` a new password that breaks the [password rules](/sign-in#password-rules), at path `new` |
+| Errors | `401`; `403 Your current password is wrong.`; `403` an API key; `429` as for [sign-in](#post-apiauthlogin); `422` a new password that breaks the [password rules](/sign-in#password-rules), at path `new` |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `current` | string | none | Required. Your password now. |
-| `new` | string | none | Required. 12 to 256 characters, not known from a data breach. On `main`, also not one character repeated or the account's email. |
+| `new` | string | none | Required. 12 to 256 characters, not known from a data breach, and not one character repeated or the account's email. |
 
 ```sh
 curl -X POST localhost:3000/api/auth/password \
@@ -262,7 +262,7 @@ Makes a key that acts as you, narrowed by its scopes. The response holds the sec
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `name` | string | none | Required. A label for you. |
-| `scopes` | array of strings | none | Required, at least one: `collection:read`, `collection:write`, `*:read`, `*:write` or `admin`. On `main`, also `collection:publish` and `*:publish`, which `:write` doesn't cover. See [Scopes](/api-keys#scopes). |
+| `scopes` | array of strings | none | Required, at least one: `collection:read`, `collection:write`, `collection:publish`, `*:read`, `*:write`, `*:publish` or `admin`. `:write` doesn't cover publishing. See [Scopes](/api-keys#scopes). |
 | `expiresAt` | string | none | An RFC 3339 date-time in the future. The key stops working then. |
 
 ```sh

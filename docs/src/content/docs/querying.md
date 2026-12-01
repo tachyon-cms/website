@@ -16,9 +16,9 @@ description: Filter, sort and page through documents, and choose which fields co
 | `select` | Returns only the fields you name. | every field |
 | `depth`, `populate` | Fill in linked documents. See [Relationships](/relationships). | `depth=1` |
 | `joins` | Shapes join fields. See [Joins and virtual fields](/joins-and-virtual-fields). | on |
-| `draft` | On `main`: `true` reads drafts instead of what's published. See [Read drafts](#read-drafts). | `false` |
+| `draft` | `true` reads drafts instead of what's published. See [Read drafts](#read-drafts). | `false` |
 
-An unknown parameter is a `400`, so a typo can't silently return everything. On `main`, arriving in the next release, the same goes for `POST`, `PATCH` and `DELETE` on documents, which v0.2.0 let through: they take no parameters, except `PATCH ?autosave=true` in a collection that [autosaves](/versions#autosave).
+An unknown parameter is a `400`, so a typo can't silently return everything. The same goes for `POST`, `PATCH` and `DELETE` on documents, which v0.2.0 let through: they take no parameters, except `PATCH ?autosave=true` in a collection that [autosaves](/versions#autosave).
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -g 'localhost:3000/api/posts?where[kind][equals]=note&select[title]=true&se
 
 "Text" covers every field stored as text: `text`, `textarea`, `email`, `url`, `select`, `radio`, `slug` and `code`. `id`, `createdAt` and `updatedAt` can be filtered too, though not with `like` or `exists`.
 
-On `main`, arriving in the next release, `createdAt` and `updatedAt` compare to the microsecond, as they're stored, so a value copied from a read finds its own document. Anything finer is cut off. In a URL, a raw `+` reads as a space, so send an offset like `+02:00` as `%2B02:00`. Forget, and the `400` says so: ``where[at][gt]: expected a date-time like 2026-10-12T09:30:00Z; if you sent this in a URL, a `+` there reads as a space, so write it as %2B``.
+`createdAt` and `updatedAt` compare to the microsecond, as they're stored, so a value copied from a read finds its own document. Anything finer is cut off. In a URL, a raw `+` reads as a space, so send an offset like `+02:00` as `%2B02:00`. Forget, and the `400` says so: ``where[at][gt]: expected a date-time like 2026-10-12T09:30:00Z; if you sent this in a URL, a `+` there reads as a space, so write it as %2B``.
 
 `like` finds the value anywhere in the text:
 
@@ -278,7 +278,7 @@ To trim the documents a relationship fills in, use `populate`. See [Relationship
 
 ## Read drafts
 
-On `main`, arriving in the next release, a collection with [drafts](/drafts) keeps a draft beside each published document. Lists and single reads stay on what's published unless you add `draft=true`:
+A collection with [drafts](/drafts) keeps a draft beside each published document. Lists and single reads stay on what's published unless you add `draft=true`:
 
 ```sh
 curl -g 'localhost:3000/api/posts?draft=true&select[title]=true' -H "authorization: Bearer $ED_TOKEN"
@@ -290,4 +290,4 @@ Everything else on this page works the same on drafts: `where`, `sort`, paging a
 
 ## Filters and access
 
-Filters never reveal what you can't read. A document an [access rule](/access-rules) hides from you isn't matched, even through a relationship, and filtering or sorting on a field you can't read is a `403`. On `main`, arriving in the next release, it's the `400` for an unknown field instead, as are `select` and `populate` on it, and a filter into a collection you can't read is the `400` for one that doesn't exist.
+Filters never reveal what you can't read. A document an [access rule](/access-rules) hides from you isn't matched, even through a relationship, and filtering or sorting on a field you can't read is the `400` for an unknown field, as are `select` and `populate` on it (before v0.3.0, filtering or sorting on it was a `403`), and a filter into a collection you can't read is the `400` for one that doesn't exist.

@@ -47,12 +47,12 @@ curl -X POST localhost:3000/api/auth/keys \
 | Scope | Allows |
 |---|---|
 | `posts:read` | Reading one collection, here `posts`. |
-| `posts:write` | Creating, changing and deleting in one collection, which includes reading it. On `main`, also drafts, versions, restoring and the trash, but not publishing. |
-| `posts:publish` | On `main`: publishing, unpublishing and scheduling in one collection, and nothing else. See [Publish-only keys](#publish-only-keys). |
+| `posts:write` | Creating, changing and deleting in one collection, which includes reading it. Also drafts, versions, restoring and the trash, but not publishing. |
+| `posts:publish` | Publishing, unpublishing and scheduling in one collection, and nothing else. See [Publish-only keys](#publish-only-keys). |
 | `*:read`, `*:write`, `*:publish` | The same, for every collection. |
 | `admin` | Everything the owner can do: content types, users and roles too. Only an Admin, or a role with the `users` ability, can make an `admin` key. |
 
-A scope that doesn't fit the pattern is refused. On the `main` build the message names the `:publish` scope too:
+A scope that doesn't fit the pattern is refused, and the message names the scopes that exist:
 
 ```json
 {
@@ -69,11 +69,11 @@ A scope that doesn't fit the pattern is refused. On the `main` build the message
 }
 ```
 
-v0.2.0 says ``use collection:read, collection:write, *:read, *:write or admin``.
+Before v0.3.0, the message left out `:publish`: ``use collection:read, collection:write, *:read, *:write or admin``.
 
 ### Publish-only keys
 
-On `main`, arriving in the next release, collections can have [drafts](/drafts), and `posts:write` doesn't cover publishing them. Publishing takes `posts:publish`, `*:publish` or `admin`. A deploy script that only ever presses the button is what `:publish` is for.
+Collections can have [drafts](/drafts), and `posts:write` doesn't cover publishing them. Publishing takes `posts:publish`, `*:publish` or `admin`. A deploy script that only ever presses the button is what `:publish` is for.
 
 A `:publish` key can publish, unpublish and [schedule](/scheduling), and nothing more: no reading, no writing. It checks what it publishes with its owner's rights, so it publishes only drafts its owner could publish, and its answers hold only the document's `id`:
 
@@ -128,7 +128,7 @@ curl -g 'localhost:3000/api/posts/01a1845f-afdb-75d9-af23-79cecf8ebabc?select[ti
 }
 ```
 
-A filter through that link, such as `where[author.name][equals]=You`, matches nothing for the same key. On `main`, arriving in the next release, it's a `400`, as if `users` didn't exist.
+A filter through that link, such as `where[author.name][equals]=You`, is a `400` for the same key, as if `users` didn't exist. Before v0.3.0, it matched nothing.
 
 ## List your keys
 
@@ -192,7 +192,7 @@ curl -X POST localhost:3000/api/auth/keys/01a18461-438e-7037-aefb-b61210715c00/r
 }
 ```
 
-The old key stops working straight away, so deploy the new one before you rotate, or expect a short gap. On `main`, anything the old key [scheduled](/scheduling#rotating-or-revoking-a-key-fails-its-schedules) fails when its time comes, so schedule it again with the new key:
+The old key stops working straight away, so deploy the new one before you rotate, or expect a short gap. Anything the old key [scheduled](/scheduling#rotating-or-revoking-a-key-fails-its-schedules) fails when its time comes, so schedule it again with the new key:
 
 ```json
 {
@@ -206,4 +206,4 @@ The old key stops working straight away, so deploy the new one before you rotate
 
 ## Revoke a key
 
-`DELETE /api/auth/keys/{id}` revokes a key and answers `204`. Use the current `id`: after a rotation, that's the new one. Deleting a user revokes all of their keys. On `main`, arriving in the next release, so does a new password, whether you change it or an Admin sets it. A revoked or expired key's schedules fail too, as after a rotation.
+`DELETE /api/auth/keys/{id}` revokes a key and answers `204`. Use the current `id`: after a rotation, that's the new one. Deleting a user revokes all of their keys. So does a new password, whether you change it or an Admin sets it. A revoked or expired key's schedules fail too, as after a rotation.

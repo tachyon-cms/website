@@ -1,6 +1,6 @@
 ---
 title: Field types
-description: Every field type in TachyonCMS, every option it takes, the values it accepts and the validation messages. Blocks and rich text are new in v0.2.0.
+description: Every field type in TachyonCMS, every option it takes, the values it accepts and the validation messages. Blocks and rich text are new in v0.2.0, and the `upload` field in v0.3.0.
 ---
 
 Every field type, with its options, defaults and the values it accepts. For a guided introduction, see [Fields](/fields).
@@ -107,7 +107,7 @@ A date-time, or a plain date with `dateOnly`. A date-time is sent in RFC 3339 fo
 
 An email address, stored as a string. No options of its own.
 
-On `main`, arriving in the next release, an address holding any of these is refused with `expected an email address`, as one with a space already is: control characters, bidirectional overrides, invisible characters such as a zero-width space, `<`, `>` and `"`. They can disguise an address, or break out of the page that shows it. The same check applies to account emails. A document that already stores such an address keeps it, but every save of that document, a `users` profile included, is then refused at that field until you change the address or clear it. A stored account email isn't checked again until someone changes it.
+An address holding any of these is refused with `expected an email address`, as one with a space already is: control characters, bidirectional overrides, invisible characters such as a zero-width space, `<`, `>` and `"`. They can disguise an address, or break out of the page that shows it. The same check applies to account emails. A document that already stores such an address keeps it, but every save of that document, a `users` profile included, is then refused at that field until you change the address or clear it. A stored account email isn't checked again until someone changes it.
 
 ### `url`
 
@@ -123,7 +123,7 @@ A URL-friendly name: lowercase letters, digits and single hyphens, like `my-firs
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `from` | string | none | A top-level `text` field (without `hasMany`) to make the slug from when a document arrives without one: `Shipping v0.1.0` becomes `shipping-v0-1-0`. On `main`, arriving in the next release, a slug made this way is cut to 200 bytes, so a long title no longer fails the create. Two titles whose slugs share their first 200 bytes then clash, as two titles with the same slug do. |
+| `from` | string | none | A top-level `text` field (without `hasMany`) to make the slug from when a document arrives without one: `Shipping v0.1.0` becomes `shipping-v0-1-0`. A slug made this way is cut to 200 bytes, so a long title doesn't fail the create. Two titles whose slugs share their first 200 bytes then clash, as two titles with the same slug do. |
 
 ## Links
 
@@ -139,7 +139,7 @@ A link to a document, or a list of links with `hasMany`. With one collection in 
 
 ### `upload`
 
-On `main`, arriving in the next release. A link to a file: a document in an [upload collection](/uploads), or a list of them with `hasMany`. Stored, sent and populated as a `relationship` is. See [The `upload` field](/fields#upload).
+New in v0.3.0. A link to a file: a document in an [upload collection](/uploads), or a list of them with `hasMany`. Stored, sent and populated as a `relationship` is. See [The `upload` field](/fields#upload).
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -215,10 +215,10 @@ Formatted text, stored as a tree of nodes: `{"type": "doc", "content": […]}`. 
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `features` | array | everything | What the field allows, from `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `code`, `link`, `heading`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `horizontalRule`, `hardBreak`, `table`, `codeBlock`, `relationship`, `block` and, on `main`, `upload`. Each at most once. Paragraphs and plain text are always allowed. |
+| `features` | array | everything | What the field allows, from `bold`, `italic`, `underline`, `strike`, `subscript`, `superscript`, `code`, `link`, `heading`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `horizontalRule`, `hardBreak`, `table`, `codeBlock`, `relationship`, `block` and `upload`. Each at most once. Paragraphs and plain text are always allowed. |
 | `relationTo` | array | `[]` | Collections that links and relationship nodes may point at. Each must exist. With `features`, needs `link` or `relationship` in it. |
 | `blocks` | array | `[]` | Block types the text may hold as block nodes, as for a [`blocks`](#blocks) field. With `features`, needs `block` in it. |
-| `upload` | object | none | On `main`. `{"collections": {"media": {"fields": [...]}}}`: the upload collections the text may hold as [upload nodes](/rich-text#upload-nodes), each also in `relationTo`, and the fields each node carries. With `features`, needs `upload` in it. |
+| `upload` | object | none | New in v0.3.0. `{"collections": {"media": {"fields": [...]}}}`: the upload collections the text may hold as [upload nodes](/rich-text#upload-nodes), each also in `relationTo`, and the fields each node carries. With `features`, needs `upload` in it. |
 
 One value nests at most 32 levels deep and holds at most 50,000 nodes, counting the rich text inside its block nodes.
 
@@ -312,7 +312,7 @@ A document that doesn't fit gets a `422` with one entry per problem (see [Errors
 | Message | Field types |
 |---|---|
 | `is required` | any, with `required` |
-| `unknown field` | any: the body names a field the schema doesn't have. On `main`, arriving in the next release, one object lists at most 100; the 101st says `unknown field, and N more not listed` |
+| `unknown field` | any: the body names a field the schema doesn't have. One object lists at most 100; the 101st says `unknown field, and N more not listed` |
 | `expected text` | `text`, `textarea`, `code` |
 | `must be at least N characters`, `must be at most N characters` | `text`, `textarea` |
 | `expected a number`, `expected a whole number` | `number` |

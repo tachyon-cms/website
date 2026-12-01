@@ -1,6 +1,6 @@
 ---
 title: Filters and sorting
-description: Every filter operator in TachyonCMS v0.2.0, which fields each one works on, how values are read, and the limits.
+description: Every filter operator in TachyonCMS v0.3.0, which fields each one works on, how values are read, and the limits.
 ---
 
 This page lists every operator, path and limit for `where` and `sort`. For a guided introduction with examples, see [Querying](/querying).
@@ -87,7 +87,7 @@ A path can go through at most 3 relationships and into at most 3 nested lists, w
 
 A path through `blocks` must mean one thing: a name that's text in one block type and a number in another is a `400`, ``where[layout.x][equals]: `layout.x` means different things in block types a and b``. A `blockType` that isn't one of the field's types is a `400` listing them.
 
-Filters only see what you can read. A document a [read rule](/access-rules) hides from you never matches, even through a relationship. A path to a field you can't read is a `403`: ``where[phone][equals]: you can't filter or sort by a field you can't read``. On `main`, arriving in the next release, it's the `400` a field that doesn't exist gets, ``where[phone][equals]: unknown field `phone` ``, and a path into a collection you can't read is ``…: collection `x` doesn't exist``.
+Filters only see what you can read. A document a [read rule](/access-rules) hides from you never matches, even through a relationship. A path to a field you can't read is the `400` a field that doesn't exist gets, ``where[phone][equals]: unknown field `phone` ``, and a path into a collection you can't read is ``…: collection `x` doesn't exist``. Before v0.3.0, a field you can't read was a `403`: ``where[phone][equals]: you can't filter or sort by a field you can't read``.
 
 ## `near`
 
@@ -126,7 +126,7 @@ A field inside a `blocks` row counts as inside a list, and rich text can't be so
 
 ## Errors
 
-Every problem with a filter or sort is a `400` whose `detail` names the parameter at fault, except a field you can't read, which is a `403` (on `main`, a `400` too). An unknown operator lists the ones that exist:
+Every problem with a filter or sort is a `400` whose `detail` names the parameter at fault, a field you can't read included. An unknown operator lists the ones that exist:
 
 ```sh
 curl -g 'localhost:3000/api/posts?where[title][starts_with]=a'

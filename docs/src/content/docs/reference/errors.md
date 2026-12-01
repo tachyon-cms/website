@@ -38,19 +38,19 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `403` | Forbidden | The caller is known but may not do this: their role, an access rule or a key's scopes refuse it. |
 | `404` | Not found | No such route, collection, global or document, or one the caller can't read. A malformed ID is a `404` too. |
 | `405` | Method not allowed | The route exists, but not with this method. |
-| `409` | Conflict | The request clashes with stored data: setup already done, a slug or role that exists, a document other documents link to, a shared block a schema still names. On `main` also: unpublishing what isn't published, turning drafts off with unpublished drafts, or a write that collided with another. |
+| `409` | Conflict | The request clashes with stored data: setup already done, a slug or role that exists, a document other documents link to, a shared block a schema still names, unpublishing what isn't published, turning drafts off with unpublished drafts, or a write that collided with another. |
 | `409` | Confirmation required | A schema change would remove or retype fields, or leave documents that won't validate. Send it again with `"confirm": true`. |
-| `413` | Content too large | The body is over 10 MB. On `main`, also a file over its collection's limit. |
-| `415` | Unsupported media type | On `main`. A file of a type its collection doesn't take, or an executable or script. |
-| `416` | Range not satisfiable | On `main`. A `Range` that starts past the end of a file. |
+| `413` | Content too large | The body is over 10 MB, or a file is over its collection's limit. |
+| `415` | Unsupported media type | A file of a type its collection doesn't take, or an executable or script. |
+| `416` | Range not satisfiable | A `Range` that starts past the end of a file. |
 | `422` | Validation failed | A document, schema, account or key doesn't pass its checks. |
-| `429` | Too many requests | On `main`. 100 client uploads already wait for you in that collection. `Retry-After` says when one expires. |
+| `429` | Too many requests | 100 client uploads already wait for you in that collection. `Retry-After` says when one expires. |
 | `500` | Internal server error | Something failed on the server. The cause is logged with the `requestId`, never sent. |
-| `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. On `main`, also a file being written while you read it, or a storage that can't sign links for now. |
+| `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. Also a file being written while you read it, or a storage that can't sign links for now. |
 
-On `main`, arriving in the next release, a route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
+A route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
 
-Also on `main`, an address with too many wrong passwords across accounts gets `429 Too many requests`, ``Too many wrong passwords from your network. Try again later.``, with `Retry-After` set to the seconds until its lock ends. The limits are in the same section.
+An address with too many wrong passwords across accounts gets `429 Too many requests`, ``Too many wrong passwords from your network. Try again later.``, with `Retry-After` set to the seconds until its lock ends. The limits are in the same section.
 
 ## Validation errors
 
@@ -75,7 +75,7 @@ A `422` lists every problem at once. `path` is a dotted path to the field, with 
 }
 ```
 
-On `main`, arriving in the next release, a document's `422` lists at most 1,000 problems. When there are more, a last entry with an empty `path` says `and more errors, not listed`. Fix what you see and send it again. A 10 MB body of bad rows could otherwise answer with millions of errors. Only problems on fields you can read count towards the 1,000. Problems on fields you can't read become one entry with an empty `path`, ``a field you can't see needs fixing; ask someone who can see it``, however many there are.
+A document's `422` lists at most 1,000 problems. When there are more, a last entry with an empty `path` says `and more errors, not listed`. Fix what you see and send it again. A 10 MB body of bad rows could otherwise answer with millions of errors. Only problems on fields you can read count towards the 1,000. Problems on fields you can't read become one entry with an empty `path`, ``a field you can't see needs fixing; ask someone who can see it``, however many there are.
 
 The messages for each field type are in [Field types](/reference/field-types#validation-messages). In rich text, `path` names the node, such as `body.content.1.content.0.marks.0.attrs.href`. Rich text sent as Markdown adds the line to the message, `line 3: …`. See [When Markdown is refused](/markdown-input#when-markdown-is-refused).
 
@@ -96,12 +96,12 @@ These are the `detail` texts you're most likely to meet, by status.
 | `where[…]: …`, `sort: …` | A filter or sort that doesn't fit the collection. See [Filters and sorting](/reference/filters#errors). |
 | ``field `title`: unknown variant `string`, expected one of `text`, … `` | A schema with an unknown field type, or an unknown rich text feature. |
 | `format must be json, html, markdown or text` | A `format` other than those four. New in v0.2.0. |
-| `` `draft`: `users` has no drafts ``, `` `posts` has no drafts `` | `draft=true`, on a read or the file route, or a publish or schedule, where drafts are off. On `main`. |
-| `` `categories` keeps no versions `` | A versions route where versions are off. On `main`. |
-| `` `draft` must be true or false ``, `` `autosave` must be true or false `` | Those parameters with any other value. On `main`. |
-| `` `autosave`: `series` doesn't autosave `` | `PATCH ?autosave=true` where autosave is off. On `main`. |
-| `` `to` is required: a version ID, `draft` or `published` `` | A diff without `from` or `to`. On `main`. |
-| ``unknown key `at`; use publishAt or unpublishAt`` | A schedule body with another key. On `main`. |
+| `` `draft`: `users` has no drafts ``, `` `posts` has no drafts `` | `draft=true`, on a read or the file route, or a publish or schedule, where drafts are off. New in v0.3.0. |
+| `` `categories` keeps no versions `` | A versions route where versions are off. New in v0.3.0. |
+| `` `draft` must be true or false ``, `` `autosave` must be true or false `` | Those parameters with any other value. New in v0.3.0. |
+| `` `autosave`: `series` doesn't autosave `` | `PATCH ?autosave=true` where autosave is off. New in v0.3.0. |
+| `` `to` is required: a version ID, `draft` or `published` `` | A diff without `from` or `to`. New in v0.3.0. |
+| ``unknown key `at`; use publishAt or unpublishAt`` | A schedule body with another key. New in v0.3.0. |
 
 ### `401`
 
@@ -121,16 +121,16 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 |---|---|
 | `You don't have permission to do this.` | The role, an access rule or the key's scopes refuse the action. |
 | `You can only change documents you created.` | An Author changing or deleting someone else's document. |
-| `` `draft`: you don't have permission to read the drafts of `posts` `` | `draft=true` without `readDrafts`. On `main`. |
+| `` `draft`: you don't have permission to read the drafts of `posts` `` | `draft=true` without `readDrafts`. New in v0.3.0. |
 | `An access rule doesn't let you change this document.` | An update or delete rule that the document doesn't match. |
 | ``You don't have permission to write `author`.`` | A field rule refuses a field in the body. |
-| `where[…]: you can't filter or sort by a field you can't read` | A filter or sort on a field a rule hides. On `main`, that's the `400` for an unknown field instead. |
+| `where[…]: you can't filter or sort by a field you can't read` | Before v0.3.0, a filter or sort on a field a rule hides. Since v0.3.0, that's the `400` for an unknown field instead. |
 | `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. |
-| `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types. On `main`, reading content types is no longer one of them. |
+| `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types, except reading content types, where a key without the scope gets the pruned list instead. |
 | `Manage API keys from a signed-in session, not with another key.` | Any `/api/auth/keys` route called with a key. |
 | `You can only see and change your own account.` | Reading or changing another user without the `users` ability. |
-| `Only an Admin can give out abilities you don't have yourself.` | On `main`: a caller other than an Admin giving out the `admin` role, or a role that can do more than theirs, to a user or by adding or editing a role. |
-| `Only an Admin can change or delete an account able to do more than yours.` | On `main`: a caller other than an Admin changing or deleting an Admin's account, or one whose role can do more than theirs. |
+| `Only an Admin can give out abilities you don't have yourself.` | A caller other than an Admin giving out the `admin` role, or a role that can do more than theirs, to a user or by adding or editing a role. |
+| `Only an Admin can change or delete an account able to do more than yours.` | A caller other than an Admin changing or deleting an Admin's account, or one whose role can do more than theirs. |
 
 ### `409`
 
@@ -146,10 +146,10 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `This collection's fields just changed. Reload and try again.` | A write that raced a schema change. |
 | ``pages uses the shared block `cta`; remove it there first`` | Deleting a [shared block](/blocks#delete-a-shared-block) a schema names. New in v0.2.0. |
 | `` `pages` isn't a shared block; collections and globals can't be deleted yet `` | `DELETE /api/admin/collections/{slug}` on a collection or global. |
-| `` `01a1aeda-…` isn't published `` | Unpublishing a document or global that isn't published. On `main`. |
-| `3 documents have unpublished drafts; publish or delete them first` | Turning drafts off while drafts differ from what's published. No `confirm` overrides it. On `main`. |
-| `Another change to the same documents got in the way; try again.` | A write that met another in the database, a deadlock or serialization failure. Nothing was saved; retry. On `main`. |
-| `the schedule changed at the same time; try again` | Two schedule changes to one document at once. On `main`. |
+| `` `01a1aeda-…` isn't published `` | Unpublishing a document or global that isn't published. New in v0.3.0. |
+| `3 documents have unpublished drafts; publish or delete them first` | Turning drafts off while drafts differ from what's published. No `confirm` overrides it. New in v0.3.0. |
+| `Another change to the same documents got in the way; try again.` | A write that met another in the database, a deadlock or serialization failure. Nothing was saved; retry. New in v0.3.0. |
+| `the schedule changed at the same time; try again` | Two schedule changes to one document at once. New in v0.3.0. |
 | `a document with this value already exists` | A unique value that's taken, where no single field can be named. Usually this comes as a `422` on the field instead. |
 
 ## Examples

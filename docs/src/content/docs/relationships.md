@@ -253,7 +253,7 @@ curl localhost:3000/api/categories/01a18460-77f9-72da-853d-170e20399120/referenc
 }
 ```
 
-On `main`, arriving in the next release, the list comes in pages, like any other list. You get 10 links unless you send `limit` (up to 100), `page` picks the page, and the response adds `limit`, `page` and `hasNextPage`. A popular category can have thousands of posts linking to it, and v0.2.0 sends every one in a single response. If your code reads the whole list today, loop on `page` until `hasNextPage` is `false`.
+The list comes in pages, like any other list. You get 10 links unless you send `limit` (up to 100), `page` picks the page, and the response adds `limit`, `page` and `hasNextPage`. A popular category can have thousands of posts linking to it, and v0.2.0 sent every one in a single response. If your code reads the whole list today, loop on `page` until `hasNextPage` is `false`.
 
 A document that others link to can't be deleted until those links are removed:
 

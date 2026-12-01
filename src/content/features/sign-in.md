@@ -33,7 +33,7 @@ Twelve characters at the least. Each is hashed with Argon2id at the OWASP baseli
 
 Before a new password is accepted, the server asks Have I Been Pwned whether it's turned up in a breach. Only the first five characters of its SHA-1 hash leave the server, and the answer is padded so its size gives nothing away. A known password is refused. If the service can't be reached, the password goes through and a warning goes in the log, so a network hiccup never blocks a password change.
 
-Five wrong passwords in 15 minutes lock the account for 15 more.
+Five wrong passwords in 15 minutes lock the account for 15 more, but only for the address they came from, so whoever knows your email can't keep you out. You can still sign in from anywhere else.
 
 ## The settings, and the one you can't skip
 

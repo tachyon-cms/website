@@ -45,4 +45,4 @@ Linux and macOS binaries and a Docker image come with every release, signed.
 
 ## Early, and open about it
 
-TachyonCMS is pre-alpha and MIT licensed. The content API, sign-in and access rules work; the admin, media, drafts and GraphQL don't exist yet, so keep it off public networks for now. If that's the stage you like to join a project at, the door's open.
+TachyonCMS is pre-alpha and MIT licensed. The content API, sign-in, access rules, drafts and uploads work; the admin and GraphQL don't exist yet, so keep it off public networks for now. If that's the stage you like to join a project at, the door's open.

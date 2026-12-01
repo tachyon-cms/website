@@ -1,13 +1,11 @@
 ---
 title: Drafts and publishing
-description: Keep a working draft beside what's live, read drafts with ?draft=true, and publish or unpublish when you're ready. On main, arriving in the next release.
+description: Keep a working draft beside what's live, read drafts with ?draft=true, and publish or unpublish when you're ready. New in v0.3.0.
 ---
 
 Without drafts, saving is publishing. Fix a typo in a live post and the fix is live; start a new post and the half-written version is out there too. Turn drafts on and each document keeps two copies instead: the published one everyone reads, and a draft that only people who may read drafts ever see. Edit the draft as often as you like. Nothing changes on your site until someone publishes it.
 
-:::note[Not in v0.2.0]
-Drafts, versions, scheduling and the trash are on `main` and arrive in the next release. v0.2.0 doesn't have them: there, every save goes live and `status` is always `"published"`.
-:::
+Drafts, versions, scheduling and the trash arrived in v0.3.0. Before that, every save went live and `status` was always `"published"`.
 
 This page covers the draft copy and publishing. [Version history](/versions) covers the record every save leaves, [Scheduled publishing](/scheduling) the clock, and [The trash](/trash) what happens on delete.
 
@@ -335,7 +333,7 @@ There's no `confirm` for this one, because the only ways through are publishing 
 
 ## Also changed
 
-Two changes on `main` reach every collection, drafts or not:
+Two changes in v0.3.0 reach every collection, drafts or not:
 
 - `POST`, `PATCH` and `DELETE` on documents refuse query parameters they don't take, with a `400` that names the parameter. v0.2.0 ignored them, so a client that sends extra ones will start getting errors. `PATCH` takes only `autosave`.
 - A write that collides with another one in the database, a deadlock or a serialization failure, is a `409` with ``Another change to the same documents got in the way; try again.`` Nothing was saved, so retrying is safe.
