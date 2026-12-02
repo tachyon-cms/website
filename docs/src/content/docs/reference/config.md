@@ -112,7 +112,7 @@ On `main`, arriving in the next release; v0.3.0 stops on the section as an unkno
 
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
-| `site_url` | `TACHYON_LIVE_PREVIEW__SITE_URL` | `http` or `https` URL, no query or fragment | none | Your site. Every preview template is a path added after it, and its origin is the only one the live preview routes answer CORS for. Without it, the preview routes are a `409`. |
+| `site_url` | `TACHYON_LIVE_PREVIEW__SITE_URL` | `http` or `https` URL, no query or fragment | none | Your site. Every preview template is a path added after it, and its origin is the only one the live preview routes answer CORS for. Without it, the preview routes and share link mints are a `409`. |
 | `url` | `TACHYON_LIVE_PREVIEW__URL` | path template | none | The default `admin.livePreview.url` for what `collections` and `globals` list. |
 | `breakpoints` | `TACHYON_LIVE_PREVIEW__BREAKPOINTS` | list of `{name, label, width, height}` | none | The default `admin.livePreview.breakpoints`: 1 to 20, sizes 1 to 10000. |
 | `collections` | `TACHYON_LIVE_PREVIEW__COLLECTIONS` | list of slugs | `[]` | Collections the defaults apply to. A schema's own `livePreview` wins key by key. |

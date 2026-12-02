@@ -242,7 +242,7 @@ Reads one document.
 | Returns | `200` and the document |
 | Errors | `400`; `401`, `403` a read rule or key scope refuses; `404` no such document, or one a read rule hides |
 
-On `main`, arriving in the next release, a [preview token](/live-preview#let-your-site-read-the-draft) can read the one document it was minted for here, with `draft` and `depth` and no other parameter.
+On `main`, arriving in the next release, a [preview token](/live-preview#let-your-site-read-the-draft) can read the one document it was minted for here, with `draft` and `depth` and no other parameter. So can a [share link](/live-preview#share-links), sent with exactly one `Tachyon-Share: 1` header; its `depth` stops at 1, and what the draft links to comes back as published. Anything else either sends is a `404`.
 
 ```sh
 curl 'localhost:3000/api/posts/01a18491-016c-7521-861e-dff9974d0737?depth=0'
