@@ -224,7 +224,7 @@ Pass the hook the document as your page rendered it, and you get back the one wi
 "use client";
 import { useLivePreview } from "@tachyoncms/live-preview-react";
 
-export function Post({ post }) {
+export function Post({ post }: { post: { id: string; title: string } }) {
   const { data, isLoading } = useLivePreview({
     serverURL: "https://cms.example.com",
     initialData: post,
@@ -236,7 +236,7 @@ export function Post({ post }) {
 
 `initialData` can be a new object on every render. What's been typed doesn't flicker back, because an answer stays for as long as `initialData` keeps the same `id`.
 
-If your server reads drafts itself with a [`read:drafts` key](/api-keys#read-drafts-keys), you don't need the merged document. Render `RefreshRouteOnSave` instead, and it calls `refresh` after each save, autosave and publish in the admin:
+If your server reads drafts itself with a [`read:drafts` key](/api-keys#read-drafts-keys), you don't need the merged document. Render `RefreshRouteOnSave` instead, and it calls `refresh` after each create, save, autosave, publish and delete in the admin:
 
 ```tsx
 "use client";
@@ -313,15 +313,16 @@ The hooks and `subscribe` take the same options, apart from the first two rows:
 
 `apiRoute` is a path starting with exactly one `/`. A backslash or a control character is refused, since a URL parser reads `/\evil.example.com` as another host. A trailing `/` is dropped. Every request goes to `serverURL`'s origin, and one that would land anywhere else isn't sent.
 
-`depth` isn't checked in the browser. Over 5, every change is `400 depth must be between 0 and 5`, which goes to `onError`.
+`depth` isn't checked in the browser. Outside 0 to 5, the server answers every change with a `400`, and it goes to `onError`.
 
-`onError` gets one of three things:
+`onError` gets one of four things:
 
 - a `LivePreviewError`, when the server refused the change. Its `status` says how. A `401` never arrives here: it only means the token ended, so the packages wait for the next one and send the latest change.
-- the error `fetch` threw, when no answer came. A CORS block from an unset `site_url` looks like this.
-- an `Error`, when the admin's message names no document.
+- the error `fetch` threw, when no answer came, or a redirect, which isn't followed. A CORS block from an unset `site_url` looks like this.
+- an `Error`, when the admin's message can't be routed: it names no document, or a slug or ID of `.` or `..`.
+- a `SyntaxError`, when the server answers with something that isn't JSON.
 
-Either way, the page keeps the last answer until the next change. Nothing is logged unless you log it. The hooks also pass a bad `serverURL` or `apiRoute` to `onError`; see below.
+Whichever it is, the page keeps the last answer until the next change. Nothing is logged unless you log it. The hooks also pass a bad `serverURL` or `apiRoute` to `onError`; see below.
 
 ### What `data` and `isLoading` hold
 
@@ -331,19 +332,21 @@ An answer counts only while its `id` matches `initialData`'s. A router that keep
 
 ### Outside the admin
 
-The packages only listen when your page is framed by the admin or opened from it. Anywhere else, which is every public visit, nothing will ever answer, so:
+The hooks and `RefreshRouteOnSave` listen whenever your page is in a frame, any frame, or was opened by another window. That's how the admin's preview reaches it, but they can't tell the admin from anyone else who frames your page. They don't need to. A message still counts only when it comes from `serverURL`'s origin and from the window that frames or opened your page, so in someone else's frame they just stay on `initialData`, with `isLoading` `true`.
+
+A normal visit, which is nearly every public one, has neither a frame nor an opener. Nothing will ever answer, so:
 
 - the hooks don't listen, don't check their options, and render `initialData`. `isLoading` turns `false` once the component mounts. A missing `serverURL` in a production build can't break a public page.
 - `RefreshRouteOnSave` doesn't listen.
 - `subscribe` still checks its options and throws on a bad one, but nothing ever calls `callback`.
 
-Inside the admin, a bad `serverURL` or `apiRoute` makes `subscribe` throw a `TypeError` at once. The hooks never throw. They pass it to `onError`, or `console.error` if you gave none, once per mount, and render `initialData` with `isLoading` `false`. React's StrictMode mounts twice in development, so there you'll see it twice. `RefreshRouteOnSave` logs a bad `serverURL` with `console.error`.
+In a frame or an opened window, a bad `serverURL` or `apiRoute` makes `subscribe` throw a `TypeError` at once. The hooks never throw. They pass it to `onError`, or `console.error` if you gave none, once for each mount and again whenever one of those options changes, and render `initialData` with `isLoading` `false`. React's StrictMode mounts twice in development, so there you'll see it twice. `RefreshRouteOnSave` logs a bad `serverURL` with `console.error`.
 
 ### What they check for you
 
 - A message counts only when it comes from `serverURL`'s origin, and from the window that frames or opened your page. Another tab or frame on the admin's origin, such as an uploaded HTML file, doesn't count. The `ready` message your page sends goes to that one window and that one origin, never `*`.
 - The live preview token stays in memory, inside the subscription. It's sent as `authorization: Bearer`, never in a URL, storage or a log. Requests go without cookies and don't follow redirects, so neither the token nor the draft goes anywhere but `serverURL`.
-- A change that arrives before a token waits for one. Changes are debounced by a tenth of a second, and a newer one aborts the request still in flight.
+- A change that arrives before a token waits for one, and goes out the moment the token lands. Once there's a token, changes are debounced by a tenth of a second, and a newer one aborts the request still in flight.
 - Each collection slug, global slug and ID is encoded as one path segment, and `.` or `..` is refused.
 
 ### Smaller pieces
@@ -355,7 +358,7 @@ Inside the admin, a bad `serverURL` or `apiRoute` makes `subscribe` throw a `Typ
 | `originOf(serverURL)` | Returns the origin, or throws the `TypeError` `subscribe` would. Use it to check a `serverURL` up front, at build time say. |
 | `ready(serverURL)` | Tells the admin your page is listening, so it sends the form and a token. `subscribe` already does this. |
 | `isLivePreviewEvent(event, serverURL)` | `true` for a form change from the admin. |
-| `isDocumentEvent(event, serverURL)` | `true` for a save, autosave or publish from the admin. |
+| `isDocumentEvent(event, serverURL)` | `true` for a create, save, autosave, publish or delete from the admin. |
 | `mergeData({serverURL, token, collection, id, data, ...})` | Makes one live preview request, with `global` in place of `collection` and `id` for a global. Also takes `apiRoute`, `depth`, `signal` and `requestHandler`. Throws a `LivePreviewError` for an error status. |
 
 ## How long tokens last
