@@ -194,6 +194,173 @@ There's never `Access-Control-Allow-Credentials`. The token is the credential, a
 
 Every other route answers no CORS, document reads included. A page can't read a draft from the browser with a read token or a share link; its own server has to.
 
+## Listen from your site
+
+You don't have to write the browser half yourself. Three packages wait for the admin's messages, send each change to the live preview route with the token, and hand you back the merged document:
+
+| Package | For |
+|---|---|
+| `@tachyoncms/live-preview` | Any page. No framework and no dependencies. |
+| `@tachyoncms/live-preview-react` | React 18 or later: the `useLivePreview` hook and `RefreshRouteOnSave`. |
+| `@tachyoncms/live-preview-vue` | Vue 3.3 or later: the `useLivePreview` composable. |
+
+:::note[On main, on npm from the next release]
+The packages are on `main` in `packages/`. They're published to npm with the next release, and until then `npm install` won't find them. The admin's preview pane, which sends the messages they listen for, comes after that. Until it does, a page using them renders what you gave it and nothing more.
+:::
+
+```sh
+npm install @tachyoncms/live-preview-react
+```
+
+Swap in `-vue`, or the plain `@tachyoncms/live-preview`. The framework packages bring the plain one with them.
+
+Your server still needs [`site_url`](#say-where-your-site-is) set to your site. Without it, the browser blocks every request the packages make.
+
+### React
+
+Pass the hook the document as your page rendered it, and you get back the one with the editor's changes in. It runs in the browser, so in a framework with server components, such as Next.js, the file starts with `"use client"`:
+
+```tsx
+"use client";
+import { useLivePreview } from "@tachyoncms/live-preview-react";
+
+export function Post({ post }: { post: { id: string; title: string } }) {
+  const { data, isLoading } = useLivePreview({
+    serverURL: "https://cms.example.com",
+    initialData: post,
+    depth: 1,
+  });
+  return <h1>{data.title}</h1>;
+}
+```
+
+`initialData` can be a new object on every render. What's been typed doesn't flicker back, because an answer stays for as long as `initialData` keeps the same `id`.
+
+If your server reads drafts itself with a [`read:drafts` key](/api-keys#read-drafts-keys), you don't need the merged document. Render `RefreshRouteOnSave` instead, and it calls `refresh` after each create, save, autosave, publish and delete in the admin:
+
+```tsx
+"use client";
+import { RefreshRouteOnSave } from "@tachyoncms/live-preview-react";
+import { useRouter } from "next/navigation";
+
+export function Refresh() {
+  const router = useRouter();
+  return <RefreshRouteOnSave serverURL="https://cms.example.com" refresh={() => router.refresh()} />;
+}
+```
+
+It renders nothing, and it ignores events from any origin but `serverURL`'s. There's no Vue version. In Vue or plain JavaScript, listen for `message` yourself and check each event with `isDocumentEvent(event, serverURL)`.
+
+### Vue
+
+Call `useLivePreview` in `setup`. `serverURL`, `initialData`, `depth` and `apiRoute` each take a plain value, a ref or a getter. To follow a prop, pass a getter:
+
+```vue
+<script setup>
+import { useLivePreview } from "@tachyoncms/live-preview-vue";
+
+const props = defineProps(["post"]);
+const { data, isLoading } = useLivePreview({
+  serverURL: "https://cms.example.com",
+  initialData: () => props.post,
+  depth: 1,
+});
+</script>
+
+<template>
+  <h1>{{ data.title }}</h1>
+</template>
+```
+
+`data` and `isLoading` are read-only refs. It listens from mount to unmount. When the value of `serverURL`, `depth` or `apiRoute` changes, it subscribes again. A getter that returns the same value as before doesn't.
+
+### Without a framework
+
+`subscribe` calls you back with each merged document, and returns what you pass to `unsubscribe`:
+
+```js
+import { subscribe, unsubscribe } from "@tachyoncms/live-preview";
+
+const sub = subscribe({
+  serverURL: "https://cms.example.com",
+  depth: 1,
+  callback: (post) => {
+    document.querySelector("h1").textContent = post.title;
+  },
+});
+
+// When the page is done with it:
+unsubscribe(sub);
+```
+
+`unsubscribe` stops listening, clears any waiting change and aborts the request in flight.
+
+### Options
+
+The hooks and `subscribe` take the same options, apart from the first two rows:
+
+| Option | Does |
+|---|---|
+| `callback` | `subscribe` only. Called with the document as it would read after a save. |
+| `initialData` | The hooks only. The document as your page rendered it, shown until an answer for it comes back. |
+| `serverURL` | Where the admin and the API are served, such as `https://cms.example.com`. Required. |
+| `apiRoute` | The API's path on `serverURL`. Defaults to `/api`. |
+| `depth` | How deep to fill in links, 0 to 5. Left out, the server's default of 1 applies. |
+| `onError` | Called with each change that couldn't be merged. |
+| `requestHandler` | Called as `(url, init)` in place of `fetch`, to add headers or send the request through a proxy. |
+
+`serverURL` is an origin and nothing else: `http:` or `https:`, a host, maybe a port, and at most a trailing `/`. `https://cms.example.com/admin` is refused, because a path would still match the admin's messages but send every request to the wrong place. If your API sits under a prefix, put the whole of it in `apiRoute` instead: `apiRoute: "/cms/api"`.
+
+`apiRoute` is a path starting with exactly one `/`. A backslash or a control character is refused, since a URL parser reads `/\evil.example.com` as another host. A trailing `/` is dropped. Every request goes to `serverURL`'s origin, and one that would land anywhere else isn't sent.
+
+`depth` isn't checked in the browser. Outside 0 to 5, the server answers every change with a `400`, and it goes to `onError`.
+
+`onError` gets one of four things:
+
+- a `LivePreviewError`, when the server refused the change. Its `status` says how. A `401` never arrives here: it only means the token ended, so the packages wait for the next one and send the latest change.
+- the error `fetch` threw, when no answer came, or a redirect, which isn't followed. A CORS block from an unset `site_url` looks like this.
+- an `Error`, when the admin's message can't be routed: it names no document, or a slug or ID of `.` or `..`.
+- a `SyntaxError`, when the server answers with something that isn't JSON.
+
+Whichever it is, the page keeps the last answer until the next change. Nothing is logged unless you log it. The hooks also pass a bad `serverURL` or `apiRoute` to `onError`; see below.
+
+### What `data` and `isLoading` hold
+
+Until an answer for this document comes back, `data` is `initialData`, the latest you passed, and `isLoading` is `true`. After that, `data` is the server's answer and `isLoading` is `false`.
+
+An answer counts only while its `id` matches `initialData`'s. A router that keeps the component mounted while you move to another post passes that post's `initialData`, so you see it, and not the last post's changes. If `initialData` has no `id`, as for a global before its first save or a query that leaves `id` out, every answer counts. Change `serverURL` and the old admin's answer goes too.
+
+### Outside the admin
+
+The hooks and `RefreshRouteOnSave` listen whenever your page is in a frame, any frame, or was opened by another window. That's how the admin's preview reaches it, but they can't tell the admin from anyone else who frames your page. They don't need to. A message still counts only when it comes from `serverURL`'s origin and from the window that frames or opened your page, so in someone else's frame they just stay on `initialData`, with `isLoading` `true`.
+
+A normal visit, which is nearly every public one, has neither a frame nor an opener. Nothing will ever answer, so:
+
+- the hooks don't listen, don't check their options, and render `initialData`. `isLoading` turns `false` once the component mounts. A missing `serverURL` in a production build can't break a public page.
+- `RefreshRouteOnSave` doesn't listen.
+- `subscribe` still checks its options and throws on a bad one, but nothing ever calls `callback`.
+
+In a frame or an opened window, a bad `serverURL` or `apiRoute` makes `subscribe` throw a `TypeError` at once. The hooks never throw. They pass it to `onError`, or `console.error` if you gave none, once for each mount and again whenever one of those options changes, and render `initialData` with `isLoading` `false`. React's StrictMode mounts twice in development, so there you'll see it twice. `RefreshRouteOnSave` logs a bad `serverURL` with `console.error`.
+
+### What they check for you
+
+- A message counts only when it comes from `serverURL`'s origin, and from the window that frames or opened your page. Another tab or frame on the admin's origin, such as an uploaded HTML file, doesn't count. The `ready` message your page sends goes to that one window and that one origin, never `*`.
+- The live preview token stays in memory, inside the subscription. It's sent as `authorization: Bearer`, never in a URL, storage or a log. Requests go without cookies and don't follow redirects, so neither the token nor the draft goes anywhere but `serverURL`.
+- A change that arrives before a token waits for one, and goes out the moment the token lands. Once there's a token, changes are debounced by a tenth of a second, and a newer one aborts the request still in flight.
+- Each collection slug, global slug and ID is encoded as one path segment, and `.` or `..` is refused.
+
+### Smaller pieces
+
+`@tachyoncms/live-preview` exports the parts `subscribe` is built from, for when you need one on its own:
+
+| Export | Does |
+|---|---|
+| `originOf(serverURL)` | Returns the origin, or throws the `TypeError` `subscribe` would. Use it to check a `serverURL` up front, at build time say. |
+| `ready(serverURL)` | Tells the admin your page is listening, so it sends the form and a token. `subscribe` already does this. |
+| `isLivePreviewEvent(event, serverURL)` | `true` for a form change from the admin. |
+| `isDocumentEvent(event, serverURL)` | `true` for a create, save, autosave, publish or delete from the admin. |
+| `mergeData({serverURL, token, collection, id, data, ...})` | Makes one live preview request, with `global` in place of `collection` and `id` for a global. Also takes `apiRoute`, `depth`, `signal` and `requestHandler`. Throws a `LivePreviewError` for an error status. |
+
 ## How long tokens last
 
 Both kinds start with `tcp_`. A read token lasts five minutes and a live preview token ten. Only a hash of each is stored, and they're never logged.
