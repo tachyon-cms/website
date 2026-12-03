@@ -140,7 +140,7 @@ Lists the documents you may read, a page at a time.
 
 | | |
 |---|---|
-| Who | Content: anyone, unless a read rule says otherwise. A key needs `collection:read`, `collection:write`, `*:read`, `*:write` or `admin`. |
+| Who | Content: anyone, unless a read rule says otherwise. A key needs `collection:read`, `collection:write`, `*:read`, `*:write` or `admin`, or on `main` `collection:read:drafts` or `*:read:drafts`. |
 | Returns | `200` and a page |
 | Errors | `400` a bad parameter, including a field you can't read; `401`, `403` a read rule or key scope refuses; `404` no such collection |
 
@@ -153,7 +153,7 @@ Lists the documents you may read, a page at a time.
 | `after` | cursor | none | A `nextCursor` from the previous page, with the same `sort`. |
 | `count` | `true` or `false` | `false` | Add `totalDocs`. |
 | `select` | object | every field | `select[field]=true` for each field to return. `id` always comes back. |
-| `depth` | integer, 0 to 5 | `1` | How many levels of links to fill in. See [Relationships](/relationships#populate-with-depth). |
+| `depth` | integer, 0 to 5 | `1` | How many levels of links to fill in. See [Relationships](/relationships#populate-with-depth). On `main`, an answer that would copy in more than [32 MiB](/relationships#how-big-an-answer-can-get) is a `400`. |
 | `populate` | object | none | `populate[collection][field]=true`: the fields of populated documents from that collection. |
 | `joins` | `false` or object | on | `joins=false`, or `joins[field][option]=value` with `limit`, `page`, `sort`, `where` or `count`. See [Join options per request](/joins-and-virtual-fields#join-options-per-request). |
 | `format` | `json`, `html`, `markdown` or `text` | `json` | New in v0.2.0. How every [rich text](/rich-text#read-it-as-html-markdown-or-text) field comes back, populated and joined documents included. Anything but `json` gives a string. |
@@ -200,7 +200,7 @@ Creates a document.
 | Who | Content: a signed-in role whose `content` is `all` or `own`, subject to the create rule. A key needs `collection:write`, `*:write` or `admin`. |
 | Body | The document's fields. Fields left out take their `default`. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 | Query | None. Any query parameter is a `400`; v0.2.0 ignored them. |
-| Returns | `201` and the document, with links filled in to depth 1. If a read rule hides it from you, only `{"id"}`. With drafts on, it's the draft, `required` waits until publishing, and without `readDrafts` you get only `{"id"}`. |
+| Returns | `201` and the document, with links filled in to depth 1, or on `main` as a `depth=0` read shows it when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule hides it from you, only `{"id"}`. With drafts on, it's the draft, `required` waits until publishing, and without `readDrafts` you get only `{"id"}`. |
 | Errors | `401`; `403` the role, a rule, a field rule or a key scope refuses; `404` no such collection; `422` a value that doesn't validate, an unknown field, a link to a document that doesn't exist, or a `unique` value that's taken |
 
 ```sh
@@ -242,6 +242,8 @@ Reads one document.
 | Returns | `200` and the document |
 | Errors | `400`; `401`, `403` a read rule or key scope refuses; `404` no such document, or one a read rule hides |
 
+On `main`, arriving in the next release, a [preview token](/live-preview#let-your-site-read-the-draft) can read the one document it was minted for here, with `draft` and `depth` and no other parameter. So can a [share link](/live-preview#share-links), sent with exactly one `Tachyon-Share: 1` header; its `depth` stops at 1, and what the draft links to comes back as published. Anything else either sends is a `404`.
+
 ```sh
 curl 'localhost:3000/api/posts/01a18491-016c-7521-861e-dff9974d0737?depth=0'
 ```
@@ -270,7 +272,7 @@ Changes a document. What you send is merged into what's stored: a field inside a
 | Who | Content: a role whose `content` is `all`, or `own` for documents you created, subject to the update rule. A key needs `collection:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 | Query | Only `autosave=true`, in a collection that [autosaves](/versions#autosave): save the draft without recording a version. Any other parameter is a `400`; v0.2.0 ignored them. |
-| Returns | `200` and the document, with links filled in to depth 1. If a read rule now hides it from you, only `{"id"}`. With drafts on, it's the draft. |
+| Returns | `200` and the document, with links filled in to depth 1, or on `main` at depth 0 when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule now hides it from you, only `{"id"}`. With drafts on, it's the draft. |
 | Errors | `400` a query parameter; `401`; `403 You can only change documents you created.`, `403 An access rule doesn't let you change this document.`, or a field rule or key scope refuses; `404`; `409` the collection's fields changed during the request, or a write that collided with another (`Another change to the same documents got in the way; try again.`); `422` |
 
 In a collection with drafts, a `PATCH` also needs `readDrafts`. Where you can read what's published but not the draft, it's a `403`; where you can read neither, a `404`. See [Changing a document needs its draft](/drafts#changing-a-document-needs-its-draft).

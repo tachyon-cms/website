@@ -1,6 +1,6 @@
 ---
 title: Drafts and history API
-description: The publish, schedule, version, diff and trash endpoints in TachyonCMS. New in v0.3.0.
+description: The publish, schedule, version, diff and trash endpoints in TachyonCMS, new in v0.3.0, and the preview and share link endpoints on main.
 sidebar:
   label: Drafts and history
 ---
@@ -8,10 +8,10 @@ sidebar:
 Part of the [HTTP API](/reference/http-api) reference. [Requests and responses](/reference/http-api#requests-and-responses) covers what every endpoint shares, and [Who can call what](/reference/http-api#who-can-call-what) explains the **Who** rows.
 
 :::note[New in v0.3.0]
-Every endpoint on this page arrived in v0.3.0. v0.2.0 answers them with a `404`.
+Every endpoint on this page arrived in v0.3.0, except the [preview](#previews) and [share link](#share-links) ones, which are on `main`, arriving in the next release. v0.2.0 answers them with a `404`, and so does v0.3.0 the preview and share link ones.
 :::
 
-The guides explain the ideas: [Drafts and publishing](/drafts), [Version history](/versions), [Scheduled publishing](/scheduling) and [The trash](/trash).
+The guides explain the ideas: [Drafts and publishing](/drafts), [Live preview](/live-preview), [Version history](/versions), [Scheduled publishing](/scheduling) and [The trash](/trash).
 
 None of these endpoints take query parameters except where a **Query** row says so. An unknown one is a `400` that names it.
 
@@ -21,7 +21,7 @@ The **Who** rows name these rights. Each follows the role's `content` ability un
 
 | Right | `content: all` | `content: own` | `content: read`, signed out | Key scopes |
 |---|---|---|---|---|
-| `readDrafts` | every document | their own | no | `collection:write`, `*:write`, `admin` |
+| `readDrafts` | every document | their own | no | `collection:write`, `*:write`, `admin`; on `main`, `collection:read:drafts` and `*:read:drafts` too |
 | `readVersions` | every document | their own | no | `collection:write`, `*:write`, `admin` |
 | `publish` | every document | no | no | `collection:publish`, `*:publish`, `admin` |
 | `delete` | every document | their own | no | `collection:write`, `*:write`, `admin` |
@@ -158,6 +158,154 @@ Cancels both sides of a global's schedule.
 | Who | `publish` and `readDrafts` on the global |
 | Returns | `200` and `{"publishAt": null, "unpublishAt": null}` |
 | Errors | `400`; `401`; `403`; `404` |
+
+## Previews
+
+On `main`, arriving in the next release. The routes behind [Live preview](/live-preview). They take no query parameters. The two live preview routes are the only ones in the API that answer CORS: for the origin of [`[live_preview] site_url`](/reference/config#live_preview) alone, never with credentials. Without a `site_url`, each is ``409 Set [live_preview] site_url to preview.``, checked after the `403` and `404`.
+
+### `POST /api/{collection}/{id}/preview`
+
+Fills the document's `admin.preview.url` and `admin.livePreview.url` from its draft, as you may read it, and mints the tokens they need. The tokens are for the admin to hand to your site's window by `postMessage`; the admin's preview pane that does it comes later.
+
+| | |
+|---|---|
+| Who | Session: a session cookie or session token, with `readDrafts` on the document (read, in a collection without drafts). An API key gets ``403 Previews are for signed-in users, not API keys.``; a preview token or share link gets a `404`. |
+| Body | None; `{"rotate": true}` for only a fresh live preview token; or `{"previewToken": true}` for only a read token |
+| Returns | `200`, `Cache-Control: no-store`, and `{"preview", "livePreview"}`. `preview` is a URL or `null`. `livePreview` is `null`, or `{"url", "breakpoints", "token", "expiresAt"}`, with `token` and `expiresAt` `null` when `url` is. `livePreview.token` lasts ten minutes. With `rotate`, `{"livePreview": {"token", "expiresAt"}}` or `{"livePreview": null}`. With `previewToken`, `{"preview", "previewToken"}`, where `previewToken` is `{"token", "expiresAt"}`, a read token for five minutes, or `null` when `preview` is; no live preview token is minted. |
+| Errors | `400` a query parameter, a body with another key, or ``rotate and previewToken can't be asked together.``; ``401 Sign in first.``; ``401 This session has ended. Sign in again.`` signed out while minting; `403` as above, or ``You don't have permission to preview the drafts of `posts`.``; `404` no such collection or document, or one you can't read; `409` no `site_url` |
+
+```sh
+curl -X POST localhost:3000/api/posts/0196f0b2-…/preview \
+  -H "authorization: Bearer $TOKEN"
+```
+
+Each session keeps its newest 200 tokens; minting more deletes the oldest. See [How long tokens last](/live-preview#how-long-tokens-last).
+
+### `POST /api/globals/{slug}/preview`
+
+The same, for a global.
+
+| | |
+|---|---|
+| Who | As for a document, with the global's read rule too |
+| Body | As for a document |
+| Returns | As for a document |
+| Errors | As for a document; `404` no such global |
+
+### `POST /api/{collection}/{id}/live-preview`
+
+The document as it would read with the form's unsaved `data` over its draft. Nothing is saved.
+
+| | |
+|---|---|
+| Who | The `livePreview.token` minted for this document, or a session with `readDrafts` on it. An API key gets ``403 Previews are for signed-in users, not API keys.``; any other preview token or a share link gets a `404`. |
+| Body | `{"data": {…}, "depth": n}`. `data` is required and an object; `depth` is 0 to 5, `1` by default. No other key. |
+| Returns | `200` and the document, read as `GET ?draft=true` reads it, populated to `depth` with the minter's rights. Join fields are filled for a session, never for a token. |
+| Errors | `400` a query parameter, a body of the wrong shape, ``depth must be between 0 and 5``, or an answer over the [32 MiB budget](/relationships#how-big-an-answer-can-get); `401`; `403`; `404`; `409` no `site_url`; `413` a body over 10 MB |
+
+Each top-level key in `data` replaces the stored one, and `null` clears it. A key is dropped, keeping what's stored, when it names no field, a field you can't change, or one of the server's own; when its value is the wrong type, or rich text or a link a save would refuse; or when it would take the links `data` adds past 1,000. [What `data` drops](/live-preview#what-data-drops) has the whole list.
+
+```sh
+curl -X POST localhost:3000/api/posts/0196f0b2-…/live-preview \
+  -H "authorization: Bearer tcp_…" \
+  -H 'content-type: application/json' \
+  -d '{"data": {"title": "Not saved yet"}, "depth": 0}'
+```
+
+A preflight from `site_url`'s origin gets `204` with `Access-Control-Allow-Methods: POST`, `Access-Control-Allow-Headers: authorization, content-type` and `Access-Control-Max-Age: 600`. Every answer to that origin, errors included, carries `Access-Control-Allow-Origin`, and every answer carries `Vary: Origin`. Never `Access-Control-Allow-Credentials`.
+
+### `POST /api/globals/{slug}/live-preview`
+
+The same, for a global. A global's join fields are never filled.
+
+| | |
+|---|---|
+| Who | The `livePreview.token` minted for this global, or a session with `readDrafts` on it |
+| Body | As for a document |
+| Returns | `200` and the global |
+| Errors | As for a document; `404` no such global |
+
+## Share links
+
+On `main`, arriving in the next release. A share link shows one draft to someone without an account, until it expires or is revoked. See [Share links](/live-preview#share-links) for what one reads and everything that ends it. These routes take no query parameters, and a preview token or share link calling them gets a `404`.
+
+A key needs `collection:share`, `*:share` or `admin` for the collection, or gets ``403 This API key can't share `posts`; it needs the posts:share scope.``, before anything else is checked. Its owner still needs the right to publish.
+
+### `POST /api/{collection}/{id}/share`
+
+Mints a share link to the document's draft.
+
+| | |
+|---|---|
+| Who | A session, or a key with the `share` scope, whose user may publish the document. A draft you can't read is a `404`; one you can read but can't publish is ``403 Only someone who can publish this document can share it.`` |
+| Body | None, or `{"expiresIn", "note"}`, either left out or `null`. `expiresIn` is a whole number of seconds from 60 to 604800, `900` by default. `note` is up to 200 characters, with no control, bidi or line-separator characters. |
+| Returns | `201`, `Cache-Control: no-store`, and `{"id", "url", "token", "expiresAt", "note"}`. `url` is `admin.preview.shareUrl` filled in, or `null` without a `shareUrl` holding `{token}`. `token` starts `tcl_`. A key's link ends with the key, so `expiresAt` is never past the key's own. |
+| Errors | `400` a query parameter, a body that isn't a JSON object, ``expiresIn can be 60 to 604800 seconds (7 days).``, ``note can be at most 200 characters, with no control or bidi characters.``, another key, or `` `posts` has no drafts, so there's nothing to share before publishing. ``; ``401 Sign in first.``; ``401 Sign in again.`` when your role, session or key changed while minting; `403` as above; `404` no such collection or document, one you can't read, `users` or folders; ``409 You have 200 live share links; revoke some first.``; `409` no `site_url`, checked last |
+
+```sh
+curl -X POST localhost:3000/api/posts/0196f0b2-…/share \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"expiresIn": 604800, "note": "for the freelancer"}'
+```
+
+The link reads its document with `GET`, `authorization: Bearer tcl_…` and exactly one `Tachyon-Share: 1`, taking `draft` and `depth`, with `depth` held to 1. See [Put the token in the fragment](/live-preview#put-the-token-in-the-fragment).
+
+### `DELETE /api/{collection}/{id}/share`
+
+Revokes every share link on the document you can reach.
+
+| | |
+|---|---|
+| Who | A session, or a key with the `share` scope, that can read the document. You reach your own links; with the right to publish the document, everyone's. A key reaches only its owner's. Where drafts are off, a session reaches its own, and an Admin everyone's. |
+| Returns | `200` and `{"revoked": n}`, the number revoked. Preview tokens are left alone. |
+| Errors | `400` a query parameter; `401`; `403` a key without the scope; `404` no such collection or document, one you can't read, `users` or folders |
+
+### `DELETE /api/{collection}/{id}/share/{shareId}`
+
+Revokes one share link, by the `id` its mint answered with.
+
+| | |
+|---|---|
+| Who | As for revoking all |
+| Returns | `204` |
+| Errors | As for revoking all; `404` a link that isn't on this document, or isn't yours to revoke |
+
+```sh
+curl -X DELETE localhost:3000/api/posts/0196f0b2-…/share/0196f0c4-… \
+  -H "authorization: Bearer $TOKEN"
+```
+
+### `POST /api/globals/{slug}/share`
+
+The same, for a global's draft.
+
+| | |
+|---|---|
+| Who | As for a document. A global whose draft you can't read, or can't publish, is a `403`, since a global's existence is no secret. |
+| Body | As for a document |
+| Returns | As for a document |
+| Errors | As for a document; `404` no such global |
+
+### `DELETE /api/globals/{slug}/share`
+
+Revokes every share link on a global you can reach.
+
+| | |
+|---|---|
+| Who | As for a document |
+| Returns | `200` and `{"revoked": n}` |
+| Errors | As for a document; `403` a global you can't read; `404` no such global |
+
+### `DELETE /api/globals/{slug}/share/{shareId}`
+
+Revokes one share link on a global.
+
+| | |
+|---|---|
+| Who | As for a document |
+| Returns | `204` |
+| Errors | As for a document; `403` a global you can't read; `404` no such global, or a link that isn't on it or isn't yours to revoke |
 
 ## Versions
 

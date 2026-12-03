@@ -126,6 +126,18 @@ A link to a document the caller can't read stays a bare ID at any depth.
 
 A link to `users` populates the person's profile: `name` and any profile fields you've added. Email, role and password never appear. To keep a profile field out of populated links, give it a [field rule](/access-rules#field-rules). An [API key](/api-keys) also needs a scope that covers `users`, or the link stays a bare ID.
 
+## How big an answer can get
+
+On `main`, arriving in the next release. Every link gets its own copy of what it points at, and so does every joined document, every [virtual field's](/joins-and-virtual-fields) value and every title or URL [rich text](/rich-text) shows for a link. A thousand links to one 200 KB document would be 200 MB. So one answer copies in 32 MiB at most, counted as the format writes it: an `&` in HTML is the five bytes of `&amp;`. Every copy counts, including the ones inside a deeper level's copies, so a deep answer can be refused while still under 32 MiB itself.
+
+Past that, a read is a `400`:
+
+```text
+the answer would be over 32 MiB with its links, joins and virtual fields filled in; ask for a lower `depth`, fewer fields with `select` or `populate`, or `joins=false`
+```
+
+A write is saved either way. Its answer comes back as a `depth=0` read shows it, with links and join fields as IDs. If its virtual fields alone are over, they and its join fields are left out of the answer too. The same budget holds a [live preview](/live-preview#show-unsaved-changes).
+
 ## Trim populated documents
 
 `populate[collection][field]=true` picks the fields that come back for every populated document from that collection. It works like [`select`](/querying#choose-the-fields-with-select), one collection at a time:
