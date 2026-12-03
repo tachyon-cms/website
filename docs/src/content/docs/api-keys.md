@@ -49,7 +49,9 @@ curl -X POST localhost:3000/api/auth/keys \
 | `posts:read` | Reading one collection, here `posts`. |
 | `posts:write` | Creating, changing and deleting in one collection, which includes reading it. Also drafts, versions, restoring and the trash, but not publishing. |
 | `posts:publish` | Publishing, unpublishing and scheduling in one collection, and nothing else. See [Publish-only keys](#publish-only-keys). |
-| `*:read`, `*:write`, `*:publish` | The same, for every collection. |
+| `posts:read:drafts` | Reading one collection, drafts included, and nothing else. On `main`, arriving in the next release. See [Read-drafts keys](#read-drafts-keys). |
+| `posts:share` | Reading one collection, drafts included, and minting and revoking its owner's share links there. On `main`, arriving in the next release. See [Share keys](#share-keys). |
+| `*:read`, `*:write`, `*:publish` | The same, for every collection. On `main`, `*:read:drafts` and `*:share` too. |
 | `admin` | Everything the owner can do: content types, users and roles too. Only an Admin, or a role with the `users` ability, can make an `admin` key. |
 
 A scope that doesn't fit the pattern is refused, and the message names the scopes that exist:
@@ -69,7 +71,7 @@ A scope that doesn't fit the pattern is refused, and the message names the scope
 }
 ```
 
-Before v0.3.0, the message left out `:publish`: ``use collection:read, collection:write, *:read, *:write or admin``.
+Before v0.3.0, the message left out `:publish`: ``use collection:read, collection:write, *:read, *:write or admin``. On `main`, it names `collection:read:drafts` and `collection:share` too: ``use collection:read, collection:read:drafts, collection:write, collection:publish, collection:share (or * for every collection) or admin``.
 
 ### Publish-only keys
 
@@ -89,6 +91,20 @@ curl -X POST localhost:3000/api/posts/01a1aedc-09b8-700b-bf86-cf0980314258/publi
 ```
 
 Asking the same key for the post's schedule gets `{"id"}` too, and `?draft=true` or a `PATCH` is a `403`.
+
+### Read-drafts keys
+
+On `main`, arriving in the next release. Your site's preview route has to read drafts, and `posts:write` can also change them. `posts:read:drafts`, or `*:read:drafts`, reads drafts as well as what's published, and nothing more. That covers what comes with a draft: `?draft=true` on lists and single reads, its files, its [schedule](/scheduling), and the [diff](/versions) between it and what's published. It can't write, publish, read versions, or do more than its owner, so a Viewer's key reads no drafts.
+
+Give it to your site's server. A [preview token](/live-preview#let-your-site-read-the-draft) reads one draft for five minutes; this key reads every draft its owner can, for as long as it lasts.
+
+### Share keys
+
+On `main`, arriving in the next release. A script that sends drafts out for review needs to mint [share links](/live-preview#share-links), and nothing else. `posts:share`, or `*:share`, reads drafts as `read:drafts` does, and mints and revokes its owner's share links. It can't write, and it can't publish.
+
+Its owner still needs the right to publish the document, so an Editor's key mints and an Author's gets the `403`. A `write` key can't share: a content-push key that leaks shouldn't be able to hand out week-long links, so give a script both scopes if it needs both. An `admin` key can.
+
+A link a key mints ends with the key. Revoke, rotate or let the key expire and its links stop, and a key with a day left can't mint a link for a week. Changing the owner's email keeps the key, so it can mint again straight after, though the links it minted before have ended.
 
 ## Use a key
 
@@ -206,4 +222,4 @@ The old key stops working straight away, so deploy the new one before you rotate
 
 ## Revoke a key
 
-`DELETE /api/auth/keys/{id}` revokes a key and answers `204`. Use the current `id`: after a rotation, that's the new one. Deleting a user revokes all of their keys. So does a new password, whether you change it or an Admin sets it. A revoked or expired key's schedules fail too, as after a rotation.
+`DELETE /api/auth/keys/{id}` revokes a key and answers `204`. Use the current `id`: after a rotation, that's the new one. Deleting a user revokes all of their keys. So does a new password, whether you change it or an Admin sets it. A revoked or expired key's schedules fail too, as after a rotation. On `main`, its share links end with it.

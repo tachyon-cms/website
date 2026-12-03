@@ -130,7 +130,7 @@ export default defineConfig({
                   'schema-files',
                 ],
               },
-              { label: 'Publishing', items: ['drafts', 'versions', 'scheduling', 'trash'] },
+              { label: 'Publishing', items: ['drafts', 'live-preview', 'versions', 'scheduling', 'trash'] },
               { label: 'Media', items: ['uploads', 'storage'] },
               { label: 'Users and access', items: ['sign-in', 'roles', 'api-keys', 'access-rules'] },
               {

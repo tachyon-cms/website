@@ -65,6 +65,7 @@ test('config lists exactly the keys, each with its own variable', () => {
     ...section(text, '## `[auth]`').matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm),
     ...section(text, '## `[jobs]`').matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm),
     ...section(text, '## `[uploads]`').matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm),
+    ...section(text, '## `[live_preview]`').matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm),
   ];
   const found = Object.fromEntries(rows.map((m) => [m[1], m[2]]));
   const want = Object.fromEntries(
