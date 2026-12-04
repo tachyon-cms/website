@@ -269,7 +269,7 @@ On `main`, arriving in the next release. Publishing copies the whole draft, incl
 | Key | Means |
 |---|---|
 | `updatedAt` | The draft's `updatedAt` when you read it. If the draft has changed since, nothing is published: `409 the draft changed since you read it`. |
-| `onlyFields` | The fields you mean to publish, up to 1,000. If the draft differs from what's live in any other field, nothing is published. |
+| `onlyFields` | The fields you mean to publish, up to 1,000. If the draft differs from what's live in any other field, nothing is published. Inside a group, name a subfield by its path, `seo.title`, to publish it without the rest of the group. |
 | `skipUnchanged` | `true`: if the draft is the same as what's live, publish nothing and answer `200` with the live copy, its `publishedAt` unchanged. |
 
 Say Ed published the tide tables post, then someone added a `summary` to its draft. A script that changed only the title asks to publish the title:
@@ -296,7 +296,7 @@ curl -X POST localhost:3020/api/posts/01a24049-f775-726b-a771-6e47566854f6/publi
 }
 ```
 
-`fields` lists the fields that held it back, among those you can read. A changed field you can't read holds it back too, even when you name it, and is only counted: in `hidden`, and as `(and 1 field you can't read)` at the end of `detail`. A field compares with the live copy's value, or where the live copy has none, with its default, so a new post whose `featured` defaults to `false` isn't held back by it. A field that defaults to the signed-in user, where the live copy has none, compares with whoever created the document, so publishing with another key doesn't trip on it.
+`fields` lists the fields that held it back, among those you can read. Name `seo.title` while someone has also changed `seo.description`, and `fields` says `seo.description`. A changed field you can't read holds it back too, even when you name it, and is only counted. That goes for a group holding one: name the subfields you can read instead, and only a change to a hidden one holds it back. Either way it's counted: in `hidden`, and as `(and 1 field you can't read)` at the end of `detail`. A field compares with the live copy's value, or where the live copy has none, with its default, so a new post whose `featured` defaults to `false` isn't held back by it. A field that defaults to the signed-in user, where the live copy has none, compares with whoever created the document, so publishing with another key doesn't trip on it.
 
 Once someone has checked the summary, `{"onlyFields": ["title", "summary"], "skipUnchanged": true}` publishes both, with `"publishedAt": "2026-12-04T09:01:59.132566Z"`. Send `{"skipUnchanged": true}` once more and nothing is written: the answer has the same `publishedAt`. A caller who can't read every field always publishes, since skipping would tell them a hidden field matches.
 
