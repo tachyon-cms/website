@@ -51,7 +51,7 @@ notYet:
   - There's no admin screen. If you can't send an HTTP request, you can't publish with TachyonCMS yet.
   - No themes and no front end. TachyonCMS serves JSON, and the site that shows it is yours to build.
   - No plugins and no translations.
-  - No WordPress importer. Bulk import is next on the roadmap.
+  - No WordPress importer. Bulk import is on the roadmap, after the admin.
   - It's pre-alpha, so keep it off the public internet for now.
 ---
 

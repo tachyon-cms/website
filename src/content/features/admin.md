@@ -27,6 +27,6 @@ Some of the admin's groundwork ships today, because it lives in the schema:
 
 ## What comes with it
 
-Sign-in, API keys and access rules shipped in v0.1.0, so the admin will have something to sign in to. Blocks and rich text shipped in v0.2.0, so it will have pages and posts to edit, and drafts, versions, scheduled publishing and uploads in v0.3.0, so it will have something to publish and pictures to put in it. Live preview and pushing and pulling content as Markdown files came in v0.4.0, so its preview pane has a server to talk to. Bulk import comes next, and the admin follows it.
+Sign-in, API keys and access rules shipped in v0.1.0, so the admin will have something to sign in to. Blocks and rich text shipped in v0.2.0, so it will have pages and posts to edit, and drafts, versions, scheduled publishing and uploads in v0.3.0, so it will have something to publish and pictures to put in it. Live preview and pushing and pulling content as Markdown files came in v0.4.0, so its preview pane has a server to talk to. The admin comes next, and bulk import after it.
 
 There are no dates yet. The [roadmap](/roadmap) shows the order.
