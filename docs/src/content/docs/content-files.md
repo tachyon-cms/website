@@ -459,6 +459,8 @@ Version history, schedules and the trash stay on the server. Users come only whe
 
 Pull writes a file over 2 MiB, which push won't read back, and warns you. That mostly happens to a long document with unpublished edits, whose JSON carries both copies.
 
+Pull lists a whole collection before it writes a file of it, so it holds the collection in memory: up to 100,000 documents, and 512 MiB once they're read. Past either, that collection fails and pull carries on with the rest. `--max-documents 250000` raises the count, and the memory allowed grows with it, 512 MiB for every 100,000.
+
 ### Between servers
 
 A JSON file links by id, and ids belong to the server they came from. So JSON moves to another server only when that server keeps the ids it's sent, which needs [`allow_id_on_create`](/reference/config#top-level-keys) on there.
