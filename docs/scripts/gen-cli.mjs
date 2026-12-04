@@ -15,13 +15,17 @@ if (!bin || !outDir) {
 // A line or two above the help text, for the commands where it helps to know where to read on.
 const intros = {
   tachyon:
-    '`--config` works on every command, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config).',
+    '`--config` is for the server\'s own commands, `serve`, `migrate` and `schema`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). On `main`, `content` talks to a running server instead and ignores `tachyon.toml`.',
   'tachyon serve': 'The Docker image runs this command by default. Its settings are in [Configuration](/configuration).',
   'tachyon migrate': '`serve` runs the same migrations on startup, so you only need this to migrate without serving.',
   'tachyon schema': 'How to keep schemas in Git and move them between environments is in [Schema files](/schema-files).',
   'tachyon schema export': 'See [Schema files: Export](/schema-files#export).',
   'tachyon schema diff': 'See [Schema files: Compare with `diff`](/schema-files#compare-with-diff).',
   'tachyon schema apply': 'See [Schema files: Apply](/schema-files#apply).',
+  'tachyon content':
+    'Talks to a running server over HTTP with an API key, never to the database, and ignores `tachyon.toml`. How to keep content in a folder and in Git is in [Content as files](/content-files).',
+  'tachyon content push': 'See [Content as files: First push](/content-files#first-push).',
+  'tachyon content pull': 'See [Content as files: Pull](/content-files#pull).',
 };
 
 // Subcommand names from the "Commands:" section, minus clap's built-in `help`. A command line is

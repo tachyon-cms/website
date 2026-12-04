@@ -22,7 +22,7 @@ TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations an
 
 ## Global options
 
-`--config <CONFIG>` names the config file, `tachyon.toml` by default. It works on every command, before or after the subcommand. Every setting can also come from a `TACHYON_*` environment variable; the [configuration reference](/reference/config) lists them.
+`--config <CONFIG>` names the config file, `tachyon.toml` by default. It works on every command, before or after the subcommand. Every setting can also come from a `TACHYON_*` environment variable; the [configuration reference](/reference/config) lists them. On `main`, arriving in the next release, it's for `serve`, `migrate` and `schema` only: [`tachyon content`](/content-files) talks to a running server, ignores `tachyon.toml`, and stops with `--config is for the server's own commands`.
 
 `tachyon --version` prints the version, and `--help` on any command prints the text shown on its page.
 
