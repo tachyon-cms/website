@@ -1,6 +1,6 @@
 # TachyonCMS
 
-> An open-source headless CMS written in Rust: one binary and one Postgres database, with a REST API that comes from the content types you define. MIT licensed. The current release, v0.3.0, is pre-alpha and has no admin screen yet.
+> An open-source headless CMS written in Rust: one binary and one Postgres database, with a REST API that comes from the content types you define. MIT licensed. The current release, v0.4.0, is pre-alpha and has no admin screen yet.
 
 ## The project
 
