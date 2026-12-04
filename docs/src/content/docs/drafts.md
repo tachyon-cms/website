@@ -283,10 +283,12 @@ curl -X POST localhost:3020/api/posts/01a24049-f775-726b-a771-6e47566854f6/publi
 
 ```json
 {
+  "code": "outside",
   "detail": "the draft has changes outside onlyFields",
   "fields": [
     "summary"
   ],
+  "hidden": 0,
   "requestId": "01a24049-f7ab-72a6-94dc-b0bf906f1462",
   "status": 409,
   "title": "Conflict",
@@ -294,9 +296,19 @@ curl -X POST localhost:3020/api/posts/01a24049-f775-726b-a771-6e47566854f6/publi
 }
 ```
 
-`fields` lists the fields that held it back, among those you can read. A changed field you can't read holds it back too, even when you name it, and is only counted: `(and 1 field you can't read)` at the end of `detail`. A field compares with the live copy's value, or where the live copy has none, with its default, so a new post whose `featured` defaults to `false` isn't held back by it. A field that defaults to the signed-in user, where the live copy has none, compares with whoever created the document, so publishing with another key doesn't trip on it.
+`fields` lists the fields that held it back, among those you can read. A changed field you can't read holds it back too, even when you name it, and is only counted: in `hidden`, and as `(and 1 field you can't read)` at the end of `detail`. A field compares with the live copy's value, or where the live copy has none, with its default, so a new post whose `featured` defaults to `false` isn't held back by it. A field that defaults to the signed-in user, where the live copy has none, compares with whoever created the document, so publishing with another key doesn't trip on it.
 
 Once someone has checked the summary, `{"onlyFields": ["title", "summary"], "skipUnchanged": true}` publishes both, with `"publishedAt": "2026-12-04T09:01:59.132566Z"`. Send `{"skipUnchanged": true}` once more and nothing is written: the answer has the same `publishedAt`. A caller who can't read every field always publishes, since skipping would tell them a hidden field matches.
+
+A script shouldn't match on `detail`, whose wording can change. Each refusal it can act on carries a `code` instead:
+
+| `code` | Status | Means |
+|---|---|---|
+| `stale` | `409` | The draft changed since the `updatedAt` you sent. Read it again. |
+| `outside` | `409` | The draft has changes outside `onlyFields`, listed in `fields` and counted in `hidden`. |
+| `missing-link` | `422` | Every error in `errors` is a link to a document that isn't published, or that you can't read. Publish that one first. |
+
+Any other refusal has no `code`. A `422` that mixes a missing link with another error has none either, since publishing the linked document wouldn't be enough.
 
 No body, or an empty one, publishes as before. A key the body doesn't know is a `400`: `` body: unknown field `onlyField`, expected one of `updatedAt`, `onlyFields`, `skipUnchanged` at line 1 column 12 ``.
 
