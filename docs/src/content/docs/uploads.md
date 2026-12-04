@@ -104,6 +104,7 @@ An upload collection gets these fields on top of your own. You can't remove them
 | `thumbnailURL` | The `adminThumbnail` size's URL, or the file's own until that size is made | Worked out on every read |
 | `sizes` | One entry per `imageSizes` size | The size jobs |
 | `blurhash` | A short placeholder string for images, for a blurred preview while the picture loads | The server |
+| `sha256`, `storedSha256` | On `main`, arriving in the next release: SHA-256 hashes, as hex, of the file as it was sent and as it's stored. See [Find a file by its bytes](#find-a-file-by-its-bytes). | The server |
 
 Sending a server-set field with a value other than the stored one is a `422` at that field, `set by the server`. Sending it back unchanged is fine, so a document you read can be sent straight back. `url`, `thumbnailURL` and every URL inside `sizes` are dropped from writes.
 
@@ -166,6 +167,57 @@ Before anything is saved, the upload goes through these steps, in order:
 8. The blurhash is made, the file is stored, and the document is saved through the same access checks and validation as any other write.
 
 If the save fails, at step 8 or anywhere before, nothing is left behind. The stored object is removed after the request ends, and anything a crash leaves part-way is tidied up about an hour later.
+
+### Find a file by its bytes
+
+On `main`, arriving in the next release. Every upload records two hashes: `sha256`, of the bytes you sent, and `storedSha256`, of the bytes the server stored. They're the same unless the server changed the file on the way in, by stripping a JPEG's metadata or applying `resizeOptions`, say. A script that wants to know whether a file is already there can hash it and ask, instead of uploading it again:
+
+```sh
+shasum -a 256 harbour.png
+```
+
+```text
+fc682df49924cff8d176f27c91dc68d132c2d1a046c5431b4b644f73af9a9ebf  harbour.png
+```
+
+```sh
+curl -g 'localhost:3020/api/media?where[sha256][equals]=fc682df49924cff8d176f27c91dc68d132c2d1a046c5431b4b644f73af9a9ebf&select[filename]=true' \
+  -H "authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "docs": [
+    {
+      "filename": "harbour.png",
+      "id": "01a24042-28aa-74ec-ad47-ab56b3bc1b99"
+    }
+  ],
+  "hasNextPage": false,
+  "limit": 10,
+  "page": 1
+}
+```
+
+To match a file whichever copy it is, ask for either: `where[or][0][sha256][equals]=…&where[or][1][storedSha256][equals]=…`. Both are indexed. A focal point change keeps the hashes, since the bytes don't change; a crop gets new ones. Like the other server-set fields, sending a different value is a `422`, `set by the server`.
+
+The hashes are as public as the file. Anyone who can read an upload reads its hashes too. To hide them, add a field of the same name with its own read [field rule](/access-rules#field-rules). A field of your own already called `sha256` or `storedSha256` becomes this read-only one, and the server overwrites what you stored in it.
+
+#### Files stored before the upgrade
+
+Uploads from before the upgrade have no hashes at first. A background job, `hash_files`, reads each stored file once and fills them in, without a new version or a new `updatedAt`. It's done when this reaches zero:
+
+```sql
+SELECT count(*) FROM files WHERE state = 'live' AND stored_sha256 IS NULL AND hash_skipped_at IS NULL
+```
+
+The same query with `hash_skipped_at IS NOT NULL` lists the files it passed over: an object missing from storage, or one that kept failing or came back shorter than its recorded size after five tries. Every running server checks every 10 minutes and queues the job again while files are left. To retry the ones an outage caught, set their `hash_skipped_at` back to `NULL`; no restart is needed.
+
+Three things to plan for:
+
+- On a bucket, the job downloads every stored original once, which your provider bills as egress.
+- Finish the rollout before editing media. Until every replica runs the new version, an old one answers `422` "`sha256`: unknown field" to an update of an upload that has been hashed. Nothing is lost; the edit has to wait.
+- On first start, each upload collection gets two to four new indexes, built `CONCURRENTLY`, and each build reads every document in the database once. Once the database holds more than 100,000 documents, creating an upload collection answers `202` and runs as a job, because it builds those indexes.
 
 ### The size limit
 
