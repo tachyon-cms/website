@@ -56,13 +56,14 @@ Creates a user. The body mixes account keys with the profile's fields.
 |---|---|
 | Who | `users` ability |
 | Returns | `201` and the user |
-| Errors | `401`; `403` (including a field rule refusing a profile field, a role [out of the caller's reach](/roles#what-a-user-manager-cant-do), or a profile field an access rule reads set to a value the caller doesn't hold); `409` the email is taken; `422` a bad email, password, role or profile field |
+| Errors | `401`; `403` (including a field rule refusing a profile field, a role [out of the caller's reach](/roles#what-a-user-manager-cant-do), or a profile field an access rule reads set to a value the caller doesn't hold); `409` the email is taken, or on `main` an `id` that's taken; `422` a bad email, password, role or profile field |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `email` | string | none | Required. An address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
 | `password` | string | none | Required. 12 to 256 characters, not known from a data breach, and not one character repeated or the account's email. |
 | `role` | string | `viewer` | A role slug that exists. |
+| `id` | string | none | On `main`, arriving in the next release: the user's ID, a UUID, kept only where [`allow_id_on_create`](/reference/config#top-level-keys) is on and ignored otherwise. Taken IDs are a `409`, as for [a document](/reference/http-api/documents#choosing-the-id). |
 | Profile fields | | | The fields of the `users` collection. `name` is required. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 
 ```sh

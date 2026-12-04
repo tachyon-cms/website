@@ -64,6 +64,16 @@ The `fields` objects are trimmed to one field each.
 
 A collection or global with [drafts](/drafts) also answers `readDrafts` and `publish`, and one with versions `readVersions`, each `true`, `false` or `"conditional"`. They're judged as their routes judge them before looking at a document. A `:publish` key answers `publish` by its owner's rights to read, as publishing does. See [Drafts and history answers](/access-rules#drafts-and-history-answers).
 
+On `main`, arriving in the next release, a caller who may create in some collection also gets `allowIDOnCreate`: whether a [create](#post-apicollection) keeps an `id` you send, as [`allow_id_on_create`](/reference/config#top-level-keys) says. Everyone else, signed out included, gets no such key, and no key means off. As an Admin on a server that keeps them, trimmed to it:
+
+```json
+{
+  "allowIDOnCreate": true,
+  "schemas": true,
+  "users": true
+}
+```
+
 ## Globals
 
 ### `GET /api/globals/{slug}`
@@ -118,6 +128,7 @@ Changes a global, saving it the first time. Fields merge as for a [document `PAT
 |---|---|
 | Who | Content: a role whose `content` is `all` (Editor and Admin), or the global's update rule. A key needs `slug:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
+| Query | `autosave=true`, as for a [document `PATCH`](#patch-apicollectionid). On `main`, `skipUnchanged=true` too, as there. |
 | Returns | `200` and the global |
 | Errors | `401`; `403` the role, a rule, a field rule or a key scope refuses; `404`; `422` |
 
@@ -198,10 +209,10 @@ Creates a document.
 | | |
 |---|---|
 | Who | Content: a signed-in role whose `content` is `all` or `own`, subject to the create rule. A key needs `collection:write`, `*:write` or `admin`. |
-| Body | The document's fields. Fields left out take their `default`. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
+| Body | The document's fields. Fields left out take their `default`. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. On `main`, also an `id`: see [Choosing the ID](#choosing-the-id). |
 | Query | None. Any query parameter is a `400`; v0.2.0 ignored them. |
 | Returns | `201` and the document, with links filled in to depth 1, or on `main` as a `depth=0` read shows it when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule hides it from you, only `{"id"}`. With drafts on, it's the draft, `required` waits until publishing, and without `readDrafts` you get only `{"id"}`. |
-| Errors | `401`; `403` the role, a rule, a field rule or a key scope refuses; `404` no such collection; `422` a value that doesn't validate, an unknown field, a link to a document that doesn't exist, or a `unique` value that's taken |
+| Errors | `401`; `403` the role, a rule, a field rule or a key scope refuses; `404` no such collection; on `main`, `409` an `id` that's taken; `422` a value that doesn't validate, an unknown field, a link to a document that doesn't exist, or a `unique` value that's taken |
 
 ```sh
 curl -X POST localhost:3000/api/posts \
@@ -230,6 +241,44 @@ curl -X POST localhost:3000/api/posts \
   "updatedAt": "2026-10-28T22:10:58.028741Z"
 }
 ```
+
+#### Choosing the ID
+
+On `main`, arriving in the next release. A create may send an `id`, to keep a document's ID when you move it from one server to another. Whether it's kept is the server's choice: [`allow_id_on_create`](/reference/config#top-level-keys), off by default. Off, a sent `id` is ignored, well-formed or not, and the server picks one, as it always has; v0.3.0 answers it with a `422`. On, a UUID `id` is kept. Multipart creates take it in `_data`.
+
+```sh
+curl -X POST localhost:3021/api/posts \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"id": "4f1e2d3c-5b6a-4978-8a1b-2c3d4e5f6a7b", "title": "Rock pools"}'
+```
+
+```json
+{
+  "createdAt": "2026-12-04T08:53:41.190105Z",
+  "id": "4f1e2d3c-5b6a-4978-8a1b-2c3d4e5f6a7b",
+  "slug": "rock-pools",
+  "status": "draft",
+  "title": "Rock pools",
+  "updatedAt": "2026-12-04T08:53:41.190105Z"
+}
+```
+
+Send it again and the ID is taken:
+
+```json
+{
+  "detail": "that id is taken; leave `id` out to get a new one",
+  "requestId": "01a24042-5ee8-708d-8467-25ca873819f8",
+  "status": 409,
+  "title": "Conflict",
+  "type": "about:blank"
+}
+```
+
+That one `409` covers every ID you can't have: one in use in any collection, one in the trash, one whose document was deleted, a collection's own ID, and the nil and max UUIDs. An ID a deleted document had stays taken, so nothing that still points at it can end up pointing at a stranger. The one gap is an ID held only inside JSON, such as a link in an old version, from a document deleted before the upgrade. Something that isn't a UUID is a `422`, `expected a UUID` at `id`.
+
+Your own IDs don't grow with time the way the server's do, and lists sort by `id DESC` by default, so these documents land in a list by their ID, not by when they were made. Sort by `createdAt` when order matters. [`POST /api/users`](/reference/http-api/users-and-roles#post-apiusers) takes an `id` the same way; first-run setup never does.
 
 ### `GET /api/{collection}/{id}`
 
@@ -271,7 +320,7 @@ Changes a document. What you send is merged into what's stored: a field inside a
 |---|---|
 | Who | Content: a role whose `content` is `all`, or `own` for documents you created, subject to the update rule. A key needs `collection:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
-| Query | Only `autosave=true`, in a collection that [autosaves](/versions#autosave): save the draft without recording a version. Any other parameter is a `400`; v0.2.0 ignored them. |
+| Query | `autosave=true`, in a collection that [autosaves](/versions#autosave): save the draft without recording a version. `wait=true`, in an upload collection: wait for the [image sizes](/uploads#wait-for-the-sizes). On `main`, `skipUnchanged=true`: see [Writing only what changed](#writing-only-what-changed). Any other parameter is a `400`; v0.2.0 ignored them. |
 | Returns | `200` and the document, with links filled in to depth 1, or on `main` at depth 0 when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule now hides it from you, only `{"id"}`. With drafts on, it's the draft. |
 | Errors | `400` a query parameter; `401`; `403 You can only change documents you created.`, `403 An access rule doesn't let you change this document.`, or a field rule or key scope refuses; `404`; `409` the collection's fields changed during the request, or a write that collided with another (`Another change to the same documents got in the way; try again.`); `422` |
 
@@ -285,6 +334,32 @@ curl -X PATCH localhost:3000/api/posts/01a18491-016c-7521-861e-dff9974d0737 \
 ```
 
 The response is the whole document, as for `POST`, with `tags` now `["release", "rust"]` and a new `updatedAt`.
+
+#### Writing only what changed
+
+On `main`, arriving in the next release. A `PATCH` records a version and moves `updatedAt` every time, even when it changes nothing. With `?skipUnchanged=true`, the server compares what you sent with what's stored, after validation and under the document's lock, and when nothing differs it writes nothing: no version, no new `updatedAt`. You get `200` and the stored document, as for any update. A sync job that sends every document on every run can use it to leave the history alone.
+
+```sh
+curl -X PATCH 'localhost:3020/api/posts/01a24041-bd88-76fe-94ff-8fc1209f3017?skipUnchanged=true' \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"title": "Tide tables"}'
+```
+
+```json
+{
+  "createdAt": "2026-12-04T08:52:59.912415Z",
+  "id": "01a24041-bd88-76fe-94ff-8fc1209f3017",
+  "slug": "tide-tables",
+  "status": "draft",
+  "title": "Tide tables",
+  "updatedAt": "2026-12-04T08:52:59.912415Z"
+}
+```
+
+`updatedAt` is still the create's, and the post has one version. The same request without the parameter answers `"updatedAt": "2026-12-04T08:52:59.990098Z"` and leaves two.
+
+With drafts on, it's the draft you're compared with. Rows and blocks sent without their `id` take the stored one at the same position, so a hand-written list that matches what's stored counts as unchanged. A `PATCH` carrying a file or `uploadEdits`, or moving the focal point, is always written. So is one that writes a field you can't read, so the answer can't tell you whether it matched. Access is checked first, so a caller who may not update gets their `403` whether or not anything would change. `skipUnchanged=yes` is a `400`: `` `skipUnchanged` must be true or false ``. Without the parameter, nothing about an update changes, and the admin never sends it.
 
 ### `DELETE /api/{collection}/{id}`
 
