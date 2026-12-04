@@ -451,7 +451,7 @@ When a document moves between the two, pull removes the old file, as long as it 
 - posts/lighthouse.json
 ```
 
-Any other file is left alone. After a run, pull lists the files in the folders it pulled that it didn't write, with `?`. A file you wrote yourself, with no `id`, gets `? posts/stray.md: not written by this pull; left as it is`.
+Any other file is left alone. After a run, pull lists the files in the folders it pulled that it didn't write, with `?`. A file you wrote yourself, with no `id`, gets `? posts/stray.md: not written by this pull; left as it is`. Other files in a post folder, images mostly, are listed too: what pull writes points at upload folders or ids, never at them. Pull a site into the folder you pushed it from, and each original gets `? posts/img/boat.png: nothing this pull wrote points at it; left as it is`, so you can see what to clean up.
 
 ### What pull leaves out
 
