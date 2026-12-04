@@ -1,6 +1,6 @@
 ---
 title: Configuration keys
-description: Every TachyonCMS v0.3.0 setting and environment variable, with its type and default, including the [jobs], [uploads] and [storage] sections, and [live_preview] on main.
+description: Every TachyonCMS v0.4.0 setting and environment variable, with its type and default, including the [jobs], [uploads], [storage] and [live_preview] sections.
 ---
 
 Every setting, in one table per section. For how settings are loaded and what each one is for, see [Configuration](/configuration).
@@ -22,7 +22,7 @@ Lists in environment variables use TOML syntax: `TACHYON_AUTH__ALLOWED_ORIGINS='
 | `database_url` | `TACHYON_DATABASE_URL` | string | none (required) | Postgres connection string. |
 | `listen` | `TACHYON_LISTEN` | `address:port` | `127.0.0.1:3000` | Address and port to serve on. The Docker image sets `0.0.0.0:3000`. |
 | `public_url` | `TACHYON_PUBLIC_URL` | `http` or `https` URL | `http://localhost:` plus the `listen` port | The address browsers use. Cookie-signed changes are accepted only from this origin and `allowed_origins`. Required when `listen` isn't a loopback address. |
-| `allow_id_on_create` | `TACHYON_ALLOW_ID_ON_CREATE` | boolean | `false` | On `main`, arriving in the next release. When on, a create (`POST /api/{collection}` or `POST /api/users`) that sends a UUID `id` keeps it; when off, a sent `id` is ignored. An id that's taken, by a document, one in the trash or a deleted one, is a `409`. See [Content as files](/content-files#between-servers). |
+| `allow_id_on_create` | `TACHYON_ALLOW_ID_ON_CREATE` | boolean | `false` | New in v0.4.0. When on, a create (`POST /api/{collection}` or `POST /api/users`) that sends a UUID `id` keeps it; when off, a sent `id` is ignored. An id that's taken, by a document, one in the trash or a deleted one, is a `409`. See [Content as files](/content-files#between-servers). |
 
 There's also `database_pool` (`TACHYON_DATABASE_POOL`), the most connections in the server's pool: an integer from 3 to 1000, `10` by default. `tachyon serve` needs at least `3 × workers + 1`, `workers` being its job workers. See [`database_pool`](/configuration#database_pool).
 
@@ -63,7 +63,7 @@ An unknown key under `[jobs]` stops every command, as under `[auth]`.
 
 ## `[uploads]`
 
-New in v0.3.0. See [Storage](/storage#uploads). `decodes` and `job_decodes` are on `main`, arriving in the next release; v0.3.0 stops on either as an unknown key, and decodes two images at once, one of them at most for size jobs.
+New in v0.3.0. See [Storage](/storage#uploads). `decodes` and `job_decodes` are new in v0.4.0; v0.3.0 stops on either as an unknown key, and decodes two images at once, one of them at most for size jobs.
 
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
@@ -71,8 +71,8 @@ New in v0.3.0. See [Storage](/storage#uploads). `decodes` and `job_decodes` are 
 | `max_pixels` | `TACHYON_UPLOADS__MAX_PIXELS` | integer, at least 1 | `50000000` | The most pixels an image may decode to, all its frames counted. |
 | `temp_dir` | `TACHYON_UPLOADS__TEMP_DIR` | path | `/var/tmp/tachyon` | Where uploads wait while they're checked, and size jobs work. Created if missing, with mode `0700`; must be writable, the server's own, writable by no one else and not a symbolic link. |
 | `timeout` | `TACHYON_UPLOADS__TIMEOUT` | duration, under 1 h | `10m` | How long a request carrying a file may take. |
-| `decodes` | `TACHYON_UPLOADS__DECODES` | integer, 1 to 64 | `2` | On `main`. Images decoding at once, each holding up to `max_pixels` in memory. The rest wait their turn. |
-| `job_decodes` | `TACHYON_UPLOADS__JOB_DECODES` | integer, 1 to `decodes` minus 1 (1 when `decodes` is 1) | `1` | On `main`. Of those, the most that [size jobs](/uploads#sizes) take, so uploads keep a decode of their own. With `decodes = 1`, the two take turns. |
+| `decodes` | `TACHYON_UPLOADS__DECODES` | integer, 1 to 64 | `2` | New in v0.4.0. Images decoding at once, each holding up to `max_pixels` in memory. The rest wait their turn. |
+| `job_decodes` | `TACHYON_UPLOADS__JOB_DECODES` | integer, 1 to `decodes` minus 1 (1 when `decodes` is 1) | `1` | New in v0.4.0. Of those, the most that [size jobs](/uploads#sizes) take, so uploads keep a decode of their own. With `decodes = 1`, the two take turns. |
 
 A size is a whole number followed by `B`, `KB`, `MB`, `GB`, `KiB`, `MiB` or `GiB`, or no unit for bytes. `MB` is 1,000,000 bytes and `MiB` 1,048,576.
 
@@ -109,7 +109,7 @@ Setting any of them in the file stops the server, naming the variable to use. An
 
 ## `[live_preview]`
 
-On `main`, arriving in the next release; v0.3.0 stops on the section as an unknown key. Where previews open, and live preview defaults. See [Live preview](/live-preview).
+New in v0.4.0; v0.3.0 stops on the section as an unknown key. Where previews open, and live preview defaults. See [Live preview](/live-preview).
 
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
@@ -142,7 +142,7 @@ The first eight rows stop every command before it touches the database. The rest
 | Cause | Message |
 |---|---|
 | A `--config` file that doesn't exist | `Error: the config file prod.toml doesn't exist` |
-| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, auth, jobs, uploads, storage`` |
+| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview`` |
 | No `database_url` | `` Error: missing field `database_url` `` |
 | An empty `database_url` | `Error: database_url is empty` |
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |
@@ -162,10 +162,10 @@ The first eight rows stop every command before it touches the database. The rest
 | A `client_ip_header` the server doesn't read | ``Error: client_ip_header: `x-client-ip` isn't one the server reads; use one of x-forwarded-for, forwarded, x-real-ip, cf-connecting-ip, true-client-ip, fly-client-ip`` |
 | `workers` under `[jobs]` above 16 | `Error: jobs.workers is 17; it can be at most 16` |
 | A pool too small for the job workers | `Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13` |
-| A `site_url` that isn't an `http` or `https` address, or has a query, fragment or user. On `main` | ``Error: live_preview.site_url: `www.example.com` must be a web address with no query, like https://www.example.com`` |
-| A default `url` or `breakpoints` a schema would refuse. On `main` | `Error: live_preview.url: must be a path starting with /, such as /blog/{slug}`, and the other messages in [When a template is refused](/live-preview#when-a-template-is-refused) |
+| A `site_url` that isn't an `http` or `https` address, or has a query, fragment or user | ``Error: live_preview.site_url: `www.example.com` must be a web address with no query, like https://www.example.com`` |
+| A default `url` or `breakpoints` a schema would refuse | `Error: live_preview.url: must be a path starting with /, such as /blog/{slug}`, and the other messages in [When a template is refused](/live-preview#when-a-template-is-refused) |
 
-On `main`, the unknown top-level key message also lists `allow_id_on_create` after `client_ip_header`, and ends `uploads, storage, live_preview`.
+v0.3.0's unknown top-level key message leaves out `allow_id_on_create` and `live_preview`.
 
 The `[uploads]` and `[storage]` settings stop `tachyon serve` too, and `tachyon schema diff` and `apply`; [Storage](/storage#when-the-server-wont-start) lists those messages.
 

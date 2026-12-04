@@ -340,7 +340,7 @@ While a change runs, writes to that collection's documents wait for it to finish
 
 ### Changes that are refused
 
-Some changes are refused whatever you confirm, with a `422` that says why. For example, a change that would break another collection's [join or virtual field](/joins-and-virtual-fields), or remove a profile field an [access rule](/access-rules) reads. So is renaming or dropping a field that an upload field's `filterOptions` in another collection names, and on `main`, arriving in the next release, a [relationship's](/relationships#limit-what-a-link-may-point-at) too. Collections and globals can't be deleted yet. A [shared block](/blocks#delete-a-shared-block) can be, once no schema names it.
+Some changes are refused whatever you confirm, with a `422` that says why. For example, a change that would break another collection's [join or virtual field](/joins-and-virtual-fields), or remove a profile field an [access rule](/access-rules) reads. So is renaming or dropping a field that an upload field's `filterOptions` in another collection names, and a [relationship's](/relationships#limit-what-a-link-may-point-at) too. Collections and globals can't be deleted yet. A [shared block](/blocks#delete-a-shared-block) can be, once no schema names it.
 
 ## Keep content types in files
 

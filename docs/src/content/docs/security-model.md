@@ -28,8 +28,8 @@ v0.3.0 hasn't had an outside security review. Keep it off public networks for no
 
 - A session token is 32 random bytes. An API key's secret is another 32 random bytes. The database stores only their SHA-256 hashes, so a database leak doesn't hand out working credentials.
 - API key secrets are compared in constant time.
-- On `main`, arriving in the next release, [preview tokens](/live-preview#how-long-tokens-last) are stored and checked the same way. Each reaches one document for five or ten minutes, ends with the session that minted it, and never counts as an Admin. Anything else it asks for is a `404`.
-- On `main`, arriving in the next release, [share links](/live-preview#share-links) are stored and checked the same way too. Each reads one draft for up to 7 days, only with a `Tachyon-Share: 1` header, and only while its minter may still publish the document. Share links outlive the session on purpose: signing out leaves them working, and resetting the password ends them.
+- [Preview tokens](/live-preview#how-long-tokens-last) are stored and checked the same way. Each reaches one document for five or ten minutes, ends with the session that minted it, and never counts as an Admin. Anything else it asks for is a `404`.
+- [Share links](/live-preview#share-links) are stored and checked the same way too. Each reads one draft for up to 7 days, only with a `Tachyon-Share: 1` header, and only while its minter may still publish the document. Share links outlive the session on purpose: signing out leaves them working, and resetting the password ends them.
 - The browser cookie is `__Host-tachyon_session`, with `HttpOnly`, `Secure`, `SameSite=Strict` and `Path=/`.
 - Sessions end after 7 days idle and 30 days in all, by default.
 - Changing a password ends every other session. Deleting a user ends their sessions and revokes their API keys.
@@ -43,7 +43,7 @@ A browser attaches cookies to requests that other sites start. So a change signe
 
 Sign-in itself takes JSON. A cross-site form can't send JSON, and a cross-site script can't send it without a CORS preflight, which TachyonCMS never answers. It sends no CORS headers at all.
 
-On `main`, arriving in the next release, there's one exception. The two [live preview](/live-preview#calling-from-the-browser) routes answer CORS for the origin of `[live_preview] site_url` alone, and never with `Access-Control-Allow-Credentials`, so a cookie never rides along. Every other route, sign-in included, still sends none.
+There's one exception. The two [live preview](/live-preview#calling-from-the-browser) routes answer CORS for the origin of `[live_preview] site_url` alone, and never with `Access-Control-Allow-Credentials`, so a cookie never rides along. Every other route, sign-in included, still sends none.
 
 ## API keys
 

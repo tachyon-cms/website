@@ -1,6 +1,6 @@
 ---
 title: Users and roles API
-description: The user and role endpoints in TachyonCMS v0.3.0.
+description: The user and role endpoints in TachyonCMS v0.4.0.
 sidebar:
   label: Users and roles
 ---
@@ -56,14 +56,14 @@ Creates a user. The body mixes account keys with the profile's fields.
 |---|---|
 | Who | `users` ability |
 | Returns | `201` and the user |
-| Errors | `401`; `403` (including a field rule refusing a profile field, a role [out of the caller's reach](/roles#what-a-user-manager-cant-do), or a profile field an access rule reads set to a value the caller doesn't hold); `409` the email is taken, or on `main` an `id` that's taken; `422` a bad email, password, role or profile field |
+| Errors | `401`; `403` (including a field rule refusing a profile field, a role [out of the caller's reach](/roles#what-a-user-manager-cant-do), or a profile field an access rule reads set to a value the caller doesn't hold); `409` the email is taken, or an `id` that's taken; `422` a bad email, password, role or profile field |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `email` | string | none | Required. An address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
 | `password` | string | none | Required. 12 to 256 characters, not known from a data breach, and not one character repeated or the account's email. |
 | `role` | string | `viewer` | A role slug that exists. |
-| `id` | string | none | On `main`, arriving in the next release: the user's ID, a UUID, kept only where [`allow_id_on_create`](/reference/config#top-level-keys) is on and ignored otherwise. Taken IDs are a `409`, as for [a document](/reference/http-api/documents#choosing-the-id). |
+| `id` | string | none | New in v0.4.0: the user's ID, a UUID, kept only where [`allow_id_on_create`](/reference/config#top-level-keys) is on and ignored otherwise. Taken IDs are a `409`, as for [a document](/reference/http-api/documents#choosing-the-id). |
 | Profile fields | | | The fields of the `users` collection. `name` is required. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 
 ```sh
@@ -92,7 +92,7 @@ Reads one user, with email and role.
 | | |
 |---|---|
 | Who | Signed in as that user, or `users` ability |
-| Query | v0.3.0: `format` only, as for a [document](/reference/http-api/documents#get-apicollection); any other parameter, `depth` and `select` included, is a `400`. On `main`, arriving in the next release: `depth`, `select`, `populate`, `joins` and `format`, as for [`GET /api/{collection}/{id}`](/reference/http-api/documents#get-apicollectionid). Any other parameter is a `400`. |
+| Query | `depth`, `select`, `populate`, `joins` and `format`, as for [`GET /api/{collection}/{id}`](/reference/http-api/documents#get-apicollectionid). Any other parameter is a `400`. Before v0.4.0, `format` only. |
 | Returns | `200` and the user |
 | Errors | `400`; `401`; `403 You can only see and change your own account.`; `404` |
 
@@ -102,7 +102,7 @@ curl localhost:3000/api/users/01a18491-0224-77b7-b789-10e9e8eb6fd8 -H "authoriza
 
 The response has the same shape as [`POST /api/users`](#post-apiusers).
 
-On `main`, arriving in the next release, this read populates relationships to depth 1 when you send no parameters, as every other single read does, where v0.3.0 returned IDs. Send `?depth=0` to keep IDs. [`GET /api/auth/me`](/reference/http-api/auth#get-apiauthme) and the user that `POST` and `PATCH` return are unchanged.
+This read populates relationships to depth 1 when you send no parameters, as every other single read does; before v0.4.0 it returned IDs. Send `?depth=0` to keep IDs. [`GET /api/auth/me`](/reference/http-api/auth#get-apiauthme) and the user that `POST` and `PATCH` return are unchanged.
 
 ### `PATCH /api/users/{id}`
 

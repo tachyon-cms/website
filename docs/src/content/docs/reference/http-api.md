@@ -1,9 +1,9 @@
 ---
 title: HTTP API
-description: How requests to the TachyonCMS v0.3.0 HTTP API work, and a table of every endpoint.
+description: How requests to the TachyonCMS v0.4.0 HTTP API work, and a table of every endpoint.
 ---
 
-Every endpoint TachyonCMS v0.3.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0 and are marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
+Every endpoint TachyonCMS v0.4.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, and the preview and share link endpoints in v0.4.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
 
 The guides explain the ideas behind them: [Sign-in](/sign-in), [API keys](/api-keys), [Roles](/roles), [Content types](/content-types), [Querying](/querying) and [Access rules](/access-rules).
 
@@ -25,8 +25,8 @@ Send one of these, or nothing:
 | Session cookie | `__Host-tachyon_session`, set by sign-in | For browsers. A change (any method but `GET`, `HEAD` or `OPTIONS`) must also send an `Origin` matching [`public_url`](/reference/config#top-level-keys) or `allowed_origins`, or it's a `403`. An expired cookie counts as signed out. |
 | Session token | `authorization: Bearer tcs_…` | From sign-in with `"bearer": true`. An ended session is a `401`. |
 | API key | `authorization: Bearer tcy_…` | From [`POST /api/auth/keys`](/reference/http-api/auth#post-apiauthkeys). Acts as its owner, narrowed by its scopes. |
-| Preview token | `authorization: Bearer tcp_…` | On `main`, arriving in the next release. From a [preview route](/reference/http-api/drafts-and-history#post-apicollectionidpreview). Reaches one document, as the user who asked for it, for five or ten minutes; anything else is a `404`. See [Live preview](/live-preview). |
-| Share link | `authorization: Bearer tcl_…` and exactly one `Tachyon-Share: 1` | On `main`, arriving in the next release. From a [share route](/reference/http-api/drafts-and-history#post-apicollectionidshare). Reads one draft, as the user who minted it, until it expires or is revoked; anything else, or a missing header, is a `404`. See [Share links](/live-preview#share-links). |
+| Preview token | `authorization: Bearer tcp_…` | New in v0.4.0. From a [preview route](/reference/http-api/drafts-and-history#post-apicollectionidpreview). Reaches one document, as the user who asked for it, for five or ten minutes; anything else is a `404`. See [Live preview](/live-preview). |
+| Share link | `authorization: Bearer tcl_…` and exactly one `Tachyon-Share: 1` | New in v0.4.0. From a [share route](/reference/http-api/drafts-and-history#post-apicollectionidshare). Reads one draft, as the user who minted it, until it expires or is revoked; anything else, or a missing header, is a `404`. See [Share links](/live-preview#share-links). |
 
 ### Who can call what
 
@@ -39,7 +39,7 @@ The **Who** row of each endpoint uses these terms:
 | Session | A session only. API keys are refused. |
 | `users` ability | A role with `users: true` (Admin by default). Keys also need the `admin` scope. A role with this ability can do everything an Admin can. |
 | `schemas` ability | A role with `schemas: true` (Admin by default). Keys also need the `admin` scope. |
-| Content | The role's `content` ability, the collection's [access rules](/access-rules) and, for a key, its [scopes](/api-keys#scopes): `collection:read`, `collection:write`, `collection:publish`, `*:read`, `*:write`, `*:publish` or `admin`, and on `main` `collection:read:drafts`, `*:read:drafts`, `collection:share` and `*:share`. |
+| Content | The role's `content` ability, the collection's [access rules](/access-rules) and, for a key, its [scopes](/api-keys#scopes): `collection:read`, `collection:write`, `collection:publish`, `*:read`, `*:write`, `*:publish`, `collection:read:drafts`, `*:read:drafts`, `collection:share`, `*:share` or `admin`. |
 | `readDrafts`, `readVersions`, `publish` | New in v0.3.0. Rights that follow the role's `content` ability unless a rule says otherwise. See [Rights](/reference/http-api/drafts-and-history#rights). |
 
 Signed out, a refusal is a `401 Sign in first.`; signed in, it's a `403`.
@@ -97,16 +97,21 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`PUT /api/globals/{slug}/schedule`](/reference/http-api/drafts-and-history#put-apiglobalsslugschedule) | Schedules a global. New in v0.3.0. | `publish` |
 | [`GET /api/globals/{slug}/schedule`](/reference/http-api/drafts-and-history#get-apiglobalsslugschedule) | Shows a global's schedule. New in v0.3.0. | `readDrafts` |
 | [`DELETE /api/globals/{slug}/schedule`](/reference/http-api/drafts-and-history#delete-apiglobalsslugschedule) | Cancels a global's schedule. New in v0.3.0. | `publish` |
-| [`POST /api/{collection}/{id}/preview`](/reference/http-api/drafts-and-history#post-apicollectionidpreview) | Fills a document's preview links and mints its tokens. On `main`. | Session, `readDrafts` |
-| [`POST /api/globals/{slug}/preview`](/reference/http-api/drafts-and-history#post-apiglobalsslugpreview) | The same, for a global. On `main`. | Session, `readDrafts` |
-| [`POST /api/{collection}/{id}/live-preview`](/reference/http-api/drafts-and-history#post-apicollectionidlive-preview) | Reads a document with unsaved changes over its draft. On `main`. | Session or its token, `readDrafts` |
-| [`POST /api/globals/{slug}/live-preview`](/reference/http-api/drafts-and-history#post-apiglobalssluglive-preview) | The same, for a global. On `main`. | Session or its token, `readDrafts` |
-| [`POST /api/{collection}/{id}/share`](/reference/http-api/drafts-and-history#post-apicollectionidshare) | Mints a share link to a document's draft. On `main`. | Session or `share` key, `publish` |
-| [`DELETE /api/{collection}/{id}/share`](/reference/http-api/drafts-and-history#delete-apicollectionidshare) | Revokes the document's share links you can reach. On `main`. | Session or `share` key |
-| [`DELETE /api/{collection}/{id}/share/{shareId}`](/reference/http-api/drafts-and-history#delete-apicollectionidshareshareid) | Revokes one share link. On `main`. | Session or `share` key |
-| [`POST /api/globals/{slug}/share`](/reference/http-api/drafts-and-history#post-apiglobalsslugshare) | Mints a share link to a global's draft. On `main`. | Session or `share` key, `publish` |
-| [`DELETE /api/globals/{slug}/share`](/reference/http-api/drafts-and-history#delete-apiglobalsslugshare) | Revokes the global's share links you can reach. On `main`. | Session or `share` key |
-| [`DELETE /api/globals/{slug}/share/{shareId}`](/reference/http-api/drafts-and-history#delete-apiglobalsslugshareshareid) | Revokes one share link on a global. On `main`. | Session or `share` key |
+| [`POST /api/{collection}/{id}/preview`](/reference/http-api/drafts-and-history#post-apicollectionidpreview) | Fills a document's preview links and mints its tokens. New in v0.4.0. | Session, `readDrafts` |
+| [`POST /api/globals/{slug}/preview`](/reference/http-api/drafts-and-history#post-apiglobalsslugpreview) | The same, for a global. New in v0.4.0. | Session, `readDrafts` |
+| [`POST /api/{collection}/{id}/live-preview`](/reference/http-api/drafts-and-history#post-apicollectionidlive-preview) | Reads a document with unsaved changes over its draft. New in v0.4.0. | Session or its token, `readDrafts` |
+| [`POST /api/globals/{slug}/live-preview`](/reference/http-api/drafts-and-history#post-apiglobalssluglive-preview) | The same, for a global. New in v0.4.0. | Session or its token, `readDrafts` |
+| [`POST /api/{collection}/{id}/share`](/reference/http-api/drafts-and-history#post-apicollectionidshare) | Mints a share link to a document's draft. New in v0.4.0. | Session or `share` key, `publish` |
+| [`GET /api/{collection}/{id}/share`](/reference/http-api/drafts-and-history#get-apicollectionidshare) | Lists the document's share links you can reach. New in v0.4.0. | Session or `share` key |
+| [`DELETE /api/{collection}/{id}/share`](/reference/http-api/drafts-and-history#delete-apicollectionidshare) | Revokes the document's share links you can reach. New in v0.4.0. | Session or `share` key |
+| [`DELETE /api/{collection}/{id}/share/{shareId}`](/reference/http-api/drafts-and-history#delete-apicollectionidshareshareid) | Revokes one share link. New in v0.4.0. | Session or `share` key |
+| [`POST /api/globals/{slug}/share`](/reference/http-api/drafts-and-history#post-apiglobalsslugshare) | Mints a share link to a global's draft. New in v0.4.0. | Session or `share` key, `publish` |
+| [`GET /api/globals/{slug}/share`](/reference/http-api/drafts-and-history#get-apiglobalsslugshare) | Lists a global's share links you can reach. New in v0.4.0. | Session or `share` key |
+| [`DELETE /api/globals/{slug}/share`](/reference/http-api/drafts-and-history#delete-apiglobalsslugshare) | Revokes the global's share links you can reach. New in v0.4.0. | Session or `share` key |
+| [`DELETE /api/globals/{slug}/share/{shareId}`](/reference/http-api/drafts-and-history#delete-apiglobalsslugshareshareid) | Revokes one share link on a global. New in v0.4.0. | Session or `share` key |
+| [`GET /api/auth/shares`](/reference/http-api/drafts-and-history#get-apiauthshares) | Lists your own share links. New in v0.4.0. | Session or `share` key |
+| [`DELETE /api/auth/shares`](/reference/http-api/drafts-and-history#delete-apiauthshares) | Revokes all your own share links. New in v0.4.0. | Session or `share` key |
+| [`DELETE /api/auth/shares/{shareId}`](/reference/http-api/drafts-and-history#delete-apiauthsharesshareid) | Revokes one of your own share links. New in v0.4.0. | Session or `share` key |
 | [`GET /api/{collection}/{id}/versions`](/reference/http-api/drafts-and-history#get-apicollectionidversions) | Lists a document's versions. New in v0.3.0. | `readVersions` |
 | [`GET /api/{collection}/{id}/versions/{vid}`](/reference/http-api/drafts-and-history#get-apicollectionidversionsvid) | Reads one version. New in v0.3.0. | `readVersions` |
 | [`POST /api/{collection}/{id}/versions/{vid}/restore`](/reference/http-api/drafts-and-history#post-apicollectionidversionsvidrestore) | Restores a version. New in v0.3.0. | Content, `readVersions` |

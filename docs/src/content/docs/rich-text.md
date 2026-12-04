@@ -42,7 +42,7 @@ The features are `bold`, `italic`, `underline`, `strike`, `subscript`, `superscr
 
 With a `features` list, `blocks` needs `block` in it, `upload` needs `upload`, and `relationTo` needs `link`, `relationship` or `upload`. Otherwise the save is refused, so a field never offers something no editor could use.
 
-The collection's `url` says where its documents live on your site. `{slug}` is filled from the document's `slug` field; any stored top-level `text` or `slug` field works, and the URL must start with `http://`, `https://`, `/` or `#`. On `main`, arriving in the next release, it also can't have a `.` or `..` segment of its own, like `/blog/../{slug}`, and the save is refused. In v0.3.0 it saves, and its links keep the segment, so they point a level up. Only collections take one. It's what links to these documents point at in [HTML output](#read-it-as-html-markdown-or-text).
+The collection's `url` says where its documents live on your site. `{slug}` is filled from the document's `slug` field; any stored top-level `text` or `slug` field works, and the URL must start with `http://`, `https://`, `/` or `#`. It also can't have a `.` or `..` segment of its own, like `/blog/../{slug}`: the save is refused. Before v0.4.0 it saved, and its links kept the segment, so they pointed a level up. Only collections take one. It's what links to these documents point at in [HTML output](#read-it-as-html-markdown-or-text).
 
 ## Write rich text
 
@@ -309,7 +309,7 @@ Add `format` to any read of a collection or a global, single or list, and every 
 | `markdown` | Markdown, in the form [Markdown input](/markdown-input) reads back. |
 | `text` | The words alone. |
 
-`GET /api/users` takes it as any list does, and `GET /api/users/{id}` takes `format` too. In v0.3.0, `depth` and `select` are a `400` there; on `main`, arriving in the next release, it takes them like any single read. Any other `format` is a `400`: `format must be json, html, markdown or text`.
+`GET /api/users` takes it as any list does, and `GET /api/users/{id}` takes `format` too. It takes `depth` and `select` like any single read; before v0.4.0 they were a `400` there. Any other `format` is a `400`: `format must be json, html, markdown or text`.
 
 ```sh
 curl -g 'localhost:3000/api/articles/01a1aaa5-188a-76b6-a9cb-8cce711355ed?format=html&select[body]=true'
@@ -343,7 +343,7 @@ And with `format=text`:
 ### HTML
 
 - Each heading gets an `id` made from its text, unique within the value: `intro`, then `intro-2`. Each `id` starts with `h-`: `h-intro`, then `h-intro-2`, and `h-heading` for a heading with no letters or digits. The prefix keeps an `id` from clashing with your page's own ids or with a global name in the browser, such as `<h1 id="config">` becoming `window.config`. Change any `#intro` links you wrote by hand to `#h-intro`.
-- A link to a document goes to its collection's `url`, here `/{slug}` for `pages`. Without a `url`, it's the link text alone. On `main`, arriving in the next release, so is a link whose `url` would fill in a `.` or `..` segment, from a title of `..` say, since that would send it up a level instead of to the document. In v0.3.0 that link keeps the segment and goes to the parent. `newTab` links get `target="_blank" rel="noopener noreferrer"`.
+- A link to a document goes to its collection's `url`, here `/{slug}` for `pages`. Without a `url`, it's the link text alone. So is a link whose `url` would fill in a `.` or `..` segment, from a title of `..` say, since that would send it up a level instead of to the document. Before v0.4.0 that link kept the segment and went to the parent. `newTab` links get `target="_blank" rel="noopener noreferrer"`.
 - A block node is a `<div data-block="…">` with its fields as `data-*` attributes. A camelCase name is dashed: `ctaLabel` becomes `data-cta-label`. Anything that isn't a plain value is written as JSON, rich text in the block included, as `data-text` shows above. Render those blocks yourself from the attributes, or read them with `format=json`.
 - A relationship node is a `<div data-relationship>` around the linked document's first text field: `<div data-relationship>Home</div>`.
 - An upload node holding an image is a `<picture>`. Its `<source>`s offer the AVIF and WebP copies of the sizes, and its `<img>` has `width`, `height`, `alt` from the file's `alt` field (empty when it has none) and a `srcset` of the sizes in the original's own type, one candidate per width. Each set holds only candidates of its own type, so the `<img>` set, in the original's type, is the one that ends with the original itself when it's wider than all the sizes. A TIFF, BMP or ICO, which browsers can't show, uses its PNG sizes instead, with the widest as `src`, and becomes a link when it has none; an AVIF original offers its own AVIF `<source>` first. An image with no other types made is a bare `<img>`. Any other file is a link to it, `<a href="http://localhost:3000/api/downloads/file/price-list.pdf">price-list.pdf</a>`. The node's own `fields` become `data-*` attributes on the outermost element, as a block node's do: `<picture data-caption="Taken from the pier">`, or `<a … data-note="Prices from May">` for a file. Here's a paragraph, the image, and the same image with a caption:

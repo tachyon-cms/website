@@ -104,7 +104,7 @@ An upload collection gets these fields on top of your own. You can't remove them
 | `thumbnailURL` | The `adminThumbnail` size's URL, or the file's own until that size is made | Worked out on every read |
 | `sizes` | One entry per `imageSizes` size | The size jobs |
 | `blurhash` | A short placeholder string for images, for a blurred preview while the picture loads | The server |
-| `sha256`, `storedSha256` | On `main`, arriving in the next release: SHA-256 hashes, as hex, of the file as it was sent and as it's stored. See [Find a file by its bytes](#find-a-file-by-its-bytes). | The server |
+| `sha256`, `storedSha256` | New in v0.4.0: SHA-256 hashes, as hex, of the file as it was sent and as it's stored. See [Find a file by its bytes](#find-a-file-by-its-bytes). | The server |
 
 Sending a server-set field with a value other than the stored one is a `422` at that field, `set by the server`. Sending it back unchanged is fine, so a document you read can be sent straight back. `url`, `thumbnailURL` and every URL inside `sizes` are dropped from writes.
 
@@ -170,7 +170,7 @@ If the save fails, at step 8 or anywhere before, nothing is left behind. The sto
 
 ### Find a file by its bytes
 
-On `main`, arriving in the next release. Every new upload records two hashes: `sha256`, of the bytes you sent, and `storedSha256`, of the bytes the server stored. They're the same unless the server changed the file on the way in, by stripping a JPEG's metadata or applying `resizeOptions`, say. A script that wants to know whether a file is already there can hash it and ask, instead of uploading it again:
+New in v0.4.0. Every new upload records two hashes: `sha256`, of the bytes you sent, and `storedSha256`, of the bytes the server stored. They're the same unless the server changed the file on the way in, by stripping a JPEG's metadata or applying `resizeOptions`, say. A script that wants to know whether a file is already there can hash it and ask, instead of uploading it again:
 
 ```sh
 shasum -a 256 harbour.png

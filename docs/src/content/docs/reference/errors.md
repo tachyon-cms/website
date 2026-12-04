@@ -36,7 +36,7 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `400` | Bad request | The body isn't JSON or has the wrong shape, or a query parameter is unknown or malformed. |
 | `401` | Unauthorized | Nobody is signed in and the request needs someone to be, or the credentials sent don't work. |
 | `403` | Forbidden | The caller is known but may not do this: their role, an access rule or a key's scopes refuse it. |
-| `404` | Not found | No such route, collection, global or document, or one the caller can't read. A malformed ID is a `404` too. On `main`, arriving in the next release, also a [preview token or share link](/live-preview) used anywhere it doesn't reach. |
+| `404` | Not found | No such route, collection, global or document, or one the caller can't read. A malformed ID is a `404` too, and so is a [preview token or share link](/live-preview) used anywhere it doesn't reach. |
 | `405` | Method not allowed | The route exists, but not with this method. |
 | `409` | Conflict | The request clashes with stored data: setup already done, a slug or role that exists, a document other documents link to, a shared block a schema still names, unpublishing what isn't published, turning drafts off with unpublished drafts, or a write that collided with another. |
 | `409` | Confirmation required | A schema change would remove or retype fields, or leave documents that won't validate. Send it again with `"confirm": true`. |
@@ -98,14 +98,14 @@ These are the `detail` texts you're most likely to meet, by status.
 | `format must be json, html, markdown or text` | A `format` other than those four. New in v0.2.0. |
 | `` `draft`: `users` has no drafts ``, `` `posts` has no drafts `` | `draft=true`, on a read or the file route, or a publish or schedule, where drafts are off. New in v0.3.0. |
 | `` `categories` keeps no versions `` | A versions route where versions are off. New in v0.3.0. |
-| `rotate and previewToken can't be asked together.` | A [preview](/live-preview#let-your-site-read-the-draft) body with both. On `main`, arriving in the next release. |
-| `The body must be a JSON object.`, `expiresIn can be 60 to 604800 seconds (7 days).`, `note can be at most 200 characters, with no control or bidi characters.`, `` `x` isn't asked here; send expiresIn and note. `` | A [share link](/live-preview#share-links) body that doesn't fit. On `main`, arriving in the next release. |
-| `` `posts` has no drafts, so there's nothing to share before publishing. `` | Sharing in a collection or global without drafts. On `main`, arriving in the next release. |
+| `rotate and previewToken can't be asked together.` | A [preview](/live-preview#let-your-site-read-the-draft) body with both. New in v0.4.0. |
+| `The body must be a JSON object.`, `expiresIn can be 60 to 604800 seconds (7 days).`, `note can be at most 200 characters, with no control or bidi characters.`, `` `x` isn't asked here; send expiresIn and note. `` | A [share link](/live-preview#share-links) body that doesn't fit. New in v0.4.0. |
+| `` `posts` has no drafts, so there's nothing to share before publishing. `` | Sharing in a collection or global without drafts. New in v0.4.0. |
 | `` `draft` must be true or false ``, `` `autosave` must be true or false `` | Those parameters with any other value. New in v0.3.0. |
 | `` `autosave`: `series` doesn't autosave `` | `PATCH ?autosave=true` where autosave is off. New in v0.3.0. |
 | `` `to` is required: a version ID, `draft` or `published` `` | A diff without `from` or `to`. New in v0.3.0. |
 | ``unknown key `at`; use publishAt or unpublishAt`` | A schedule body with another key. New in v0.3.0. |
-| ``the answer would be over 32 MiB with its links, joins and virtual fields filled in; ask for a lower `depth`, fewer fields with `select` or `populate`, or `joins=false` `` | A read, or a [live preview](/live-preview), that would copy in more than 32 MiB of linked, joined and virtual values. A write is saved and answers as a `depth=0` read instead. See [How big an answer can get](/relationships#how-big-an-answer-can-get). On `main`, arriving in the next release. |
+| ``the answer would be over 32 MiB with its links, joins and virtual fields filled in; ask for a lower `depth`, fewer fields with `select` or `populate`, or `joins=false` `` | A read, or a [live preview](/live-preview), that would copy in more than 32 MiB of linked, joined and virtual values. A write is saved and answers as a `depth=0` read instead. See [How big an answer can get](/relationships#how-big-an-answer-can-get). New in v0.4.0. |
 
 ### `401`
 
@@ -113,11 +113,11 @@ These are the `detail` texts you're most likely to meet, by status.
 |---|---|
 | `Sign in first.` | No credentials, for something that needs them. |
 | `Email or password is wrong.` | A failed sign-in, including a locked account. |
-| `This session has ended. Sign in again.` | A bearer session token that expired or was signed out. On `main`, also a session that ends while a preview route mints its tokens. |
+| `This session has ended. Sign in again.` | A bearer session token that expired or was signed out, or a session that ends while a preview route mints its tokens. |
 | `This API key isn't valid, or has expired or been revoked.` | An API key that doesn't work, including one replaced by rotation. |
 | `Use Authorization: Bearer followed by an API key or a session token.` | An `Authorization` header in any other form. |
-| `This preview token isn't valid, or has expired.` | A [preview token](/live-preview#how-long-tokens-last) past its five or ten minutes, or whose session ended, or a [share link](/live-preview#what-ends-a-link) that has ended. On `main`, arriving in the next release. |
-| `Sign in again.` | Your role, session or key changed while a share link was being minted. On `main`, arriving in the next release. |
+| `This preview token isn't valid, or has expired.` | A [preview token](/live-preview#how-long-tokens-last) past its five or ten minutes, or whose session ended, or a [share link](/live-preview#what-ends-a-link) that has ended. New in v0.4.0. |
+| `Sign in again.` | Your role, session or key changed while a share link was being minted. New in v0.4.0. |
 
 A session cookie that has expired counts as signed out rather than a `401`, since browsers keep sending old cookies.
 
@@ -133,12 +133,12 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `where[…]: you can't filter or sort by a field you can't read` | Before v0.3.0, a filter or sort on a field a rule hides. Since v0.3.0, that's the `400` for an unknown field instead. |
 | `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. |
 | `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types, except reading content types, where a key without the scope gets the pruned list instead. |
-| `Only a role that can manage users can make a key with the admin scope.` | Making a key with the `admin` scope without the `users` ability. On `main`, arriving in the next release; v0.3.0 says `Only an Admin can make a key with the admin scope.` for the same check. |
+| `Only a role that can manage users can make a key with the admin scope.` | Making a key with the `admin` scope without the `users` ability. New wording in v0.4.0; v0.3.0 said `Only an Admin can make a key with the admin scope.` for the same check. |
 | `Manage API keys from a signed-in session, not with another key.` | Any `/api/auth/keys` route called with a key. |
-| `Previews are for signed-in users, not API keys.` | An API key on a [preview or live preview route](/reference/http-api/drafts-and-history#previews). On `main`, arriving in the next release. |
-| ``You don't have permission to preview the drafts of `posts`.`` | A preview or live preview without `readDrafts` on that collection. On `main`, arriving in the next release. |
-| ``This API key can't share `posts`; it needs the posts:share scope.`` | A key without `posts:share`, `*:share` or `admin` on a [share route](/reference/http-api/drafts-and-history#share-links). On `main`, arriving in the next release. |
-| `Only someone who can publish this document can share it.` | Sharing a draft you can read but not publish. On `main`, arriving in the next release. |
+| `Previews are for signed-in users, not API keys.` | An API key on a [preview or live preview route](/reference/http-api/drafts-and-history#previews). New in v0.4.0. |
+| ``You don't have permission to preview the drafts of `posts`.`` | A preview or live preview without `readDrafts` on that collection. New in v0.4.0. |
+| ``This API key can't share `posts`; it needs the posts:share scope.`` | A key without `posts:share`, `*:share` or `admin` on a [share route](/reference/http-api/drafts-and-history#share-links). New in v0.4.0. |
+| `Only someone who can publish this document can share it.` | Sharing a draft you can read but not publish. New in v0.4.0. |
 | `You can only see and change your own account.` | Reading or changing another user without the `users` ability. |
 | `Only an Admin can give out abilities you don't have yourself.` | A caller other than an Admin giving out the `admin` role, or a role that can do more than theirs, to a user or by adding or editing a role. |
 | `Only an Admin can change or delete an account able to do more than yours.` | A caller other than an Admin changing or deleting an Admin's account, or one whose role can do more than theirs. |
@@ -161,8 +161,8 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `3 documents have unpublished drafts; publish or delete them first` | Turning drafts off while drafts differ from what's published. No `confirm` overrides it. New in v0.3.0. |
 | `Another change to the same documents got in the way; try again.` | A write that met another in the database, a deadlock or serialization failure. Nothing was saved; retry. New in v0.3.0. |
 | `the schedule changed at the same time; try again` | Two schedule changes to one document at once. New in v0.3.0. |
-| `Set [live_preview] site_url to preview.` | A preview, live preview or share link minted on a server without [`site_url`](/reference/config#live_preview). On `main`, arriving in the next release. |
-| `You have 200 live share links; revoke some first.` | A 201st live [share link](/live-preview#who-can-share). On `main`, arriving in the next release. |
+| `Set [live_preview] site_url to preview.` | A preview, live preview or share link minted on a server without [`site_url`](/reference/config#live_preview). New in v0.4.0. |
+| `You have 200 live share links; revoke some first.` | A 201st live [share link](/live-preview#who-can-share). New in v0.4.0. |
 | `a document with this value already exists` | A unique value that's taken, where no single field can be named. Usually this comes as a `422` on the field instead. |
 
 ## Examples

@@ -132,7 +132,7 @@ We were back by six.
 
 The alt text comes from the file's own `alt` field, so whatever you write between the brackets is dropped on the way in. A node whose fields hold rich text takes the body form, `:::media:media/<id>{credit="Ann"}`, the text, then `:::`.
 
-You can only name files you can read; anything else gets the same `422` as an ID that doesn't exist. Images that point anywhere else, at a URL or a path, are refused, since only files already in TachyonCMS can be named. On `main`, arriving in the next release, [`tachyon content push`](/content-files#images) uploads an image from a local path for you and writes its `media:` link.
+You can only name files you can read; anything else gets the same `422` as an ID that doesn't exist. Images that point anywhere else, at a URL or a path, are refused, since only files already in TachyonCMS can be named. [`tachyon content push`](/content-files#images) uploads an image from a local path for you and writes its `media:` link.
 
 ## When Markdown is refused
 

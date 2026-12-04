@@ -309,7 +309,7 @@ Here's what each part does:
 
 Why the field rule? `author` is whatever the client sends. A create rule can only check roles, `signedIn` and `true`/`false`, so it can't compare `author` with the caller: a post can name any user as its author, and that user can then read it while it's a draft. The field rule doesn't stop that at create time, but it stops anyone except an Admin reassigning a post's byline later.
 
-On `main`, arriving in the next release, the server can close that gap. Give `author` `"default": "$user.id"` and a `create` rule as well as the `update` one:
+From v0.4.0, the server can close that gap. Give `author` `"default": "$user.id"` and a `create` rule as well as the `update` one:
 
 ```json
 {"name": "author", "type": "relationship", "relationTo": "users", "required": true,

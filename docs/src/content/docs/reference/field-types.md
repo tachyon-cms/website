@@ -15,7 +15,7 @@ A field is a JSON object in a schema's `fields` list, such as `{"name": "title",
 | `type` | string | none | Required. One of the types on this page. |
 | `label` | string | none | A human name. Titles a `collapsible`. |
 | `required` | boolean | `false` | The field must have a value. |
-| `default` | any | none | Used when a new document doesn't send the field. Must itself be a valid value. On `main`, arriving in the next release, `"$user.id"` means the user creating the document, or an API key's owner, and fits only a top-level `relationship` with `"relationTo": "users"` and no `hasMany`, in a collection other than `users`, with `access.create` and `access.update` rules that don't let in everyone. Anywhere else it's a `422` when you save. See [Fill `author` from the caller](/access-rules#fill-author-from-the-caller). |
+| `default` | any | none | Used when a new document doesn't send the field. Must itself be a valid value. New in v0.4.0, `"$user.id"` means the user creating the document, or an API key's owner, and fits only a top-level `relationship` with `"relationTo": "users"` and no `hasMany`, in a collection other than `users`, with `access.create` and `access.update` rules that don't let in everyone. Anywhere else it's a `422` when you save. See [Fill `author` from the caller](/access-rules#fill-author-from-the-caller). |
 | `unique` | boolean | `false` | No two live documents may share a value. Top-level fields only, and only the types in [Unique and filterable](#unique-and-filterable). |
 | `filterable` | boolean | `false` | Builds a database index so filters and sorts on the field stay fast. Same limits as `unique`. |
 | `admin` | object | `{}` | Hints for an editing screen. See [Admin hints](#admin-hints). |
@@ -136,9 +136,9 @@ A link to a document, or a list of links with `hasMany`. With one collection in 
 | `relationTo` | string or array | none | Required. The collection slug, or several. Each must be an existing collection (not a global) or this collection. |
 | `hasMany` | boolean | `false` | Store a list of links. |
 | `maxDepth` | integer, 0 to 5 | none | Populate through this field at most this deep, whatever `depth` asks for. |
-| `minRows` | integer | none | On `main`. With `hasMany`, the fewest links. |
-| `maxRows` | integer | none | On `main`. With `hasMany`, the most links. |
-| `filterOptions` | object | none | On `main`. A `where` each linked document must match, checked on save, publish and restore. With several collections in `relationTo`, it must work for each. See [Limit what a link may point at](/relationships#limit-what-a-link-may-point-at). |
+| `minRows` | integer | none | New in v0.4.0. With `hasMany`, the fewest links. |
+| `maxRows` | integer | none | New in v0.4.0. With `hasMany`, the most links. |
+| `filterOptions` | object | none | New in v0.4.0. A `where` each linked document must match, checked on save, publish and restore. With several collections in `relationTo`, it must work for each. See [Limit what a link may point at](/relationships#limit-what-a-link-may-point-at). |
 
 ### `upload`
 
@@ -233,8 +233,8 @@ One value nests at most 32 levels deep and holds at most 50,000 nodes, counting 
 | ``field `layout`: block slug `Hero` must start with a lowercase letter and use only lowercase letters, digits and underscores (64 at most)`` | A bad block slug. |
 | ``field `layout`: block `hero` is defined more than once`` | Two block types with one slug. |
 | ``field `layout`: minRows is greater than maxRows`` | |
-| ``field `tags`: minRows and maxRows only apply with hasMany`` | `minRows` or `maxRows` without `hasMany`, on an `upload` field, or on `main` a `relationship`. |
-| ``field `tags`: filterOptions must be an object of conditions, like {"category": {"equals": "news"}}`` | A `filterOptions` that isn't an object, on `main`. v0.3.0 says ``filterOptions must be an object like {"mimeType": {"like": "image"}}`` on an `upload` field. |
+| ``field `tags`: minRows and maxRows only apply with hasMany`` | `minRows` or `maxRows` without `hasMany`, on an `upload` field, or a `relationship`. |
+| ``field `tags`: filterOptions must be an object of conditions, like {"category": {"equals": "news"}}`` | A `filterOptions` that isn't an object. v0.3.0 said ``filterOptions must be an object like {"mimeType": {"like": "image"}}`` on an `upload` field. |
 | ``field name `blockType` is reserved`` | A block type with a field called `id` or `blockType`. |
 | ``field `layout`: blockRef `nope` doesn't match a shared block`` | A `blockRef` to a slug that isn't a shared block. |
 | ``field `items`: shared blocks can't name each other in a loop: cta → section → cta`` | Shared blocks naming each other in a circle. The message names the field where the chain comes back round: here `section`'s `items` names `cta`, and `cta` was given a field naming `section`. |
@@ -333,7 +333,7 @@ A document that doesn't fit gets a `422` with one entry per problem (see [Errors
 | `expected [longitude, latitude], like [-0.1276, 51.5072]` | `point` |
 | `expected a document ID`, `expected a list of document IDs` | `relationship` |
 | `expected a link like {"relationTo": "<collection>", "value": "<document ID>"} to one of: …` | `relationship` with several collections |
-| `doesn't match any document in the related collection` | `relationship`: no such document, or one you can't read; on `main`, also one its `filterOptions` refuses |
+| `doesn't match any document in the related collection` | `relationship`: no such document, or one you can't read, or one its `filterOptions` refuses |
 | `expected a list` | `hasMany`, `multiple`, `array`, `blocks` |
 | `must have at least N rows`, `must have at most N rows` | `hasMany` with `minRows`/`maxRows`, `array`, `blocks` |
 | `expected an object` | `group`, an `array` or `blocks` row |

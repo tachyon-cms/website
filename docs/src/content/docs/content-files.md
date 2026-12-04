@@ -1,12 +1,12 @@
 ---
 title: Content as files
-description: Keep posts as Markdown files in Git, push them to a server with tachyon content push, and pull a server's content back to a folder to back it up, edit it or move it. On main, arriving in the next release.
+description: Keep posts as Markdown files in Git, push them to a server with tachyon content push, and pull a server's content back to a folder to back it up, edit it or move it. New in v0.4.0.
 ---
 
 Some content belongs next to the code. Docs, changelog entries, a blog that three developers write in their editors: you'd rather keep it in Git, review it in a pull request and ship it from CI than paste it into a form. `tachyon content push` takes a folder of Markdown and JSON files and creates or updates a document for each one. `tachyon content pull` goes the other way, so you can back a server up, edit what's on it, or carry a whole site from staging to production.
 
-:::note[On main]
-Everything on this page is on `main`, arriving in the next release. v0.3.0 has no `tachyon content` command.
+:::note[New in v0.4.0]
+The `tachyon content` commands arrived in v0.4.0. v0.3.0 has neither.
 :::
 
 Both commands talk to a running server over HTTP with an [API key](/api-keys), the way your site does. They never open the database and never read `tachyon.toml`, so they work from a laptop or a CI job against a server anywhere. Every write goes through the same [access rules](/access-rules) and validation as a save in the admin.

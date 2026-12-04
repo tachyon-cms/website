@@ -1,12 +1,12 @@
 ---
 title: Live preview
-description: Show a draft on your own site before it's published, redraw it with an editor's unsaved changes, and share it with someone who has no account. On main, arriving in the next release.
+description: Show a draft on your own site before it's published, redraw it with an editor's unsaved changes, and share it with someone who has no account. New in v0.4.0.
 ---
 
 A draft is only half reviewed until you've seen it on the page. The headline that fits in the editor wraps to three lines on a phone; the cover photo crops someone's head off. Live preview closes that gap. The schema says where a document lives on your site, the server fills in the link from the draft, and short-lived tokens let your site read that one draft, or show it with changes nobody has saved yet. A share link does the same for someone without an account, for as long as you pick.
 
-:::note[On main]
-Everything on this page is on `main`, arriving in the next release. v0.3.0 has no preview or share routes, and stops on a `[live_preview]` section as an unknown key.
+:::note[New in v0.4.0]
+Everything on this page arrived in v0.4.0. v0.3.0 has no preview or share routes, and stops on a `[live_preview]` section as an unknown key.
 
 This is the server half. The admin's preview pane, which hands its tokens to your site, comes later, and so do the helpers for your site's preview route. Until they land, the routes below work, but nothing in the admin calls them for you.
 :::
@@ -204,8 +204,8 @@ You don't have to write the browser half yourself. Three packages wait for the a
 | `@tachyoncms/live-preview-react` | React 18 or later: the `useLivePreview` hook and `RefreshRouteOnSave`. |
 | `@tachyoncms/live-preview-vue` | Vue 3.3 or later: the `useLivePreview` composable. |
 
-:::note[On main, on npm from the next release]
-The packages are on `main` in `packages/`. They're published to npm with the next release, and until then `npm install` won't find them. The admin's preview pane, which sends the messages they listen for, comes after that. Until it does, a page using them renders what you gave it and nothing more.
+:::note[The admin comes later]
+The packages are on npm, version 0.1.0. The admin's preview pane, which sends the messages they listen for, isn't built yet. Until it does, a page using them renders what you gave it and nothing more.
 :::
 
 ```sh
@@ -469,7 +469,9 @@ That revokes one link and answers `204`. `DELETE /api/posts/{id}/share` revokes 
 
 You reach your own links, and someone with the right to publish the document reaches everyone's. A key reaches only its owner's. A link that isn't on this document, or isn't yours to revoke, is a `404`, and so is either route on a document you can't read.
 
-Turning a collection's drafts off refuses its links, but doesn't strand them: you can still revoke your own, and an Admin can revoke everyone's. Revoking all leaves the editors' own preview tokens alone. Listing a document's live links comes later.
+Turning a collection's drafts off refuses its links, but doesn't strand them: you can still revoke your own, and an Admin can revoke everyone's. Revoking all leaves the editors' own preview tokens alone.
+
+`GET /api/posts/{id}/share` lists the document's live links you can reach, newest first, with each one's `note`, who made it and when it expires, but never its token. `GET /api/auth/shares` lists your own across every document, and `DELETE /api/auth/shares` revokes them all, which is the quick way out if you shared too freely. See [Share links](/reference/http-api/drafts-and-history#share-links) in the reference.
 
 ## Errors
 

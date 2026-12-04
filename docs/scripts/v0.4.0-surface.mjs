@@ -1,9 +1,8 @@
-// The public surface on TachyonCMS main, for the next release: v0.3.0's, plus a
-// relationship's minRows, maxRows and filterOptions (tachyon-cms/tachyoncms#372), the
-// [uploads] decode limits (#373), live preview (#379, #381, #383), share links
-// (#394) and allow_id_on_create (#404). Copied by hand from the source as for
-// v0.3.0-surface.mjs; re-check with `git show main:<file>`.
-// Rename it after the release it becomes.
+// The public surface of TachyonCMS v0.4.0: v0.3.0's, plus a relationship's minRows,
+// maxRows and filterOptions (tachyon-cms/tachyoncms#372), the [uploads] decode limits
+// (#373), live preview (#379, #381, #383), share links and their lists (#394, #395) and
+// allow_id_on_create (#404). Copied by hand from the source as for v0.3.0-surface.mjs;
+// re-check with `git show v0.4.0:<file>`.
 import * as v030 from './v0.3.0-surface.mjs';
 
 export const { storageKeys, errors, fieldOptions, operators } = v030;
@@ -22,6 +21,11 @@ export const routes = [
   'POST /api/globals/{slug}/share',
   'DELETE /api/globals/{slug}/share',
   'DELETE /api/globals/{slug}/share/{shareId}',
+  'GET /api/{collection}/{id}/share',
+  'GET /api/globals/{slug}/share',
+  'GET /api/auth/shares',
+  'DELETE /api/auth/shares',
+  'DELETE /api/auth/shares/{shareId}',
 ];
 
 // `UploadsSettings` and `Config::live_preview` in crates/tachyon/src/config.rs.

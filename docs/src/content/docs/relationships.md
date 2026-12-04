@@ -21,8 +21,8 @@ Those are the two fields this page adds to the `posts` schema from [Fields](/fie
 | `relationTo` | The collection to link to, or a list of them. See [Links to several collections](#links-to-several-collections). |
 | `hasMany` | Store a list of links instead of one. |
 | `maxDepth` | Populate through this field at most this deep, whatever `depth` a request asks for. |
-| `minRows`, `maxRows` | With `hasMany`, the fewest and most links. On `main`. See [Limit what a link may point at](#limit-what-a-link-may-point-at). |
-| `filterOptions` | A `where` each linked document must match. On `main`. See [Limit what a link may point at](#limit-what-a-link-may-point-at). |
+| `minRows`, `maxRows` | With `hasMany`, the fewest and most links. New in v0.4.0. See [Limit what a link may point at](#limit-what-a-link-may-point-at). |
+| `filterOptions` | A `where` each linked document must match. New in v0.4.0. See [Limit what a link may point at](#limit-what-a-link-may-point-at). |
 
 ## Link documents
 
@@ -56,7 +56,7 @@ A link to a document you can't read gets the same answer, so a write can't be us
 
 ## Limit what a link may point at
 
-On `main`, arriving in the next release. A relationship takes the three options an [`upload` field](/fields#upload) has, with the same rules and messages.
+New in v0.4.0. A relationship takes the three options an [`upload` field](/fields#upload) has, with the same rules and messages.
 
 `filterOptions` is a [`where`](/querying#filter-with-where) each linked document must match. This `category` field takes only categories marked as sections:
 
@@ -128,7 +128,7 @@ A link to `users` populates the person's profile: `name` and any profile fields 
 
 ## How big an answer can get
 
-On `main`, arriving in the next release. Every link gets its own copy of what it points at, and so does every joined document, every [virtual field's](/joins-and-virtual-fields) value and every title or URL [rich text](/rich-text) shows for a link. A thousand links to one 200 KB document would be 200 MB. So one answer copies in 32 MiB at most, counted as the format writes it: an `&` in HTML is the five bytes of `&amp;`. Every copy counts, including the ones inside a deeper level's copies, so a deep answer can be refused while still under 32 MiB itself.
+New in v0.4.0. Every link gets its own copy of what it points at, and so does every joined document, every [virtual field's](/joins-and-virtual-fields) value and every title or URL [rich text](/rich-text) shows for a link. A thousand links to one 200 KB document would be 200 MB. So one answer copies in 32 MiB at most, counted as the format writes it: an `&` in HTML is the five bytes of `&amp;`. Every copy counts, including the ones inside a deeper level's copies, so a deep answer can be refused while still under 32 MiB itself.
 
 Past that, a read is a `400`:
 
