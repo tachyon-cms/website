@@ -71,11 +71,11 @@ curl -X POST localhost:3013/api/auth/keys \
 ```
 
 ```json
-{"createdAt":"2026-12-04T08:26:01.021835Z","expiresAt":null,"id":"01a24029-09bd-7563-94e1-bf73583c1510","key":"tcy_y7sfvd8v_…","lastUsedAt":null,"name":"content","prefix":"y7sfvd8v","scopes":["posts:write","authors:write","media:write"]}
+{"createdAt":"2026-12-04T08:47:27.389135Z","expiresAt":null,"id":"01a2403c-aa9c-737f-9419-37858e65f9cf","key":"tcy_twakko6p_…","lastUsedAt":null,"name":"content","prefix":"twakko6p","scopes":["posts:write","authors:write","media:write"]}
 ```
 
 ```sh
-export TACHYON_API_KEY=tcy_y7sfvd8v_…
+export TACHYON_API_KEY=tcy_twakko6p_…
 export TACHYON_SERVER=http://localhost:3013
 ```
 
@@ -105,7 +105,7 @@ Everything was new, so everything was created. `hello-world` came last: it links
 Run it again with nothing changed:
 
 ```text
-= media/01a24029-0a68-728e-a5d1-2014990bf9a7
+= media/01a2403c-aaeb-7373-84fc-f85600a78529
 = authors/ann
 = posts/hello-world
 = posts/lighthouse
@@ -139,7 +139,7 @@ A key that isn't a field fails the file before anything is sent, and so do the f
 The file only sets what it names. Fields a file doesn't set are never sent, so an editor's work in them is safe. For a field the file does set, the file wins: push doesn't check whether someone changed it in the admin since the last push. Here an editor changed the lighthouse post's title and added a summary, and the file has no `summary`:
 
 ```text
-= media/01a24029-0a68-728e-a5d1-2014990bf9a7
+= media/01a2403c-aaeb-7373-84fc-f85600a78529
 = authors/ann
 = posts/hello-world
 ~ update posts/lighthouse: title
@@ -198,7 +198,7 @@ pushed 1: 1 created, 0 updated, 0 unchanged, 0 failed; 1 upload
 The sidecar is where you change an upload's fields. Edit its `alt` and push again:
 
 ```text
-~ update media/01a24029-1a83-7220-9205-ea855b186705: alt
+~ update media/01a2403c-b4e9-76ab-b1ae-fd09b3a680c0: alt
 pushed 1: 0 created, 1 updated, 0 unchanged, 0 failed
 ```
 
@@ -211,7 +211,7 @@ When the upload collection has drafts too, `--publish` publishes each image befo
 ```text
 + upload posts/img/boat.png → media (50 KB)
 + create posts/rock-pools             (posts/rock-pools.md)
-^ publish media/01a24029-2165-72fa-8944-ae08c741656b
+^ publish media/01a2403c-bac7-7717-993d-3ba05cfc9c40
 ^ publish posts/rock-pools
 pushed 1: 1 created, 0 updated, 0 unchanged, 0 failed; 1 upload
 ```
@@ -219,13 +219,13 @@ pushed 1: 1 created, 0 updated, 0 unchanged, 0 failed; 1 upload
 An image an editor has changed is held back like any document, when the change is in a field your files don't set. A post whose image has never been published waits with it. Here `gulls.md` brought a new image in a push without `--publish`, an editor then changed its `alt`, and the next push ran with `--publish`:
 
 ```text
-= media/01a24029-5834-7248-8709-9706911e271e
-= media/01a24029-2165-72fa-8944-ae08c741656b
+= media/01a2403c-bb48-7503-bc55-32f5a98ae421
+= media/01a2403c-bac7-7717-993d-3ba05cfc9c40
 = posts/gulls
-! media/01a24029-5834-7248-8709-9706911e271e: not published; the draft and your files differ on alt
-! posts/gulls: not published; its image media/01a24029-5834-7248-8709-9706911e271e isn't published
+! media/01a2403c-bb48-7503-bc55-32f5a98ae421: not published; the draft and your files differ on alt
+! posts/gulls: not published; its image media/01a2403c-bb48-7503-bc55-32f5a98ae421 isn't published
 = posts/rock-pools
-! media/01a24029-2165-72fa-8944-ae08c741656b: not published; the draft and your files differ on alt
+! media/01a2403c-bac7-7717-993d-3ba05cfc9c40: not published; the draft and your files differ on alt
 pushed 2: 0 created, 0 updated, 2 unchanged, 0 failed; 3 not published
 ```
 
@@ -271,7 +271,7 @@ tachyon content push content --dry-run --publish
 ```
 
 ```text
-= media/01a24029-0a68-728e-a5d1-2014990bf9a7
+= media/01a2403c-aaeb-7373-84fc-f85600a78529
 = authors/ann
 = posts/lighthouse
 ! posts/lighthouse: not published; the draft and your files differ on summary
@@ -293,7 +293,7 @@ A [scheduled](/scheduling) document isn't published either: the editor's schedul
 With `summary` added to `lighthouse.md`, one push publishes both. Push publishes `lighthouse` first, so `hello-world` has something live to link to:
 
 ```text
-= media/01a24029-0a68-728e-a5d1-2014990bf9a7
+= media/01a2403c-aaeb-7373-84fc-f85600a78529
 = authors/ann
 = posts/lighthouse
 ^ publish posts/lighthouse
@@ -307,7 +307,7 @@ pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed; 1 not published
 A document whose draft already matches what's live prints `=` and isn't published again:
 
 ```text
-= media/01a24029-0a68-728e-a5d1-2014990bf9a7
+= media/01a2403c-aaeb-7373-84fc-f85600a78529
 = authors/ann
 = posts/lighthouse
 = posts/hello-world
@@ -370,12 +370,12 @@ JSON keeps everything exactly as stored: links as ids, rich text as its JSON tre
 
 ```json
 {
-  "id": "01a24029-0a97-700a-9701-4d359aba02b2",
+  "id": "01a2403c-aaf5-75eb-815c-f1607999fda7",
   "_status": "published",
   "title": "Hello world",
   "slug": "hello-world",
-  "author": "01a24029-0a76-7352-b01c-fd2c2fd3c01d",
-  "cover": "01a24029-0a68-728e-a5d1-2014990bf9a7",
+  "author": "01a2403c-aaee-76b6-b2e3-9eeba365c7e3",
+  "cover": "01a2403c-aaeb-7373-84fc-f85600a78529",
   "body": {
     "content": [
 ```
@@ -405,7 +405,7 @@ pulled 5: 5 written, 0 failed
 
 ```md
 ---
-id: 01a24029-0a97-700a-9701-4d359aba02b2
+id: 01a2403c-aaf5-75eb-815c-f1607999fda7
 _status: published
 title: Hello world
 slug: hello-world
@@ -423,7 +423,7 @@ The upload sits in `media/harbour.png` with its fields beside it in `media/harbo
 
 ```json
 {
-  "id": "01a24029-0a68-728e-a5d1-2014990bf9a7",
+  "id": "01a2403c-aaeb-7373-84fc-f85600a78529",
   "alt": "Fishing boats in the harbour at dawn",
   "focalX": 50,
   "focalY": 50
@@ -439,7 +439,7 @@ Without `--files`, uploads stay as ids, `cover: media:media/<id>`, which only th
 `--markdown` never loses anything. Before writing a `.md`, pull reads it back the way push would, and when a field wouldn't come out as stored, it writes that document as JSON and says why. So a `--markdown` folder can hold both:
 
 - A document with unpublished edits. A `.md` holds one copy, and the lighthouse post had a published copy and a different draft.
-- Rich text Markdown can't say, such as a superscript: `! posts/winter-hours.json: written as JSON; Markdown would lose a superscript at content.0.content.0 in body`.
+- Rich text Markdown can't say, such as a superscript: `! posts/winter-hours.json: written as JSON; Markdown would lose a superscript at content.0.content.1 in body`.
 - A collection without exactly one top-level rich text field, like `authors`. That one's written as JSON without a word.
 
 When a document moves between the two, pull removes the old file, as long as it carries that document's `id`, and prints a `-` line. After the lighthouse draft was published, the next pull wrote it as Markdown again:
@@ -468,15 +468,15 @@ tachyon content push jsonmove --dry-run --server http://localhost:3014
 ```
 
 ```text
-✗ posts/hello-world.json: author: no document 01a24029-0a76-7352-b01c-fd2c2fd3c01d in authors here
-✗ posts/hello-world.json: cover: no document 01a24029-0a68-728e-a5d1-2014990bf9a7 in media here
-✗ posts/hello-world.json: body: no document 01a24029-0a68-728e-a5d1-2014990bf9a7 in media here
+✗ posts/hello-world.json: author: no document 01a2403c-aaee-76b6-b2e3-9eeba365c7e3 in authors here
+✗ posts/hello-world.json: cover: no document 01a2403c-aaeb-7373-84fc-f85600a78529 in media here
+✗ posts/hello-world.json: body: no document 01a2403c-aaeb-7373-84fc-f85600a78529 in media here
 ✗ posts/hello-world.json: body: `posts/lighthouse.json` wasn't written: its file failed
-✗ posts/lighthouse.json: author: no document 01a24029-0a76-7352-b01c-fd2c2fd3c01d in authors here
-✗ posts/winter-hours.json: author: no document 01a24029-0a76-7352-b01c-fd2c2fd3c01d in authors here
-~ media/01a24029-15aa-7351-be7e-621ea299da23: matched by hash
-= media/01a24029-15aa-7351-be7e-621ea299da23
-~ authors/ann: matched by slug; its id here is 01a24029-15b6-70c4-b2f1-5580d7549fab
+✗ posts/lighthouse.json: author: no document 01a2403c-aaee-76b6-b2e3-9eeba365c7e3 in authors here
+✗ posts/winter-hours.json: author: no document 01a2403c-aaee-76b6-b2e3-9eeba365c7e3 in authors here
+~ media/01a2403c-b226-71d4-8fb5-98997ee1c9ca: matched by hash
+= media/01a2403c-b226-71d4-8fb5-98997ee1c9ca
+~ authors/ann: matched by slug; its id here is 01a2403c-b22a-7132-b815-2cccc898b9d4
 = authors/ann
 pushed 5: 0 created, 0 updated, 2 unchanged, 3 failed
 ```
@@ -498,7 +498,26 @@ Lists sort by `id DESC` by default, and the server's own ids grow with time, so 
 
 ## After upgrading
 
-The server keeps two hashes of every upload, which is how push finds an image again. Files uploaded before the upgrade get theirs from a background job. Until it has reached a file, the first push of that file replaces it in place on its own document, recording a version; every push after writes nothing.
+The server keeps two hashes of every upload, which is how push finds an image again. Files stored before the upgrade get theirs from a background job, and until it has finished, push can't find them by their bytes. What it does in the meantime depends on how the file is named.
+
+A file in an upload folder with a sidecar `id`, as `pull --files` writes it, is found by that id. Push replaces the stored file in place with the same bytes, on its own document, so every post still points at it:
+
+```text
+~ replace media/card.png → media/01a2403c-b4e9-76ab-b1ae-fd09b3a680c0 (50 KB)
+~ replace media/harbour.png → media/01a2403c-aaeb-7373-84fc-f85600a78529 (104 KB)
+pushed 8: 0 created, 0 updated, 8 unchanged, 0 failed; 2 uploads
+```
+
+The next push prints `=` for each of them. Where the upload collection keeps [versions](/versions), the replace records one.
+
+An image a post names by path has no id to go on. While the collection still has files the server hasn't hashed, push won't upload it, since it would make a second copy of a file that's already there:
+
+```text
+✗ posts/hello-world.md: cover: `img/harbour.png`: media still has files the server hasn't hashed; push again once it has, or this would upload a second copy
+✗ posts/hello-world.md: body: line 8: `img/harbour.png`: media still has files the server hasn't hashed; push again once it has, or this would upload a second copy
+```
+
+The rest of the run goes on. Once the job has finished, the same push uploads nothing and links the file that's there: `= media/01a2403c-aaeb-7373-84fc-f85600a78529`. So after an upgrade, let the job finish before your first push.
 
 One case doesn't match even then. An image first uploaded in the admin before the upgrade, which the server changed on the way in (stripping its EXIF data, say), was hashed as stored. A copy of the original from your disk has different bytes, so push uploads it again as a second document. A file pulled with `--files` is the stored one, and matches.
 
@@ -539,13 +558,13 @@ To delete a document, delete the file too.
 A collection with no slug field, like a `folders` collection of names, can only be matched by id. Pull writes those files by id, and another server takes them only with `allow_id_on_create` on. Without it, push fails each file before writing, rather than create a copy it could never find again:
 
 ```text
-✗ folders/01a24029-103a-72e8-9c89-aa4e8b28478e.json: this server doesn't take ids on create and folders has no slug field; turn on allow_id_on_create, or add a slug field
+✗ folders/01a2403c-ad8b-715e-9d11-a4e7b9f27607.json: this server doesn't take ids on create and folders has no slug field; turn on allow_id_on_create, or add a slug field
 ```
 
 With it on, a trashed document in such a collection doesn't come back. Its id is taken, so the file fails until you give it a new id or remove it:
 
 ```text
-✗ folders/01a24029-103a-72e8-9c89-aa4e8b28478e.json: that id is taken here (in use, trashed or deleted); give the file a new id or remove it
+✗ folders/01a2403c-ad8b-715e-9d11-a4e7b9f27607.json: that id is taken here (in use, trashed or deleted); give the file a new id or remove it
 ```
 
 ## Errors and exit codes
@@ -653,13 +672,13 @@ TACHYON_API_KEY=$PRODUCTION_KEY tachyon content push release --publish --server 
 ```
 
 ```text
-+ upload media/harbour.png → media (104 KB; new id 01a24029-15aa-7351-be7e-621ea299da23; this server doesn't take ids on create)
-+ create authors/ann (new id 01a24029-15b6-70c4-b2f1-5580d7549fab; this server doesn't take ids on create)
-+ create posts/lighthouse (new id 01a24029-15b9-708a-886c-722b35efd311; this server doesn't take ids on create)
++ upload media/harbour.png → media (104 KB; new id 01a2403c-b226-71d4-8fb5-98997ee1c9ca; this server doesn't take ids on create)
++ create authors/ann (new id 01a2403c-b22a-7132-b815-2cccc898b9d4; this server doesn't take ids on create)
++ create posts/lighthouse (new id 01a2403c-b22c-718c-ae6b-11351d1b91a6; this server doesn't take ids on create)
 ^ publish posts/lighthouse
-+ create posts/winter-hours (new id 01a24029-15ca-759a-857a-558f921e4ca2; this server doesn't take ids on create)
++ create posts/winter-hours (new id 01a2403c-b232-742f-99f6-2324f5576d82; this server doesn't take ids on create)
 ! posts/winter-hours: not published; its file says `_status: draft`
-+ create posts/hello-world (new id 01a24029-15cf-771a-831f-acd295377062; this server doesn't take ids on create)
++ create posts/hello-world (new id 01a2403c-b235-7599-b962-03cf724cf986; this server doesn't take ids on create)
 ^ publish posts/hello-world
 pushed 5: 5 created, 0 updated, 0 unchanged, 0 failed; 1 upload; 1 not published
 ```
@@ -669,15 +688,15 @@ Production picked its own ids, the image's included. Links followed by slug, and
 Push the same folder again and nothing is written. Each file still carries staging's id, so push says how it matched each one:
 
 ```text
-~ media/01a24029-15aa-7351-be7e-621ea299da23: matched by hash
-= media/01a24029-15aa-7351-be7e-621ea299da23
-~ authors/ann: matched by slug; its id here is 01a24029-15b6-70c4-b2f1-5580d7549fab
+~ media/01a2403c-b226-71d4-8fb5-98997ee1c9ca: matched by hash
+= media/01a2403c-b226-71d4-8fb5-98997ee1c9ca
+~ authors/ann: matched by slug; its id here is 01a2403c-b22a-7132-b815-2cccc898b9d4
 = authors/ann
-~ posts/lighthouse: matched by slug; its id here is 01a24029-15b9-708a-886c-722b35efd311
+~ posts/lighthouse: matched by slug; its id here is 01a2403c-b22c-718c-ae6b-11351d1b91a6
 = posts/lighthouse
-~ posts/hello-world: matched by slug; its id here is 01a24029-15cf-771a-831f-acd295377062
+~ posts/hello-world: matched by slug; its id here is 01a2403c-b235-7599-b962-03cf724cf986
 = posts/hello-world
-~ posts/winter-hours: matched by slug; its id here is 01a24029-15ca-759a-857a-558f921e4ca2
+~ posts/winter-hours: matched by slug; its id here is 01a2403c-b232-742f-99f6-2324f5576d82
 = posts/winter-hours
 ! posts/winter-hours: not published; its file says `_status: draft`
 pushed 5: 0 created, 0 updated, 5 unchanged, 0 failed; 1 not published
@@ -686,7 +705,7 @@ pushed 5: 0 created, 0 updated, 5 unchanged, 0 failed; 1 not published
 A schedule set on production wins too. Here an editor scheduled the lighthouse post on production, and the next release changed its title. The other lines are as before:
 
 ```text
-~ posts/lighthouse: matched by slug; its id here is 01a24029-15b9-708a-886c-722b35efd311
+~ posts/lighthouse: matched by slug; its id here is 01a2403c-b22c-718c-ae6b-11351d1b91a6
 ~ update posts/lighthouse: title
 ! posts/lighthouse: not published; scheduled for 2027-01-04T09:00:00Z
 pushed 5: 0 created, 1 updated, 4 unchanged, 0 failed; 2 not published
