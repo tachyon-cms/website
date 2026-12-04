@@ -320,7 +320,7 @@ Changes a document. What you send is merged into what's stored: a field inside a
 |---|---|
 | Who | Content: a role whose `content` is `all`, or `own` for documents you created, subject to the update rule. A key needs `collection:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
-| Query | `autosave=true`, in a collection that [autosaves](/versions#autosave): save the draft without recording a version. On `main`, `skipUnchanged=true`: see [Writing only what changed](#writing-only-what-changed). Any other parameter is a `400`; v0.2.0 ignored them. |
+| Query | `autosave=true`, in a collection that [autosaves](/versions#autosave): save the draft without recording a version. `wait=true`, in an upload collection: wait for the [image sizes](/uploads#wait-for-the-sizes). On `main`, `skipUnchanged=true`: see [Writing only what changed](#writing-only-what-changed). Any other parameter is a `400`; v0.2.0 ignored them. |
 | Returns | `200` and the document, with links filled in to depth 1, or on `main` at depth 0 when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule now hides it from you, only `{"id"}`. With drafts on, it's the draft. |
 | Errors | `400` a query parameter; `401`; `403 You can only change documents you created.`, `403 An access rule doesn't let you change this document.`, or a field rule or key scope refuses; `404`; `409` the collection's fields changed during the request, or a write that collided with another (`Another change to the same documents got in the way; try again.`); `422` |
 
@@ -359,7 +359,7 @@ curl -X PATCH 'localhost:3020/api/posts/01a24041-bd88-76fe-94ff-8fc1209f3017?ski
 
 `updatedAt` is still the create's, and the post has one version. The same request without the parameter answers `"updatedAt": "2026-12-04T08:52:59.990098Z"` and leaves two.
 
-With drafts on, it's the draft you're compared with. Rows and blocks sent without their `id` take the stored one at the same position, so a hand-written list that matches what's stored counts as unchanged. A `PATCH` carrying a file or an `uploadEdits` crop is always written. Access is checked first, so a caller who may not update gets their `403` whether or not anything would change. `skipUnchanged=yes` is a `400`: `` `skipUnchanged` must be true or false ``. Without the parameter, nothing about an update changes, and the admin never sends it.
+With drafts on, it's the draft you're compared with. Rows and blocks sent without their `id` take the stored one at the same position, so a hand-written list that matches what's stored counts as unchanged. A `PATCH` carrying a file or `uploadEdits`, or moving the focal point, is always written. So is one that writes a field you can't read, so the answer can't tell you whether it matched. Access is checked first, so a caller who may not update gets their `403` whether or not anything would change. `skipUnchanged=yes` is a `400`: `` `skipUnchanged` must be true or false ``. Without the parameter, nothing about an update changes, and the admin never sends it.
 
 ### `DELETE /api/{collection}/{id}`
 

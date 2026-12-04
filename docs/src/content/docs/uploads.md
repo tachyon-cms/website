@@ -170,7 +170,7 @@ If the save fails, at step 8 or anywhere before, nothing is left behind. The sto
 
 ### Find a file by its bytes
 
-On `main`, arriving in the next release. Every upload records two hashes: `sha256`, of the bytes you sent, and `storedSha256`, of the bytes the server stored. They're the same unless the server changed the file on the way in, by stripping a JPEG's metadata or applying `resizeOptions`, say. A script that wants to know whether a file is already there can hash it and ask, instead of uploading it again:
+On `main`, arriving in the next release. Every new upload records two hashes: `sha256`, of the bytes you sent, and `storedSha256`, of the bytes the server stored. They're the same unless the server changed the file on the way in, by stripping a JPEG's metadata or applying `resizeOptions`, say. A script that wants to know whether a file is already there can hash it and ask, instead of uploading it again:
 
 ```sh
 shasum -a 256 harbour.png
@@ -199,19 +199,19 @@ curl -g 'localhost:3020/api/media?where[sha256][equals]=fc682df49924cff8d176f27c
 }
 ```
 
-To match a file whichever copy it is, ask for either: `where[or][0][sha256][equals]=…&where[or][1][storedSha256][equals]=…`. Both are indexed. A focal point change keeps the hashes, since the bytes don't change; a crop gets new ones. Like the other server-set fields, sending a different value is a `422`, `set by the server`.
+To match a file whichever copy it is, ask for either: `where[or][0][sha256][equals]=…&where[or][1][storedSha256][equals]=…`. Both are indexed. A focal point change keeps the hashes, since the bytes don't change. After a crop, both are the cut file's. Like the other server-set fields, sending a different value is a `422`, `set by the server`.
 
-The hashes are as public as the file. Anyone who can read an upload reads its hashes too. To hide them, add a field of the same name with its own read [field rule](/access-rules#field-rules). A field of your own already called `sha256` or `storedSha256` becomes this read-only one, and the server overwrites what you stored in it.
+The hashes are as public as the file. Anyone who can read an upload reads its hashes too. To hide them, add a `text` field of the same name with its own read [field rule](/access-rules#field-rules). A field of your own already called `sha256` or `storedSha256` becomes this read-only one, and the server overwrites what you stored in it.
 
 #### Files stored before the upgrade
 
-Uploads from before the upgrade have no hashes at first. A background job, `hash_files`, reads each stored file once and fills them in, without a new version or a new `updatedAt`. It's done when this reaches zero:
+Uploads from before the upgrade have no hashes at first. A background job, `hash_files`, reads each stored file once and fills them in, without a new version or a new `updatedAt`. The bytes first sent are gone by then, so both hashes are the stored file's: a JPEG whose metadata the server stripped won't match a hash of your original. It's done when this reaches zero:
 
 ```sql
 SELECT count(*) FROM files WHERE state = 'live' AND stored_sha256 IS NULL AND hash_skipped_at IS NULL
 ```
 
-The same query with `hash_skipped_at IS NOT NULL` lists the files it passed over: an object missing from storage, or one that kept failing or came back shorter than its recorded size after five tries. Every running server checks every 10 minutes and queues the job again while files are left. To retry the ones an outage caught, set their `hash_skipped_at` back to `NULL`; no restart is needed.
+The same query with `hash_skipped_at IS NOT NULL` lists the files it passed over: an object missing from storage, or one that kept failing or came back a different size from its recorded one after five tries. Every running server checks every 10 minutes and queues the job again while files are left and none is queued. To retry the ones an outage caught, set their `hash_skipped_at` back to `NULL`; no restart is needed.
 
 Three things to plan for:
 

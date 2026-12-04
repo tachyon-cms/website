@@ -39,7 +39,7 @@ Copies the draft over what's live, after full validation.
 | | |
 |---|---|
 | Who | `publish` and `readDrafts` on the document |
-| Body | None. On `main`, optionally `{"updatedAt", "onlyFields", "skipUnchanged"}`: see [Publishing what you checked](/drafts#publish-only-what-you-checked). |
+| Body | None. On `main`, optionally `{"updatedAt", "onlyFields", "skipUnchanged"}`: see [Publish only what you checked](/drafts#publish-only-what-you-checked). |
 | Returns | `200` and the published document, links filled in to depth 1. A `:publish` key gets `{"id"}`. |
 | Errors | `400` the collection has no drafts, or on `main` a body that doesn't read; `401`; `403`; `404`; on `main`, `409 the draft changed since you read it` or `409 the draft has changes outside onlyFields`; `422` a `required` field is missing, a link points at a document that isn't published or that you can't read, or a `unique` value is taken by another published document |
 

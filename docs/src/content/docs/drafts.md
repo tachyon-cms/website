@@ -272,10 +272,10 @@ On `main`, arriving in the next release. Publishing copies the whole draft, incl
 | `onlyFields` | The fields you mean to publish, up to 1,000. If the draft differs from what's live in any other field, nothing is published. |
 | `skipUnchanged` | `true`: if the draft is the same as what's live, publish nothing and answer `200` with the live copy, its `publishedAt` unchanged. |
 
-Say Ed published the tide tables post, then someone added a `summary` to its draft. A script that only changed the title asks to publish the title:
+Say Ed published the tide tables post, then someone added a `summary` to its draft. A script that changed only the title asks to publish the title:
 
 ```sh
-curl -X POST localhost:3020/api/posts/01a24041-bd88-76fe-94ff-8fc1209f3017/publish \
+curl -X POST localhost:3020/api/posts/01a24049-f775-726b-a771-6e47566854f6/publish \
   -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
   -d '{"onlyFields": ["title"]}'
@@ -287,20 +287,20 @@ curl -X POST localhost:3020/api/posts/01a24041-bd88-76fe-94ff-8fc1209f3017/publi
   "fields": [
     "summary"
   ],
-  "requestId": "01a24041-f0fa-70e7-9019-c848b6bad6e4",
+  "requestId": "01a24049-f7ab-72a6-94dc-b0bf906f1462",
   "status": 409,
   "title": "Conflict",
   "type": "about:blank"
 }
 ```
 
-`fields` lists the fields that held it back, among those you can read. A changed field you can't read holds it back too, even when you name it, and is only counted: `(and 1 field you can't read)` at the end of `detail`. A field compares with the live copy's value, or where the live copy has none, with its default, so a new post whose `featured` defaults to `false` isn't held back by it. A field that defaults to the signed-in user compares with whoever created the document, so publishing with another key doesn't trip on it.
+`fields` lists the fields that held it back, among those you can read. A changed field you can't read holds it back too, even when you name it, and is only counted: `(and 1 field you can't read)` at the end of `detail`. A field compares with the live copy's value, or where the live copy has none, with its default, so a new post whose `featured` defaults to `false` isn't held back by it. A field that defaults to the signed-in user, where the live copy has none, compares with whoever created the document, so publishing with another key doesn't trip on it.
 
-Send `{"onlyFields": ["summary"], "skipUnchanged": true}` instead and it publishes. Send `{"skipUnchanged": true}` once more and nothing is written: the answer has the same `publishedAt`, `2026-12-04T08:53:13.20299Z`. A caller who can't read every field always publishes, since skipping would tell them a hidden field matches.
+Once someone has checked the summary, `{"onlyFields": ["title", "summary"], "skipUnchanged": true}` publishes both, with `"publishedAt": "2026-12-04T09:01:59.132566Z"`. Send `{"skipUnchanged": true}` once more and nothing is written: the answer has the same `publishedAt`. A caller who can't read every field always publishes, since skipping would tell them a hidden field matches.
 
-No body, or an empty one, publishes as before. A key the body doesn't know is a `400`: `` body: unknown field `onlyField`, expected one of `updatedAt`, `onlyFields`, `skipUnchanged` at line 1 column 12 ``. Globals take the same body at `POST /api/globals/{slug}/publish`.
+No body, or an empty one, publishes as before. A key the body doesn't know is a `400`: `` body: unknown field `onlyField`, expected one of `updatedAt`, `onlyFields`, `skipUnchanged` at line 1 column 12 ``.
 
-A global publishes at `POST /api/globals/{slug}/publish`. Until a global with drafts is first published, `GET /api/globals/{slug}` reads `{}`.
+A global publishes at `POST /api/globals/{slug}/publish`, and on `main` takes the same body. Until a global with drafts is first published, `GET /api/globals/{slug}` reads `{}`.
 
 ## Unpublish
 
