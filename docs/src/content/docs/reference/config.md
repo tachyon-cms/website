@@ -22,6 +22,7 @@ Lists in environment variables use TOML syntax: `TACHYON_AUTH__ALLOWED_ORIGINS='
 | `database_url` | `TACHYON_DATABASE_URL` | string | none (required) | Postgres connection string. |
 | `listen` | `TACHYON_LISTEN` | `address:port` | `127.0.0.1:3000` | Address and port to serve on. The Docker image sets `0.0.0.0:3000`. |
 | `public_url` | `TACHYON_PUBLIC_URL` | `http` or `https` URL | `http://localhost:` plus the `listen` port | The address browsers use. Cookie-signed changes are accepted only from this origin and `allowed_origins`. Required when `listen` isn't a loopback address. |
+| `allow_id_on_create` | `TACHYON_ALLOW_ID_ON_CREATE` | boolean | `false` | On `main`, arriving in the next release. When on, a create (`POST /api/{collection}` or `POST /api/users`) that sends a UUID `id` keeps it; when off, a sent `id` is ignored. An id that's taken, by a document, one in the trash or a deleted one, is a `409`. See [Content as files](/content-files#between-servers). |
 
 There's also `database_pool` (`TACHYON_DATABASE_POOL`), the most connections in the server's pool: an integer from 3 to 1000, `10` by default. `tachyon serve` needs at least `3 × workers + 1`, `workers` being its job workers. See [`database_pool`](/configuration#database_pool).
 
@@ -164,7 +165,7 @@ The first eight rows stop every command before it touches the database. The rest
 | A `site_url` that isn't an `http` or `https` address, or has a query, fragment or user. On `main` | ``Error: live_preview.site_url: `www.example.com` must be a web address with no query, like https://www.example.com`` |
 | A default `url` or `breakpoints` a schema would refuse. On `main` | `Error: live_preview.url: must be a path starting with /, such as /blog/{slug}`, and the other messages in [When a template is refused](/live-preview#when-a-template-is-refused) |
 
-On `main`, the unknown top-level key message ends `uploads, storage, live_preview`.
+On `main`, the unknown top-level key message also lists `allow_id_on_create` after `client_ip_header`, and ends `uploads, storage, live_preview`.
 
 The `[uploads]` and `[storage]` settings stop `tachyon serve` too, and `tachyon schema diff` and `apply`; [Storage](/storage#when-the-server-wont-start) lists those messages.
 

@@ -124,6 +124,7 @@ export default defineConfig({
                   'blocks',
                   'rich-text',
                   'markdown-input',
+                  'content-files',
                   'querying',
                   'relationships',
                   'joins-and-virtual-fields',

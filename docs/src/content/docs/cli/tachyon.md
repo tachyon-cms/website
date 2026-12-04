@@ -6,7 +6,7 @@ sidebar:
   order: 1
 ---
 
-`--config` works on every command, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config).
+`--config` is for the server's own commands, `serve`, `migrate` and `schema`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). On `main`, `content` talks to a running server instead and ignores `tachyon.toml`.
 
 ```text
 TachyonCMS server
