@@ -71,11 +71,11 @@ curl -X POST localhost:3013/api/auth/keys \
 ```
 
 ```json
-{"createdAt":"2026-12-04T06:48:56.868923Z","expiresAt":null,"id":"01a23fd0-2b24-77d8-8a06-9f06e975aabb","key":"tcy_yzvulcg3_…","lastUsedAt":null,"name":"content","prefix":"yzvulcg3","scopes":["posts:write","authors:write","media:write"]}
+{"createdAt":"2026-12-04T07:38:56.18605Z","expiresAt":null,"id":"01a23ffd-ef39-72f6-a857-db8a36f5fb99","key":"tcy_ov87ac5f_…","lastUsedAt":null,"name":"content","prefix":"ov87ac5f","scopes":["posts:write","authors:write","media:write"]}
 ```
 
 ```sh
-export TACHYON_API_KEY=tcy_yzvulcg3_…
+export TACHYON_API_KEY=tcy_ov87ac5f_…
 export TACHYON_SERVER=http://localhost:3013
 ```
 
@@ -103,7 +103,7 @@ Everything was new, so everything was created. `hello-world` came last: it links
 Run it again with nothing changed:
 
 ```text
-= media/01a23fd0-3938-7038-aca2-dde5d3a59d2e
+= media/01a23ffd-ef7f-754d-b402-c5f499e59f5a
 = authors/ann
 = posts/hello-world
 = posts/lighthouse
@@ -143,7 +143,7 @@ The file only sets what it names. Take a key out of a file and the server keeps 
 For a field the file sets, the file wins. Push doesn't check whether someone changed it in the admin since the last push. Here an editor changed the lighthouse post's title and added a summary, and the file has no `summary`:
 
 ```text
-= media/01a23fd0-3938-7038-aca2-dde5d3a59d2e
+= media/01a23ffd-ef7f-754d-b402-c5f499e59f5a
 = authors/ann
 = posts/hello-world
 ~ update posts/lighthouse: title
@@ -188,22 +188,22 @@ Links to local files that aren't images, like `[the brochure](./brochure.pdf)`, 
 posts: this key can't publish; give it posts:publish (or *:publish)
 ```
 
-With a key that has `["posts:write", "posts:publish", "authors:write", "media:write"]`, a dry run forecasts what would go live:
+With a key that has `["posts:write", "posts:publish", "authors:write", "media:write"]`, a dry run shows what would go live:
 
 ```sh
 tachyon content push content --dry-run --publish
 ```
 
 ```text
-= media/01a23fd0-3938-7038-aca2-dde5d3a59d2e
+= media/01a23ffd-ef7f-754d-b402-c5f499e59f5a
 = authors/ann
-= posts/hello-world
-^ publish posts/hello-world (forecast)
 = posts/lighthouse
 ! posts/lighthouse: not published; the draft and your files differ on summary
+= posts/hello-world
+! posts/hello-world: not published; body links to a document that isn't published
 = posts/winter-hours
 ! posts/winter-hours: not published; its file says `_status: draft`
-pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed; 2 not published
+pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed; 3 not published
 ```
 
 Then the real thing:
@@ -213,51 +213,64 @@ tachyon content push content --publish
 ```
 
 ```text
-= media/01a23fd0-3938-7038-aca2-dde5d3a59d2e
+= media/01a23ffd-ef7f-754d-b402-c5f499e59f5a
 = authors/ann
-= posts/hello-world
-! posts/hello-world: not published; body links to a document that isn't published
 = posts/lighthouse
 ! posts/lighthouse: not published; the draft and your files differ on summary
+= posts/hello-world
+! posts/hello-world: not published; body links to a document that isn't published
 = posts/winter-hours
 ! posts/winter-hours: not published; its file says `_status: draft`
 pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed; 3 not published
 ```
 
-Three posts, three reasons, none of them a failure. The exit code is still 0.
+The dry run said the same as the real run. Three posts, three reasons, none of them a failure, and the exit code is still 0.
 
 - **Edits your files didn't make.** An editor added a summary to the lighthouse draft, and the file doesn't set `summary`. Publishing would put the editor's unreviewed edit live under your name, so push leaves it. Publish it in the admin, or add the field to the file.
 - **`_status: draft`.** The file says it isn't ready.
-- **A link to something unpublished.** A published document can only link to published ones, so `hello-world` waits for `lighthouse`. The forecast can't see this one coming.
+- **A link to something unpublished.** A published document can only link to published ones, so `hello-world` waits for `lighthouse`.
 
-A [scheduled](/scheduling) document isn't published either: the editor's schedule wins. Two new documents that link each other can't both be published by any client, since each would wait for the other; publish one without the link first.
+A [scheduled](/scheduling) document isn't published either: the editor's schedule wins.
 
-With `summary` added to `lighthouse.md`, the next push publishes it, and the one after publishes `hello-world`, since by then what it links to is live:
+With `summary` added to `lighthouse.md`, one push publishes both. Push publishes `lighthouse` first, so `hello-world` has something live to link to:
 
 ```text
-= media/01a23fd0-3938-7038-aca2-dde5d3a59d2e
+= media/01a23ffd-ef7f-754d-b402-c5f499e59f5a
 = authors/ann
-= posts/hello-world
-! posts/hello-world: not published; body links to a document that isn't published
 = posts/lighthouse
 ^ publish posts/lighthouse
-= posts/winter-hours
-! posts/winter-hours: not published; its file says `_status: draft`
-pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed; 2 not published
-```
-
-```text
-= media/01a23fd0-3938-7038-aca2-dde5d3a59d2e
-= authors/ann
 = posts/hello-world
 ^ publish posts/hello-world
-= posts/lighthouse
 = posts/winter-hours
 ! posts/winter-hours: not published; its file says `_status: draft`
 pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed; 1 not published
 ```
 
-A document whose draft already matches what's live prints `=` and isn't published again.
+A document whose draft already matches what's live prints `=` and isn't published again:
+
+```text
+= media/01a23ffd-ef7f-754d-b402-c5f499e59f5a
+= authors/ann
+= posts/lighthouse
+= posts/hello-world
+= posts/winter-hours
+! posts/winter-hours: not published; its file says `_status: draft`
+pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed; 1 not published
+```
+
+### Two drafts that link each other
+
+Push never publishes two drafts that link each other, in any number of runs. Here `tide-tables.md` links `harbour-walk` in its body, and `harbour-walk.md` links back. Each one links a document that isn't live yet:
+
+```text
++ create posts/harbour-walk           (posts/harbour-walk.md)
+! posts/harbour-walk: not published; body links to a document that isn't published
++ create posts/tide-tables            (posts/tide-tables.md)
+! posts/tide-tables: not published; body links to a document that isn't published
+pushed 2: 2 created, 0 updated, 0 unchanged, 0 failed; 2 not published
+```
+
+To break the loop, publish one without its link, publish the other, then put the link back and publish the first again. Push won't do that for you.
 
 ## Pull
 
@@ -272,8 +285,8 @@ tachyon content pull backup
 ```text
 ! media: an upload collection; pull it with --files
 + authors/ann.json
-+ posts/hello-world.json
 + posts/winter-hours.json
++ posts/hello-world.json
 + posts/lighthouse.json
 pulled 4: 4 written, 0 failed
 ```
@@ -282,12 +295,12 @@ JSON keeps everything exactly as stored: links as ids, rich text as its JSON tre
 
 ```json
 {
-  "id": "01a23fd0-3943-755c-91c0-db4ca68ac565",
+  "id": "01a23ffd-ef8b-700c-8194-036eb6da8138",
   "_status": "published",
   "title": "Hello world",
   "slug": "hello-world",
-  "author": "01a23fd0-393a-709c-b535-779bebcab960",
-  "cover": "01a23fd0-3938-7038-aca2-dde5d3a59d2e",
+  "author": "01a23ffd-ef82-7783-95d7-5bc4166f1da6",
+  "cover": "01a23ffd-ef7f-754d-b402-c5f499e59f5a",
   "body": {
     "content": [
 ```
@@ -306,8 +319,8 @@ tachyon content pull moved --markdown --files
 + media/harbour.png
 + media/harbour.png.json
 + authors/ann.json
-+ posts/hello-world.md
 + posts/winter-hours.md
++ posts/hello-world.md
 ! posts/lighthouse.json: written as JSON; Markdown would lose the published copy, which differs from the draft
 + posts/lighthouse.json
 pulled 5: 5 written, 0 failed
@@ -317,7 +330,7 @@ pulled 5: 5 written, 0 failed
 
 ```md
 ---
-id: 01a23fd0-3943-755c-91c0-db4ca68ac565
+id: 01a23ffd-ef8b-700c-8194-036eb6da8138
 _status: published
 title: Hello world
 slug: hello-world
@@ -335,7 +348,7 @@ The upload sits in `media/harbour.png` with its fields beside it in `media/harbo
 
 ```json
 {
-  "id": "01a23fd0-3938-7038-aca2-dde5d3a59d2e",
+  "id": "01a23ffd-ef7f-754d-b402-c5f499e59f5a",
   "alt": "Fishing boats in the harbour at dawn",
   "focalX": 50,
   "focalY": 50
@@ -345,7 +358,7 @@ The upload sits in `media/harbour.png` with its fields beside it in `media/harbo
 Pushed back to the same server, the folder writes nothing:
 
 ```text
-= media/01a23fd0-3938-7038-aca2-dde5d3a59d2e
+= media/01a23ffd-ef7f-754d-b402-c5f499e59f5a
 = authors/ann
 = posts/hello-world
 = posts/lighthouse
@@ -368,7 +381,7 @@ When a document moves between the two, pull removes the old file, as long as it 
 - posts/lighthouse.json
 ```
 
-Any other file is left alone. After a run, pull lists the files in the folders it pulled that it didn't write, with `?`.
+Any other file is left alone. After a run, pull lists the files in the folders it pulled that it didn't write, with `?`. A file you wrote yourself, with no `id`, gets `? posts/stray.md: not written by this pull; left as it is`.
 
 ### What pull leaves out
 
@@ -384,10 +397,15 @@ A JSON file links by id, and ids belong to the server they came from. So JSON mo
 
 `--markdown` moves by slug instead, so use `pull --markdown --files` to move a site, as in [From staging to production](#from-staging-to-production). Documents with unpublished edits still come as JSON: publish them first, or turn `allow_id_on_create` on at the other end.
 
-With `allow_id_on_create` on, a JSON file whose rich text links another new document by id can fail its first push, since push doesn't wait for links inside a JSON tree. Push again and it goes in:
+With `allow_id_on_create` on, a JSON pull moves in one push, links by id and all. Push writes each document before the ones that link to it, as it does for links by slug:
 
 ```text
-✗ posts/hello-world.json: body.content.2.content.1.marks.0.attrs.doc.value: doesn't match any document in the related collection
++ upload media/harbour.png → media (104 KB)
++ create authors/ann                  (authors/ann.json)
++ create posts/lighthouse             (posts/lighthouse.json)
++ create posts/winter-hours           (posts/winter-hours.json)
++ create posts/hello-world            (posts/hello-world.json)
+pushed 5: 5 created, 0 updated, 0 unchanged, 0 failed; 1 upload
 ```
 
 Ids you bring with you aren't time-ordered the way the server's own are, and lists sort by `id DESC` by default, so those documents sort by their bytes. Sort by `createdAt` when order matters.
@@ -435,7 +453,7 @@ To delete a document, delete the file too.
 A collection with no slug field, like a `folders` collection of names, can only be matched by id. Pull writes those files by id, and another server takes them only with `allow_id_on_create` on. Without it, push fails each file before writing, rather than create a copy it could never find again:
 
 ```text
-✗ folders/01a23fd2-cb0c-7228-baad-5f86583aa551.json: this server doesn't take ids on create and folders has no slug field; turn on allow_id_on_create, or add a slug field
+✗ folders/01a23ffe-76bf-751d-a999-4182f5628e3c.json: this server doesn't take ids on create and folders has no slug field; turn on allow_id_on_create, or add a slug field
 ```
 
 ## Errors and exit codes
@@ -481,6 +499,8 @@ nowhere isn't a folder
 posts: this key can't publish; give it posts:publish (or *:publish)
 ```
 
+New documents that link each other by id are created without those links, which go in once both exist. That needs the right to update as well as create, so a key without it stops the run before anything is written: `posts: this key can't update`.
+
 Reads are retried twice when the server can't be reached or answers 502, 503 or 504. Writes never are. A push cut off halfway is safe to run again: it matches what got through by slug or hash and carries on.
 
 ## From staging to production
@@ -506,44 +526,49 @@ TACHYON_API_KEY=$PRODUCTION_KEY tachyon content push release --publish --server 
 ```
 
 ```text
-+ upload media/harbour.png → media (104 KB)
-+ create authors/ann (new id 01a23fd2-69dd-75fa-af99-73882937a4f9; this server doesn't take ids on create)
-+ create posts/lighthouse (new id 01a23fd2-69df-7145-a8ca-8738d701ab14; this server doesn't take ids on create)
++ upload media/harbour.png → media (104 KB; new id 01a23ffe-7b42-7513-9676-a7e37072b20d; this server doesn't take ids on create)
++ create authors/ann (new id 01a23ffe-7b47-71c1-9316-182727894b01; this server doesn't take ids on create)
++ create posts/lighthouse (new id 01a23ffe-7b49-769f-9431-0dd529e7b7ed; this server doesn't take ids on create)
 ^ publish posts/lighthouse
-+ create posts/winter-hours (new id 01a23fd2-69e6-75c2-a709-d6431c1fdeb1; this server doesn't take ids on create)
++ create posts/winter-hours (new id 01a23ffe-7b4f-77fa-a2f2-6091b6dff674; this server doesn't take ids on create)
 ! posts/winter-hours: not published; its file says `_status: draft`
-+ create posts/hello-world (new id 01a23fd2-69e9-76c9-89fb-60c5c2572ee7; this server doesn't take ids on create)
++ create posts/hello-world (new id 01a23ffe-7b52-715b-8856-2e629268e120; this server doesn't take ids on create)
 ^ publish posts/hello-world
 pushed 5: 5 created, 0 updated, 0 unchanged, 0 failed; 1 upload; 1 not published
 ```
 
-Production picked its own ids, links followed by slug, and the image went up once. `winter-hours` was a draft on staging, so pull wrote `_status: draft` and it stays a draft on production.
+Production picked its own ids, the image's included. Links followed by slug, and the image went up once. `winter-hours` was a draft on staging, so pull wrote `_status: draft` and it stays a draft on production.
 
 Push the same folder again and nothing is written. Each file still carries staging's id, so push says how it matched each one:
 
 ```text
-~ media/01a23fd2-69da-76d6-938d-a79f977ae193: matched by hash; its id here is 01a23fd2-69da-76d6-938d-a79f977ae193
-= media/01a23fd2-69da-76d6-938d-a79f977ae193
-~ authors/ann: matched by slug; its id here is 01a23fd2-69dd-75fa-af99-73882937a4f9
+~ media/01a23ffe-7b42-7513-9676-a7e37072b20d: matched by hash
+= media/01a23ffe-7b42-7513-9676-a7e37072b20d
+~ authors/ann: matched by slug; its id here is 01a23ffe-7b47-71c1-9316-182727894b01
 = authors/ann
-~ posts/hello-world: matched by slug; its id here is 01a23fd2-69e9-76c9-89fb-60c5c2572ee7
-= posts/hello-world
-~ posts/lighthouse: matched by slug; its id here is 01a23fd2-69df-7145-a8ca-8738d701ab14
+~ posts/lighthouse: matched by slug; its id here is 01a23ffe-7b49-769f-9431-0dd529e7b7ed
 = posts/lighthouse
-~ posts/winter-hours: matched by slug; its id here is 01a23fd2-69e6-75c2-a709-d6431c1fdeb1
+~ posts/hello-world: matched by slug; its id here is 01a23ffe-7b52-715b-8856-2e629268e120
+= posts/hello-world
+~ posts/winter-hours: matched by slug; its id here is 01a23ffe-7b4f-77fa-a2f2-6091b6dff674
 = posts/winter-hours
 ! posts/winter-hours: not published; its file says `_status: draft`
 pushed 5: 0 created, 0 updated, 5 unchanged, 0 failed; 1 not published
 ```
 
-A schedule set on production wins too. Here an editor scheduled the lighthouse post on production, and the next release changed its title (the `matched by` lines are left out):
+A schedule set on production wins too. Here an editor scheduled the lighthouse post on production, and the next release changed its title:
 
 ```text
-= media/01a23fd2-69da-76d6-938d-a79f977ae193
+~ media/01a23ffe-7b42-7513-9676-a7e37072b20d: matched by hash
+= media/01a23ffe-7b42-7513-9676-a7e37072b20d
+~ authors/ann: matched by slug; its id here is 01a23ffe-7b47-71c1-9316-182727894b01
 = authors/ann
-= posts/hello-world
+~ posts/lighthouse: matched by slug; its id here is 01a23ffe-7b49-769f-9431-0dd529e7b7ed
 ~ update posts/lighthouse: title
 ! posts/lighthouse: not published; scheduled for 2027-01-04T09:00:00Z
+~ posts/hello-world: matched by slug; its id here is 01a23ffe-7b52-715b-8856-2e629268e120
+= posts/hello-world
+~ posts/winter-hours: matched by slug; its id here is 01a23ffe-7b4f-77fa-a2f2-6091b6dff674
 = posts/winter-hours
 ! posts/winter-hours: not published; its file says `_status: draft`
 pushed 5: 0 created, 1 updated, 4 unchanged, 0 failed; 2 not published
