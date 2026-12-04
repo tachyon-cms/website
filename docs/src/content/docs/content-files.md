@@ -519,7 +519,7 @@ An image a post names by path has no id to go on. While the collection still has
 ✗ posts/hello-world.md: body: line 8: `img/harbour.png`: media still has files the server hasn't hashed; push again once it has, or this would upload a second copy
 ```
 
-The rest of the run goes on. Once the job has finished, the same push uploads nothing and links the file that's there: `= media/01a24088-9395-70bd-9efb-072c3a8d3848 (posts/img/harbour.png)`. So after an upgrade, let the job finish before your first push.
+The rest of the run goes on. A file the job gave up on, marked [`hashSkipped`](/uploads#files-stored-before-the-upgrade), doesn't hold push up, and nor does an upload document with no file. Once the job has finished, the same push uploads nothing and links the file that's there: `= media/01a24088-9395-70bd-9efb-072c3a8d3848 (posts/img/harbour.png)`. So after an upgrade, let the job finish before your first push.
 
 One case doesn't match even then. An image first uploaded in the admin before the upgrade, which the server changed on the way in (stripping its EXIF data, say), was hashed as stored. A copy of the original from your disk has different bytes, so push uploads it again as a second document. A file pulled with `--files` is the stored one, and matches.
 
@@ -621,7 +621,7 @@ posts: this key can't publish; give it posts:publish (or *:publish)
 http://localhost:3099 doesn't look like a TachyonCMS server (GET /api/access answered 404)
 ```
 
-So do a key that can't read the hashes of an upload collection, since every push would upload its images again, and one that can't read drafts in an upload collection with drafts. Each line says what to give it.
+So do a key that can't read the hashes of an upload collection, since every push would upload its images again: `this key can't read the file hashes in media; give it read on media's filename, sha256 and storedSha256, or every push would upload again`. And one that can't read drafts in an upload collection with drafts. Each line says what to give it.
 
 Two new documents that link each other by id are created without those links, which go in once both exist. That takes the right to update as well as create. Here two new JSON posts link each other by id, and an [access rule](/access-rules) of `"update": false` on `posts` lets the key create posts but not update them. The run stops before anything is written:
 
