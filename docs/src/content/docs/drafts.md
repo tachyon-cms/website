@@ -314,6 +314,31 @@ No body, or an empty one, publishes as before. A key the body doesn't know is a 
 
 A global publishes at `POST /api/globals/{slug}/publish`, and on `main` takes the same body. Until a global with drafts is first published, `GET /api/globals/{slug}` reads `{}`.
 
+### Drafts that link each other
+
+On `main`, arriving in the next release. A publish refuses a draft that links a document that isn't published, so two drafts that link each other can't go live one at a time: each waits for the other. `POST /api/publish-batch` publishes them together, in one transaction, and a link between them counts as published:
+
+```sh
+curl -X POST localhost:3020/api/publish-batch \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"documents": [
+        {"collection": "posts", "id": "01a24049-f775-726b-a771-6e47566854f6"},
+        {"collection": "posts", "id": "01a24049-f80c-7f2a-9d4e-31c6a0b7e912"}
+      ]}'
+```
+
+```json
+{
+  "docs": [
+    {"id": "01a24049-f775-726b-a771-6e47566854f6", "publishedAt": "2026-12-04T21:14:02.418811Z", "updatedAt": "2026-12-04T21:14:02.418811Z"},
+    {"id": "01a24049-f80c-7f2a-9d4e-31c6a0b7e912", "publishedAt": "2026-12-04T21:14:02.418811Z", "updatedAt": "2026-12-04T21:14:02.418811Z"}
+  ]
+}
+```
+
+It's all of them or none. If one entry is refused, nothing is published, and the answer is the one that entry would get on its own, with `documents` saying which entries it's about. A link out of the batch to a draft is still refused, as `documents.1.body`, say. Each entry can carry `updatedAt` and `onlyFields`, as above.
+
 ## Unpublish
 
 `POST /api/{collection}/{id}/unpublish` takes a document off the site and leaves its draft as it was. The answer is the draft, now with `"status": "draft"` and no `publishedAt`:
