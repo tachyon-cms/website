@@ -134,15 +134,13 @@ test("--wasm lets WebAssembly compile, for search", () => {
   }
 });
 
-test("--style-attrs allows style attributes, and nothing else inline", () => {
-  const { dist, baseFile } = site({ "index.html": '<html><body><svg style="--size: 1em"></svg><p onclick="x()">hi</p></body></html>' });
-  const r = spawnSync(process.execPath, [script, dist, baseFile, "--style-attrs"], { encoding: "utf8" });
-  assert.notEqual(r.status, 0, "an event handler must still fail the build");
-  assert.doesNotMatch(r.stderr, /inline style attribute/);
-  const ok = site({ "index.html": '<html><body><svg style="--size: 1em"></svg></body></html>' });
-  const r2 = spawnSync(process.execPath, [script, ok.dist, ok.baseFile, "--style-attrs"], { encoding: "utf8" });
-  assert.equal(r2.status, 0, r2.stderr);
-  assert.match(readFileSync(join(ok.dist, "_headers"), "utf8"), /style-src-attr 'unsafe-inline'/);
+test("a style attribute fails the build, so the policy never needs style-src-attr", () => {
+  const { dist, baseFile } = site({ "index.html": '<html><body><svg style="--size: 1em"></svg></body></html>' });
+  const r = spawnSync(process.execPath, [script, dist, baseFile], { encoding: "utf8" });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /inline style attribute/);
+  const r2 = spawnSync(process.execPath, [script, dist, baseFile, "--style-attrs"], { encoding: "utf8" });
+  assert.equal(r2.status, 2, "the flag is gone");
 });
 
 test("--allow-script adds the origin beside the hashes, never unsafe-inline", () => {
