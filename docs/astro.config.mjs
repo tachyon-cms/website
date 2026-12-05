@@ -6,6 +6,7 @@ import starlightLinksValidator from 'starlight-links-validator';
 import { docsFonts } from '../brand/fonts.mjs';
 import { socialCard } from '../brand/social.mjs';
 import { codeTheme } from './code-theme.mjs';
+import { social } from '../src/lib/social.mjs';
 
 // Starlight fetches the Pagefind UI (about 95 KB of script) as soon as the page is idle,
 // which Lighthouse counts against mobile first paint. This loads it when a reader reaches
@@ -60,7 +61,8 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'TachyonCMS',
-      social: [{ icon: 'github', label: 'TachyonCMS on GitHub', href: 'https://github.com/tachyon-cms/tachyoncms' }],
+      // The site footer's links (src/lib/social.mjs), as header icons with a label each.
+      social: social.map(({ starlight, title, href }) => ({ icon: starlight, label: title, href })),
       customCss: ['./src/styles/brand.css'],
       // Every docs page unfurls with the brand's social card, the one the site uses.
       // Starlight already says twitter:card summary_large_image.

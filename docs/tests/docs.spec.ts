@@ -33,7 +33,7 @@ test('the header links back to the website and to GitHub', async ({ page }) => {
   );
   await expect(page.locator('header').getByRole('link', { name: 'TachyonCMS on GitHub' })).toHaveAttribute(
     'href',
-    'https://github.com/tachyon-cms/tachyoncms',
+    'https://github.com/tachyon-cms',
   );
 });
 
@@ -302,7 +302,7 @@ test('on a phone, the menu reaches GitHub and tachyoncms.com', async ({ page }) 
   await page.getByRole('button', { name: 'Menu' }).click();
   const menu = page.locator('#starlight__sidebar');
   for (const [name, href] of [
-    ['TachyonCMS on GitHub', 'https://github.com/tachyon-cms/tachyoncms'],
+    ['TachyonCMS on GitHub', 'https://github.com/tachyon-cms'],
     ['tachyoncms.com', 'https://tachyoncms.com'],
   ]) {
     const link = menu.getByRole('link', { name, exact: true });
@@ -311,7 +311,7 @@ test('on a phone, the menu reaches GitHub and tachyoncms.com', async ({ page }) 
     await expect(link).toBeInViewport();
   }
   // Tab reaches the site link too, not only the pointer.
-  await menu.getByRole('link', { name: 'TachyonCMS on GitHub', exact: true }).focus();
+  await menu.getByRole('link', { name: 'TachyonCMS blog feed', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(menu.getByRole('link', { name: 'tachyoncms.com', exact: true })).toBeFocused();
 });
@@ -481,4 +481,20 @@ test('Markdown answers a conditional request with a 304', async ({ request }) =>
   expect(etag).toBeTruthy();
   const again = await request.get('/install', { headers: { Accept: 'text/markdown', 'If-None-Match': etag } });
   expect(again.status()).toBe(304);
+});
+
+test('the header links the same accounts as the site footer, each named', async ({ page }) => {
+  await page.goto('/');
+  const header = page.locator('header');
+  for (const [name, href] of [
+    ['TachyonCMS on GitHub', 'https://github.com/tachyon-cms'],
+    ['TachyonCMS Discussions', 'https://github.com/orgs/tachyon-cms/discussions'],
+    ['TachyonCMS on X', 'https://x.com/gotachyoncms'],
+    ['TachyonCMS on YouTube', 'https://www.youtube.com/@TachyonCMS'],
+    ['TachyonCMS blog feed', 'https://tachyoncms.com/rss.xml'],
+  ]) {
+    await expect(header.getByRole('link', { name, exact: true }).first()).toHaveAttribute('href', href);
+  }
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '[]');
+  expect(ld.find((i: { '@type': string }) => i['@type'] === 'Organization').sameAs).toContain('https://www.youtube.com/@TachyonCMS');
 });

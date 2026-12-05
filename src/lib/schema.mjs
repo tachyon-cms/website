@@ -1,6 +1,8 @@
 // Structured data (schema.org JSON-LD) shared by the site and the docs. Every page
 // carries the organization and the website; pages add their own on top.
 
+import { profiles } from './social.mjs';
+
 const site = 'https://tachyoncms.com';
 const id = (name) => `${site}/#${name}`;
 
@@ -12,7 +14,7 @@ export const organization = {
   url: site,
   logo: `${site}/brand/avatar-512.png`,
   email: 'hello@tachyoncms.com',
-  sameAs: ['https://github.com/tachyon-cms', 'https://x.com/gotachyoncms'],
+  sameAs: profiles,
 };
 
 export const website = {

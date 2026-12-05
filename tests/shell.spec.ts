@@ -170,11 +170,20 @@ test('aria-current marks the current link, and only that one', async ({ page }) 
   await expect(nav.locator('summary')).not.toHaveClass(/\bcurrent\b/);
 });
 
-test('the footer lists every contact address and has no theme toggle', async ({ page }) => {
+test('the footer links our accounts, names every icon, lists no email and has no theme toggle', async ({ page }) => {
   await page.goto('/');
   const footer = page.locator('footer');
-  for (const box of ['hello', 'security', 'conduct', 'legal', 'sponsors']) {
-    await expect(footer.locator(`a[href="mailto:${box}@tachyoncms.com"]`)).toHaveCount(1);
+  await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0);
+  for (const [name, href] of [
+    ['GitHub', 'https://github.com/tachyon-cms'],
+    ['Discussions', 'https://github.com/orgs/tachyon-cms/discussions'],
+    ['X', 'https://x.com/gotachyoncms'],
+    ['YouTube', 'https://www.youtube.com/@TachyonCMS'],
+    ['RSS', 'https://tachyoncms.com/rss.xml'],
+  ]) {
+    const link = footer.getByRole('link', { name, exact: true });
+    await expect(link).toHaveAttribute('href', href);
+    await expect(link.locator('svg[aria-hidden="true"]')).toHaveCount(1);
   }
   await expect(footer.locator('[data-theme-toggle], button')).toHaveCount(0);
 });
