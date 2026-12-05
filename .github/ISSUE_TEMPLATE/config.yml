@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A bug in TachyonCMS itself
+    url: https://github.com/tachyon-cms/tachyoncms/issues/new/choose
+    about: The server, the CLI or the live preview packages. Not sure? File it there and we'll move it.
+  - name: Questions and ideas
+    url: https://github.com/tachyon-cms/tachyoncms/discussions
+    about: Ask how something works, or talk an idea through.
+  - name: Report a security problem
+    url: https://github.com/tachyon-cms/website/security/advisories/new
+    about: Report a vulnerability privately. Please don't open a public issue.

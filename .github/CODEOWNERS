@@ -1,2 +1,2 @@
-# Default reviewers for everything in the repo.
-* @jamesconwaydev
+# Every change needs a review from a code owner before it merges.
+* @jamesconwaydev @foothillsdigital
