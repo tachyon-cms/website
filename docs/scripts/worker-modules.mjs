@@ -4,8 +4,9 @@
 //
 //   node docs/scripts/worker-modules.mjs   # one path per line
 //
-// shortcut: reads import specifiers with a regex, which misses a computed import();
-// the test checks the list against the bundler's, so a miss fails there.
+// shortcut: reads import specifiers with a regex, which misses a computed import() and
+// also counts an import written in a comment or a string; the test checks the list
+// against the bundler's, so either fails there.
 
 import { readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";

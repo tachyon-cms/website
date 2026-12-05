@@ -146,8 +146,9 @@ except ImportError:
 runpy.run_path(sys.argv[1], run_name="__main__")
 `;
 
-// `export X=$(...)` always succeeds, whatever the command inside did.
-const HIDDEN_STATUS = /^\s*export\s+[A-Za-z_]\w*=\$\(/m;
+// `export X=$(...)` always succeeds, whatever the command inside did; so do `local` and
+// `declare -x`, quoted or with backticks.
+const HIDDEN_STATUS = /^\s*(?:export|declare\s+-x|local)\s+[A-Za-z_]\w*=["']?(?:\$\(|`)/m;
 
 /** Runs one page's steps. Returns the failures, as messages. */
 export function runPage(file, dir, snippetsDir = join(root, "docs/snippets")) {

@@ -57,7 +57,7 @@ test("the upload job has the secrets but runs only main's code", () => {
   assert.match(runs(upload), /cp docs\/wrangler\.jsonc "\$PREVIEW\/wrangler\.jsonc"/);
   // The Worker comes with every module of its own it imports, or wrangler can't build it.
   // docs/scripts/worker-modules.test.mjs runs this copy and checks it against the bundle.
-  assert.match(runs(upload), /for m in \$\(node docs\/scripts\/worker-modules\.mjs\); do/);
+  assert.match(runs(upload), /^ *mods=\$\(node docs\/scripts\/worker-modules\.mjs\)\n *for m in \$mods; do$/m);
   assert.doesNotMatch(JSON.stringify(upload), new RegExp(jsonc("docs/wrangler.jsonc").name));
 });
 

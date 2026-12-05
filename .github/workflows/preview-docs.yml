@@ -100,7 +100,9 @@ jobs:
           # with every module of its own it imports, and theirs, wherever they sit.
           if [ -f docs/worker.js ]; then
             cp docs/worker.js "$PREVIEW/"
-            for m in $(node docs/scripts/worker-modules.mjs); do
+            # On its own line, so a failure stops the step instead of copying nothing.
+            mods=$(node docs/scripts/worker-modules.mjs)
+            for m in $mods; do
               mkdir -p "$PREVIEW/$(dirname "$m")"
               cp "docs/$m" "$PREVIEW/$m"
             done

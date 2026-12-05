@@ -114,7 +114,10 @@ test("a 4xx inside $(...) fails the step too", async () => {
 
 test("export X=$(...), which would hide a failure, is refused", async () => {
   const url = await base;
-  assert.match(run(["```sh run", `export X=$(curl -s ${url}/ok)`, "```"]).join(), /hides a failure/);
+  for (const line of [`export X=$(curl -s ${url}/ok)`, `export X="$(curl -s ${url}/ok)"`, `export X=\`curl -s ${url}/ok\``, `declare -x X=$(curl -s ${url}/ok)`, `  local X=$(curl -s ${url}/ok)`]) {
+    assert.match(run(["```sh run", line, "```"]).join(), /hides a failure/, line);
+  }
+  assert.deepEqual(run(["```sh run", `X=$(curl -s ${url}/ok)`, "export X", "```"]), []);
 });
 
 test("a Node step with no answer fails on a 4xx", async () => {

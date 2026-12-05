@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-// esbuild comes with wrangler and Astro; it's what wrangler bundles the Worker with.
+// What wrangler bundles the Worker with.
 import { build } from "esbuild";
 import { parse } from "yaml";
 import { localModules } from "./worker-modules.mjs";
