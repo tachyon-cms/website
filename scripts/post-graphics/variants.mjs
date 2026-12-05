@@ -8,7 +8,8 @@ import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-export const WIDTHS = [800, 1200, 1600];
+// 680 covers a phone at 1.75x, the Lighthouse mobile device among them; 1600 is full size.
+export const WIDTHS = [680, 1000, 1600];
 const media = fileURLToPath(new URL('../../public/media/blog/', import.meta.url));
 
 export async function variants(slug) {
