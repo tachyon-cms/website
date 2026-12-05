@@ -42,4 +42,9 @@ test("the checks catch what they are for", () => {
   assert.deepEqual(problems("<svg><foreignObject/></svg>"), ["a <foreignObject>"]);
   assert.deepEqual(problems('<svg><image href="https://example.com/a.png"/></svg>'), ["an external href https://example.com/a.png"]);
   assert.deepEqual(problems('<svg><use href="#a"/></svg>'), []);
+  assert.deepEqual(problems("<svg><image href='https://example.com/a.png'/></svg>"), ["an external href https://example.com/a.png"]);
+});
+
+test("the stamp changes with the source", () => {
+  assert.notEqual(stamp("flowchart TB\n a"), stamp("flowchart TB\n b"));
 });

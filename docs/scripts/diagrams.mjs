@@ -2,6 +2,7 @@
 //
 //   npm run diagrams            render the ones whose source changed
 //   npm run diagrams -- --all   render every one
+//   node scripts/diagrams.mjs --check   fail if any render is missing or stale (the docs build runs this)
 //
 // Mermaid draws each diagram in a headless Chromium (Playwright's), in the brand
 // colours, with plain SVG text rather than HTML labels. SVGO then moves Mermaid's
@@ -9,7 +10,9 @@
 // <style>, no style="" and no <foreignObject>. Pages show it as an <img>, which runs
 // no script and needs nothing from the CSP that img-src 'self' doesn't already allow.
 //
-// The first line of each SVG is a comment holding the SHA-256 of its source, so
+// The first line of each SVG is a comment holding the SHA-256 of its source, the Mermaid
+// version and the config it was drawn with, so a new Mermaid or a brand colour change
+// counts as stale too, and
 // diagrams.test.mjs can tell a stale render from a fresh one without rendering again
 // (Linux and macOS measure text differently, so a byte diff would never settle).
 
@@ -46,7 +49,9 @@ export function palette() {
   };
 }
 
-export const hashOf = (source) => createHash("sha256").update(source).digest("hex");
+const mermaidVersion = () => JSON.parse(readFileSync(join(root, "node_modules/mermaid/package.json"), "utf8")).version;
+export const hashOf = (source) =>
+  createHash("sha256").update(JSON.stringify([source, mermaidVersion(), mermaidConfig()])).digest("hex");
 export const stamp = (source) => `<!-- source sha256 ${hashOf(source)} -->`;
 
 /** Everything a diagram file must not hold, as a list of problems. */
@@ -57,7 +62,7 @@ export function problems(svg) {
   if (/\sstyle\s*=/i.test(svg)) found.push("a style attribute");
   if (/<foreignObject\b/i.test(svg)) found.push("a <foreignObject>");
   if (/\son[a-z]+\s*=/i.test(svg)) found.push("an event handler");
-  for (const [, href] of svg.matchAll(/\s(?:xlink:)?href\s*=\s*"([^"]*)"/gi)) {
+  for (const [, , href] of svg.matchAll(/\s(?:xlink:)?href\s*=\s*(["'])(.*?)\1/gi)) {
     if (!href.startsWith("#")) found.push(`an external href ${href}`);
   }
   if (/url\((?!#)/i.test(svg)) found.push("a url() outside the file");
@@ -151,6 +156,10 @@ async function main(args) {
     const source = readFileSync(join(sourceDir, f), "utf8");
     return all || !existsSync(out) || !readFileSync(out, "utf8").startsWith(stamp(source));
   });
+  if (args.includes("--check")) {
+    for (const f of todo) console.error(`diagrams: ${basename(f, ".mmd")}.svg is missing or out of date; run npm -w docs run diagrams`);
+    return todo.length ? 1 : 0;
+  }
   if (!todo.length) {
     console.log(`diagrams: all ${sources.length} up to date`);
     return 0;
