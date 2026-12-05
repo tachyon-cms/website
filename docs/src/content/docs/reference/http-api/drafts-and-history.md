@@ -34,7 +34,7 @@ A document you can't reach is a `404`. Where you can read what's published but n
 
 ### `POST /api/{collection}/{id}/publish`
 
-Copies the draft over what's live, after full validation.
+Copies the draft over what's live, after full validation. From v0.5.0 it also cancels the document's pending [scheduled publish](/scheduling#publishing-or-unpublishing-by-hand), even when `skipUnchanged` finds nothing to publish. A scheduled unpublish stays.
 
 | | |
 |---|---|
@@ -52,7 +52,7 @@ The response carries `publishedAt` and `"status": "published"`. See [Publish](/d
 
 ### `POST /api/{collection}/{id}/unpublish`
 
-Takes the published copy down and leaves the draft as it was.
+Takes the published copy down and leaves the draft as it was. From v0.5.0 it also cancels both sides of the document's [schedule](/scheduling#publishing-or-unpublishing-by-hand).
 
 | | |
 |---|---|
@@ -105,7 +105,7 @@ Sets either side of the schedule, or both. A publish ships the draft as it is no
 | Who | `publish` and `readDrafts` on the document |
 | Body | `publishAt`, `unpublishAt` or both: an RFC 3339 time in the future and within 10 years, or `null` to cancel that side. A side left out stays as it was. |
 | Returns | `200` and `{"publishAt", "unpublishAt"}`, each a time or `null`. A caller who can't read the draft, such as a `:publish` key, gets `{"id"}`. |
-| Errors | `400` not an object, or a key other than those two; `401`; `403`; `404`; `409 the schedule changed at the same time; try again`; `422` a time that has passed, is more than 10 years away or isn't RFC 3339, or a draft that wouldn't publish |
+| Errors | `400` not an object, or a key other than those two; `401`; `403`; `404`; `409 the schedule changed at the same time; try again`; `422` a time that has passed, is more than 10 years away or isn't RFC 3339, or a draft that wouldn't publish. From v0.5.0, also an unpublish at or before the publish, with a side left out read from what's scheduled: `publishAt: must be before unpublishAt` when you sent only `publishAt`, otherwise `unpublishAt: must be after publishAt`. |
 
 ```sh
 curl -X PUT localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/schedule \
@@ -138,7 +138,7 @@ Cancels both sides.
 | | |
 |---|---|
 | Who | `publish` and `readDrafts` on the document |
-| Returns | `200` and `{"publishAt": null, "unpublishAt": null}` |
+| Returns | `204`, no body |
 | Errors | `400`; `401`; `403`; `404` |
 
 ### `PUT /api/globals/{slug}/schedule`
@@ -169,7 +169,7 @@ Cancels both sides of a global's schedule.
 | | |
 |---|---|
 | Who | `publish` and `readDrafts` on the global |
-| Returns | `200` and `{"publishAt": null, "unpublishAt": null}` |
+| Returns | `204`, no body |
 | Errors | `400`; `401`; `403`; `404` |
 
 ## Previews
