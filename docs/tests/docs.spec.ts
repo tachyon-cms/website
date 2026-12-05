@@ -119,6 +119,9 @@ test('a generated CLI page marks the CLI tab current and lists every command in 
     '/cli/tachyon-schema-export',
     '/cli/tachyon-schema-diff',
     '/cli/tachyon-schema-apply',
+    '/cli/tachyon-content',
+    '/cli/tachyon-content-push',
+    '/cli/tachyon-content-pull',
   ]);
   await expect(sidebar.locator('a[aria-current="page"]')).toHaveAttribute('href', '/cli/tachyon-schema-diff');
   await expect(page.locator('pre').first()).toContainText('Usage: tachyon schema diff [OPTIONS] <FILE>');
