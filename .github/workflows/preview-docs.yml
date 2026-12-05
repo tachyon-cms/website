@@ -90,12 +90,14 @@ jobs:
           name: docs-dist
           path: ${{ runner.temp }}/preview/dist
       - if: steps.secrets.outputs.ready == 'true'
-        name: Take the Worker config from main
+        name: Take the Worker and its config from main
         id: config
         env:
           PREVIEW: ${{ runner.temp }}/preview
         run: |
           cp docs/wrangler.jsonc "$PREVIEW/wrangler.jsonc"
+          # The Worker in front of the assets, also from main.
+          cp docs/worker.js docs/headers-file.mjs "$PREVIEW/"
           name=$(sed '/^[[:space:]]*\/\//d' docs/wrangler.jsonc | jq -er .name)
           echo "name=$name" >> "$GITHUB_OUTPUT"
       # `versions upload` doesn't change the Worker's settings, so turn preview URLs

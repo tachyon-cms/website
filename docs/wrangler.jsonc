@@ -5,8 +5,14 @@
   "routes": [{ "pattern": "docs.tachyoncms.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": true,
+  // The Worker runs before the assets: Markdown for agents that ask for it, 308s for
+  // trailing slashes, and the _headers rules, which Cloudflare skips for Worker responses.
+  "main": "worker.js",
+  "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": true }],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash"
   }

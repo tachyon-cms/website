@@ -33,10 +33,24 @@ describe('headers.base', () => {
       // Cloudflare applies matching rules in file order and joins a repeated header,
       // so the narrow rule must follow /* and drop its value before setting its own.
       expect(at(path), path).toBeGreaterThan(at('/*'));
-      expect(blocks[at(path)][1], path).toEqual([
+      expect(blocks[at(path)][1].slice(0, 2), path).toEqual([
         '! Cross-Origin-Resource-Policy',
         'Cross-Origin-Resource-Policy: cross-origin',
       ]);
+    }
+  });
+
+  it('gives every file at a fixed name a cache lifetime, and hashed files a year', () => {
+    const cache = (path: string) =>
+      blocks.filter(([p]) => p === path).flatMap(([, lines]) => lines.filter((l) => l.startsWith('Cache-Control:')));
+    expect(cache('/_astro/*')).toEqual(['Cache-Control: public, max-age=31536000, immutable']);
+    for (const path of ['/brand/*', '/media/*', '/favicon.svg', '/favicon.ico', '/apple-touch-icon.png', '/icon-*', '/site.webmanifest', '/signup.js', '/signup.css', '/pagefind/*']) {
+      expect(cache(path), path).toHaveLength(1);
+      expect(cache(path)[0], path).toMatch(/max-age=[1-9]\d{3,}/);
+    }
+    // A narrower rule under /pagefind/* replaces its lifetime rather than joining it.
+    for (const path of ['/pagefind/fragment/*', '/pagefind/index/*']) {
+      expect(blocks.find(([p]) => p === path)?.[1], path).toEqual(['! Cache-Control', 'Cache-Control: public, max-age=31536000, immutable']);
     }
   });
 });

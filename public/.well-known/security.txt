@@ -1,0 +1,9 @@
+# How to report a security issue in TachyonCMS. The policy has the details:
+# what to include, and what happens next.
+Contact: https://github.com/tachyon-cms/tachyoncms/security/advisories/new
+Contact: mailto:security@tachyoncms.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Policy: https://tachyoncms.com/security
+Policy: https://github.com/tachyon-cms/tachyoncms/security/policy
+Canonical: https://tachyoncms.com/.well-known/security.txt
