@@ -24,13 +24,12 @@ export const extraFields = (z) => ({
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-/** The header line for a page's data, or undefined when it has none of the fields. */
+/** The header line for a page's data, in short sentences, or undefined when it has none of the fields. */
 export function metaLine({ time, cost, tested }) {
+  const cap = (t) => t[0].toUpperCase() + t.slice(1);
   const parts = [];
-  if (time) parts.push(time);
-  if (cost) parts.push(`costs ${cost}`);
-  if (tested) parts.push(`tested with v${tested.version} on ${day.format(new Date(tested.date))}`);
-  if (!parts.length) return undefined;
-  const line = parts.join(" · ");
-  return line[0].toUpperCase() + line.slice(1);
+  if (time) parts.push(`${cap(time)}.`);
+  if (cost) parts.push(`Costs ${cost}.`);
+  if (tested) parts.push(`Tested with v${tested.version} on ${day.format(new Date(tested.date))}.`);
+  return parts.length ? parts.join(" ") : undefined;
 }

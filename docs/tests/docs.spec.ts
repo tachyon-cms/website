@@ -615,7 +615,7 @@ test('generated CLI pages have no Edit page link; written pages do', async ({ pa
 
 test('a tutorial says how long it takes and when it was last tested, under its title', async ({ page }) => {
   await page.goto('/tutorials/build-a-blog');
-  await expect(page.locator('main .page-meta')).toHaveText(/^About 30 minutes · tested with v\d+\.\d+\.\d+ on \d{1,2} [A-Z][a-z]+ \d{4}$/);
+  await expect(page.locator('main .page-meta')).toHaveText(/^About 30 minutes\. Tested with v\d+\.\d+\.\d+ on \d{1,2} [A-Z][a-z]+ \d{4}\.$/);
   await page.goto('/drafts');
   await expect(page.locator('main .page-meta')).toHaveCount(0);
 });
