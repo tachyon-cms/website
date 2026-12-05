@@ -90,3 +90,12 @@ test('the feed carries each post in full, and says what it is', async ({ request
   // Two posts went out on 28 October; they still have an order.
   expect(new Set(xml.match(/<pubDate>[^<]+<\/pubDate>/g)).size).toBe(posts.length);
 });
+
+test('every link, image and srcset candidate in the feed names the site', async ({ request }) => {
+  const xml = await (await request.get('/rss.xml')).text();
+  const html = xml.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const urls = [...html.matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
+  const sets = [...html.matchAll(/\bsrcset="([^"]*)"/g)].flatMap((m) => m[1].split(',').map((c) => c.trim().split(/\s+/)[0]));
+  expect(sets.length).toBeGreaterThan(0);
+  for (const url of [...urls, ...sets]) expect(url, url).toMatch(/^(https?:|mailto:|#)/);
+});
