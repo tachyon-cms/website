@@ -15,7 +15,7 @@ sources:
   - .github/workflows/scorecard.yml
   - .github/workflows/dco.yml
   - SECURITY.md
-  - https://www.bestpractices.dev/projects/16021
+  - https://www.bestpractices.dev/en/projects/16021
 ---
 
 ## In the code
@@ -56,7 +56,7 @@ Every archive and the image carry a build attestation saying which workflow, at 
 
 ## In the open
 
-The project holds the OpenSSF Best Practices [passing badge](https://www.bestpractices.dev/projects/16021), with every answer on the checklist public. OpenSSF Scorecard runs against the repo every week, and you can read its [latest scores](https://scorecard.dev/viewer/?uri=github.com/tachyon-cms/tachyoncms). Every commit is signed off under the Developer Certificate of Origin.
+The project holds the OpenSSF Best Practices [passing badge](https://www.bestpractices.dev/en/projects/16021), with every answer on the checklist public. OpenSSF Scorecard runs against the repo every week, and you can read its [latest scores](https://scorecard.dev/viewer/?uri=github.com/tachyon-cms/tachyoncms). Every commit is signed off under the Developer Certificate of Origin.
 
 ## Found something?
 

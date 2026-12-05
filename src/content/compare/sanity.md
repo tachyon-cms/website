@@ -14,15 +14,15 @@ rows:
   - topic: Querying
     tachyon: REST, with `where` filters, sorting, cursor paging, and `select` and `populate` to return only the fields you want.
     them: GROQ, a query language that combines documents and returns only the fields you ask for.
-    source: https://www.sanity.io/docs/groq
+    source: https://www.sanity.io/docs/content-lake/how-queries-work
   - topic: GraphQL
     tachyon: Not yet. It's planned, with no date.
     them: A read-only GraphQL API generated from your schema and deployed with the Sanity CLI. Writes go through the Mutation API.
-    source: https://www.sanity.io/docs/graphql
+    source: https://www.sanity.io/docs/content-lake/graphql
   - topic: History
     tachyon: Drafts and versions. Every save and publish keeps a version, 100 per document unless `maxVersions` says otherwise, or every one with `0`.
     them: Every edit is kept as revision history. Free keeps 3 days, Growth 90 and Enterprise 365.
-    source: https://www.sanity.io/docs/content-lake/history-experience
+    source: https://www.sanity.io/docs/user-guides/history-experience
   - topic: Roles
     tachyon: Four built-in roles plus your own on any install, and access rules per collection, global and field that go into the SQL query.
     them: Administrator and Viewer on every plan, Editor, Developer and Contributor from Growth up, and custom roles on some Enterprise plans.

@@ -26,7 +26,7 @@ rows:
   - topic: Content history
     tachyon: Not yet.
     them: On the Growth plan (14 days kept) and Enterprise (you choose).
-    source: https://strapi.io/pricing-self-hosted
+    source: https://strapi.io/pricing-cms
   - topic: Translations
     tachyon: Not yet. Localization is planned, with no date.
     them: Internationalization, free, with content kept per locale.
@@ -46,7 +46,7 @@ rows:
   - topic: Licence and price
     tachyon: MIT, and free. There's no paid tier.
     them: The Community edition is MIT and free. Growth is $45 a month with three users; Enterprise is quoted.
-    source: https://strapi.io/pricing-self-hosted
+    source: https://strapi.io/pricing-cms
   - topic: Hosted for you
     tachyon: No. You run it, beside your own Postgres.
     them: Strapi Cloud, from $35 a project a month.

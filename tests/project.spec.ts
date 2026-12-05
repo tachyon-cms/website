@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { overflowing } from './fit';
 
-const discussions = 'https://github.com/tachyon-cms/tachyoncms/discussions';
+const discussions = 'https://github.com/orgs/tachyon-cms/discussions';
 const pages = ['/roadmap', '/releases', '/community', '/starters', '/faq', '/brand', '/privacy', '/trademark'];
 
 for (const path of pages) {

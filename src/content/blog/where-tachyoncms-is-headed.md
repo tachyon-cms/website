@@ -35,9 +35,9 @@ None of that is in v0.1.0, and none of it has a date. What you're looking at is 
 
 ## Think the order's wrong?
 
-Then I want to hear it now, not after it ships. [Vote on what comes next](https://github.com/tachyon-cms/tachyoncms/discussions/39), or say so in [the discussion this post started as](https://github.com/tachyon-cms/tachyoncms/discussions/35).
+Then I want to hear it now, not after it ships. [Vote on what comes next](https://github.com/orgs/tachyon-cms/discussions/39), or say so in [the discussion this post started as](https://github.com/orgs/tachyon-cms/discussions/35).
 
-Building a site on top of TachyonCMS? [Tell me which front end](https://github.com/tachyon-cms/tachyoncms/discussions/38) you're using, and I'll build that starter first.
+Building a site on top of TachyonCMS? [Tell me which front end](https://github.com/orgs/tachyon-cms/discussions/38) you're using, and I'll build that starter first.
 
 ## Ten places to jump in
 

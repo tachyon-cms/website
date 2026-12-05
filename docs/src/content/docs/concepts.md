@@ -56,7 +56,7 @@ A user's **role** sets their defaults: Viewers read, Authors change what they cr
 
 ## Errors
 
-Every error is [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`, with a `requestId` you can find in the server's logs and in the `x-request-id` response header. Validation errors name each field at fault by its path, down into groups and list rows:
+Every error is [RFC 9457](https://www.rfc-editor.org/info/rfc9457/) `application/problem+json`, with a `requestId` you can find in the server's logs and in the `x-request-id` response header. Validation errors name each field at fault by its path, down into groups and list rows:
 
 ```json
 {
