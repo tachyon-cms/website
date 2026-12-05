@@ -9,8 +9,7 @@ const issues =
   'https://github.com/tachyon-cms/tachyoncms/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22%2C%22help+wanted%22';
 
 const next = [
-  ['Live preview', "Look at a draft before it's published."],
-  ['Authoring tools', 'Push and pull content as Markdown files, and bulk import.'],
+  ['The admin screen', 'Anyone who has used WordPress can pick it up without training, uploads and the live preview pane included.'],
 ];
 ---
 
@@ -22,7 +21,7 @@ const next = [
   <PageHero
     eyebrow="Roadmap"
     title="What's next, and in what order"
-    lede="The developer half shipped in v0.1.0, blocks and rich text in v0.2.0, and drafts and media in v0.3.0. The rest of what an editor touches comes next, and the order is set by one goal: running this site on TachyonCMS itself."
+    lede="The developer half shipped in v0.1.0, blocks and rich text in v0.2.0, drafts and media in v0.3.0, and live preview and content as files in v0.4.0. The rest of what an editor touches comes next, and the order is set by one goal: running this site on TachyonCMS itself."
   />
 
   <div class="roadmap">
@@ -35,15 +34,17 @@ const next = [
         bearer tokens, scoped API keys, roles, and access rules down to a single field. Pages built from blocks, and
         rich text written as JSON or Markdown and read back as JSON, HTML, Markdown or plain text. Drafts beside what's
         published, versions you can diff and restore, scheduled publishing and a trash you can restore from. Uploads with
-        image sizes in WebP and AVIF, stored on local disk, S3, Azure Blob or Google Cloud Storage.
+        image sizes in WebP and AVIF, stored on local disk, S3, Azure Blob or Google Cloud Storage. Live preview on your
+        own site, share links for people without an account, and a folder of Markdown you push to the server and pull
+        back out with <code>tachyon content</code>.
       </p>
       <p>
-        That's <a href="/releases">v0.3.0</a>, and it's pre-alpha. The{' '}
-        <a href="https://github.com/tachyon-cms/tachyoncms/blob/v0.3.0/README.md#what-works-today">README</a> has the
+        That's <a href="/releases">v0.4.0</a>, and it's pre-alpha. The{' '}
+        <a href="https://github.com/tachyon-cms/tachyoncms/blob/v0.4.0/README.md#what-works-today">README</a> has the
         full list, with examples.
       </p>
 
-      <h2 id="next">Being built, in this order</h2>
+      <h2 id="next">Being built next</h2>
       <ol class="steps">
         {
           next.map(([title, text]) => (
@@ -57,10 +58,10 @@ const next = [
         }
       </ol>
       <p>
-        After those comes the admin screen. The bar for it: anyone who has used WordPress can pick it up without
-        training. <a href="/product/admin">Here's what it's being built on.</a>
+        After that comes bulk import, the last of the authoring tools: bring content in from a spreadsheet or another
+        system. <a href="/product/admin">Here's what the admin is being built on.</a>
       </p>
-      <p>None of this is in v0.3.0, and none of it has a date. What you're looking at is the order.</p>
+      <p>None of this is in v0.4.0, and none of it has a date. What you're looking at is the order.</p>
 
       <h2 id="say">Think the order's wrong?</h2>
       <p>

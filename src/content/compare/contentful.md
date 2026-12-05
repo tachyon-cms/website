@@ -16,7 +16,7 @@ rows:
     them: The Content Management API, which Contentful's own web app is built on.
     source: https://www.contentful.com/developers/docs/references/api-basics/
   - topic: Previews and images
-    tachyon: Drafts that only people allowed to read them see, with `?draft=true`, and image sizes in WebP and AVIF, cropped around a focal point and made in the background. No live preview yet.
+    tachyon: Drafts that only people allowed to read them see, with `?draft=true`, and image sizes in WebP and AVIF, cropped around a focal point and made in the background. Live preview on your own site, with short-lived tokens and share links; there's no admin pane to drive it yet.
     them: A Content Preview API for unpublished content, and an Images API that resizes, crops and converts.
     source: https://www.contentful.com/developers/docs/references/api-basics/
   - topic: Editing
@@ -41,7 +41,7 @@ rows:
     source: https://www.contentful.com/pricing/
 notYet:
   - There's no admin screen, and none of the editing extras that come with one.
-  - No live preview or locales.
+  - No locales, and no preview pane until the admin exists.
   - No GraphQL. It's planned, with no date.
   - No CDN or hosted service. You run it and keep it up.
   - No apps or webhooks. Both are planned, with no date.

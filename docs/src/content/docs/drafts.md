@@ -264,7 +264,7 @@ Publishing and unpublishing take no query parameters. An unknown one is a `400` 
 
 ### Publish only what you checked
 
-On `main`, arriving in the next release. Publishing copies the whole draft, including edits someone else made after you last looked. A script that publishes what it just wrote can say what it expects, in a JSON body, and the server checks under the document's lock:
+New in v0.4.0. Publishing copies the whole draft, including edits someone else made after you last looked. A script that publishes what it just wrote can say what it expects, in a JSON body, and the server checks under the document's lock:
 
 | Key | Means |
 |---|---|
@@ -312,11 +312,11 @@ Any other refusal has no `code`. A `422` that mixes a missing link with another 
 
 No body, or an empty one, publishes as before. A key the body doesn't know is a `400`: `` body: unknown field `onlyField`, expected one of `updatedAt`, `onlyFields`, `skipUnchanged` at line 1 column 12 ``.
 
-A global publishes at `POST /api/globals/{slug}/publish`, and on `main` takes the same body. Until a global with drafts is first published, `GET /api/globals/{slug}` reads `{}`.
+A global publishes at `POST /api/globals/{slug}/publish`, and takes the same body. Until a global with drafts is first published, `GET /api/globals/{slug}` reads `{}`.
 
 ### Drafts that link each other
 
-On `main`, arriving in the next release. A publish refuses a draft that links a document that isn't published, so two drafts that link each other can't go live one at a time: each waits for the other. `POST /api/publish-batch` publishes them together, in one transaction, and a link between them counts as published:
+New in v0.4.0. A publish refuses a draft that links a document that isn't published, so two drafts that link each other can't go live one at a time: each waits for the other. `POST /api/publish-batch` publishes them together, in one transaction, and a link between them counts as published:
 
 ```sh
 curl -X POST localhost:3020/api/publish-batch \

@@ -104,7 +104,8 @@ An upload collection gets these fields on top of your own. You can't remove them
 | `thumbnailURL` | The `adminThumbnail` size's URL, or the file's own until that size is made | Worked out on every read |
 | `sizes` | One entry per `imageSizes` size | The size jobs |
 | `blurhash` | A short placeholder string for images, for a blurred preview while the picture loads | The server |
-| `sha256`, `storedSha256` | On `main`, arriving in the next release: SHA-256 hashes, as hex, of the file as it was sent and as it's stored. See [Find a file by its bytes](#find-a-file-by-its-bytes). | The server |
+| `sha256`, `storedSha256` | New in v0.4.0: SHA-256 hashes, as hex, of the file as it was sent and as it's stored. See [Find a file by its bytes](#find-a-file-by-its-bytes). | The server |
+| `hashSkipped` | New in v0.4.0: `true` when the job that hashes [files stored before the upgrade](#files-stored-before-the-upgrade) gave up on this one, and absent otherwise. Readable wherever `sha256` is. | The server |
 
 Sending a server-set field with a value other than the stored one is a `422` at that field, `set by the server`. Sending it back unchanged is fine, so a document you read can be sent straight back. `url`, `thumbnailURL` and every URL inside `sizes` are dropped from writes.
 
@@ -170,7 +171,7 @@ If the save fails, at step 8 or anywhere before, nothing is left behind. The sto
 
 ### Find a file by its bytes
 
-On `main`, arriving in the next release. Every new upload records two hashes: `sha256`, of the bytes you sent, and `storedSha256`, of the bytes the server stored. They're the same unless the server changed the file on the way in, by stripping a JPEG's metadata or applying `resizeOptions`, say. A script that wants to know whether a file is already there can hash it and ask, instead of uploading it again:
+New in v0.4.0. Every new upload records two hashes: `sha256`, of the bytes you sent, and `storedSha256`, of the bytes the server stored. They're the same unless the server changed the file on the way in, by stripping a JPEG's metadata or applying `resizeOptions`, say. A script that wants to know whether a file is already there can hash it and ask, instead of uploading it again:
 
 ```sh
 shasum -a 256 harbour.png
@@ -201,7 +202,7 @@ curl -g 'localhost:3020/api/media?where[sha256][equals]=fc682df49924cff8d176f27c
 
 To match a file whichever copy it is, ask for either: `where[or][0][sha256][equals]=…&where[or][1][storedSha256][equals]=…`. Both are indexed. A focal point change keeps the hashes, since the bytes don't change. After a crop, both are the cut file's. Like the other server-set fields, sending a different value is a `422`, `set by the server`.
 
-The hashes are as public as the file. Anyone who can read an upload reads its hashes too. To hide them, add a `text` field of the same name with its own read [field rule](/access-rules#field-rules). A field of your own already called `sha256` or `storedSha256` becomes this read-only one, and the server overwrites what you stored in it.
+The hashes are as public as the file. Anyone who can read an upload reads its hashes too. To hide them, add a `text` field of the same name with its own read [field rule](/access-rules#field-rules). A field of your own already called `sha256` or `storedSha256` becomes this read-only one, and the server overwrites what you stored in it; so does a `checkbox` called `hashSkipped`. One of another type (`sha256` and `storedSha256` are text, `hashSkipped` a checkbox) fails the schema save until you rename it.
 
 #### Files stored before the upgrade
 
@@ -211,7 +212,7 @@ Uploads from before the upgrade have no hashes at first. A background job, `hash
 SELECT count(*) FROM files WHERE state = 'live' AND stored_sha256 IS NULL AND hash_skipped_at IS NULL
 ```
 
-The same query with `hash_skipped_at IS NOT NULL` lists the files it passed over: an object missing from storage, or one that kept failing or came back a different size from its recorded one after five tries. Every running server checks every 10 minutes and queues the job again while files are left and none is queued. To retry the ones an outage caught, set their `hash_skipped_at` back to `NULL`; no restart is needed.
+The same query with `hash_skipped_at IS NOT NULL` lists the files it passed over: an object missing from storage, or one that kept failing or came back a different size from its recorded one after five tries. Every running server checks every 10 minutes and queues the job again while files are left and none is queued. When the job gives up on a file, it marks the document `hashSkipped: true`, so a client waiting for hashes knows to stop: `where[sha256][exists]=false&where[hashSkipped][exists]=false` lists only the files still waiting. A new file, or a hash written later, takes the mark away. To retry the ones an outage caught, set their `hash_skipped_at` back to `NULL`; no restart is needed.
 
 Three things to plan for:
 

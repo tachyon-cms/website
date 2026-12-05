@@ -114,8 +114,9 @@ const {
     margin: 0 0 1.25rem;
   }
   /* 600, the preloaded bold, not the browser's 700, which would fetch a face nobody
-   * preloads or fall back on a first visit. */
-  :where(strong, b, th) {
+   * preloads or fall back on a first visit. h5 and h6 come from release notes, whose
+   * headings move down a level on /releases. */
+  :where(strong, b, th, h5, h6) {
     font-weight: 600;
   }
   .skip {

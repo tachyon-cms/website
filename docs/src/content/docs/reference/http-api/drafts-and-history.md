@@ -1,14 +1,14 @@
 ---
 title: Drafts and history API
-description: The publish, schedule, version, diff and trash endpoints in TachyonCMS, new in v0.3.0, and the preview and share link endpoints on main.
+description: The publish, schedule, version, diff and trash endpoints in TachyonCMS, new in v0.3.0, and the preview and share link endpoints, new in v0.4.0.
 sidebar:
   label: Drafts and history
 ---
 
 Part of the [HTTP API](/reference/http-api) reference. [Requests and responses](/reference/http-api#requests-and-responses) covers what every endpoint shares, and [Who can call what](/reference/http-api#who-can-call-what) explains the **Who** rows.
 
-:::note[New in v0.3.0]
-Every endpoint on this page arrived in v0.3.0, except the [preview](#previews) and [share link](#share-links) ones, which are on `main`, arriving in the next release. v0.2.0 answers them with a `404`, and so does v0.3.0 the preview and share link ones.
+:::note[New in v0.3.0 and v0.4.0]
+Every endpoint on this page arrived in v0.3.0, except the [preview](#previews) and [share link](#share-links) ones, which arrived in v0.4.0. v0.2.0 answers them with a `404`, and so does v0.3.0 the preview and share link ones.
 :::
 
 The guides explain the ideas: [Drafts and publishing](/drafts), [Live preview](/live-preview), [Version history](/versions), [Scheduled publishing](/scheduling) and [The trash](/trash).
@@ -21,7 +21,7 @@ The **Who** rows name these rights. Each follows the role's `content` ability un
 
 | Right | `content: all` | `content: own` | `content: read`, signed out | Key scopes |
 |---|---|---|---|---|
-| `readDrafts` | every document | their own | no | `collection:write`, `*:write`, `admin`; on `main`, `collection:read:drafts` and `*:read:drafts` too |
+| `readDrafts` | every document | their own | no | `collection:write`, `*:write`, `admin`, `collection:read:drafts`, `*:read:drafts` |
 | `readVersions` | every document | their own | no | `collection:write`, `*:write`, `admin` |
 | `publish` | every document | no | no | `collection:publish`, `*:publish`, `admin` |
 | `delete` | every document | their own | no | `collection:write`, `*:write`, `admin` |
@@ -39,9 +39,9 @@ Copies the draft over what's live, after full validation.
 | | |
 |---|---|
 | Who | `publish` and `readDrafts` on the document |
-| Body | None. On `main`, optionally `{"updatedAt", "onlyFields", "skipUnchanged"}`: see [Publish only what you checked](/drafts#publish-only-what-you-checked). |
+| Body | None, or optionally `{"updatedAt", "onlyFields", "skipUnchanged"}`: see [Publish only what you checked](/drafts#publish-only-what-you-checked). |
 | Returns | `200` and the published document, links filled in to depth 1. A `:publish` key gets `{"id"}`. |
-| Errors | `400` the collection has no drafts, or on `main` a body that doesn't read; `401`; `403`; `404`; on `main`, `409 the draft changed since you read it` (`code` `stale`) or `409 the draft has changes outside onlyFields` (`code` `outside`); `422` a `required` field is missing, a link points at a document that isn't published or that you can't read (`code` `missing-link` when that's every error), or a `unique` value is taken by another published document. See [the codes](/drafts#publish-only-what-you-checked). |
+| Errors | `400` the collection has no drafts, or a body that doesn't read; `401`; `403`; `404`; `409 the draft changed since you read it` (`code` `stale`) or `409 the draft has changes outside onlyFields` (`code` `outside`); `422` a `required` field is missing, a link points at a document that isn't published or that you can't read (`code` `missing-link` when that's every error), or a `unique` value is taken by another published document. See [the codes](/drafts#publish-only-what-you-checked). |
 
 ```sh
 curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/publish \
@@ -67,9 +67,9 @@ Publishes a global's draft. As for a document, with a `403` rather than a `404` 
 | | |
 |---|---|
 | Who | `publish` and `readDrafts` on the global |
-| Body | On `main`, as for a document |
+| Body | As for a document |
 | Returns | `200` and the published global |
-| Errors | `400`; `401`; `403`; `404` no such global; on `main`, `409` as for a document; `422` |
+| Errors | `400`; `401`; `403`; `404` no such global; `409` as for a document; `422` |
 
 ### `POST /api/globals/{slug}/unpublish`
 
@@ -83,7 +83,7 @@ Takes a global down. Until it's published again, `GET /api/globals/{slug}` reads
 
 ### `POST /api/publish-batch`
 
-On `main`, arriving in the next release. Publishes up to 100 drafts in one transaction, all of them or none. A link from one to another counts as published, so drafts that link each other can go live together. See [Drafts that link each other](/drafts#drafts-that-link-each-other).
+New in v0.4.0. Publishes up to 100 drafts in one transaction, all of them or none. A link from one to another counts as published, so drafts that link each other can go live together. See [Drafts that link each other](/drafts#drafts-that-link-each-other).
 
 | | |
 |---|---|
@@ -174,7 +174,7 @@ Cancels both sides of a global's schedule.
 
 ## Previews
 
-On `main`, arriving in the next release. The routes behind [Live preview](/live-preview). They take no query parameters. The two live preview routes are the only ones in the API that answer CORS: for the origin of [`[live_preview] site_url`](/reference/config#live_preview) alone, never with credentials. Without a `site_url`, each is ``409 Set [live_preview] site_url to preview.``, checked after the `403` and `404`.
+New in v0.4.0. The routes behind [Live preview](/live-preview). They take no query parameters. The two live preview routes are the only ones in the API that answer CORS: for the origin of [`[live_preview] site_url`](/reference/config#live_preview) alone, never with credentials. Without a `site_url`, each is ``409 Set [live_preview] site_url to preview.``, checked after the `403` and `404`.
 
 ### `POST /api/{collection}/{id}/preview`
 
@@ -240,7 +240,7 @@ The same, for a global. A global's join fields are never filled.
 
 ## Share links
 
-On `main`, arriving in the next release. A share link shows one draft to someone without an account, until it expires or is revoked. See [Share links](/live-preview#share-links) for what one reads and everything that ends it. These routes take no query parameters, and a preview token or share link calling them gets a `404`.
+New in v0.4.0. A share link shows one draft to someone without an account, until it expires or is revoked. See [Share links](/live-preview#share-links) for what one reads and everything that ends it. These routes take no query parameters, except `limit` and `page` on the lists, and a preview token or share link calling them gets a `404`.
 
 A key needs `collection:share`, `*:share` or `admin` for the collection, or gets ``403 This API key can't share `posts`; it needs the posts:share scope.``, before anything else is checked. Its owner still needs the right to publish.
 
@@ -263,6 +263,56 @@ curl -X POST localhost:3000/api/posts/0196f0b2-…/share \
 ```
 
 The link reads its document with `GET`, `authorization: Bearer tcl_…` and exactly one `Tachyon-Share: 1`, taking `draft` and `depth`, with `depth` held to 1. See [Put the token in the fragment](/live-preview#put-the-token-in-the-fragment).
+
+### `GET /api/{collection}/{id}/share`
+
+Lists the document's live share links you can reach, newest first. Never their tokens.
+
+| | |
+|---|---|
+| Who | As for revoking all, below |
+| Query | `limit`, 1 to 200, `100` by default; `page`, from 1 |
+| Returns | `200` and `{"docs", "totalDocs", "limit", "page"}`. Each link has `id`, `prefix`, `createdBy` (`{"id", "email"}`, the email where you may see it), `createdAt`, `expiresAt`, `note` and `viaKey`, whether a key minted it. |
+| Errors | `400` another parameter, ``limit must be between 1 and 200``, ``page must be at least 1``; `401`; `403` a key without the scope; `404` no such collection or document, one you can't read, `users` or folders |
+
+```sh
+curl localhost:3030/api/posts/01a240fa-6e57-75f7-b3c9-2cb711349583/share \
+  -H "authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "docs": [
+    {
+      "createdAt": "2026-12-04T12:14:43.833586Z",
+      "createdBy": {
+        "email": "you@example.com",
+        "id": "01a240fa-3e1d-7343-9748-5b135f5d5ed9"
+      },
+      "expiresAt": "2026-12-04T12:29:43.833586Z",
+      "id": "01a240fa-6e79-7489-913b-0ee747aac809",
+      "note": "for legal",
+      "prefix": "howkt3g0",
+      "viaKey": false
+    },
+    {
+      "createdAt": "2026-12-04T12:14:43.824001Z",
+      "createdBy": {
+        "email": "you@example.com",
+        "id": "01a240fa-3e1d-7343-9748-5b135f5d5ed9"
+      },
+      "expiresAt": "2026-12-11T12:14:43.824001Z",
+      "id": "01a240fa-6e70-7443-a4ff-9c5e13819dea",
+      "note": "for the freelancer",
+      "prefix": "8t7xd34x",
+      "viaKey": false
+    }
+  ],
+  "limit": 100,
+  "page": 1,
+  "totalDocs": 2
+}
+```
 
 ### `DELETE /api/{collection}/{id}/share`
 
@@ -300,6 +350,17 @@ The same, for a global's draft.
 | Returns | As for a document |
 | Errors | As for a document; `404` no such global |
 
+### `GET /api/globals/{slug}/share`
+
+Lists a global's live share links you can reach.
+
+| | |
+|---|---|
+| Who | As for a document |
+| Query | As for a document |
+| Returns | As for a document |
+| Errors | As for a document; `403` a global you can't read; `404` no such global |
+
 ### `DELETE /api/globals/{slug}/share`
 
 Revokes every share link on a global you can reach.
@@ -319,6 +380,66 @@ Revokes one share link on a global.
 | Who | As for a document |
 | Returns | `204` |
 | Errors | As for a document; `403` a global you can't read; `404` no such global, or a link that isn't on it or isn't yours to revoke |
+
+### `GET /api/auth/shares`
+
+Lists your own live share links, across every document and global, newest first.
+
+| | |
+|---|---|
+| Who | A session, or a key with a `share` scope. A key sees only its owner's links in the collections its scopes name. |
+| Query | `limit`, 1 to 200, `100` by default; `page`, from 1 |
+| Returns | `200` and `{"docs", "totalDocs", "limit", "page"}`, each link as for a document's list, plus its `collection` and `document` |
+| Errors | `400`; ``401 Sign in first.``; ``403 This API key can't share; it needs a share scope, like posts:share.`` |
+
+```sh
+curl 'localhost:3030/api/auth/shares?limit=1' \
+  -H "authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "docs": [
+    {
+      "collection": "posts",
+      "createdAt": "2026-12-04T12:14:43.833586Z",
+      "createdBy": {
+        "email": "you@example.com",
+        "id": "01a240fa-3e1d-7343-9748-5b135f5d5ed9"
+      },
+      "document": "01a240fa-6e57-75f7-b3c9-2cb711349583",
+      "expiresAt": "2026-12-04T12:29:43.833586Z",
+      "id": "01a240fa-6e79-7489-913b-0ee747aac809",
+      "note": "for legal",
+      "prefix": "howkt3g0",
+      "viaKey": false
+    }
+  ],
+  "limit": 1,
+  "page": 1,
+  "totalDocs": 2
+}
+```
+
+### `DELETE /api/auth/shares`
+
+Revokes every one of your own live share links.
+
+| | |
+|---|---|
+| Who | As for listing them |
+| Returns | `200` and `{"revoked": n}` |
+| Errors | `400` a query parameter; `401`; `403` as for listing them |
+
+### `DELETE /api/auth/shares/{shareId}`
+
+Revokes one of your own share links.
+
+| | |
+|---|---|
+| Who | As for listing them |
+| Returns | `204` |
+| Errors | `400` a query parameter; `401`; `403` as for listing them; `404` a link that isn't yours, or is already gone |
 
 ## Versions
 

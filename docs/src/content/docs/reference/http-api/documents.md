@@ -64,7 +64,7 @@ The `fields` objects are trimmed to one field each.
 
 A collection or global with [drafts](/drafts) also answers `readDrafts` and `publish`, and one with versions `readVersions`, each `true`, `false` or `"conditional"`. They're judged as their routes judge them before looking at a document. A `:publish` key answers `publish` by its owner's rights to read, as publishing does. See [Drafts and history answers](/access-rules#drafts-and-history-answers).
 
-On `main`, arriving in the next release, a caller who may create in some collection also gets `allowIDOnCreate`: whether a [create](#post-apicollection) keeps an `id` you send, as [`allow_id_on_create`](/reference/config#top-level-keys) says. Everyone else, signed out included, gets no such key, and no key means off. As an Admin on a server that keeps them, trimmed to it:
+A caller who may create in some collection also gets `allowIDOnCreate`: whether a [create](#post-apicollection) keeps an `id` you send, as [`allow_id_on_create`](/reference/config#top-level-keys) says. Everyone else, signed out included, gets no such key, and no key means off. As an Admin on a server that keeps them, trimmed to it:
 
 ```json
 {
@@ -128,7 +128,7 @@ Changes a global, saving it the first time. Fields merge as for a [document `PAT
 |---|---|
 | Who | Content: a role whose `content` is `all` (Editor and Admin), or the global's update rule. A key needs `slug:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
-| Query | `autosave=true`, as for a [document `PATCH`](#patch-apicollectionid). On `main`, `skipUnchanged=true` too, as there. |
+| Query | `autosave=true`, as for a [document `PATCH`](#patch-apicollectionid). `skipUnchanged=true` too, as there. |
 | Returns | `200` and the global |
 | Errors | `401`; `403` the role, a rule, a field rule or a key scope refuses; `404`; `422` |
 
@@ -151,7 +151,7 @@ Lists the documents you may read, a page at a time.
 
 | | |
 |---|---|
-| Who | Content: anyone, unless a read rule says otherwise. A key needs `collection:read`, `collection:write`, `*:read`, `*:write` or `admin`, or on `main` `collection:read:drafts` or `*:read:drafts`. |
+| Who | Content: anyone, unless a read rule says otherwise. A key needs `collection:read`, `collection:write`, `*:read`, `*:write`, `collection:read:drafts`, `*:read:drafts` or `admin`. |
 | Returns | `200` and a page |
 | Errors | `400` a bad parameter, including a field you can't read; `401`, `403` a read rule or key scope refuses; `404` no such collection |
 
@@ -164,7 +164,7 @@ Lists the documents you may read, a page at a time.
 | `after` | cursor | none | A `nextCursor` from the previous page, with the same `sort`. |
 | `count` | `true` or `false` | `false` | Add `totalDocs`. |
 | `select` | object | every field | `select[field]=true` for each field to return. `id` always comes back. |
-| `depth` | integer, 0 to 5 | `1` | How many levels of links to fill in. See [Relationships](/relationships#populate-with-depth). On `main`, an answer that would copy in more than [32 MiB](/relationships#how-big-an-answer-can-get) is a `400`. |
+| `depth` | integer, 0 to 5 | `1` | How many levels of links to fill in. See [Relationships](/relationships#populate-with-depth). An answer that would copy in more than [32 MiB](/relationships#how-big-an-answer-can-get) is a `400`. |
 | `populate` | object | none | `populate[collection][field]=true`: the fields of populated documents from that collection. |
 | `joins` | `false` or object | on | `joins=false`, or `joins[field][option]=value` with `limit`, `page`, `sort`, `where` or `count`. See [Join options per request](/joins-and-virtual-fields#join-options-per-request). |
 | `format` | `json`, `html`, `markdown` or `text` | `json` | New in v0.2.0. How every [rich text](/rich-text#read-it-as-html-markdown-or-text) field comes back, populated and joined documents included. Anything but `json` gives a string. |
@@ -209,10 +209,10 @@ Creates a document.
 | | |
 |---|---|
 | Who | Content: a signed-in role whose `content` is `all` or `own`, subject to the create rule. A key needs `collection:write`, `*:write` or `admin`. |
-| Body | The document's fields. Fields left out take their `default`. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. On `main`, also an `id`: see [Choosing the ID](#choosing-the-id). |
+| Body | The document's fields. Fields left out take their `default`. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. Also an `id`: see [Choosing the ID](#choosing-the-id). |
 | Query | None. Any query parameter is a `400`; v0.2.0 ignored them. |
-| Returns | `201` and the document, with links filled in to depth 1, or on `main` as a `depth=0` read shows it when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule hides it from you, only `{"id"}`. With drafts on, it's the draft, `required` waits until publishing, and without `readDrafts` you get only `{"id"}`. |
-| Errors | `401`; `403` the role, a rule, a field rule or a key scope refuses; `404` no such collection; on `main`, `409` an `id` that's taken; `422` a value that doesn't validate, an unknown field, a link to a document that doesn't exist, or a `unique` value that's taken |
+| Returns | `201` and the document, with links filled in to depth 1, or as a `depth=0` read shows it when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule hides it from you, only `{"id"}`. With drafts on, it's the draft, `required` waits until publishing, and without `readDrafts` you get only `{"id"}`. |
+| Errors | `401`; `403` the role, a rule, a field rule or a key scope refuses; `404` no such collection; `409` an `id` that's taken; `422` a value that doesn't validate, an unknown field, a link to a document that doesn't exist, or a `unique` value that's taken |
 
 ```sh
 curl -X POST localhost:3000/api/posts \
@@ -244,7 +244,7 @@ curl -X POST localhost:3000/api/posts \
 
 #### Choosing the ID
 
-On `main`, arriving in the next release. A create may send an `id`, to keep a document's ID when you move it from one server to another. Whether it's kept is the server's choice: [`allow_id_on_create`](/reference/config#top-level-keys), off by default. Off, a sent `id` is ignored, well-formed or not, and the server picks one, as it always has; v0.3.0 answers it with a `422`. On, a UUID `id` is kept. Multipart creates take it in `_data`.
+New in v0.4.0. A create may send an `id`, to keep a document's ID when you move it from one server to another. Whether it's kept is the server's choice: [`allow_id_on_create`](/reference/config#top-level-keys), off by default. Off, a sent `id` is ignored, well-formed or not, and the server picks one; v0.3.0 answered it with a `422`. On, a UUID `id` is kept. Multipart creates take it in `_data`.
 
 ```sh
 curl -X POST localhost:3021/api/posts \
@@ -291,7 +291,7 @@ Reads one document.
 | Returns | `200` and the document |
 | Errors | `400`; `401`, `403` a read rule or key scope refuses; `404` no such document, or one a read rule hides |
 
-On `main`, arriving in the next release, a [preview token](/live-preview#let-your-site-read-the-draft) can read the one document it was minted for here, with `draft` and `depth` and no other parameter. So can a [share link](/live-preview#share-links), sent with exactly one `Tachyon-Share: 1` header; its `depth` stops at 1, and what the draft links to comes back as published. Anything else either sends is a `404`.
+A [preview token](/live-preview#let-your-site-read-the-draft) can read the one document it was minted for here, with `draft` and `depth` and no other parameter. So can a [share link](/live-preview#share-links), sent with exactly one `Tachyon-Share: 1` header; its `depth` stops at 1, and what the draft links to comes back as published. Anything else either sends is a `404`.
 
 ```sh
 curl 'localhost:3000/api/posts/01a18491-016c-7521-861e-dff9974d0737?depth=0'
@@ -320,8 +320,8 @@ Changes a document. What you send is merged into what's stored: a field inside a
 |---|---|
 | Who | Content: a role whose `content` is `all`, or `own` for documents you created, subject to the update rule. A key needs `collection:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
-| Query | `autosave=true`, in a collection that [autosaves](/versions#autosave): save the draft without recording a version. `wait=true`, in an upload collection: wait for the [image sizes](/uploads#wait-for-the-sizes). On `main`, `skipUnchanged=true`: see [Writing only what changed](#writing-only-what-changed). Any other parameter is a `400`; v0.2.0 ignored them. |
-| Returns | `200` and the document, with links filled in to depth 1, or on `main` at depth 0 when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule now hides it from you, only `{"id"}`. With drafts on, it's the draft. |
+| Query | `autosave=true`, in a collection that [autosaves](/versions#autosave): save the draft without recording a version. `wait=true`, in an upload collection: wait for the [image sizes](/uploads#wait-for-the-sizes). `skipUnchanged=true`: see [Writing only what changed](#writing-only-what-changed). Any other parameter is a `400`; v0.2.0 ignored them. |
+| Returns | `200` and the document, with links filled in to depth 1, or at depth 0 when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule now hides it from you, only `{"id"}`. With drafts on, it's the draft. |
 | Errors | `400` a query parameter; `401`; `403 You can only change documents you created.`, `403 An access rule doesn't let you change this document.`, or a field rule or key scope refuses; `404`; `409` the collection's fields changed during the request, or a write that collided with another (`Another change to the same documents got in the way; try again.`); `422` |
 
 In a collection with drafts, a `PATCH` also needs `readDrafts`. Where you can read what's published but not the draft, it's a `403`; where you can read neither, a `404`. See [Changing a document needs its draft](/drafts#changing-a-document-needs-its-draft).
@@ -337,7 +337,7 @@ The response is the whole document, as for `POST`, with `tags` now `["release", 
 
 #### Writing only what changed
 
-On `main`, arriving in the next release. A `PATCH` records a version and moves `updatedAt` every time, even when it changes nothing. With `?skipUnchanged=true`, the server compares what you sent with what's stored, after validation and under the document's lock, and when nothing differs it writes nothing: no version, no new `updatedAt`. You get `200` and the stored document, as for any update. A sync job that sends every document on every run can use it to leave the history alone.
+New in v0.4.0. A `PATCH` records a version and moves `updatedAt` every time, even when it changes nothing. With `?skipUnchanged=true`, the server compares what you sent with what's stored, after validation and under the document's lock, and when nothing differs it writes nothing: no version, no new `updatedAt`. You get `200` and the stored document, as for any update. A sync job that sends every document on every run can use it to leave the history alone.
 
 ```sh
 curl -X PATCH 'localhost:3020/api/posts/01a24041-bd88-76fe-94ff-8fc1209f3017?skipUnchanged=true' \

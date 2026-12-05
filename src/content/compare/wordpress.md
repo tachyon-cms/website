@@ -1,6 +1,6 @@
 ---
 name: WordPress
-summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.3.0 is an API with no admin screen yet. Here's where each one really stands."
+summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.4.0 is an API with no admin screen yet. Here's where each one really stands."
 checked: 2026-10-28
 rows:
   - topic: Built with
@@ -51,7 +51,7 @@ notYet:
   - There's no admin screen. If you can't send an HTTP request, you can't publish with TachyonCMS yet.
   - No themes and no front end. TachyonCMS serves JSON, and the site that shows it is yours to build.
   - No plugins and no translations.
-  - No WordPress importer. Bulk import is on the roadmap, after live preview.
+  - No WordPress importer. Bulk import is on the roadmap, after the admin.
   - It's pre-alpha, so keep it off the public internet for now.
 ---
 

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>v0.4.0: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  .eyebrow span { text-transform: none; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1100px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  h2 { margin-bottom: 24px; }
+  .get { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .get .box { padding: 32px 36px; }
+  .get h3 { font-size: 30px; margin-bottom: 14px; }
+  .get p { font-size: 24px; line-height: 1.45; color: var(--muted); }
+  .get code { color: var(--blue-soft); font-size: 21px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .grid .box { padding: 30px 32px; }
+  .grid h3 { font-size: 28px; line-height: 1.2; margin-bottom: 12px; }
+  .grid p { font-size: 22px; line-height: 1.45; color: var(--muted); }
+  .grid code { color: var(--blue-soft); font-size: 19px; }
+  .chain { display: flex; flex-wrap: wrap; gap: 14px; padding: 0; list-style: none; }
+  .chain li { padding: 14px 22px; border: 2px solid var(--line-2); border-radius: 999px; font: 400 22px/1 var(--mono); color: var(--text); }
+  .note { padding: 28px 36px; border-left: 6px solid var(--blue); background: var(--panel); border-radius: 0 18px 18px 0; font-size: 26px; line-height: 1.45; }
+  .note b { color: var(--blue); }
+  .up { padding: 32px 36px; }
+  .up h3 { font-size: 30px; margin-bottom: 16px; }
+  .up ul { display: grid; gap: 12px; padding-left: 28px; font-size: 24px; line-height: 1.45; color: var(--muted); }
+  .up code { color: var(--blue-soft); font-size: 21px; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Release · <span>v0.4.0</span></span></div>
+  <header>
+    <h1>v0.4.0 <span class="accent">at a glance</span></h1>
+    <p class="lede">Push a folder of Markdown to the server and pull it back out. Publish from CI without shipping anyone else's edits. Preview drafts on your own site.</p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">Get it</h2>
+    <div class="get">
+      <div class="box"><h3>A binary</h3><p>Linux x86_64 and arm64, both static. macOS on Intel and Apple silicon.</p></div>
+      <div class="box"><h3>A Docker image</h3><p><code>ghcr.io/tachyon-cms/tachyoncms:v0.4.0</code><br>Set <code>TACHYON_DATABASE_URL</code> and <code>TACHYON_PUBLIC_URL</code>; it serves on port 3000.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">What's in it</h2>
+    <div class="grid">
+      <div class="box"><h3>Push</h3><p><code>tachyon content push</code> puts a folder of Markdown and JSON on a server, images included, and writes only what changed.</p></div>
+      <div class="box"><h3>Pull</h3><p><code>tachyon content pull</code> writes a server back out as the same files. Staging to production is a pull and a push.</p></div>
+      <div class="box"><h3>Publish from CI</h3><p><code>--publish</code> ships what your files set, and never an edit they didn't make.</p></div>
+      <div class="box"><h3>Live preview</h3><p>Short-lived tokens let your site read one draft, or show it with unsaved changes. Packages for React, Vue or neither.</p></div>
+      <div class="box"><h3>Share links</h3><p>One draft for someone without an account, from a minute to a week, revoked whenever you like.</p></div>
+      <div class="box"><h3>Keys that read drafts</h3><p><code>posts:read:drafts</code> reads drafts and nothing else, for your site's preview route.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Upgrading from v0.3.0</h2>
+    <div class="box up">
+      <h3>Back up first, then check three things.</h3>
+      <ul>
+        <li>One answer copies in 32 MiB at most. Try your deepest reads first.</li>
+        <li>Reading one user populates links. Add <code>?depth=0</code> where you want IDs.</li>
+        <li>A job downloads and hashes every stored file once. Give it a worker.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Supply chain</h2>
+    <ul class="chain">
+      <li>cargo deny on every PR</li>
+      <li>SPDX SBOM per archive</li>
+      <li>cosign-signed checksums</li>
+      <li>build provenance</li>
+      <li>signed image</li>
+      <li>tagged only after every build passes</li>
+    </ul>
+  </section>
+
+  <p class="note"><b>Pre-alpha.</b> The admin screen doesn't exist yet, so keep it off public networks for now.</p>
+</div>
+</body>
+</html>
