@@ -42,8 +42,14 @@ export function flatten(body, { mdx, snippet, diagram }) {
       .replace(/^[ \t]*<\/?Tabs\b[^>]*>[ \t]*$/gm, "")
       .replace(/^[ \t]*<TabItem\b[^>]*>[ \t]*$/gm, (tag) => `**${attr(tag, "label")}**`)
       .replace(/^[ \t]*<\/TabItem>[ \t]*$/gm, "");
-    const left = out.match(/<\/?(Tabs|TabItem|Snippet|Video)\b/);
-    if (left) throw new Error(`mdx: <${left[1]}> must sit on lines of its own to come out as Markdown`);
+    // Anything JSX left after that would reach the Markdown copy as source: a component
+    // the flattener doesn't know, one written inline, or a {expression} line.
+    // Inline code is skipped, since a page about the components names them in backticks.
+    const bare = out.replace(/(`+)[^\n]*?\1/g, "");
+    const left = bare.match(/<\/?([A-Z][\w.]*)/);
+    if (left) throw new Error(`mdx: <${left[1]}> must sit on lines of its own, and be one mdx.mjs knows, to come out as Markdown`);
+    const expr = bare.match(/^[ \t]*\{.*$/m);
+    if (expr) throw new Error(`mdx: the expression line ${expr[0].trim()} can't come out as Markdown`);
     return out.replace(/\n{3,}/g, "\n\n");
   };
   // Fenced blocks (``` or ~~~ at the start of a line, to the matching fence) stay as they are.

@@ -629,7 +629,8 @@ test('Markdown copies of MDX pages hold no components or imports', async ({ requ
     const text = readFileSync(new URL(String(f), dist), 'utf8').replace(/^(```|~~~)[\s\S]*?^\1/gm, '')
       // Inline code too: a page about the components names them in backticks.
       .replace(/(`+)[^\n]*?\1/g, '');
-    if (/<\/?(Tabs|TabItem|Snippet|Video)\b|^import\s/m.test(text)) left.push(String(f));
+    // Any capitalised tag or {expression} line is JSX that never became Markdown.
+    if (/<\/?[A-Z]|^import\s|^[ \t]*\{/m.test(text)) left.push(String(f));
   }
   expect(left).toEqual([]);
   const md = await (await request.get('/sign-in.md')).text();
