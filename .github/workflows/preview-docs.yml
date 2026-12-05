@@ -97,11 +97,12 @@ jobs:
         run: |
           cp docs/wrangler.jsonc "$PREVIEW/wrangler.jsonc"
           # The Worker in front of the assets, also from main, once main has one,
-          # with every module of its own it imports (headers-file.mjs, range.mjs).
+          # with every module of its own it imports, and theirs, wherever they sit.
           if [ -f docs/worker.js ]; then
             cp docs/worker.js "$PREVIEW/"
-            for m in $(grep -oE 'from "\./[^"]+\.mjs"' docs/worker.js | sed -E 's/from "\.\/(.*)"/\1/'); do
-              cp "docs/$m" "$PREVIEW/"
+            for m in $(node docs/scripts/worker-modules.mjs); do
+              mkdir -p "$PREVIEW/$(dirname "$m")"
+              cp "docs/$m" "$PREVIEW/$m"
             done
           fi
           name=$(sed '/^[[:space:]]*\/\//d' docs/wrangler.jsonc | jq -er .name)
