@@ -82,4 +82,6 @@ test("a component the flattener can't place, or a missing diagram, fails the bui
   assert.throws(() => flatten("Text\n\n{frontmatter.title}\n", opts), /expression line/);
   // Named in backticks, a component is prose, not a component.
   assert.doesNotThrow(() => flatten("Use `<Aside>` and `{x}` sparingly.", opts));
+  // Nor is JSON in a code block indented under a list item.
+  assert.doesNotThrow(() => flatten("1. Send:\n\n   ```json\n   {\"a\": 1}\n   ```\n", opts));
 });
