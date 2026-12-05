@@ -36,7 +36,7 @@ docker run -d --name tachyon-db --network tachyon \
 docker run -d --name tachyon --network tachyon -p 127.0.0.1:3000:3000 \
   -e TACHYON_DATABASE_URL=postgres://tachyon:tachyon@tachyon-db:5432/tachyon \
   -e TACHYON_PUBLIC_URL=http://localhost:3000 \
-  ghcr.io/tachyon-cms/tachyoncms:v0.3.0
+  ghcr.io/tachyon-cms/tachyoncms:v0.4.0
 ```
 
 Check that it's up:

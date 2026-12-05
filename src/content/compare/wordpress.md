@@ -1,6 +1,6 @@
 ---
 name: WordPress
-summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.3.0 is an API with no admin screen yet. Here's where each one really stands."
+summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.4.0 is an API with no admin screen yet. Here's where each one really stands."
 checked: 2026-10-28
 rows:
   - topic: Built with

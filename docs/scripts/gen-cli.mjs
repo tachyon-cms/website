@@ -15,7 +15,7 @@ if (!bin || !outDir) {
 // A line or two above the help text, for the commands where it helps to know where to read on.
 const intros = {
   tachyon:
-    '`--config` is for the server\'s own commands, `serve`, `migrate` and `schema`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). On `main`, `content` talks to a running server instead and ignores `tachyon.toml`.',
+    '`--config` is for the server\'s own commands, `serve`, `migrate` and `schema`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). `content` talks to a running server instead and ignores `tachyon.toml`.',
   'tachyon serve': 'The Docker image runs this command by default. Its settings are in [Configuration](/configuration).',
   'tachyon migrate': '`serve` runs the same migrations on startup, so you only need this to migrate without serving.',
   'tachyon schema': 'How to keep schemas in Git and move them between environments is in [Schema files](/schema-files).',
