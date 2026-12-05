@@ -1,6 +1,6 @@
 ---
 // One access rule, two callers, one request. The rule is the README's blog
-// example; the responses are what v0.1.0 returned for it, trimmed to two fields.
+// example; the responses are what v0.4.0 returned for it, trimmed to two fields.
 import Code from './Code.astro';
 import Diagram from './Diagram.astro';
 ---
@@ -8,7 +8,7 @@ import Diagram from './Diagram.astro';
 <Diagram
   id="rule-hides-draft"
   loop={8500}
-  caption="Real responses from TachyonCMS v0.1.0, trimmed to each post's title and published flag."
+  caption="Real responses from TachyonCMS v0.4.0, trimmed to each post's title and published flag."
 >
   <div class="rhd">
     <div class="pane rule">
@@ -34,7 +34,7 @@ import Diagram from './Diagram.astro';
           { text: '      "published": true }', at: 2300 },
           { text: '] }', at: 2300 },
           { text: '', at: 4200 },
-          { text: 'GET /api/posts/01a183e2-c02a-…', at: 4200, class: 'q' },
+          { text: 'GET /api/posts/01a2477a-1d50-…', at: 4200, class: 'q' },
           { text: '404 Not Found', at: 4800, class: 'warn' },
         ]}
       />

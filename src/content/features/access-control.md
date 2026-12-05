@@ -33,7 +33,7 @@ So a salary field that only HR reads is one line on the field: `"access": {"read
 
 ## Enforced in the query, not after it
 
-This is the part I'd want to know first. A rule's filter goes into the database query everywhere a document can appear: lists, single reads, populated links, joins, virtual fields, and filters through relationships. Nobody can probe for a hidden document with `where[author.team]`, because the documents they can't see were never in the result to begin with.
+This is the part we'd want to know first. A rule's filter goes into the database query everywhere a document can appear: lists, single reads, populated links, joins, virtual fields, and filters through relationships. Nobody can probe for a hidden document with `where[author.team]`, because the documents they can't see were never in the result to begin with.
 
 A document you can't read is a 404, not a 403 that admits it's there. Updates and deletes are checked against the stored document inside the write. A field you can't read is missing from every response, and filtering or sorting on it is a 403 that names the parameter. API keys stay narrowed by their scopes on top of all of it. Admins pass every rule, so nobody can lock themselves out.
 

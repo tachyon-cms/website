@@ -19,11 +19,11 @@ sources:
 
 Some CMSs are built for developers: typed, API-first, a pleasure to code against, and baffling to whoever has to publish the Tuesday newsletter. WordPress is built for the editor, and you pay for that ease in plugins, patches and page speed.
 
-I don't think you should have to choose. TachyonCMS aims at three things at once.
+We don't think you should have to choose. TachyonCMS aims at three things at once.
 
 ## Fast, and you can see why
 
-It's Rust on Axum and Tokio, one binary with Postgres beside it, and published content is read from a single row. That's an argument from how it's built, not a number. Reproducible benchmarks against the popular CMSs come first, method and all, and only then will I quote one.
+It's Rust on Axum and Tokio, one binary with Postgres beside it, and published content is read from a single row. That's an argument from how it's built, not a number. Reproducible benchmarks against the popular CMSs come first, method and all, and only then will we quote one.
 
 ## Safe, by default rather than by checklist
 
