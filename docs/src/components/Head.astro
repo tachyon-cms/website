@@ -1,6 +1,44 @@
 ---
 import Default from '@astrojs/starlight/components/Head.astro';
 import { Font } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { socialCard } from '../../../brand/social.mjs';
+import { breadcrumbs, organization, website } from '../../../src/lib/schema.mjs';
+
+// What Starlight's own head leaves out: the rest of the X card, structured data, and
+// the page as Markdown for agents ([...slug].md.ts).
+const { id, entry } = Astro.locals.starlightRoute;
+const docs = 'https://docs.tachyoncms.com';
+const notFound = id === '404';
+const url = id ? `${docs}/${id}` : `${docs}/`;
+const { title, description } = entry.data;
+
+// Docs, then each parent page that exists, then this one: reference/http-api/auth reads
+// Docs > Reference > HTTP API > Authentication.
+const trail: [string, string][] = [['Docs', `${docs}/`]];
+const parts = id ? id.split('/') : [];
+const titles = new Map((await getCollection('docs')).map((e) => [e.id, e.data.title]));
+for (let i = 1; i <= parts.length; i++) {
+  const sub = parts.slice(0, i).join('/');
+  const name = i === parts.length ? title : titles.get(sub);
+  if (name) trail.push([name, `${docs}/${sub}`]);
+}
+const jsonLd = [
+  organization,
+  website,
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: title,
+    description,
+    url,
+    inLanguage: 'en',
+    image: socialCard.url,
+    isPartOf: { '@type': 'WebSite', name: 'TachyonCMS docs', url: `${docs}/` },
+    publisher: { '@id': organization['@id'] },
+  },
+  ...(parts.length ? [breadcrumbs(trail)] : []),
+];
 ---
 
 <!-- html.js: scripts will run. mark-pending holds the header mark undrawn until its
@@ -11,6 +49,24 @@ import { Font } from 'astro:assets';
   setTimeout(() => document.documentElement.classList.remove('mark-pending'), 1500);
 </script>
 <Default />
+<meta name="twitter:site" content="@gotachyoncms" />
+<meta name="twitter:title" content={title} />
+{description && <meta name="twitter:description" content={description} />}
+<meta name="twitter:image" content={socialCard.url} />
+<meta name="twitter:image:alt" content={socialCard.alt} />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+{
+  notFound ? (
+    <meta name="robots" content="noindex" />
+  ) : (
+    <>
+      <link rel="alternate" type="text/markdown" href={`/${id || 'index'}.md`} title="This page as Markdown" />
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll("<", "\\u003c")} />
+    </>
+  )
+}
 <!-- The first frame waits until the article is parsed (MarkdownContent.astro). Without
      this, the parser can stall behind the stylesheet on the header's inline scripts, and
      Chrome paints the header alone a frame or more before the text below it. -->

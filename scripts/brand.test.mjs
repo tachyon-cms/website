@@ -45,13 +45,38 @@ test("the old T mark is gone from the site, the docs and the files that draw the
 
 // Width and height from the PNG's IHDR chunk.
 const size = (file) => {
-  const png = readFileSync(new URL(`public/brand/${file}`, root));
+  const png = readFileSync(new URL(`public/${file.includes("/") ? file : `brand/${file}`}`, root));
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
 };
 test("the avatar and social preview PNGs are the exact sizes", () => {
   assert.deepEqual(size("avatar-512.png"), [512, 512]);
   assert.deepEqual(size("avatar-1024.png"), [1024, 1024]);
-  assert.deepEqual(size("social-preview.png"), [1280, 640]);
+  assert.deepEqual(size("social-preview.png"), [1200, 630]);
+});
+
+test("the touch and manifest icons are the exact sizes", () => {
+  assert.deepEqual(size("./apple-touch-icon.png"), [180, 180]);
+  assert.deepEqual(size("./icon-192.png"), [192, 192]);
+  assert.deepEqual(size("./icon-512.png"), [512, 512]);
+  const ico = readFileSync(new URL("public/favicon.ico", root));
+  assert.deepEqual([ico.readUInt16LE(2), ico.readUInt16LE(4)], [1, 3], "an icon file holding three images");
+  assert.deepEqual([ico[6], ico[22], ico[38]], [16, 32, 48]);
+});
+
+test("the social card is the size the pages say it is", async () => {
+  const { socialCard } = await import("../brand/social.mjs");
+  assert.deepEqual(size("social-preview.png"), [socialCard.width, socialCard.height]);
+});
+
+// Both hosts serve the same icons and a manifest that names them.
+test("docs/public has the site's icons, and each manifest's icons exist", () => {
+  for (const f of ["favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png"]) {
+    assert.ok(readFileSync(new URL(`docs/public/${f}`, root)).equals(readFileSync(new URL(`public/${f}`, root))), `copy public/${f} to docs/public/`);
+  }
+  for (const dir of ["public/", "docs/public/"]) {
+    const manifest = JSON.parse(read(`${dir}site.webmanifest`));
+    for (const icon of manifest.icons) assert.ok(readFileSync(new URL(`${dir}${icon.src.slice(1)}`, root)).length > 0);
+  }
 });
 
 // Starlight serves the docs favicon from docs/public, so it keeps a copy of the site's.

@@ -18,6 +18,8 @@ interface Props {
   published?: Date;
   /** Pages that only make sense mid-signup stay out of search results. */
   noindex?: boolean;
+  /** The page's own structured data (src/lib/schema.mjs). */
+  schema?: object[];
 }
 const {
   title,
@@ -27,6 +29,7 @@ const {
   imageAlt,
   published,
   noindex,
+  schema,
 } = Astro.props;
 ---
 
@@ -44,8 +47,11 @@ const {
     </script>
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0c0d0d" />
-    <Seo title={title} description={description} path={path} image={image} imageAlt={imageAlt} published={published} noindex={noindex} />
+    <Seo title={title} description={description} path={path} image={image} imageAlt={imageAlt} published={published} noindex={noindex} schema={schema} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="TachyonCMS blog" href="/rss.xml" />
     <Font cssVariable="--font-sans" preload={[{ weight: 400 }, { weight: 600 }]} />
     <Font cssVariable="--font-mono" preload={[{ weight: 400 }]} />
