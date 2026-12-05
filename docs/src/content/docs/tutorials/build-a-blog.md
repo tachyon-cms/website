@@ -1,6 +1,8 @@
 ---
 title: Build a blog
 description: Build a blog API with TachyonCMS v0.4.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
+time: about 30 minutes
+tested: { version: 0.4.0, date: 2026-12-05, by: hand }
 ---
 
 In this tutorial you build the back end of a small blog with TachyonCMS v0.4.0. By the end you'll have:
