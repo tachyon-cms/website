@@ -98,6 +98,7 @@ test('writes one page per command, nested commands included', () => {
       .trimEnd();
     assert.match(page, new RegExp(`^title: "tachyon${key ? ' ' + key : ''}"$`, 'm'), key);
     assert.match(page, new RegExp(`^  order: ${i + 1}$`, 'm'), `${key} sidebar order`);
+    assert.match(page, /^editUrl: false$/m, `${key} has no Edit page link`);
     assert.ok(page.includes('```text\n' + text + '\n```'), `${key} has the help text`);
     assert.doesNotMatch(page, / +$/m, `${key} has no trailing spaces`);
   });
