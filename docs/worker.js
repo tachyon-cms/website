@@ -37,33 +37,64 @@ export const markdownPath = (path) => `${path === "/" ? "/index" : path.replace(
 
 const isPage = (path) => !/\.[a-z0-9]+$/i.test(path);
 
+const isDocsLink = (part) => /^<https:\/\/docs\.tachyoncms\.com\/?>/.test(part) && /rel="service-doc"/.test(part);
+
+async function handle(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  let res;
+  let markdown = false;
+  if (isPage(path) && wantsMarkdown(request.headers.get("Accept") ?? "")) {
+    // The request's own headers go along, so If-None-Match can come back as a 304.
+    const md = await env.ASSETS.fetch(new Request(new URL(markdownPath(path), url), request));
+    if (md.ok || md.status === 304) [res, markdown] = [md, true];
+  }
+  res ??= await env.ASSETS.fetch(request);
+  if (res.status === 307) res = new Response(null, { status: 308, headers: res.headers });
+  // not_found_handling is "none", so every miss, /_astro/* and /pagefind/* included,
+  // comes here and gets the 404 page with a 404 status.
+  if (res.status === 404) {
+    const page = await env.ASSETS.fetch(new URL("/404", url));
+    res = new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers: page.headers });
+  }
+
+  const out = new Response(res.body, res);
+  applyHeaders(rules, path, out.headers);
+  // A miss is never cached, so a hashed file that's missing for a moment, mid-deploy,
+  // isn't remembered as missing for the year /_astro/* would otherwise get.
+  if (out.status === 404) out.headers.set("Cache-Control", "no-store");
+  // The docs embed nothing from another origin, so they can refuse anything that
+  // hasn't opted in. The site can't yet: its signup form embeds Turnstile.
+  out.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+  const type = out.headers.get("Content-Type") ?? "";
+  if (/^text\/(html|markdown|plain)\b/.test(type) && !/charset/i.test(type)) out.headers.set("Content-Type", `${type}; charset=utf-8`);
+
+  // headers.base names the docs as the site's service-doc; the docs needn't name themselves.
+  const link = out.headers.get("Link");
+  if (link) {
+    const kept = link.split(/,\s*(?=<)/).filter((part) => !isDocsLink(part));
+    if (kept.length) out.headers.set("Link", kept.join(", "));
+    else out.headers.delete("Link");
+  }
+  const page = path.endsWith(".md") ? (path === "/index.md" ? "/" : path.slice(0, -3)) : path;
+  if (markdown || (path.endsWith(".md") && res.ok)) {
+    // The HTML page is the one to index; this is a copy of it.
+    out.headers.append("Link", `<https://docs.tachyoncms.com${page}>; rel="canonical"`);
+  } else if (isPage(path) && res.ok && path !== "/404") {
+    out.headers.append("Link", `<${markdownPath(path)}>; rel="alternate"; type="text/markdown"`);
+  }
+  if (isPage(path)) out.headers.append("Vary", "Accept");
+  return out;
+}
+
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    const path = url.pathname;
-    let res;
-    if (isPage(path) && wantsMarkdown(request.headers.get("Accept") ?? "")) {
-      const md = await env.ASSETS.fetch(new URL(markdownPath(path), url), { method: request.method });
-      if (md.ok) res = md;
+    try {
+      return await handle(request, env);
+    } catch (err) {
+      // Better the plain assets than an error page on every docs URL.
+      console.error("docs worker:", err);
+      return env.ASSETS.fetch(request);
     }
-    res ??= await env.ASSETS.fetch(request);
-    if (res.status === 307) res = new Response(null, { status: 308, headers: res.headers });
-
-    const out = new Response(res.body, res);
-    applyHeaders(rules, path, out.headers);
-    // The docs embed nothing from another origin, so they can refuse anything that
-    // hasn't opted in. The site can't yet: its signup form embeds Turnstile.
-    out.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
-    const type = out.headers.get("Content-Type") ?? "";
-    if (/^text\/(html|markdown|plain)\b/.test(type) && !/charset/i.test(type)) out.headers.set("Content-Type", `${type}; charset=utf-8`);
-    if (isPage(path) && res.ok) {
-      out.headers.append("Vary", "Accept");
-      out.headers.append("Link", `<${markdownPath(path)}>; rel="alternate"; type="text/markdown"`);
-    } else if (path.endsWith(".md") && res.ok) {
-      // The HTML page is the one to index; this is a copy of it.
-      const page = path === "/index.md" ? "/" : path.slice(0, -3);
-      out.headers.append("Link", `<https://docs.tachyoncms.com${page}>; rel="canonical"`);
-    }
-    return out;
   },
 };

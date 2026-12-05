@@ -422,3 +422,9 @@ test('the files for crawlers, agents and security reports are there', async ({ r
     expect((await request.get(icon)).ok(), icon).toBe(true);
   }
 });
+
+test('a missing hashed file is a 404 that nothing caches', async ({ request }) => {
+  const res = await request.get('/_astro/nope.js');
+  expect(res.status()).toBe(404);
+  expect(res.headers()['cache-control']).toBe('no-store');
+});

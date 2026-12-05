@@ -7,15 +7,16 @@
   "preview_urls": true,
   // The Worker runs before the assets: Markdown for agents that ask for it, 308s for
   // trailing slashes, and the _headers rules, which Cloudflare skips for Worker responses.
-  // Scripts, styles, fonts and the search index skip it and go straight to the assets,
-  // which apply _headers themselves.
+  // Every path, scripts and styles included: a miss on a hashed /_astro/* file must
+  // answer no-store, not the year-long lifetime _headers gives the path, and only the
+  // Worker can tell a miss from a hit. not_found_handling is "none" so the Worker sees it.
   "main": "worker.js",
   "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/*", "!/_astro/*", "!/pagefind/*"],
-    "not_found_handling": "404-page",
+    "run_worker_first": true,
+    "not_found_handling": "none",
     "html_handling": "drop-trailing-slash"
   }
 }

@@ -456,3 +456,29 @@ test('the 404 page says what happened and stays out of search', async ({ page })
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{50,}/);
 });
+
+test('a miss is a 404 that nothing caches, even under the year-long /_astro/ rule', async ({ request }) => {
+  for (const path of ['/_astro/nope.js', '/pagefind/fragment/nope', '/no-such-page']) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(404);
+    expect(res.headers()['cache-control'], path).toBe('no-store');
+    expect(await res.text(), path).toContain('Page not found');
+  }
+});
+
+test('Link headers name the right things on each kind of response', async ({ request }) => {
+  expect((await request.get('/404')).headers().link ?? '').not.toContain('.md>');
+  expect((await request.get('/no-such-page')).headers().link ?? '').not.toContain('.md>');
+  const md = await request.get('/install', { headers: { Accept: 'text/markdown' } });
+  expect(md.headers().link).not.toContain('rel="alternate"');
+  expect(md.headers().vary).toContain('Accept');
+  expect((await request.get('/')).headers().link).not.toContain('rel="service-doc"');
+});
+
+test('Markdown answers a conditional request with a 304', async ({ request }) => {
+  const first = await request.get('/install', { headers: { Accept: 'text/markdown' } });
+  const etag = first.headers().etag;
+  expect(etag).toBeTruthy();
+  const again = await request.get('/install', { headers: { Accept: 'text/markdown', 'If-None-Match': etag } });
+  expect(again.status()).toBe(304);
+});
