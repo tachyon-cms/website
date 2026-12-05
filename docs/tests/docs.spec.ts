@@ -597,8 +597,8 @@ test('every page but the 404 asks for docs issues, with the page filled in', asy
   const link = page.getByRole('link', { name: 'Tell us on GitHub' });
   const url = new URL((await link.getAttribute('href'))!);
   expect(url.origin + url.pathname).toBe('https://github.com/tachyon-cms/website/issues/new');
+  // No template until website #57 adds docs.yml (src/lib/feedback.mjs).
   expect(Object.fromEntries(url.searchParams)).toEqual({
-    template: 'docs.yml',
     title: 'docs: Drafts and publishing',
     page: 'https://docs.tachyoncms.com/drafts',
   });
