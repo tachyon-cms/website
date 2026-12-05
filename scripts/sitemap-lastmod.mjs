@@ -47,6 +47,16 @@ export function datedIndex(xml, newestOf) {
   });
 }
 
+/**
+ * A page's lastmod: its file's last commit. A file not committed yet, new or untracked,
+ * is dated today on a local build so a draft page doesn't fail it; CI stays strict
+ * and leaves it undated, which fails the build.
+ */
+export function datedBy(committed, status, ci, today) {
+  if (committed) return committed;
+  return !ci && /^(\?\?|A)/.test(status) ? today : undefined;
+}
+
 function main(dist, app) {
   // Never wait on a password prompt, and never hang a build on a slow fetch.
   const git = (...args) =>
@@ -63,9 +73,11 @@ function main(dist, app) {
     console.error(`sitemap-lastmod: no full git history to date pages from (${e.message.split("\n")[0]})`);
     return 1;
   }
+  const today = new Date().toISOString().slice(0, 10);
   const dateOf = (path) => {
     const file = candidates(path).find((f) => existsSync(join(app, f)));
-    return file ? git("log", "-1", "--format=%cs", "--", file) || undefined : undefined;
+    if (!file) return undefined;
+    return datedBy(git("log", "-1", "--format=%cs", "--", file), git("status", "--porcelain", "--", file), !!process.env.CI, today);
   };
   const newest = new Map();
   let undated = 0;
@@ -84,7 +96,7 @@ function main(dist, app) {
   const index = join(dist, "sitemap-index.xml");
   writeFileSync(index, datedIndex(readFileSync(index, "utf8"), (name) => newest.get(name)));
   if (undated) {
-    console.error("sitemap-lastmod: a sitemap is empty or has URLs with no source file to date them by; add the path to candidates()");
+    console.error("sitemap-lastmod: a sitemap is empty or has URLs with no committed source file to date them by; commit the page, or add its path to candidates()");
     return 1;
   }
   return 0;
