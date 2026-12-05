@@ -65,6 +65,12 @@ New in v0.3.0.
 - [Errors](https://docs.tachyoncms.com/reference/errors)
 - [CLI](https://docs.tachyoncms.com/cli): `tachyon serve`, `tachyon migrate`, `tachyon schema export|diff|apply`, `tachyon content push|pull`
 
+## Project
+
+- [Get involved](https://docs.tachyoncms.com/get-involved)
+- [Style guide](https://docs.tachyoncms.com/project/style): how the docs are written
+- [Write and test docs](https://docs.tachyoncms.com/project/write-docs): run the docs, runnable examples, diagrams and video
+
 ## Elsewhere
 
 - [Website](https://tachyoncms.com)
