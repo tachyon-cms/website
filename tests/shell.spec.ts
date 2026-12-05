@@ -29,8 +29,8 @@ for (const path of ['/', '/why', '/product/access-control', '/blog']) {
     await page.goto(path);
     const meta = (key: string) => page.locator(`meta[property="${key}"]`);
     await expect(meta('og:image')).toHaveAttribute('content', 'https://tachyoncms.com/brand/social-preview.png');
-    await expect(meta('og:image:width')).toHaveAttribute('content', '1280');
-    await expect(meta('og:image:height')).toHaveAttribute('content', '640');
+    await expect(meta('og:image:width')).toHaveAttribute('content', '1200');
+    await expect(meta('og:image:height')).toHaveAttribute('content', '630');
     await expect(meta('og:image:alt')).toHaveAttribute('content', /^TachyonCMS: .{40,}/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
   });
@@ -404,4 +404,21 @@ test('the open sheet refits when the screen changes size', async ({ page }) => {
     const box = (await sheet.boundingBox())!;
     return box.y + box.height;
   }).toBeLessThanOrEqual(420);
+});
+
+test('the files for crawlers, agents and security reports are there', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Sitemap: https://tachyoncms.com/sitemap-index.xml');
+  expect(robots).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=yes');
+  const sitemap = await request.get('/sitemap.xml', { maxRedirects: 0 });
+  expect(sitemap.status()).toBe(301);
+  expect(sitemap.headers().location).toBe('/sitemap-index.xml');
+  const security = await (await request.get('/.well-known/security.txt')).text();
+  expect(security).toContain('Contact: mailto:security@tachyoncms.com');
+  expect(security).toContain('Canonical: https://tachyoncms.com/.well-known/security.txt');
+  expect(await (await request.get('/llms-full.txt')).text()).toContain('# TachyonCMS and Strapi compared');
+  expect((await request.get('/')).headers().link).toContain('</llms.txt>; rel="describedby"');
+  for (const icon of ['/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest', '/icon-192.png', '/icon-512.png']) {
+    expect((await request.get(icon)).ok(), icon).toBe(true);
+  }
 });
