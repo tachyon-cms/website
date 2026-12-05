@@ -7,12 +7,14 @@
   "preview_urls": true,
   // The Worker runs before the assets: Markdown for agents that ask for it, 308s for
   // trailing slashes, and the _headers rules, which Cloudflare skips for Worker responses.
+  // Scripts, styles, fonts and the search index skip it and go straight to the assets,
+  // which apply _headers themselves.
   "main": "worker.js",
   "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": true,
+    "run_worker_first": ["/*", "!/_astro/*", "!/pagefind/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash"
   }
