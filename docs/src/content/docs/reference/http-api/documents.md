@@ -1,6 +1,6 @@
 ---
 title: Documents API
-description: The access, global and document endpoints in TachyonCMS.
+description: "The access, global and document endpoints in TachyonCMS: list, create, read, update and delete documents, choose their IDs, find references and edit globals."
 sidebar:
   label: Documents
 ---

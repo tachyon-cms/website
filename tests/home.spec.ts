@@ -75,7 +75,7 @@ test('the hero offers the docs and the repo', async ({ page }) => {
 
 test('the trust strip links the OpenSSF badge and Scorecard', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('a[href="https://www.bestpractices.dev/projects/16021"]')).toHaveCount(1);
+  await expect(page.locator('a[href="https://www.bestpractices.dev/en/projects/16021"]')).toHaveCount(1);
   await expect(page.locator('a[href="https://scorecard.dev/viewer/?uri=github.com/tachyon-cms/tachyoncms"]')).toHaveCount(1);
 });
 

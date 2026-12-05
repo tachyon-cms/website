@@ -29,8 +29,8 @@ for (const path of ['/', '/why', '/product/access-control', '/blog']) {
     await page.goto(path);
     const meta = (key: string) => page.locator(`meta[property="${key}"]`);
     await expect(meta('og:image')).toHaveAttribute('content', 'https://tachyoncms.com/brand/social-preview.png');
-    await expect(meta('og:image:width')).toHaveAttribute('content', '1280');
-    await expect(meta('og:image:height')).toHaveAttribute('content', '640');
+    await expect(meta('og:image:width')).toHaveAttribute('content', '1200');
+    await expect(meta('og:image:height')).toHaveAttribute('content', '630');
     await expect(meta('og:image:alt')).toHaveAttribute('content', /^TachyonCMS: .{40,}/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
   });
@@ -170,11 +170,20 @@ test('aria-current marks the current link, and only that one', async ({ page }) 
   await expect(nav.locator('summary')).not.toHaveClass(/\bcurrent\b/);
 });
 
-test('the footer lists every contact address and has no theme toggle', async ({ page }) => {
+test('the footer links our accounts, names every icon, lists no email and has no theme toggle', async ({ page }) => {
   await page.goto('/');
   const footer = page.locator('footer');
-  for (const box of ['hello', 'security', 'conduct', 'legal', 'sponsors']) {
-    await expect(footer.locator(`a[href="mailto:${box}@tachyoncms.com"]`)).toHaveCount(1);
+  await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0);
+  for (const [name, href] of [
+    ['GitHub', 'https://github.com/tachyon-cms'],
+    ['Discussions', 'https://github.com/orgs/tachyon-cms/discussions'],
+    ['X', 'https://x.com/gotachyoncms'],
+    ['YouTube', 'https://www.youtube.com/@TachyonCMS'],
+    ['RSS', 'https://tachyoncms.com/rss.xml'],
+  ]) {
+    const link = footer.getByRole('link', { name, exact: true });
+    await expect(link).toHaveAttribute('href', href);
+    await expect(link.locator('svg[aria-hidden="true"]')).toHaveCount(1);
   }
   await expect(footer.locator('[data-theme-toggle], button')).toHaveCount(0);
 });
@@ -404,4 +413,27 @@ test('the open sheet refits when the screen changes size', async ({ page }) => {
     const box = (await sheet.boundingBox())!;
     return box.y + box.height;
   }).toBeLessThanOrEqual(420);
+});
+
+test('the files for crawlers, agents and security reports are there', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Sitemap: https://tachyoncms.com/sitemap-index.xml');
+  expect(robots).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=yes');
+  const sitemap = await request.get('/sitemap.xml', { maxRedirects: 0 });
+  expect(sitemap.status()).toBe(301);
+  expect(sitemap.headers().location).toBe('/sitemap-index.xml');
+  const security = await (await request.get('/.well-known/security.txt')).text();
+  expect(security).toContain('Contact: mailto:security@tachyoncms.com');
+  expect(security).toContain('Canonical: https://tachyoncms.com/.well-known/security.txt');
+  expect(await (await request.get('/llms-full.txt')).text()).toContain('# TachyonCMS and Strapi compared');
+  expect((await request.get('/')).headers().link).toContain('</llms.txt>; rel="describedby"');
+  for (const icon of ['/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest', '/icon-192.png', '/icon-512.png']) {
+    expect((await request.get(icon)).ok(), icon).toBe(true);
+  }
+});
+
+test('a missing hashed file is a 404 that nothing caches', async ({ request }) => {
+  const res = await request.get('/_astro/nope.js');
+  expect(res.status()).toBe(404);
+  expect(res.headers()['cache-control']).toBe('no-store');
 });

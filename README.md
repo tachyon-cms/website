@@ -12,7 +12,7 @@ To work on either, see [CONTRIBUTING.md](CONTRIBUTING.md). It covers setup and e
 - **The site** deploys through Cloudflare Pages' Git integration: Pages builds every push, and `main` goes to production. `.github/workflows/rebuild-site.yml` calls a Pages deploy hook (the `PAGES_DEPLOY_HOOK` secret) once a day, so a blog post dated for today goes live.
 - **The docs** deploy to Cloudflare Workers static assets from `.github/workflows/deploy-docs.yml`, on every push to `main` and once a day. It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
 
-Security headers for both live in `headers.base`. Each build adds a content security policy hashed from its own output (`scripts/csp.mjs`).
+Security headers for both live in `headers.base`. Each build adds a content security policy hashed from its own output (`scripts/csp.mjs`). On the docs, a small Worker (`docs/worker.js`) runs in front of the static files: it applies those headers, answers `Accept: text/markdown` with the page's Markdown copy, and makes trailing-slash redirects permanent.
 
 ## Settings in Cloudflare Pages
 

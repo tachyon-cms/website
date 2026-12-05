@@ -1,7 +1,7 @@
 ---
 title: Where TachyonCMS is headed
-description: Rich text first, then drafts and scheduling, media, live preview and authoring tools, and after those the admin screen. Here's the order, what sets it, and ten places to jump in.
-date: 2026-10-28
+description: "Rich text first, then drafts and scheduling, media, live preview and authoring tools, then the admin screen. The order, what sets it, and ten places to jump in."
+date: 2026-10-28T16:30:00Z
 image: /media/blog/where-tachyoncms-is-headed/card.png
 imageAlt: 'Where TachyonCMS is headed: rich text and blocks (under way), drafts, versions and scheduling, media, live preview, authoring tools, then the admin screen.'
 ---
@@ -19,7 +19,7 @@ I want tachyoncms.com running on TachyonCMS itself. Right now the page you're re
 ## The list
 
 <figure>
-  <a href="/media/blog/where-tachyoncms-is-headed/infographic.png"><img src="/media/blog/where-tachyoncms-is-headed/infographic.png" alt="Where TachyonCMS is headed. The goal: run tachyoncms.com on TachyonCMS itself. Next, in order: rich text and blocks (under way), drafts, versions and scheduled publishing, media, live preview, authoring tools, then the admin screen. Where you come in: ten open issues, a vote on the order in Discussion #39, and Discussion #38 to pick the first starter." width="1600" height="1946" loading="lazy" decoding="async" /></a>
+  <a href="/media/blog/where-tachyoncms-is-headed/infographic.png"><picture><source type="image/avif" srcset="/media/blog/where-tachyoncms-is-headed/infographic-680.avif 680w, /media/blog/where-tachyoncms-is-headed/infographic-1000.avif 1000w, /media/blog/where-tachyoncms-is-headed/infographic-1600.avif 1600w" sizes="(min-width: 64rem) 42rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/blog/where-tachyoncms-is-headed/infographic-680.webp 680w, /media/blog/where-tachyoncms-is-headed/infographic-1000.webp 1000w, /media/blog/where-tachyoncms-is-headed/infographic-1600.webp 1600w" sizes="(min-width: 64rem) 42rem, calc(100vw - 32px)" /><img src="/media/blog/where-tachyoncms-is-headed/infographic.png" alt="Where TachyonCMS is headed. The goal: run tachyoncms.com on TachyonCMS itself. Next, in order: rich text and blocks (under way), drafts, versions and scheduled publishing, media, live preview, authoring tools, then the admin screen. Where you come in: ten open issues, a vote on the order in Discussion #39, and Discussion #38 to pick the first starter." width="1600" height="1946" loading="lazy" decoding="async" /></picture></a>
   <figcaption>The order, on one page.</figcaption>
 </figure>
 
@@ -35,9 +35,9 @@ None of that is in v0.1.0, and none of it has a date. What you're looking at is 
 
 ## Think the order's wrong?
 
-Then I want to hear it now, not after it ships. [Vote on what comes next](https://github.com/tachyon-cms/tachyoncms/discussions/39), or say so in [the discussion this post started as](https://github.com/tachyon-cms/tachyoncms/discussions/35).
+Then I want to hear it now, not after it ships. [Vote on what comes next](https://github.com/orgs/tachyon-cms/discussions/39), or say so in [the discussion this post started as](https://github.com/orgs/tachyon-cms/discussions/35).
 
-Building a site on top of TachyonCMS? [Tell me which front end](https://github.com/tachyon-cms/tachyoncms/discussions/38) you're using, and I'll build that starter first.
+Building a site on top of TachyonCMS? [Tell me which front end](https://github.com/orgs/tachyon-cms/discussions/38) you're using, and I'll build that starter first.
 
 ## Ten places to jump in
 

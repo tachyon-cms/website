@@ -1,5 +1,7 @@
 ---
+import Icon from './Icon.astro';
 import Mark from './Mark.astro';
+import { social } from '../lib/social.mjs';
 
 const groups = [
   {
@@ -27,7 +29,7 @@ const groups = [
       ['/starters', 'Starters (planned)'],
       ['/faq', 'FAQ'],
       ['https://docs.tachyoncms.com', 'Docs'],
-      ['https://github.com/tachyon-cms/tachyoncms', 'GitHub'],
+      ['https://github.com/tachyon-cms/tachyoncms', 'Source code'],
     ],
   },
   {
@@ -36,16 +38,6 @@ const groups = [
       ['/brand', 'Brand'],
       ['/privacy', 'Privacy'],
       ['/trademark', 'Trademark'],
-    ],
-  },
-  {
-    title: 'Contact',
-    links: [
-      ['mailto:hello@tachyoncms.com', 'hello@tachyoncms.com'],
-      ['mailto:security@tachyoncms.com', 'security@tachyoncms.com'],
-      ['mailto:conduct@tachyoncms.com', 'conduct@tachyoncms.com'],
-      ['mailto:legal@tachyoncms.com', 'legal@tachyoncms.com'],
-      ['mailto:sponsors@tachyoncms.com', 'sponsors@tachyoncms.com'],
     ],
   },
 ];
@@ -73,6 +65,21 @@ const groups = [
             </div>
           ))
         }
+        <div>
+          <h2>Follow</h2>
+          <ul class="social">
+            {
+              social.map(({ href, label, icon }) => (
+                <li>
+                  <a href={href}>
+                    <Icon name={icon} size={15} />
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </nav>
     </div>
     <div class="base">
@@ -138,6 +145,11 @@ const groups = [
   a:hover {
     color: var(--c-text);
   }
+  .social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
   .base {
     display: flex;
     flex-wrap: wrap;
@@ -168,10 +180,6 @@ const groups = [
     }
     nav {
       grid-template-columns: 1fr 1fr;
-    }
-    /* The addresses are too long for half a phone, so they get the full width. */
-    nav > :last-child {
-      grid-column: 1 / -1;
     }
   }
 </style>

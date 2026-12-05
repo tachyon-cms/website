@@ -56,3 +56,16 @@ test("a missing fragment fails", () => {
   assert.match(r.out, /has no #nope/);
   assert.match(r.out, /has no #gone/);
 });
+
+test("generic link text fails, wherever the link points", () => {
+  const r = run(`<a href="/blog">More</a><a href="https://example.com">(here)</a><a href="/blog"> Read more → </a>`);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /link text "More"/);
+  assert.match(r.out, /link text "\(here\)"/);
+  assert.match(r.out, /link text "Read more →"/);
+});
+
+test("descriptive link text, or an aria-label, passes", () => {
+  const r = run(`<a href="/blog">More about the blog</a><a href="/blog" aria-label="Read the blog">More</a>`);
+  assert.equal(r.code, 0, r.out);
+});

@@ -3,7 +3,7 @@ title: Errors
 description: The problem+json error format TachyonCMS uses, every status it returns, and the messages behind them.
 ---
 
-Every error from the API is a JSON object with the content type `application/problem+json`, in the format of [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). The status and `title` say what kind of problem it is, and `detail` says what went wrong.
+Every error from the API is a JSON object with the content type `application/problem+json`, in the format of [RFC 9457](https://www.rfc-editor.org/info/rfc9457/). The status and `title` say what kind of problem it is, and `detail` says what went wrong.
 
 ```json
 {

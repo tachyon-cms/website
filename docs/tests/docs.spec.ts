@@ -33,7 +33,7 @@ test('the header links back to the website and to GitHub', async ({ page }) => {
   );
   await expect(page.locator('header').getByRole('link', { name: 'TachyonCMS on GitHub' })).toHaveAttribute(
     'href',
-    'https://github.com/tachyon-cms/tachyoncms',
+    'https://github.com/tachyon-cms',
   );
 });
 
@@ -302,7 +302,7 @@ test('on a phone, the menu reaches GitHub and tachyoncms.com', async ({ page }) 
   await page.getByRole('button', { name: 'Menu' }).click();
   const menu = page.locator('#starlight__sidebar');
   for (const [name, href] of [
-    ['TachyonCMS on GitHub', 'https://github.com/tachyon-cms/tachyoncms'],
+    ['TachyonCMS on GitHub', 'https://github.com/tachyon-cms'],
     ['tachyoncms.com', 'https://tachyoncms.com'],
   ]) {
     const link = menu.getByRole('link', { name, exact: true });
@@ -311,7 +311,7 @@ test('on a phone, the menu reaches GitHub and tachyoncms.com', async ({ page }) 
     await expect(link).toBeInViewport();
   }
   // Tab reaches the site link too, not only the pointer.
-  await menu.getByRole('link', { name: 'TachyonCMS on GitHub', exact: true }).focus();
+  await menu.getByRole('link', { name: 'TachyonCMS blog feed', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(menu.getByRole('link', { name: 'tachyoncms.com', exact: true })).toBeFocused();
 });
@@ -390,10 +390,111 @@ test('docs pages unfurl with the brand social card', async ({ page }) => {
     await page.goto(link);
     const meta = (key: string) => page.locator(`meta[property="${key}"]`);
     await expect(meta('og:image')).toHaveAttribute('content', 'https://tachyoncms.com/brand/social-preview.png');
-    await expect(meta('og:image:width')).toHaveAttribute('content', '1280');
-    await expect(meta('og:image:height')).toHaveAttribute('content', '640');
+    await expect(meta('og:image:width')).toHaveAttribute('content', '1200');
+    await expect(meta('og:image:height')).toHaveAttribute('content', '630');
     await expect(meta('og:image:alt')).toHaveAttribute('content', /^TachyonCMS: .{40,}/);
     await expect(meta('og:image')).toHaveCount(1);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
   }
+});
+
+test('the docs CSP allows nothing inline but what this build hashed', async ({ request }) => {
+  const res = await request.get('/install');
+  const csp = res.headers()['content-security-policy'] ?? '';
+  expect(csp).toContain("default-src 'self'");
+  expect(csp).not.toContain('unsafe-inline');
+  expect(csp).not.toContain('style-src-attr');
+  expect(res.headers()['content-type']).toBe('text/html; charset=utf-8');
+  expect(res.headers()['x-frame-options']).toBe('DENY');
+  expect(res.headers()['cross-origin-embedder-policy']).toBe('require-corp');
+});
+
+test('pages render with no CSP violations, search included', async ({ page }) => {
+  const violations: string[] = [];
+  page.on('console', (m) => /Content Security Policy|Refused to/i.test(m.text()) && violations.push(m.text()));
+  await page.goto('/uploads');
+  // Code tokens keep their colours without style attributes.
+  const token = page.locator('.expressive-code .ec-line span[class^="sa"]').first();
+  await expect(token).not.toHaveCSS('color', await page.locator('.expressive-code pre').first().evaluate((e) => getComputedStyle(e).color));
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Search' }).fill('upload');
+  await expect(page.getByRole('dialog').getByRole('link').first()).toBeVisible();
+  expect(violations).toEqual([]);
+});
+
+test('a trailing slash moves permanently to the page', async ({ request }) => {
+  const res = await request.get('/install/', { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(res.headers().location).toBe('/install');
+});
+
+test('a request for Markdown gets the page as Markdown, and the HTML says where it is', async ({ request }) => {
+  const md = await request.get('/install', { headers: { Accept: 'text/markdown' } });
+  expect(md.headers()['content-type']).toBe('text/markdown; charset=utf-8');
+  expect(await md.text()).toMatch(/^# Install\n/);
+  const html = await request.get('/install');
+  expect(html.headers().link).toContain('</install.md>; rel="alternate"; type="text/markdown"');
+  expect(html.headers().vary).toContain('Accept');
+  expect((await request.get('/install.md')).headers().link).toMatch(/<[^>]*\/install>; rel="canonical"/);
+  expect(await (await request.get('/', { headers: { Accept: 'text/markdown' } })).text()).toMatch(/^# TachyonCMS docs\n/);
+});
+
+test('the files for crawlers, agents and security reports are there', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Sitemap: https://docs.tachyoncms.com/sitemap-index.xml');
+  expect(robots).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=yes');
+  const sitemap = await request.get('/sitemap.xml', { maxRedirects: 0 });
+  expect(sitemap.status()).toBe(301);
+  expect(sitemap.headers().location).toBe('/sitemap-index.xml');
+  expect(await (await request.get('/.well-known/security.txt')).text()).toContain('Contact: mailto:security@tachyoncms.com');
+  expect(await (await request.get('/llms-full.txt')).text()).toContain('# Content as files');
+  for (const icon of ['/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest']) expect((await request.get(icon)).ok(), icon).toBe(true);
+});
+
+test('the 404 page says what happened and stays out of search', async ({ page }) => {
+  await page.goto('/404');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{50,}/);
+});
+
+test('a miss is a 404 that nothing caches, even under the year-long /_astro/ rule', async ({ request }) => {
+  for (const path of ['/_astro/nope.js', '/pagefind/fragment/nope', '/no-such-page']) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(404);
+    expect(res.headers()['cache-control'], path).toBe('no-store');
+    expect(await res.text(), path).toContain('Page not found');
+  }
+});
+
+test('Link headers name the right things on each kind of response', async ({ request }) => {
+  expect((await request.get('/404')).headers().link ?? '').not.toContain('.md>');
+  expect((await request.get('/no-such-page')).headers().link ?? '').not.toContain('.md>');
+  const md = await request.get('/install', { headers: { Accept: 'text/markdown' } });
+  expect(md.headers().link).not.toContain('rel="alternate"');
+  expect(md.headers().vary).toContain('Accept');
+  expect((await request.get('/')).headers().link).not.toContain('rel="service-doc"');
+});
+
+test('Markdown answers a conditional request with a 304', async ({ request }) => {
+  const first = await request.get('/install', { headers: { Accept: 'text/markdown' } });
+  const etag = first.headers().etag;
+  expect(etag).toBeTruthy();
+  const again = await request.get('/install', { headers: { Accept: 'text/markdown', 'If-None-Match': etag } });
+  expect(again.status()).toBe(304);
+});
+
+test('the header links the same accounts as the site footer, each named', async ({ page }) => {
+  await page.goto('/');
+  const header = page.locator('header');
+  for (const [name, href] of [
+    ['TachyonCMS on GitHub', 'https://github.com/tachyon-cms'],
+    ['TachyonCMS Discussions', 'https://github.com/orgs/tachyon-cms/discussions'],
+    ['TachyonCMS on X', 'https://x.com/gotachyoncms'],
+    ['TachyonCMS on YouTube', 'https://www.youtube.com/@TachyonCMS'],
+    ['TachyonCMS blog feed', 'https://tachyoncms.com/rss.xml'],
+  ]) {
+    await expect(header.getByRole('link', { name, exact: true }).first()).toHaveAttribute('href', href);
+  }
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '[]');
+  expect(ld.find((i: { '@type': string }) => i['@type'] === 'Organization').sameAs).toContain('https://www.youtube.com/@TachyonCMS');
 });

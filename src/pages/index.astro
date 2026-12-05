@@ -11,7 +11,12 @@ import LatestPosts, { type PostLink } from '../components/home/LatestPosts.astro
 import SectionHead from '../components/home/SectionHead.astro';
 import Trust from '../components/home/Trust.astro';
 import Base from '../layouts/Base.astro';
+import { announced, releases } from '../lib/github';
 import { publishedPosts } from '../lib/posts';
+import { softwareApplication } from '../lib/schema.mjs';
+
+// The release the structured data describes: the one the announcement bar names.
+const latest = announced(await releases())?.tag ?? 'v0.4.0';
 
 // The newest published posts. With none, the section stays out of the page.
 const latestPosts: PostLink[] = (await publishedPosts()).slice(0, 3).map((p) => ({
@@ -23,6 +28,7 @@ const latestPosts: PostLink[] = (await publishedPosts()).slice(0, 3).map((p) => 
 ---
 
 <Base
+  schema={[softwareApplication(latest)]}
   title="TachyonCMS · a headless CMS in one Rust binary"
   description="Define your content types and get a REST API with access rules down to the field. One Rust binary, one Postgres database, open source."
   path="/"

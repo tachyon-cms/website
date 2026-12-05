@@ -3,13 +3,11 @@
 // its SHA-256 hash, so nothing inline runs unless this build produced it. Inline event
 // handlers and style="" can't be allowed by hash, so finding one fails the build.
 //
-//   node scripts/csp.mjs <dist> <headersBase> [--wasm] [--style-attrs]
+//   node scripts/csp.mjs <dist> <headersBase> [--wasm]
 //                        [--allow-frame <origin>] [--allow-script <origin>]
 //
 //   --wasm            adds 'wasm-unsafe-eval' to script-src: docs search compiles a
 //                     WebAssembly index reader. eval() stays blocked.
-//   --style-attrs     allows style="" attributes (style-src-attr), which the docs theme
-//                     puts on its icons. <style> elements stay hash-only.
 //   --allow-script    adds an origin to script-src, and --allow-frame one to frame-src.
 //                     The site uses both for Turnstile on the signup form.
 //
@@ -45,7 +43,7 @@ const attr = (el, name) => el.attrs.find((a) => a.name === name)?.value;
 const text = (el) => el.childNodes.map((c) => c.value ?? "").join("");
 const hash = (s) => `'sha256-${createHash("sha256").update(s).digest("base64")}'`;
 
-function scan(dist, { styleAttrs }) {
+function scan(dist) {
   const scripts = new Set();
   const styles = new Set();
   const errors = [];
@@ -54,7 +52,7 @@ function scan(dist, { styleAttrs }) {
     // With scripting off, <noscript> parses into elements we can check, not plain text.
     for (const el of elements(parse(readFileSync(file, "utf8"), { scriptingEnabled: false }))) {
       for (const { name: a } of el.attrs) {
-        if (a === "style" && !styleAttrs) errors.push(`inline style attribute in ${name} <${el.tagName}>`);
+        if (a === "style") errors.push(`inline style attribute in ${name} <${el.tagName}>`);
         else if (a.startsWith("on")) errors.push(`inline event handler ${a} in ${name} <${el.tagName}>`);
       }
       if (el.tagName === "script" && attr(el, "src") === undefined) {
@@ -69,13 +67,12 @@ function scan(dist, { styleAttrs }) {
   return { scripts: [...scripts].sort(), styles: [...styles].sort(), errors };
 }
 
-export function policy({ scripts, styles }, { wasm = false, styleAttrs = false, scriptOrigins = [], frameOrigins = [] } = {}) {
+export function policy({ scripts, styles }, { wasm = false, scriptOrigins = [], frameOrigins = [] } = {}) {
   const src = (list) => ["'self'", ...list].join(" ");
   return [
     "default-src 'self'",
     `script-src ${src([...(wasm ? ["'wasm-unsafe-eval'"] : []), ...scriptOrigins, ...scripts])}`,
     `style-src ${src(styles)}`,
-    ...(styleAttrs ? ["style-src-attr 'unsafe-inline'"] : []),
     ...(frameOrigins.length ? [`frame-src ${src(frameOrigins)}`] : []),
     "img-src 'self' data:",
     "font-src 'self'",
@@ -89,11 +86,10 @@ export function policy({ scripts, styles }, { wasm = false, styleAttrs = false, 
 }
 
 function options(flags) {
-  const opts = { wasm: false, styleAttrs: false, scriptOrigins: [], frameOrigins: [] };
+  const opts = { wasm: false, scriptOrigins: [], frameOrigins: [] };
   for (let i = 0; i < flags.length; i++) {
     const flag = flags[i];
     if (flag === "--wasm") opts.wasm = true;
-    else if (flag === "--style-attrs") opts.styleAttrs = true;
     else if (flag === "--allow-script" || flag === "--allow-frame") {
       const origin = flags[++i];
       if (!/^https:\/\/[^\s;,'"]+$/.test(origin ?? "")) throw new Error(`${flag} needs an origin, such as https://example.com`);
@@ -104,7 +100,7 @@ function options(flags) {
 }
 
 function main([dist, baseFile, ...flags]) {
-  const usage = "usage: node scripts/csp.mjs <dist> <headersBase> [--wasm] [--style-attrs] [--allow-frame <origin>] [--allow-script <origin>]";
+  const usage = "usage: node scripts/csp.mjs <dist> <headersBase> [--wasm] [--allow-frame <origin>] [--allow-script <origin>]";
   let opts;
   try {
     if (!dist || !baseFile) throw new Error(usage);
@@ -113,7 +109,7 @@ function main([dist, baseFile, ...flags]) {
     console.error(`csp: ${e.message}`);
     return 2;
   }
-  const found = scan(dist, opts);
+  const found = scan(dist);
   if (found.errors.length) {
     for (const e of found.errors) console.error(`csp: ${e}`);
     return 1;

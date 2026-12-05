@@ -7,6 +7,10 @@
 // https://docs.tachyoncms.com/path link against the docs build. A #fragment
 // must match an id on the target page. /api/ is skipped: it's served by
 // Pages Functions, not files.
+//
+// On both builds, it also fails a link whose whole text is generic, such as
+// "More" or "here": Lighthouse marks those down, and a screen reader's list
+// of links reads them out of context.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -56,7 +60,26 @@ function target(href, page) {
   if (url.hostname === "docs.tachyoncms.com") return [docsDir, url];
 }
 
+// Lighthouse's own list of link text that says nothing (its "link-text" audit).
+const GENERIC = new Set(["click here", "click this", "go", "here", "information", "learn more", "more", "more info", "more information", "right here", "read more", "see more", "start", "this", "this page", "link"]);
+const textOf = (n) => (n.value ?? "") + (n.childNodes ?? []).map(textOf).join("");
+const generic = (text) => GENERIC.has(text.replace(/[\s.,:;!?()\[\]→›»]+/g, " ").trim().toLowerCase());
+
 let bad = 0;
+for (const dir of [siteDir, docsDir]) {
+  for (const e of readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    if (!e.isFile() || !e.name.endsWith(".html")) continue;
+    const file = join(e.parentPath, e.name);
+    walk(parse(readFileSync(file, "utf8")), (n) => {
+      if (n.nodeName !== "a" || n.attrs.some((a) => a.name === "aria-label")) return;
+      if (generic(textOf(n))) {
+        bad++;
+        console.log(`${relative(".", file)}: link text "${textOf(n).trim()}" says nothing out of context`);
+      }
+    });
+  }
+}
+
 for (const e of readdirSync(siteDir, { withFileTypes: true, recursive: true })) {
   if (!e.isFile() || !e.name.endsWith(".html")) continue;
   const file = join(e.parentPath, e.name);
@@ -80,7 +103,7 @@ for (const e of readdirSync(siteDir, { withFileTypes: true, recursive: true })) 
 }
 
 if (bad) {
-  console.log(`\n${bad} broken link(s).`);
+  console.log(`\n${bad} bad link(s).`);
   process.exit(1);
 }
 console.log("All site links resolve.");

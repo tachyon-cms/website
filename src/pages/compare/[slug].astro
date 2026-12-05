@@ -4,6 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Prose from '../../components/Prose.astro';
+import { breadcrumbs } from '../../lib/schema.mjs';
 
 export async function getStaticPaths() {
   const entries = await getCollection('compare');
@@ -11,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props as { entry: CollectionEntry<'compare'> };
-const { name, summary, checked, rows, notYet } = entry.data;
+const { name, summary, description, checked, rows, notYet } = entry.data;
 const { Content } = await render(entry);
 const path = `/compare/${entry.id}`;
 // The release the TachyonCMS column describes. tests/pages.spec.ts holds it to docs/cli-version.txt.
@@ -27,7 +28,18 @@ const withCode = (text: string) =>
     .join('');
 ---
 
-<Base title={`TachyonCMS and ${name} compared · TachyonCMS`} description={summary} path={path}>
+<Base
+  title={`TachyonCMS and ${name} compared · TachyonCMS`}
+  description={description ?? summary}
+  path={path}
+  schema={[
+    breadcrumbs([
+      ['TachyonCMS', 'https://tachyoncms.com/'],
+      ['Compare', 'https://tachyoncms.com/compare'],
+      [`TachyonCMS and ${name}`, `https://tachyoncms.com${path}`],
+    ]),
+  ]}
+>
   <PageHero eyebrow="Compare" title={`TachyonCMS and ${name}`} lede={summary} />
 
   <div class="compare">
@@ -77,7 +89,7 @@ const withCode = (text: string) =>
       <h2 id="sources-title">Where this comes from</h2>
       <p>
         The TachyonCMS side comes from the <a href={readme}>{version} README</a> and its code. If a row's out of date,{' '}
-        <a href="https://github.com/tachyon-cms/tachyoncms/issues">tell me in an issue</a> and I'll fix it.
+        <a href="https://github.com/tachyon-cms/tachyoncms/issues">tell us in an issue</a> and we'll fix it.
       </p>
       <p><a href="/compare">All comparisons</a></p>
     </section>

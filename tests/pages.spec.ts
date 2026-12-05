@@ -87,7 +87,7 @@ test('the security page covers the supply chain and how to report', async ({ pag
     await expect(main).toContainText(text);
   }
   for (const href of [
-    'https://www.bestpractices.dev/projects/16021',
+    'https://www.bestpractices.dev/en/projects/16021',
     'https://scorecard.dev/viewer/?uri=github.com/tachyon-cms/tachyoncms',
     'mailto:security@tachyoncms.com',
     'https://github.com/tachyon-cms/tachyoncms/security/advisories/new',

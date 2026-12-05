@@ -8,8 +8,15 @@
         "http://127.0.0.1:8788/",
         "http://127.0.0.1:8788/product/access-control",
         "http://127.0.0.1:8788/blog",
+        "http://127.0.0.1:8788/blog/v0-4-0",
+        "http://127.0.0.1:8788/releases",
+        "http://127.0.0.1:8788/roadmap",
+        "http://127.0.0.1:8788/compare/strapi",
+        "http://127.0.0.1:8789/",
         "http://127.0.0.1:8789/access-rules",
-        "http://127.0.0.1:8789/reference/http-api"
+        "http://127.0.0.1:8789/reference/http-api",
+        "http://127.0.0.1:8789/reference/http-api/documents",
+        "http://127.0.0.1:8789/uploads"
       ],
       "numberOfRuns": 3,
       "settings": {

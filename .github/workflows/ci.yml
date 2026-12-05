@@ -37,6 +37,8 @@ jobs:
       - run: npm run build:docs
       - name: Every site link resolves, including links into the docs
         run: node scripts/links.mjs dist docs/dist
+      - name: Every page has its metadata and no third-party script, and every sitemap URL a date
+        run: node scripts/seo.mjs dist docs/dist
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
 
