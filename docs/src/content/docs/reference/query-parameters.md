@@ -20,8 +20,9 @@ The examples below run, in order, against a fresh server. This sets one up: an A
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
-export TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
+export TOKEN
 api() { curl -s --fail-with-body -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' -d "$3" > /dev/null; }
 api POST admin/collections '{"slug": "authors", "fields": [{"name": "name", "type": "text", "required": true}]}'
@@ -32,8 +33,9 @@ api POST admin/collections '{"slug": "posts", "fields": [
 api PUT admin/collections/authors '{"schema": {"slug": "authors", "fields": [
   {"name": "name", "type": "text", "required": true},
   {"name": "posts", "type": "join", "collection": "posts", "on": "author"}]}}'
-export ANN=$(curl -s -X POST localhost:3000/api/authors -H "authorization: Bearer $TOKEN" \
+ANN=$(curl -s -X POST localhost:3000/api/authors -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' -d '{"name": "Ann"}' | jq -r .id)
+export ANN
 for n in 1 2 3 4 5; do
   api POST posts "{\"title\": \"Post $n\", \"price\": $((n * 5)), \"author\": \"$ANN\",
     \"body\": {\"format\": \"markdown\", \"value\": \"Post **$n**.\"}}"
@@ -77,7 +79,7 @@ curl -sg 'localhost:3000/api/posts?limit=2&select[title]=true'
 That answer also holds `nextCursor`, a long hex string, left out above. Pass it back as `after`:
 
 ```sh run
-export CURSOR=$(curl -sg 'localhost:3000/api/posts?limit=2&select[title]=true' | jq -r .nextCursor)
+CURSOR=$(curl -sg 'localhost:3000/api/posts?limit=2&select[title]=true' | jq -r .nextCursor)
 curl -sg "localhost:3000/api/posts?limit=2&select[title]=true&after=$CURSOR"
 ```
 
@@ -363,7 +365,7 @@ Writes take a few parameters of their own, and no others.
 | `PATCH /api/{collection}/{id}` | `wait`, `autosave`, `skipUnchanged` |
 | `PATCH /api/globals/{slug}` | `autosave`, `skipUnchanged` |
 
-Routes not listed, such as sign-in, users' writes and `/api/admin/*`, read no query string at all. Anything sent there is ignored rather than refused.
+Many routes not listed take no parameters and still check: deleting a document, the preview routes, schedules, share links, the trash's restore and delete, and the version and publish routes all refuse any parameter with the same `400`. Sign-in, users' writes and `/api/admin/*` are different. They read no query string at all, so anything sent there is ignored.
 
 ```sh run
 curl -sg 'localhost:3000/api/posts?search=tea'
