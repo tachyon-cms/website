@@ -4,7 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-for (const [dir, host] of [["public", "tachyoncms.com"], ["docs/public", "docs.tachyoncms.com"]]) {
+const hosts = { public: "tachyoncms.com", "docs/public": "docs.tachyoncms.com" };
+for (const [dir, host] of Object.entries(hosts)) {
   test(`${dir}/.well-known/security.txt is current and names its own host`, () => {
     const txt = readFileSync(new URL(`../${dir}/.well-known/security.txt`, import.meta.url), "utf8");
     const expires = new Date(txt.match(/^Expires: (.+)$/m)[1]);
@@ -12,6 +13,6 @@ for (const [dir, host] of [["public", "tachyoncms.com"], ["docs/public", "docs.t
     assert.ok(expires - Date.now() > month, `Expires ${expires.toISOString()} is less than a month away`);
     assert.ok(expires - Date.now() < 13 * month, "Expires is more than a year away");
     assert.match(txt, /^Contact: mailto:security@tachyoncms\.com$/m);
-    assert.match(txt, new RegExp(`^Canonical: https://${host.replace(/\./g, "\\.")}/\\.well-known/security\\.txt$`, "m"));
+    assert.ok(txt.split("\n").includes(`Canonical: https://${host}/.well-known/security.txt`), "Canonical names this host");
   });
 }
