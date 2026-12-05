@@ -1,6 +1,6 @@
 ---
 title: Storage
-description: Where uploaded files go, on local disk, S3, Cloudflare R2, Azure or Google Cloud Storage, with signed downloads, client uploads and the bucket rules to set. New in v0.3.0.
+description: "Where uploaded files go: local disk, S3, Cloudflare R2, Azure or Google Cloud Storage, with signed downloads, client uploads and bucket rules. New in v0.3.0."
 ---
 
 Files from [upload collections](/uploads) go to a storage you name in `tachyon.toml`. Out of the box that's a folder on the server, `./uploads`. Point a collection at a bucket instead and nothing else about it changes: the same requests, the same documents, the same file route.

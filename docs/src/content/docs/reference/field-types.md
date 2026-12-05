@@ -1,6 +1,6 @@
 ---
 title: Field types
-description: Every field type in TachyonCMS, every option it takes, the values it accepts and the validation messages. Blocks and rich text are new in v0.2.0, and the `upload` field in v0.3.0.
+description: "Every field type in TachyonCMS, the options each takes, the values it accepts and its validation messages. Blocks and rich text are from v0.2.0, upload v0.3.0."
 ---
 
 Every field type, with its options, defaults and the values it accepts. For a guided introduction, see [Fields](/fields).

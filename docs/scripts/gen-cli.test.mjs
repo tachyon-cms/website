@@ -101,7 +101,7 @@ test('writes one page per command, nested commands included', () => {
     assert.ok(page.includes('```text\n' + text + '\n```'), `${key} has the help text`);
     assert.doesNotMatch(page, / +$/m, `${key} has no trailing spaces`);
   });
-  assert.match(readFileSync(join(out, 'tachyon-schema-diff.md'), 'utf8'), /^description: "Show what would change"$/m);
+  assert.match(readFileSync(join(out, 'tachyon-schema-diff.md'), 'utf8'), /^description: "tachyon schema diff: Show what would change. Its usage and every option, as --help prints them."$/m);
 
   // The intro sits between the frontmatter and the help text.
   assert.match(

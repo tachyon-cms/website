@@ -1,6 +1,6 @@
 ---
 title: Users and roles API
-description: The user and role endpoints in TachyonCMS v0.4.0.
+description: "The user and role endpoints in TachyonCMS v0.4.0: list, create, read, update and delete users, and create, replace and delete the roles they hold."
 sidebar:
   label: Users and roles
 ---

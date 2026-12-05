@@ -1,6 +1,7 @@
 ---
 name: Sanity
 summary: "Sanity pairs an editor you shape in code with its Content Lake, where your content is stored. TachyonCMS keeps everything in your own Postgres, and doesn't have an editor yet."
+description: "Sanity pairs an editor you shape in code with its hosted Content Lake. TachyonCMS keeps everything in your own Postgres, and has no editor yet."
 checked: 2026-10-28
 rows:
   - topic: Where content lives

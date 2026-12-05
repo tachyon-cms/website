@@ -28,6 +28,8 @@ export const collections = {
     schema: z.object({
       title: z.string(),
       summary: z.string(),
+      // The meta description, when the summary runs past the 160 characters a search result shows.
+      description: z.string().max(160).optional(),
       // today: ships in v0.4.0. headed: where TachyonCMS is going, told as direction.
       status: z.enum(['today', 'headed']),
       sources: z.array(source).min(1),
@@ -39,6 +41,8 @@ export const collections = {
     schema: z.object({
       name: z.string(),
       summary: z.string(),
+      // The meta description, when the summary runs past the 160 characters a search result shows.
+      description: z.string().max(160).optional(),
       checked: z.coerce.date(),
       rows: z
         .array(z.object({ topic: z.string(), tachyon: z.string(), them: z.string(), source: z.url() }))

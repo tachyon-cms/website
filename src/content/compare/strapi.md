@@ -1,6 +1,7 @@
 ---
 name: Strapi
 summary: "Strapi's Community edition and TachyonCMS are both open-source headless CMSs under MIT. Strapi has an admin panel, media, drafts and translations today. TachyonCMS has a REST API, access rules, blocks and rich text, drafts and uploads, and no admin or translations yet."
+description: "Strapi and TachyonCMS are both MIT headless CMSs. Strapi has an admin, media, drafts and translations today; TachyonCMS has no admin or translations yet."
 checked: 2026-10-28
 rows:
   - topic: Built with
@@ -66,4 +67,4 @@ notYet:
 
 **Pick TachyonCMS** if what you care about most is one Rust binary on Postgres and access rules down to a single field that land in the database query itself. Today, that's a developer's tool. Pick it if you can build against an API now and wait for the admin.
 
-Plenty of people will try both. That's fine by me.
+Plenty of people will try both. That's fine by us.
