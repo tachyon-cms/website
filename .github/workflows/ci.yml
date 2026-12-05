@@ -146,5 +146,5 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - name: Python's requests, for the Python examples
-        run: sudo apt-get install -y --no-install-recommends python3-requests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-requests
       - run: node docs/scripts/run-page.mjs

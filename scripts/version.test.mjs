@@ -8,6 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { runnablePages } from "../docs/scripts/run-page.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const current = readFileSync(join(root, "docs/cli-version.txt"), "utf8").trim();
@@ -62,4 +63,15 @@ test(`pages that CI tests say they were tested with v${current}`, () => {
     if (tested?.by === "ci" && String(tested.version) !== current) stale.push(`${file.slice(root.length)}: tested.version is ${tested.version}`);
   }
   assert.deepEqual(stale, [], `re-run these on ${current} and update tested`);
+});
+
+// by: ci is a promise that docs-examples re-runs the page, so it has to have something to run.
+test("pages that say CI tests them have examples the docs-examples job runs", () => {
+  const runnable = new Set(runnablePages());
+  const idle = [];
+  for (const file of sources.filter((f) => /\.mdx?$/.test(f))) {
+    const fm = readFileSync(file, "utf8").match(/^---\n([\s\S]*?)\n---/);
+    if (fm && parse(fm[1])?.tested?.by === "ci" && !runnable.has(file)) idle.push(file.slice(root.length));
+  }
+  assert.deepEqual(idle, [], "mark their examples sh run, or say tested by: hand");
 });

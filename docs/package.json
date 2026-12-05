@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "(test \"$(git rev-parse --is-shallow-repository)\" != true || GIT_TERMINAL_PROMPT=0 git fetch --quiet --unshallow) && astro build && node scripts/inline-styles.mjs dist && node ../scripts/sitemap-lastmod.mjs dist . && node ../scripts/csp.mjs dist ../headers.base --wasm",
+    "build": "(test \"$(git rev-parse --is-shallow-repository)\" != true || GIT_TERMINAL_PROMPT=0 git fetch --quiet --unshallow) && node scripts/diagrams.mjs --check && astro build && node scripts/inline-styles.mjs dist && node ../scripts/sitemap-lastmod.mjs dist . && node ../scripts/csp.mjs dist ../headers.base --wasm",
     "preview": "wrangler dev",
     "diagrams": "node scripts/diagrams.mjs",
     "examples": "node scripts/run-page.mjs"

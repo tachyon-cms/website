@@ -42,15 +42,22 @@ export function flatten(body, { mdx, snippet, diagram }) {
       .replace(/^[ \t]*<\/?Tabs\b[^>]*>[ \t]*$/gm, "")
       .replace(/^[ \t]*<TabItem\b[^>]*>[ \t]*$/gm, (tag) => `**${attr(tag, "label")}**`)
       .replace(/^[ \t]*<\/TabItem>[ \t]*$/gm, "");
-    const left = out.match(/<\/?(Tabs|TabItem|Snippet|Video)\b/);
-    if (left) throw new Error(`mdx: <${left[1]}> must sit on lines of its own to come out as Markdown`);
+    // Anything JSX left after that would reach the Markdown copy as source: a component
+    // the flattener doesn't know, one written inline, or a {expression} line.
+    // Inline code is skipped, since a page about the components names them in backticks.
+    const bare = out.replace(/(`+)[^\n]*?\1/g, "");
+    const left = bare.match(/<\/?([A-Z][\w.]*)/);
+    if (left) throw new Error(`mdx: <${left[1]}> must sit on lines of its own, and be one mdx.mjs knows, to come out as Markdown`);
+    const expr = bare.match(/^[ \t]*\{.*$/m);
+    if (expr) throw new Error(`mdx: the expression line ${expr[0].trim()} can't come out as Markdown`);
     return out.replace(/\n{3,}/g, "\n\n");
   };
-  // Fenced blocks (``` or ~~~ at the start of a line, to the matching fence) stay as they are.
-  const parts = body.split(/(^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\2[^\n]*$)/m);
+  // Fenced blocks (``` or ~~~, to the matching fence) stay as they are.
+  // Indented ones too, as inside a list item.
+  const parts = body.split(/(^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\2[^\n]*$)/m);
   let out = "";
   for (let i = 0; i < parts.length; i++) {
-    if (i % 3 === 1) out += parts[i].replace(/^((?:`{3,}|~{3,})sh) run\b/, "$1");
+    if (i % 3 === 1) out += parts[i].replace(/^([ \t]*(?:`{3,}|~{3,})sh) run\b/, "$1");
     else if (i % 3 === 0) out += prose(parts[i]);
   }
   return out.trim();

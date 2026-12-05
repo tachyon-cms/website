@@ -78,4 +78,10 @@ test("a plain Markdown page only gets its diagram links and run marks changed", 
 test("a component the flattener can't place, or a missing diagram, fails the build", () => {
   assert.throws(() => flatten('Text <Video slug="a" title="b" /> inline.', opts), /must sit on lines of its own/);
   assert.throws(() => flatten("![x](../../assets/diagrams/nope.svg)", opts), /no built diagram nope/);
+  assert.throws(() => flatten('<Aside type="note" />', opts), /<Aside> must sit on lines of its own, and be one mdx.mjs knows/);
+  assert.throws(() => flatten("Text\n\n{frontmatter.title}\n", opts), /expression line/);
+  // Named in backticks, a component is prose, not a component.
+  assert.doesNotThrow(() => flatten("Use `<Aside>` and `{x}` sparingly.", opts));
+  // Nor is JSON in a code block indented under a list item.
+  assert.doesNotThrow(() => flatten("1. Send:\n\n   ```json\n   {\"a\": 1}\n   ```\n", opts));
 });

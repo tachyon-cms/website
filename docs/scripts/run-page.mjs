@@ -9,10 +9,15 @@
 // - each ```sh run block;
 // - each <Snippet name="..." />, in every client it comes in (curl, Node, Python).
 //
-// If the next code block after one of them is ```json, that's the answer it must give:
+// If a ```json block follows one of them, with nothing but blank lines between, that's
+// the answer it must give:
 // the output has to parse as JSON and hold everything the block shows. IDs, timestamps
 // and tokens differ on every run, so both sides have them swapped for placeholders
 // first, and a block may leave keys out (pages trim long answers).
+//
+// A shell step with no answer to check must still succeed: curl runs with
+// --fail-with-body there, so an error status fails the step rather than passing on exit 0.
+// Node and Python steps see the variables earlier shell steps exported, such as $TOKEN.
 //
 // TACHYON_PORT moves the CMS off port 3000; every localhost:3000 in what runs moves with it.
 
@@ -36,27 +41,30 @@ export function steps(source) {
     if (fence) {
       const end = lines.findIndex((l, j) => j > i && l.startsWith(fence[1]) && l.trim() === fence[1]);
       if (end < 0) throw new Error(`unclosed code block at line ${i + 1}`);
-      items.push({ kind: "code", lang: fence[2], meta: fence[3].split(/\s+/), body: lines.slice(i + 1, end).join("\n"), line: i + 1 });
+      items.push({ kind: "code", lang: fence[2], meta: fence[3].split(/\s+/), body: lines.slice(i + 1, end).join("\n"), line: i + 1, last: end });
       i = end;
       continue;
     }
     const snippet = lines[i].match(/^\s*<Snippet\s+name="([^"]+)"\s*\/>\s*$/);
-    if (snippet) items.push({ kind: "snippet", name: snippet[1], line: i + 1 });
+    if (snippet) items.push({ kind: "snippet", name: snippet[1], line: i + 1, last: i });
   }
   const out = [];
   items.forEach((item, n) => {
     const runnable = item.kind === "snippet" || (item.lang === "sh" && item.meta.includes("run"));
     if (!runnable) return;
     const next = items[n + 1];
-    const expect = next?.kind === "code" && next.lang === "json" ? next.body : undefined;
-    out.push({ ...item, expect });
+    // Prose between the two means the json block is about something else.
+    const adjacent = next && lines.slice(item.last + 1, next.line - 1).every((l) => l.trim() === "");
+    const expect = adjacent && next.kind === "code" && next.lang === "json" ? next.body : undefined;
+    const { last, ...step } = item;
+    out.push({ ...step, expect });
   });
   return out;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
-const TOKEN = /^tc[sy]_\S*$/;
+const TOKEN = /^(tc[sy])_\S*$/;
 
 /** A JSON value with what changes from run to run swapped for placeholders. */
 export function normalise(value) {
@@ -65,7 +73,9 @@ export function normalise(value) {
   if (typeof value !== "string") return value;
   if (UUID.test(value)) return "<uuid>";
   if (TIME.test(value)) return "<time>";
-  if (TOKEN.test(value)) return "<token>";
+  // Session tokens and API keys stay apart, so a page can't show one where the other comes back.
+  const token = TOKEN.exec(value);
+  if (token) return `<${token[1]}_token>`;
   return value;
 }
 
@@ -111,11 +121,10 @@ async function freshStack() {
 }
 
 /** Runs one page's steps. Returns the failures, as messages. */
-function runPage(file, dir) {
+export function runPage(file, dir, snippetsDir = join(root, "docs/snippets")) {
   const failures = [];
   const state = join(dir, "state.sh");
   writeFileSync(state, "");
-  const snippetsDir = join(root, "docs/snippets");
   const name = relative(root, file);
   for (const step of steps(readFileSync(file, "utf8"))) {
     const runs =
@@ -132,11 +141,14 @@ function runPage(file, dir) {
     for (const { client, code } of runs) {
       const where = `${name}:${step.line}${step.kind === "snippet" ? ` (${client.label})` : ""}`;
       let script = join(dir, `step.${client.ext}`);
+      // With no answer to compare, an error status has to fail the step.
+      const strict = step.expect === undefined ? `set -o pipefail\ncurl() { command curl --fail-with-body "$@"; }\n` : "";
       // Shell steps share their variables with the steps after them.
-      if (client.ext === "sh") writeFileSync(script, `set -a\n. ${state}\nset +a\n${local(code)}\nexport -p > ${state}\n`);
+      if (client.ext === "sh") writeFileSync(script, `set -a\n. ${state}\nset +a\n${strict}${local(code)}\nexport -p > ${state}\n`);
       else writeFileSync(script, local(code));
-      const [cmd, ...args] = client.run;
-      const res = spawnSync(cmd, [...args, script], { encoding: "utf8", cwd: dir, env: process.env });
+      // Node and Python run under a shell that has loaded those variables too.
+      const run = [...client.run, script].map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(" ");
+      const res = spawnSync("bash", ["-c", `set -a; . '${state}'; set +a; exec ${run}`], { encoding: "utf8", cwd: dir, env: process.env });
       if (res.status !== 0) {
         failures.push(`${where}: exited ${res.status}\n${res.stderr}`);
         continue;

@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { missing, normalise, runnablePages, steps } from "./run-page.mjs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { missing, normalise, runPage, runnablePages, steps } from "./run-page.mjs";
 
 const page = [
   "```sh run",
@@ -27,13 +29,13 @@ const page = [
   "```",
 ].join("\n");
 
-test("a page's steps are its sh run blocks and snippets, each with the json block straight after it", () => {
+test("a page's steps are its sh run blocks and snippets, each with the json block straight after it, if no prose comes between", () => {
   const found = steps(page).map(({ kind, line, expect, name }) => ({ kind, line, expect, name }));
   assert.deepEqual(found, [
     { kind: "code", line: 1, expect: undefined, name: undefined },
     { kind: "snippet", line: 9, expect: '{"token": "tcs_…"}', name: "sign-in/bearer" },
-    // The json block after the prose is the next code block, so it's the answer.
-    { kind: "code", line: 15, expect: '{"not": "its answer"}', name: undefined },
+    // Prose sits between it and the json block, so that block isn't its answer.
+    { kind: "code", line: 15, expect: undefined, name: undefined },
   ]);
 });
 
@@ -47,7 +49,7 @@ test("ids, times and tokens become placeholders, and nothing else changes", () =
       n: 3,
       list: ["2026-10-28T21:16:26Z", "plain"],
     }),
-    { id: "<uuid>", exp: "<time>", token: "<token>", key: "<token>", n: 3, list: ["<time>", "plain"] },
+    { id: "<uuid>", exp: "<time>", token: "<tcs_token>", key: "<tcy_token>", n: 3, list: ["<time>", "plain"] },
   );
 });
 
@@ -68,4 +70,40 @@ test("the examples stack runs the release the docs describe", () => {
 
 test("at least one page has examples to run, so the docs-examples job never passes on nothing", () => {
   assert.ok(runnablePages().length > 0);
+});
+
+test("a session token in the page doesn't match an API key in the answer", () => {
+  assert.notDeepEqual(normalise("tcs_abc"), normalise("tcy_abc"));
+});
+
+// runPage on pages that need no server: plain shell, Node and a curl to a closed port.
+const run = (lines, snippets = {}) => {
+  const dir = mkdtempSync(join(tmpdir(), "run-page-test-"));
+  for (const [name, code] of Object.entries(snippets)) {
+    mkdirSync(join(dir, "snippets", name.split("/")[0]), { recursive: true });
+    writeFileSync(join(dir, "snippets", name), code);
+  }
+  const file = join(dir, "page.md");
+  writeFileSync(file, lines.join("\n"));
+  return runPage(file, dir, join(dir, "snippets"));
+};
+
+test("Node steps see the variables shell steps exported", () => {
+  const page = ["```sh run", "export TOKEN=tcs_example", "```", "", '<Snippet name="t/env" />', "", "```json", '{"token": "tcs_x"}', "```"];
+  const failures = run(page, { "t/env.mjs": "console.log(JSON.stringify({ token: process.env.TOKEN }));" });
+  assert.deepEqual(failures, []);
+});
+
+test("a shell step with no answer runs curl with --fail-with-body, so a 4xx fails it", () => {
+  assert.deepEqual(run(["```sh run", "type curl | grep -q -- --fail-with-body", "```"]), []);
+});
+
+test("a shell step with an answer is judged by the answer, not curl's exit code", () => {
+  const page = ["```sh run", "echo '{\"status\": 401}'", "```", "", "```json", '{"status": 401}', "```"];
+  assert.deepEqual(run(page), []);
+});
+
+test("the examples stack's public URL follows TACHYON_PORT, like its published port", () => {
+  const compose = readFileSync(new URL("../tests/compose.yml", import.meta.url), "utf8");
+  assert.match(compose, /TACHYON_PUBLIC_URL: http:\/\/localhost:\$\{TACHYON_PORT:-3000\}/);
 });

@@ -3,7 +3,7 @@ title: Write and test docs
 description: Run the docs on your machine, show examples in tabs, draw diagrams, add a video, and keep every page inside the CSP and at Lighthouse 100.
 ---
 
-The docs live in the [website repo](https://github.com/tachyon-cms/website), under `docs/`, and build with Astro and Starlight. Every page has an **Edit page** link at the bottom, so for a typo or a wrong sentence that's all you need. This page is for bigger changes: a new page, runnable examples, a diagram or a video. Read the [style guide](/project/style) for how to write it.
+The docs live in the [website repo](https://github.com/tachyon-cms/website), under `docs/`, and build with Astro and Starlight. Every written page has an **Edit page** link at the bottom, so for a typo or a wrong sentence that's all you need. The CLI pages don't: they're generated from the release binary, so a fix to one goes in the command's help text in the [main repo](https://github.com/tachyon-cms/tachyoncms). This page is for bigger changes: a new page, runnable examples, a diagram or a video. Read the [style guide](/project/style) for how to write it.
 
 ## Run the docs
 
@@ -49,7 +49,7 @@ For anything that isn't a request, such as npm, pnpm and yarn, use Starlight's o
 - every code block marked ```` ```sh run ````;
 - every `<Snippet>`, in each client it has.
 
-When the next code block after one of them is ```` ```json ````, that's the answer it has to give. IDs, timestamps and tokens are swapped for placeholders before comparing, and a response may hold more than the page shows, so trimmed responses still match. Shell blocks share their variables, so a later block can use a token an earlier one saved.
+When a ```` ```json ```` block comes straight after one of them, with no prose between, that's the answer it has to give. IDs, timestamps and tokens are swapped for placeholders before comparing, and a response may hold more than the page shows, so trimmed responses still match. A shell block with no answer after it still has to succeed: curl runs with `--fail-with-body` there, so a `4xx` fails the step. Shell blocks share their variables, so a later block, or a JavaScript or Python tab, can use a token an earlier one saved.
 
 ```sh
 npm -w docs run examples                                       # every page that has examples
@@ -57,7 +57,7 @@ node docs/scripts/run-page.mjs docs/src/content/docs/sign-in.mdx   # one page
 TACHYON_PORT=3091 npm -w docs run examples                     # if port 3000 is taken
 ```
 
-The Python examples need `requests`. CI runs every page in the `docs-examples` job on each pull request.
+The Python examples need `requests` (`pip install requests`). CI runs every page in the `docs-examples` job on each pull request.
 
 ## Draw a diagram
 
@@ -75,7 +75,7 @@ That draws it in the brand colours in a headless browser and writes `docs/src/as
 *What it shows, in one line.*
 ```
 
-Keep diagrams tall rather than wide (`flowchart TB`): the column is narrow, and a wide drawing shrinks its text. A unit test fails if a render is missing, out of date with its source, or holds anything the CSP would block. [Drafts and publishing](/drafts) has one.
+Keep diagrams tall rather than wide (`flowchart TB`): the column is narrow, and a wide drawing shrinks its text. The docs build fails if a render is missing or out of date with its source, the Mermaid version or the colours, and a unit test fails one that holds anything the CSP would block. [Drafts and publishing](/drafts) has one.
 
 ## Add a video
 
