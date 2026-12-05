@@ -1,0 +1,21 @@
+flowchart TB
+  req(["A request"]) --> who["`**Who is asking?**
+  nobody, a signed-in user
+  (cookie or tcs_ token), or
+  an API key (tcy_), acting
+  for its user within its scopes`"]
+  who -- "credentials that
+  don't work" --> e401(["401"])
+  who --> role{"May this
+  caller do
+  this here?"}
+  role -- "no" --> e403(["401 for nobody,
+  403 for the rest"])
+  role -- "yes" --> rules["Access rules on
+  the collection
+  and its fields"]
+  rules --> sql[("A read's rules
+  join the
+  Postgres query")]
+  sql --> doc(["Only what this
+  caller may read"])

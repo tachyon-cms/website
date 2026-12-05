@@ -3,7 +3,7 @@ title: Concepts
 description: Collections, globals, documents, fields, roles and access rules, and how the TachyonCMS API is laid out.
 ---
 
-TachyonCMS has a small set of ideas. Once you have these, every endpoint follows from them.
+TachyonCMS has a small set of ideas. Once you have them, every route follows, and you can guess most of the API before you read the reference. The [glossary](/reference/glossary) has every term in one list.
 
 ## Collections and documents
 
@@ -17,7 +17,11 @@ A **document** is one entry in a collection, stored as JSON in Postgres. Every d
 | `createdAt`, `updatedAt` | UTC timestamps to the microsecond. |
 | `status` | `"published"`, or `"draft"` in a collection with [drafts](/drafts) on. |
 
-Deleting a document is a soft delete: it disappears from the API, and a unique value it held is free for other documents again.
+Deleting a document moves it to the [trash](/trash): it disappears from every read and list, a unique value it held is free for other documents again, and you can restore it until someone deletes it for good.
+
+![A POST creates the document, which every read gets. PATCH changes the fields you send. DELETE moves it to the trash, out of every read; from there it can be restored, or deleted for good.](../../assets/diagrams/document-lifecycle.svg)
+
+*A document's life, from create to the trash and back. Drafts and versions, below, add to it.*
 
 Each collection gets its own routes under `/api/{collection}`:
 
@@ -29,6 +33,15 @@ Each collection gets its own routes under `/api/{collection}`:
 | `PATCH /api/posts/{id}` | Changes the fields you send and leaves the rest alone. |
 | `DELETE /api/posts/{id}` | Deletes a document. |
 | `GET /api/posts/{id}/references` | Lists the documents that link to this one. |
+
+## Drafts and versions
+
+Two options on a collection change what a save does.
+
+- **Drafts.** Each document gets a draft copy beside the published one. Saves go to the draft, everyone else keeps reading the published copy, and nothing changes for them until you publish. You can also publish on a [schedule](/scheduling). See [Drafts and publishing](/drafts).
+- **Versions.** Past versions are kept, so you can compare any two and restore an old one. See [Version history](/versions).
+
+Both are off unless the schema turns them on. Without drafts, every save is live straight away.
 
 ## Globals
 
@@ -47,6 +60,12 @@ Each request comes from one of three callers:
 - **An API key** (`tcy_`), which acts for the user who made it, narrowed by its scopes. See [API keys](/api-keys).
 
 Credentials that are present but don't work get a `401`. TachyonCMS never quietly treats a broken token as nobody.
+
+Here's what happens to every request, from the moment it arrives to the moment documents leave the database:
+
+![First, who is asking: nobody, a signed-in user with a cookie or tcs_ token, or an API key starting tcy_, acting for its user within its scopes. Credentials that don't work get a 401. Then, may this caller do this here? If not, nobody gets a 401 and everyone else a 403. If so, the access rules on the collection and its fields apply, and a read's rules join the Postgres query, so only what this caller may read comes back.](../../assets/diagrams/request-path.svg)
+
+*Who is asking decides what a request may do, and for a read, which rows the database returns.*
 
 ## Roles and access rules
 
@@ -94,7 +113,10 @@ The status codes follow one pattern across the API:
 | `403` | You're signed in, but you may not do this. |
 | `404` | It doesn't exist, or you can't read it. The two look the same on purpose. |
 | `409` | A conflict: setup has already run, other documents link to this one, or a schema change needs confirming. |
+| `413` | The body or file is too large. |
+| `415` | An upload of a type the collection doesn't take. |
 | `422` | Validation failed; `errors` lists each field. |
+| `429` | Too many wrong passwords from one network. `Retry-After` says when to try again. |
 | `503` | The request took longer than 30 seconds. |
 
-Request bodies are limited to 10 MB.
+JSON request bodies are limited to 10 MiB. [Troubleshooting](/troubleshooting) has the common messages behind each status, and [Limits](/reference/limits) every number.

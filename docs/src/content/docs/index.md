@@ -13,9 +13,13 @@ v0.4.0 has the content API, sign-in, access rules, blocks, rich text, drafts, ve
 
 ## Start here
 
-1. [Install TachyonCMS](/install) with Docker or a release binary, and create the first Admin.
-2. Read [Concepts](/concepts) for the ideas everything else builds on.
-3. Define a [content type](/content-types) and add documents to it.
+Pick the line that sounds like you.
+
+- **"I want to see it work."** [Get started](/get-started) takes five minutes: Docker, five requests, and a post you wrote in Markdown read back as HTML.
+- **"I'm building a site on it."** Read [Concepts](/concepts), then work through [Build a blog](/tutorials/build-a-blog). [Query parameters](/reference/query-parameters) is the page you'll keep open.
+- **"I'm running it for someone."** [Install](/install), then [Deploy with Docker](/deploy/docker) and the [security model](/security-model).
+- **"Something's wrong."** [Troubleshooting](/troubleshooting) lists the messages you're likely to see, and what each one wants.
+- **"What can't it do yet?"** [Status and roadmap](/status) says, plainly.
 
 ## Content and queries
 
@@ -41,8 +45,13 @@ v0.4.0 has the content API, sign-in, access rules, blocks, rich text, drafts, ve
 - [Security model](/security-model): what TachyonCMS protects, and how.
 - [Get involved](/get-involved): report bugs, contribute, and report security issues privately.
 
+## Look something up
+
+- [Reference](/reference): every route, field type, filter, setting and error, plus [query parameters](/reference/query-parameters), [limits](/reference/limits) and a [glossary](/reference/glossary).
+- [CLI](/cli): every `tachyon` command and flag, generated from the release binary.
+
 ## About the examples
 
-Every request on these pages was run against a real TachyonCMS server, the v0.1.0 image or, for what v0.2.0 added, the v0.2.0 code, or for what v0.3.0 and v0.4.0 added, the code of that release, and every response shown is the one it returned. Responses are pretty-printed, and long ones are trimmed where the page says so. IDs and timestamps will differ on your machine, and session tokens and API keys are cut short to `tcs_…` and `tcy_…`.
+Every request on these pages was run against a real TachyonCMS server, and every response shown is the one it returned. Most were run by hand on the release that added what they describe. A growing number of pages, [Get started](/get-started) among them, also run their examples against the v0.4.0 image on every change to the docs, so an answer that stops matching fails the build. Responses are pretty-printed, and long ones are trimmed where the page says so. IDs and timestamps will differ on your machine, and session tokens and API keys are cut short to `tcs_…` and `tcy_…`.
 
-The examples use `curl -g`, which stops curl reading the square brackets in query strings such as `where[title][equals]` as a pattern.
+The examples use `curl -g` wherever a URL has square brackets, which stops curl reading `where[title][equals]` as a pattern.

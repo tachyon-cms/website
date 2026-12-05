@@ -1,11 +1,18 @@
 ---
 title: Install
-description: Run TachyonCMS v0.4.0 with Docker or a release binary, create the first Admin and make your first request.
+description: Run TachyonCMS v0.4.0 with Docker, a signed release binary or from source, create the first Admin and make your first request.
 ---
 
-You need a Postgres database and the `tachyon` binary. The quickest way to get both is Docker. If you'd rather run the binary yourself, see [Deploy as a binary](/deploy/binary).
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+import Video from '../../components/Video.astro';
 
-## Start Postgres and TachyonCMS
+TachyonCMS is one program, `tachyon`, and it needs one Postgres database. Docker is the quickest way to get both. The release binary suits a machine that already runs Postgres, and building from source is for when you want to change TachyonCMS itself. Whichever you pick, the rest of this page is the same.
+
+## Run it
+
+<Tabs syncKey="install">
+
+<TabItem label="Docker">
 
 Create a network so the two containers can reach each other, start Postgres on it, then start TachyonCMS:
 
@@ -20,54 +27,118 @@ docker run --rm --network tachyon -p 127.0.0.1:3000:3000 \
   ghcr.io/tachyon-cms/tachyoncms:v0.4.0
 ```
 
-The last command stays in the foreground, so run the rest of this page in a second terminal. (Or add `-d` to run it in the background and read its output with `docker logs`.)
+The last command stays in the foreground, so run the rest of this page in a second terminal. Or add `-d` to run it in the background and read its output with `docker logs`.
 
-TachyonCMS runs its database migrations, then logs one JSON line per event to stderr:
+Inside the container the server listens on `0.0.0.0:3000`, which is why `TACHYON_PUBLIC_URL` is set: TachyonCMS won't listen beyond loopback without one. The image is signed. [Deploy with Docker](/deploy/docker#verify-the-image) shows how to check it, and how to run the same thing with Compose and a database that survives restarts.
 
-```json
-{"timestamp":"2026-10-28T21:16:16.232861Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
-{"timestamp":"2026-10-28T21:16:16.233349Z","level":"WARN","fields":{"message":"setup needed: create the first Admin with POST /api/setup (see the README's First run)"},"target":"tachyon"}
+</TabItem>
+
+<TabItem label="Release binary">
+
+Each release has a static binary for Linux (x86_64 and arm64) and macOS (Intel and Apple silicon). Download yours, with the checksums and their signature. This is Apple silicon; [Deploy as a binary](/deploy/binary) lists all four archives:
+
+```sh
+gh release download v0.4.0 -R tachyon-cms/tachyoncms \
+  -p 'tachyon_0.4.0_aarch64-apple-darwin.tar.gz' \
+  -p 'checksums.txt' -p 'checksums.txt.sigstore.json'
 ```
 
-The API is now at `http://localhost:3000`. Until someone creates the first Admin, nothing can be changed.
+Check that the release workflow signed the checksums, and that your archive matches them (`sha256sum` on Linux):
 
-Inside the container the server listens on `0.0.0.0:3000`, which is why `TACHYON_PUBLIC_URL` is set: TachyonCMS won't listen beyond loopback without one. [Configuration](/configuration) explains why.
+```sh
+cosign verify-blob \
+  --certificate-identity 'https://github.com/tachyon-cms/tachyoncms/.github/workflows/release.yml@refs/heads/main' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --bundle checksums.txt.sigstore.json checksums.txt
+shasum -a 256 --check --ignore-missing checksums.txt
+```
+
+```text
+Verified OK
+tachyon_0.4.0_aarch64-apple-darwin.tar.gz: OK
+```
+
+Unpack it and point it at a Postgres database you already have:
+
+```sh
+tar xzf tachyon_0.4.0_aarch64-apple-darwin.tar.gz
+TACHYON_DATABASE_URL=postgres://tachyon:tachyon@localhost:5432/tachyon \
+  ./tachyon_0.4.0_aarch64-apple-darwin/tachyon serve
+```
+
+It listens on `127.0.0.1:3000`, so on your own machine it needs no `public_url`. [Deploy as a binary](/deploy/binary) covers settings files and running it as a service.
+
+</TabItem>
+
+<TabItem label="From source">
+
+You need Rust (stable) and Docker. The repository's own `docker-compose.yml` starts Postgres on `127.0.0.1:54329`, and `.env.example` points at it:
+
+```sh
+git clone --branch v0.4.0 https://github.com/tachyon-cms/tachyoncms.git
+cd tachyoncms
+cp .env.example .env
+docker compose up -d
+set -a; source .env; set +a
+cargo run -p tachyon -- serve
+```
+
+The first build takes a few minutes, then it listens on `127.0.0.1:3000`. Leave out `--branch v0.4.0` and you build `main`, which holds work that isn't released and isn't what these docs describe.
+
+</TabItem>
+
+</Tabs>
+
+Whichever way you started it, TachyonCMS runs its database migrations, then logs one JSON line per event to stderr:
+
+```json
+{"timestamp":"2026-12-05T21:18:32.276872Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
+{"timestamp":"2026-12-05T21:18:32.282176Z","level":"WARN","fields":{"message":"setup needed: create the first Admin with POST /api/setup (see the README's First run)"},"target":"tachyon"}
+```
+
+The API is at `http://localhost:3000`, and until someone creates the first Admin, nothing on it can be changed. If it stopped instead, [Troubleshooting](/troubleshooting#the-server-wont-start) has the messages a failed start prints.
 
 ## Create the first Admin
 
 Ask whether setup is still needed:
 
-```sh
-curl localhost:3000/api/setup
+```sh run
+curl -s localhost:3000/api/setup
 ```
 
 ```json
 {"needed":true}
 ```
 
-Create the Admin. This works once. Passwords need at least 12 characters, and ones known from data breaches are refused. A password that is one character repeated, or the account's own email in any case, is refused too.
+Create the Admin. This works once. Passwords need at least 12 characters, and ones known from data breaches are refused. So is one character repeated, or the account's own email in any case.
 
-```sh
-curl -X POST localhost:3000/api/setup \
+```sh run
+curl -s -X POST localhost:3000/api/setup \
   -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
 ```
 
 ```json
 {
-  "createdAt": "2026-10-28T21:16:26.350191Z",
+  "createdAt": "2026-12-05T21:19:42.354894Z",
   "email": "you@example.com",
-  "id": "01a1845f-156e-7727-ab67-49704587395b",
+  "id": "01a24813-bb13-7168-ab68-263b2932a059",
   "name": "You",
   "role": "admin",
   "status": "published",
-  "updatedAt": "2026-10-28T21:16:26.350191Z"
+  "updatedAt": "2026-12-05T21:19:42.354894Z"
 }
 ```
 
 Every document, users included, comes back with `"status": "published"`. Only a collection with [drafts](/drafts) on ever says anything else.
 
-Running setup a second time gets a `409`:
+Run setup a second time and you get a `409`:
+
+```sh run
+curl -s -X POST localhost:3000/api/setup \
+  -H 'content-type: application/json' \
+  -d '{"email": "eve@example.com", "name": "Eve", "password": "another long passphrase"}'
+```
 
 ```json
 {
@@ -79,42 +150,32 @@ Running setup a second time gets a `409`:
 }
 ```
 
+Here's the Docker way from the [Start here video](https://www.youtube.com/watch?v=456ED-JQUus), with Compose: two containers, start them, and the first Admin. It uses port 4000, because something else had 3000 on the machine it was recorded on.
+
+<Video slug="start-here-compose" title="From the Start here video: two containers, start them, create the first Admin (1 minute 14 seconds, captions on)." youtube="https://www.youtube.com/watch?v=456ED-JQUus" />
+
 ## Sign in and keep a token
 
-From the command line, ask for a bearer token by sending `"bearer": true`:
+A browser that signs in gets a session cookie. From the command line, ask for a bearer token with `"bearer": true` and keep it in a shell variable; the rest of these docs send it as `$TOKEN`. This uses [`jq`](https://jqlang.org/) to pick the token out of the answer:
 
-```sh
-curl -X POST localhost:3000/api/auth/login \
+```sh run
+export TOKEN=$(curl -s -X POST localhost:3000/api/auth/login \
   -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}'
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' \
+  | jq -r .token)
+echo "${TOKEN:0:4}…"
 ```
 
-```json
-{
-  "exp": "2026-11-27T21:16:26.401599758Z",
-  "token": "tcs_…",
-  "user": {
-    "createdAt": "2026-10-28T21:16:26.350191Z",
-    "email": "you@example.com",
-    "id": "01a1845f-156e-7727-ab67-49704587395b",
-    "name": "You",
-    "role": "admin",
-    "status": "published",
-    "updatedAt": "2026-10-28T21:16:26.350191Z"
-  }
-}
+```text
+tcs_…
 ```
 
-Keep the token in a shell variable. The rest of these docs send it as `$TOKEN`:
-
-```sh
-export TOKEN=tcs_...   # the "token" from the response
-```
+No `jq`? Run the `curl` on its own, copy the `token` from the answer, and `export TOKEN=tcs_...` with it. [Sign-in](/sign-in#bearer-tokens) shows the whole answer.
 
 ## Make your first content type
 
-```sh
-curl -X POST localhost:3000/api/admin/collections \
+```sh run
+curl -s -X POST localhost:3000/api/admin/collections \
   -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
   -d '{"slug": "posts", "fields": [
@@ -123,27 +184,45 @@ curl -X POST localhost:3000/api/admin/collections \
       ]}'
 ```
 
-Add a post, then list posts. Reading needs no sign-in:
+```json
+{
+  "schema": {
+    "fields": [
+      { "maxLength": 120, "name": "title", "required": true, "type": "text" },
+      { "dateOnly": true, "name": "publishedOn", "type": "date" }
+    ],
+    "kind": "collection",
+    "slug": "posts"
+  },
+  "schemaVersion": 1
+}
+```
 
-```sh
-curl -X POST localhost:3000/api/posts \
+Add a post:
+
+```sh run
+curl -s -X POST localhost:3000/api/posts \
   -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
   -d '{"title": "Hello, world", "publishedOn": "2026-10-12"}'
+```
 
-curl localhost:3000/api/posts
+Then list the posts. Reading needs no sign-in:
+
+```sh run
+curl -s localhost:3000/api/posts
 ```
 
 ```json
 {
   "docs": [
     {
-      "createdAt": "2026-10-28T21:16:45.517591Z",
-      "id": "01a1845f-604d-76c4-952d-ed9cb379a8f6",
+      "createdAt": "2026-12-05T21:19:42.561319Z",
+      "id": "01a24813-bbea-763a-a1ef-0ef276a1ffa2",
       "publishedOn": "2026-10-12",
       "status": "published",
       "title": "Hello, world",
-      "updatedAt": "2026-10-28T21:16:45.517591Z"
+      "updatedAt": "2026-12-05T21:19:42.561319Z"
     }
   ],
   "hasNextPage": false,
@@ -156,4 +235,4 @@ curl localhost:3000/api/posts
 
 - [Concepts](/concepts) explains collections, documents, fields and who can do what.
 - [Content types](/content-types) covers changing `posts` later without losing data.
-- [Deploy with Docker](/deploy/docker) keeps the database across restarts and checks the image signature.
+- [Deploy with Docker](/deploy/docker) keeps the database across restarts, checks the image signature, and puts HTTPS in front.

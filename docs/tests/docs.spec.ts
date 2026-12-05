@@ -98,9 +98,12 @@ test('a reference page marks the Reference tab current and shows only the Refere
     '/reference/http-api/drafts-and-history',
     '/reference/http-api/uploads',
     '/reference/field-types',
+    '/reference/query-parameters',
     '/reference/filters',
     '/reference/config',
     '/reference/errors',
+    '/reference/limits',
+    '/reference/glossary',
   ]);
   await expect(sidebar.locator('a[aria-current="page"]')).toHaveAttribute('href', '/reference/http-api');
 });
@@ -626,7 +629,7 @@ test('Markdown copies of MDX pages hold no components or imports', async ({ requ
   expect(copies.length).toBeGreaterThan(50);
   const left: string[] = [];
   for (const f of copies) {
-    const text = readFileSync(new URL(String(f), dist), 'utf8').replace(/^(```|~~~)[\s\S]*?^\1/gm, '')
+    const text = readFileSync(new URL(String(f), dist), 'utf8').replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1/gm, '')
       // Inline code too: a page about the components names them in backticks.
       .replace(/(`+)[^\n]*?\1/g, '');
     // Any capitalised tag or {expression} line is JSX that never became Markdown.
