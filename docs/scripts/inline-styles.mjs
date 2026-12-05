@@ -64,11 +64,25 @@ export function classNames(values) {
 
 /** The one stylesheet every page carries. */
 export function stylesheet(names) {
-  const rule = (v) => v.split(";").map((d) => d.trim()).filter(Boolean).map((d) => `${d} !important`).join(";");
-  const tokens = [...names].filter(([v]) => v.startsWith("--0:")).map(([, c]) => `.${c}`);
+  const declarations = (v) => v.split(";").map((d) => d.trim()).filter(Boolean);
+  const rule = (v) => declarations(v).map((d) => `${d} !important`).join(";");
+  // A style that sets one of these, and only these, is a code token.
+  const TOKEN = /^--0(bg|fs|fw|td)?$/;
+  const tokens = [];
+  for (const [v, c] of names) {
+    const props = declarations(v).map((d) => d.split(":")[0].trim());
+    if (!props.some((p) => /^--\d/.test(p))) continue;
+    // A second theme (--1...) or a new token property would need rules of its own.
+    const unknown = props.filter((p) => !TOKEN.test(p));
+    if (unknown.length) throw new Error(`inline-styles: code token style ${v} sets ${unknown.join(", ")}, which nothing here restores`);
+    tokens.push(`.${c}`);
+  }
+  // Expressive Code's own rule for its tokens, which looked for span[style^='--'].
+  const restore =
+    "color:var(--0,inherit);background-color:var(--0bg,transparent);font-style:var(--0fs,inherit);font-weight:var(--0fw,inherit);text-decoration:var(--0td,inherit)";
   return (
     [...names].map(([v, c]) => `.${c}{${rule(v)}}`).join("") +
-    (tokens.length ? `.expressive-code .ec-line :is(${tokens.join(",")}){color:var(--0,inherit)}` : "")
+    (tokens.length ? `.expressive-code .ec-line :is(${tokens.join(",")}){${restore}}` : "")
   );
 }
 
@@ -90,11 +104,12 @@ export function rewrite(html, names, css) {
   for (const e of edits) out = out.slice(0, e.start) + e.text + out.slice(e.end);
   if (out.includes('<kbd class="sl-hidden md:sl-flex sa-hide"')) {
     if (!out.includes(SHOW_SHORTCUT)) throw new Error("Starlight's search shortcut script changed; update SHOW_SHORTCUT");
-    out = out.replace(SHOW_SHORTCUT, "shortcut.classList.remove('sa-hide');");
+    out = out.replace(SHOW_SHORTCUT, () => "shortcut.classList.remove('sa-hide');");
   }
   out = out.replaceAll(`<span aria-hidden="true" class="sl-anchor-icon">${ANCHOR_SVG}</span>`, '<span aria-hidden="true" class="sl-anchor-icon"></span>');
   if (!out.includes("</head>")) throw new Error("no </head>");
-  return out.replace("</head>", `<style>${css}</style></head>`);
+  // A function, so a "$" in the CSS is never read as a replacement pattern.
+  return out.replace("</head>", () => `<style>${css}</style></head>`);
 }
 
 function main(dist) {
