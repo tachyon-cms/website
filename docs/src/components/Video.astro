@@ -1,0 +1,59 @@
+---
+// A video with no third party: same-origin MP4, captions on by default, a poster
+// from astro:assets and the transcript as text. preload="none", so nothing but the
+// poster downloads until someone presses play. No iframe: the docs CSP has no
+// frame-src, and COEP require-corp would block one anyway.
+import { getImage } from 'astro:assets';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { captionsUrl, transcript, videoUrl } from '../lib/video.mjs';
+
+interface Props {
+  /** The file name, for /media/video/<slug>.mp4 and src/assets/video/<slug>.webp. */
+  slug: string;
+  /** What the clip shows, as a caption under it. */
+  title: string;
+  /** The same video on YouTube, once it's public there. */
+  youtube?: string;
+}
+
+const { slug, title, youtube } = Astro.props;
+const posters = import.meta.glob<{ default: ImageMetadata }>('../assets/video/*.webp', { eager: true });
+const poster = Object.entries(posters).find(([path]) => path.endsWith(`/video/${slug}.webp`))?.[1].default;
+if (!poster) throw new Error(`Video: no poster at src/assets/video/${slug}.webp`);
+const image = await getImage({ src: poster, format: 'avif', width: poster.width });
+// The build runs in docs/, where public/ is.
+const words = transcript(readFileSync(join(process.cwd(), 'public', captionsUrl(slug)), 'utf8'));
+---
+
+<figure class="video">
+  <video controls preload="none" playsinline width={poster.width} height={poster.height} poster={image.src}>
+    <source src={videoUrl(slug)} type="video/mp4" />
+    <track kind="captions" src={captionsUrl(slug)} srclang="en" label="English" default />
+  </video>
+  <figcaption>
+    {title}
+    {youtube && <> · <a href={youtube}>Watch on YouTube</a></>}
+  </figcaption>
+  <details>
+    <summary>Transcript</summary>
+    <p>{words}</p>
+  </details>
+</figure>
+
+<style>
+  .video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--c-line);
+    border-radius: 10px;
+    background: var(--c-panel);
+  }
+  .video figcaption {
+    margin-top: 0.5rem;
+    color: var(--c-muted);
+    font-size: var(--sl-text-sm);
+  }
+</style>
