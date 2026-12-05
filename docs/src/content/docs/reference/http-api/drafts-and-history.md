@@ -81,6 +81,17 @@ Takes a global down. Until it's published again, `GET /api/globals/{slug}` reads
 | Returns | `200` and the draft |
 | Errors | `400`; `401`; `403`; `404`; `409` |
 
+### `POST /api/publish-batch`
+
+New in v0.4.0. Publishes up to 100 drafts in one transaction, all of them or none. A link from one to another counts as published, so drafts that link each other can go live together. See [Drafts that link each other](/drafts#drafts-that-link-each-other).
+
+| | |
+|---|---|
+| Who | `publish` and `readDrafts` on every document, judged as the single publish judges each one |
+| Body | `{"documents": [{"collection", "id", "updatedAt", "onlyFields"}, ...]}`: 1 to 100 entries, each document once. `updatedAt` and `onlyFields` work as on the [single publish](#post-apicollectionidpublish); `skipUnchanged` isn't taken. Globals aren't either. |
+| Returns | `200`, `{"docs": [{"id", "updatedAt", "publishedAt"}, ...]}` in the order sent, for every caller. Nothing is populated. |
+| Errors | `400` a body that doesn't read, no entries, more than 100, or one document named twice; then, per entry and in the single publish's order, its `400`, `403`, `404`, `409` and `422`. Each of those carries `"documents": [i, ...]`, the entries it's about, counted from 0, and an error's `path` starts with its entry: `documents.1.body`. A link refusal names every entry it refused. A `409 Another change to the same documents got in the way; try again.` names none: nothing was published, so try again. |
+
 ## Scheduling
 
 A schedule is one pending publish and one pending unpublish at most. Jobs run as whoever scheduled them, as they are when the time comes; see [Who can schedule](/scheduling#who-can-schedule).

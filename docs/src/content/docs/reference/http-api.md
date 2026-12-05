@@ -90,6 +90,7 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`POST /api/{collection}/{id}/publish`](/reference/http-api/drafts-and-history#post-apicollectionidpublish) | Publishes a draft. New in v0.3.0. | `publish` |
 | [`POST /api/{collection}/{id}/unpublish`](/reference/http-api/drafts-and-history#post-apicollectionidunpublish) | Takes a document down. New in v0.3.0. | `publish` |
 | [`POST /api/globals/{slug}/publish`](/reference/http-api/drafts-and-history#post-apiglobalsslugpublish) | Publishes a global's draft. New in v0.3.0. | `publish` |
+| [`POST /api/publish-batch`](/reference/http-api/drafts-and-history#post-apipublish-batch) | Publishes up to 100 drafts together, all or none. New in v0.4.0. | `publish` on each |
 | [`POST /api/globals/{slug}/unpublish`](/reference/http-api/drafts-and-history#post-apiglobalsslugunpublish) | Takes a global down. New in v0.3.0. | `publish` |
 | [`PUT /api/{collection}/{id}/schedule`](/reference/http-api/drafts-and-history#put-apicollectionidschedule) | Schedules a publish or unpublish. New in v0.3.0. | `publish` |
 | [`GET /api/{collection}/{id}/schedule`](/reference/http-api/drafts-and-history#get-apicollectionidschedule) | Shows the schedule. New in v0.3.0. | `readDrafts` |

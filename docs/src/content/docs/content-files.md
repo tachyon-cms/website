@@ -318,36 +318,21 @@ A document whose draft already matches what's live prints `=` and isn't publishe
 pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed; 1 not published
 ```
 
-### Two drafts that link each other
+### Drafts that link each other
 
-Push never publishes two drafts that link each other, in any number of runs. Here `tide-tables.md` links `harbour-walk` in its body, and `harbour-walk.md` links back. Each one links a document that isn't live yet:
+A publish refuses a draft that links a document that isn't live yet, so two drafts that link each other can't go live one at a time. Push spots the loop and publishes them together, through [`POST /api/publish-batch`](/drafts#drafts-that-link-each-other). Here `tide-tables.md` links `harbour-walk` in its body, and `harbour-walk.md` links back:
 
 ```text
 + create posts/harbour-walk           (posts/harbour-walk.md)
-! posts/harbour-walk: not published; body links to a document that isn't published
 + create posts/tide-tables            (posts/tide-tables.md)
-! posts/tide-tables: not published; body links to a document that isn't published
-pushed 2: 2 created, 0 updated, 0 unchanged, 0 failed; 2 not published
+^ publish posts/harbour-walk (with 1 other)
+^ publish posts/tide-tables (with 1 other)
+pushed 2: 2 created, 0 updated, 0 unchanged, 0 failed; 2 published
 ```
 
-To break the loop, take the link out of one file and push with `--publish`. Both go live:
+Push says where each one stands only once the loop is settled, so these lines come after the rest of the run. The documents a loop links go first, and so do loops that other loops link. A draft that links into a loop without being on it gets its own publish once the loop is live.
 
-```text
-~ update posts/tide-tables: body
-^ publish posts/tide-tables
-= posts/harbour-walk
-^ publish posts/harbour-walk
-pushed 2: 0 created, 1 updated, 1 unchanged, 0 failed; 2 published
-```
-
-Then put the link back and push with `--publish` again:
-
-```text
-~ update posts/tide-tables: body
-^ publish posts/tide-tables
-= posts/harbour-walk
-pushed 2: 0 created, 1 updated, 1 unchanged, 0 failed; 1 published
-```
+It's all or none for each loop. If one member can't go live, because it also links a draft outside the loop, say, it keeps its `not published` line, and push tries the rest of the loop without it. A loop through more than 100 documents isn't sent: its members get `not published; on a loop of links through more than 100 documents`. `--dry-run` forecasts the same lines, ending `(with 1 other, forecast)`.
 
 ## Pull
 

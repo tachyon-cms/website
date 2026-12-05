@@ -1,8 +1,8 @@
 // The public surface of TachyonCMS v0.4.0: v0.3.0's, plus a relationship's minRows,
 // maxRows and filterOptions (tachyon-cms/tachyoncms#372), the [uploads] decode limits
-// (#373), live preview (#379, #381, #383), share links and their lists (#394, #395) and
-// allow_id_on_create (#404). Copied by hand from the source as for v0.3.0-surface.mjs;
-// re-check with `git show v0.4.0:<file>`.
+// (#373), live preview (#379, #381, #383), share links and their lists (#394, #395),
+// allow_id_on_create (#404) and publish-batch (#427). Copied by hand from the source as
+// for v0.3.0-surface.mjs; re-check with `git show v0.4.0:<file>`.
 import * as v030 from './v0.3.0-surface.mjs';
 
 export const { storageKeys, errors, fieldOptions, operators } = v030;
@@ -26,6 +26,8 @@ export const routes = [
   'GET /api/auth/shares',
   'DELETE /api/auth/shares',
   'DELETE /api/auth/shares/{shareId}',
+  // `publish_batch` in crates/tachyon-api/src/versions.rs.
+  'POST /api/publish-batch',
 ];
 
 // `UploadsSettings` and `Config::live_preview` in crates/tachyon/src/config.rs.
