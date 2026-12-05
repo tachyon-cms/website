@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
 import { overflowing } from '../../tests/fit';
 
 // The brand tokens as the browser reports them, rgb(r, g, b).
@@ -320,7 +321,7 @@ test('on a phone, the menu reaches GitHub and tachyoncms.com', async ({ page }) 
 for (const width of [320, 390]) {
   test(`nothing runs off the side of a ${width} px phone`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    for (const link of [...topics.map((t) => t.link), '/access-rules', '/deploy/docker', '/tutorials/build-a-blog', '/reference/http-api', '/reference/http-api/documents', '/reference/field-types', '/reference/errors', '/cli/tachyon-schema-apply']) {
+    for (const link of [...topics.map((t) => t.link), '/access-rules', '/deploy/docker', '/drafts', '/sign-in', '/project/write-docs', '/tutorials/build-a-blog', '/reference/http-api', '/reference/http-api/documents', '/reference/field-types', '/reference/errors', '/cli/tachyon-schema-apply']) {
       await page.goto(link);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), link).toBeLessThanOrEqual(0);
       expect(await overflowing(page), link).toEqual([]);
@@ -507,4 +508,131 @@ test('Markdown is served only at a page’s own URL, and names the page as canon
   const home = await request.get('/', { headers: { Accept: 'text/markdown' } });
   expect(home.headers().link).toMatch(/<[^>]*\/>; rel="canonical"/);
   expect((await request.get('/index.md')).headers().link).toMatch(/<[^>]*\/>; rel="canonical"/);
+});
+
+// Wave 0 components: tabs, diagrams, video, the footer, the tutorial header and the
+// Markdown copies of MDX pages. Each one is on a real page.
+
+const cspWatch = (page: import('@playwright/test').Page) => {
+  const violations: string[] = [];
+  page.on('console', (m) => /Content Security Policy|Refused to/i.test(m.text()) && violations.push(m.text()));
+  return violations;
+};
+
+test('client tabs show curl first, and a choice carries over to the next page load', async ({ page }) => {
+  const violations = cspWatch(page);
+  await page.goto('/sign-in');
+  const tabs = page.locator('starlight-tabs[data-sync-key="client"]').first();
+  await expect(tabs.getByRole('tab')).toHaveText(['curl', 'JavaScript', 'Python']);
+  await expect(tabs.getByRole('tab', { name: 'curl' })).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.getByRole('tabpanel')).toContainText('curl -X POST localhost:3000/api/auth/login');
+  await tabs.getByRole('tab', { name: 'Python' }).click();
+  await expect(tabs.getByRole('tabpanel')).toContainText('requests.post(');
+  await page.goto('/drafts');
+  await page.goto('/sign-in');
+  await expect(page.locator('starlight-tabs[data-sync-key="client"]').first().getByRole('tab', { name: 'Python' })).toHaveAttribute('aria-selected', 'true');
+  expect(violations).toEqual([]);
+});
+
+test('without JS, client tabs still show the first example', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto('/sign-in');
+  await expect(page.locator('starlight-tabs[data-sync-key="client"] [role="tabpanel"]').first()).toBeVisible();
+  await page.close();
+});
+
+test('a diagram is a same-origin SVG image with its size, alt text and caption', async ({ page, request }) => {
+  const violations = cspWatch(page);
+  await page.goto('/drafts');
+  const img = page.locator('main img[src$=".svg"]').first();
+  await expect(img).toHaveAttribute('src', /^\/_astro\/drafts\.[\w-]+\.svg$/);
+  await expect(img).toHaveAttribute('width', /^\d+$/);
+  await expect(img).toHaveAttribute('height', /^\d+$/);
+  expect((await img.getAttribute('alt'))!.length).toBeGreaterThan(40);
+  await img.scrollIntoViewIfNeeded();
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+  const svg = await request.get((await img.getAttribute('src'))!);
+  expect(svg.headers()['content-type']).toContain('image/svg+xml');
+  expect(violations).toEqual([]);
+});
+
+test('a video plays from this origin, with captions, and fetches nothing before play', async ({ page, request }) => {
+  const violations = cspWatch(page);
+  const media: string[] = [];
+  page.on('request', (r) => r.url().includes('/media/video/') && media.push(r.url()));
+  await page.goto('/deploy/docker');
+  const video = page.locator('main figure.video video');
+  await expect(video).toHaveAttribute('preload', 'none');
+  await expect(video).toHaveAttribute('poster', /^\/_astro\/start-here-compose\.[\w-]+\.avif$/);
+  await expect(video.locator('source')).toHaveAttribute('src', '/media/video/start-here-compose.mp4');
+  await expect(video.locator('track[kind="captions"][default]')).toHaveAttribute('src', '/media/video/start-here-compose.vtt');
+  await expect(page.locator('main figure.video details summary')).toHaveText('Transcript');
+  await page.waitForLoadState('load');
+  expect(media.filter((u) => u.endsWith('.mp4'))).toEqual([]);
+  // The browser asks for a range; the Worker passes it to the assets, which answer 206.
+  const part = await request.get('/media/video/start-here-compose.mp4', { headers: { Range: 'bytes=0-1023' } });
+  expect(part.status()).toBe(206);
+  expect(part.headers()['content-range']).toMatch(/^bytes 0-1023\/\d+$/);
+  expect(part.headers()['content-type']).toBe('video/mp4');
+  const captions = await request.get('/media/video/start-here-compose.vtt');
+  expect(await captions.text()).toMatch(/^WEBVTT/);
+  const poster = await request.get((await video.getAttribute('poster'))!);
+  expect(poster.headers()['content-type']).toBe('image/avif');
+  expect(violations).toEqual([]);
+});
+
+test('a page dates its last commit in the footer', async ({ page }) => {
+  await page.goto('/access-rules');
+  const committed = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'docs/src/content/docs/access-rules.md'], { encoding: 'utf8' }).trim();
+  expect(committed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  const shown = await page.locator('footer time').getAttribute('datetime');
+  // Starlight dates by the author's clock; allow the day either side of the commit's.
+  const days = Math.abs(Date.parse(shown!) - Date.parse(committed)) / 86_400_000;
+  expect(days).toBeLessThan(2);
+});
+
+test('every page but the 404 asks for docs issues, with the page filled in', async ({ page }) => {
+  await page.goto('/drafts');
+  const link = page.getByRole('link', { name: 'Tell us on GitHub' });
+  const url = new URL((await link.getAttribute('href'))!);
+  expect(url.origin + url.pathname).toBe('https://github.com/tachyon-cms/website/issues/new');
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    template: 'docs.yml',
+    title: 'docs: Drafts and publishing',
+    page: 'https://docs.tachyoncms.com/drafts',
+  });
+  await page.goto('/404');
+  await expect(page.getByRole('link', { name: 'Tell us on GitHub' })).toHaveCount(0);
+});
+
+test('generated CLI pages have no Edit page link; written pages do', async ({ page }) => {
+  await page.goto('/cli/tachyon-serve');
+  await expect(page.getByRole('link', { name: /edit page/i })).toHaveCount(0);
+  await page.goto('/cli');
+  await expect(page.getByRole('link', { name: /edit page/i })).toHaveCount(1);
+});
+
+test('a tutorial says how long it takes and when it was last tested, under its title', async ({ page }) => {
+  await page.goto('/tutorials/build-a-blog');
+  await expect(page.locator('main .page-meta')).toHaveText(/^About 30 minutes · tested with v\d+\.\d+\.\d+ on \d{1,2} [A-Z][a-z]+ \d{4}$/);
+  await page.goto('/drafts');
+  await expect(page.locator('main .page-meta')).toHaveCount(0);
+});
+
+test('Markdown copies of MDX pages hold no components or imports', async ({ request }) => {
+  const dist = new URL('../dist/', import.meta.url);
+  const copies = readdirSync(dist, { recursive: true }).filter((f) => String(f).endsWith('.md'));
+  expect(copies.length).toBeGreaterThan(50);
+  const left: string[] = [];
+  for (const f of copies) {
+    const text = readFileSync(new URL(String(f), dist), 'utf8').replace(/^(```|~~~)[\s\S]*?^\1/gm, '')
+      // Inline code too: a page about the components names them in backticks.
+      .replace(/(`+)[^\n]*?\1/g, '');
+    if (/<\/?(Tabs|TabItem|Snippet|Video)\b|^import\s/m.test(text)) left.push(String(f));
+  }
+  expect(left).toEqual([]);
+  const md = await (await request.get('/sign-in.md')).text();
+  expect(md).toContain('**Python**');
+  expect(await (await request.get('/deploy/docker.md')).text()).toContain('(https://docs.tachyoncms.com/media/video/start-here-compose.mp4)');
+  expect(await (await request.get('/drafts.md')).text()).toMatch(/\]\(https:\/\/docs\.tachyoncms\.com\/_astro\/drafts\.[\w-]+\.svg\)/);
 });
