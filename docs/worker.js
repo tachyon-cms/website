@@ -11,6 +11,7 @@
 //   embedder policy the site can't share.
 import headersText from "./dist/_headers";
 import { applyHeaders, parseHeaders } from "./headers-file.mjs";
+import { withRange } from "./range.mjs";
 
 const rules = parseHeaders(headersText);
 
@@ -80,6 +81,8 @@ async function handle(request, env) {
     if (md.ok || md.status === 304) [res, markdown] = [md, true];
   }
   res ??= await env.ASSETS.fetch(request);
+  // Static assets answer a Range with the whole file, and Safari won't play an MP4 from that.
+  if (path.startsWith("/media/video/")) res = await withRange(request, res);
   if (res.status === 307) res = new Response(null, { status: 308, headers: res.headers });
   res = await notFound(request, env, res);
 

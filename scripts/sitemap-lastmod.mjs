@@ -20,7 +20,7 @@ export function candidates(path) {
   const [first, second] = p.split("/");
   const files = [];
   // The docs: one Markdown file per page.
-  files.push(`src/content/docs/${p}.md`, `src/content/docs/${p}/index.md`);
+  files.push(`src/content/docs/${p}.md`, `src/content/docs/${p}.mdx`, `src/content/docs/${p}/index.md`, `src/content/docs/${p}/index.mdx`);
   if (first === "blog" && second) files.push(`src/content/blog/${second}.md`);
   if (first === "compare" && second) files.push(`src/content/compare/${second}.md`);
   // Product pages, /why, /editors and /security read their copy from the features collection.
