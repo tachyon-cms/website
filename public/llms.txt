@@ -27,3 +27,8 @@
 
 - [Documentation](https://docs.tachyoncms.com): install, concepts, guides, HTTP API and CLI reference.
 - [Source code](https://github.com/tachyon-cms/tachyoncms): the CMS, MIT licensed.
+
+## Optional
+
+- [The whole site in one file](https://tachyoncms.com/llms-full.txt): the product pages, comparisons and blog posts as Markdown.
+- [The whole of the docs in one file](https://docs.tachyoncms.com/llms-full.txt): every docs page as Markdown.

@@ -63,9 +63,13 @@ New in v0.3.0.
 - [Filters](https://docs.tachyoncms.com/reference/filters)
 - [Config](https://docs.tachyoncms.com/reference/config)
 - [Errors](https://docs.tachyoncms.com/reference/errors)
-- [CLI](https://docs.tachyoncms.com/cli): `tachyon serve`, `tachyon migrate`, `tachyon schema export|diff|apply`
+- [CLI](https://docs.tachyoncms.com/cli): `tachyon serve`, `tachyon migrate`, `tachyon schema export|diff|apply`, `tachyon content push|pull`
 
 ## Elsewhere
 
 - [Website](https://tachyoncms.com)
 - [Source code](https://github.com/tachyon-cms/tachyoncms)
+
+## Optional
+
+- [The whole of the docs in one file](https://docs.tachyoncms.com/llms-full.txt): every page above as Markdown. Each page is also at its own URL plus `.md`, such as https://docs.tachyoncms.com/install.md.
