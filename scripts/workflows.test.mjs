@@ -103,3 +103,11 @@ test("both docs workflows keep hidden files in the docs artifact", () => {
     for (const step of uploads) assert.equal(step.with["include-hidden-files"], true, name);
   }
 });
+
+test("both docs workflows check the downloaded build still has security.txt", () => {
+  for (const name of ["deploy-docs.yml", "preview-docs.yml"]) {
+    const flow = parse(read(`.github/workflows/${name}`));
+    const runs = Object.values(flow.jobs).flatMap((j) => j.steps).map((s) => s.run ?? "").join("\n");
+    assert.match(runs, /test -f "?[^\s"]*dist\/\.well-known\/security\.txt"?/, name);
+  }
+});

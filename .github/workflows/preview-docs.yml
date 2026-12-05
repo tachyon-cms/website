@@ -92,6 +92,11 @@ jobs:
           name: docs-dist
           path: ${{ runner.temp }}/preview/dist
       - if: steps.secrets.outputs.ready == 'true'
+        name: The build carries its hidden files
+        env:
+          PREVIEW: ${{ runner.temp }}/preview
+        run: test -f "$PREVIEW/dist/.well-known/security.txt" || { echo "::error::the docs artifact lost .well-known/security.txt"; exit 1; }
+      - if: steps.secrets.outputs.ready == 'true'
         name: Take the Worker and its config from main
         id: config
         env:
