@@ -102,3 +102,8 @@ test("a shell step with an answer is judged by the answer, not curl's exit code"
   const page = ["```sh run", "echo '{\"status\": 401}'", "```", "", "```json", '{"status": 401}', "```"];
   assert.deepEqual(run(page), []);
 });
+
+test("the examples stack's public URL follows TACHYON_PORT, like its published port", () => {
+  const compose = readFileSync(new URL("../tests/compose.yml", import.meta.url), "utf8");
+  assert.match(compose, /TACHYON_PUBLIC_URL: http:\/\/localhost:\$\{TACHYON_PORT:-3000\}/);
+});
