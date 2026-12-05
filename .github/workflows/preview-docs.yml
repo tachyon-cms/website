@@ -47,6 +47,8 @@ jobs:
           name: docs-dist
           path: docs/dist
           if-no-files-found: error
+          # .well-known/security.txt is a hidden path, which the upload skips by default.
+          include-hidden-files: true
           retention-days: 1
 
   upload:
