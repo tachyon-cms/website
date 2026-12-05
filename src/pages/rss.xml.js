@@ -1,10 +1,11 @@
 import rss from '@astrojs/rss';
+import { absoluteHtml } from '../lib/absolute.mjs';
 import { publishedPosts } from '../lib/posts';
 
 const site = 'https://tachyoncms.com';
-// Feed readers show a post's full text away from the site, so its links and images
-// must name the site.
-const absolute = (html) => html.replace(/(href|src)="\/(?!\/)/g, `$1="${site}/`);
+// Feed readers show a post's full text away from the site, so its links and images,
+// srcset candidates included, must name the site.
+const absolute = (html) => absoluteHtml(html, site);
 
 export async function GET(context) {
   const posts = await publishedPosts();

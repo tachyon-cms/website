@@ -1,5 +1,5 @@
 // Each docs page as Markdown, at its own URL plus .md (the overview is /index.md). The
-// Worker (src/worker.ts) serves these to a request that asks for text/markdown.
+// Worker (docs/worker.js) serves these to a request that asks for text/markdown.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import { markdown, pages, pathOf } from '../lib/markdown';

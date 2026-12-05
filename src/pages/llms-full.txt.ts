@@ -4,6 +4,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import index from '../../public/llms.txt?raw';
+import { absoluteMarkdown } from '../lib/absolute.mjs';
 import { publishedPosts } from '../lib/posts';
 
 const site = 'https://tachyoncms.com';
@@ -13,7 +14,7 @@ const featurePath: Record<string, string> = {
   editors: '/editors',
   security: '/security',
 };
-const absolute = (md: string) => md.trim().replace(/\]\(\/(?!\/)/g, `](${site}/`);
+const absolute = (md: string) => absoluteMarkdown(md.trim(), site);
 const section = (title: string, url: string, lede: string, body: string) =>
   `# ${title}\n\nSource: ${url}\n\n> ${lede}\n\n${absolute(body)}\n`;
 
