@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node ../scripts/csp.mjs dist ../headers.base --wasm --style-attrs",
+    "build": "astro build && node scripts/inline-styles.mjs dist && node ../scripts/sitemap-lastmod.mjs dist . && node ../scripts/csp.mjs dist ../headers.base --wasm",
     "preview": "wrangler dev"
   },
   "dependencies": {
