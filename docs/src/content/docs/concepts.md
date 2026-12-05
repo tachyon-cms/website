@@ -9,13 +9,14 @@ TachyonCMS has a small set of ideas. Once you have them, every route follows, an
 
 A **collection** is a content type: `posts`, `categories`, `places`. Its **schema** names the collection with a `slug` and lists its **fields**. You create collections over the API, or from a file with `tachyon schema apply`.
 
-A **document** is one entry in a collection, stored as JSON in Postgres. Every document carries four keys the server adds, so your own top-level fields can't use these names:
+A **document** is one entry in a collection, stored as JSON in Postgres. Every document carries four keys the server adds, five with drafts on, so your own top-level fields can't use these names:
 
 | Key | What it is |
 |---|---|
-| `id` | A UUIDv7, so IDs sort by creation time. |
+| `id` | A UUIDv7, so IDs sort by creation time. The server picks it, unless [`allow_id_on_create`](/reference/config#top-level-keys) is on and you send one of your own. |
 | `createdAt`, `updatedAt` | UTC timestamps to the microsecond. |
-| `status` | `"published"`, or `"draft"` in a collection with [drafts](/drafts) on. |
+| `status` | `"published"`, or `"draft"` in a collection or global with [drafts](/drafts) on. |
+| `publishedAt` | When the published copy went live. Only with drafts on. |
 
 Deleting a document moves it to the [trash](/trash): it disappears from every read and list, a unique value it held is free for other documents again, and you can restore it until someone deletes it for good.
 
@@ -36,10 +37,10 @@ Each collection gets its own routes under `/api/{collection}`:
 
 ## Drafts and versions
 
-Two options on a collection change what a save does.
+Two options on a collection or global change what a save does. Both live under `versions` in its schema.
 
-- **Drafts.** Each document gets a draft copy beside the published one. Saves go to the draft, everyone else keeps reading the published copy, and nothing changes for them until you publish. You can also publish on a [schedule](/scheduling). See [Drafts and publishing](/drafts).
-- **Versions.** Past versions are kept, so you can compare any two and restore an old one. See [Version history](/versions).
+- **Versions.** Past versions are kept, so you can compare any two and restore an old one. Each document keeps 100 unless `maxVersions` says otherwise, and the oldest goes first. See [Version history](/versions).
+- **Drafts.** Turned on with `versions.drafts`, so drafts always come with versions. Each document gets a draft copy beside the published one. Saves go to the draft, everyone else keeps reading the published copy, and nothing changes for them until you publish. You can also publish on a [schedule](/scheduling). See [Drafts and publishing](/drafts).
 
 Both are off unless the schema turns them on. Without drafts, every save is live straight away.
 
@@ -55,7 +56,7 @@ Fields hold the data: text, numbers, dates, choices, links to other documents, m
 
 Each request comes from one of three callers:
 
-- **Nobody.** No credentials. Anyone may read, unless an access rule says otherwise, and nothing else.
+- **Nobody.** No credentials. Content is open to read unless an access rule says otherwise; the user list never is. Writing is closed too, except where a write rule names `{"signedIn": false}` to let visitors in. See [Let visitors write](/access-rules#let-visitors-write).
 - **A signed-in user**, with a session cookie from a browser or a `tcs_` bearer token. See [Sign-in](/sign-in).
 - **An API key** (`tcy_`), which acts for the user who made it, narrowed by its scopes. See [API keys](/api-keys).
 
@@ -71,11 +72,11 @@ Here's what happens to every request, from the moment it arrives to the moment d
 
 A user's **role** sets their defaults: Viewers read, Authors change what they created, Editors change all content, and Admins also manage content types, users and roles. You can add roles of your own. See [Roles](/roles).
 
-**Access rules** in a schema narrow those defaults for one collection, global or field: published posts for everyone, drafts for their authors, a salary field for HR only. Rules on reads become part of the database query, so a document you can't read never leaves Postgres. See [Access rules](/access-rules).
+An **access rule** in a schema replaces the role default for one action on a collection, global or field. So a rule can tighten a default or open it up. `"update": true` lets everyone signed in edit, Viewers included; published posts for everyone, drafts for their authors and a salary field for HR only are rules too. Rules on reads become part of the database query, so a document you can't read never leaves Postgres. See [Access rules](/access-rules).
 
 ## Errors
 
-Every error is [RFC 9457](https://www.rfc-editor.org/info/rfc9457/) `application/problem+json`, with a `requestId` you can find in the server's logs and in the `x-request-id` response header. Validation errors name each field at fault by its path, down into groups and list rows:
+Every error is [RFC 9457](https://www.rfc-editor.org/info/rfc9457/) `application/problem+json`, with a `requestId` that's also in the `x-request-id` response header. It's a fresh UUID, unless the request sent an `x-request-id` of its own, which is kept. There's no access log, so a request shows up in the server's logs only when something goes wrong on the server, and then under that ID. Validation errors name each field at fault by its path, down into groups and list rows:
 
 ```json
 {
@@ -116,7 +117,7 @@ The status codes follow one pattern across the API:
 | `413` | The body or file is too large. |
 | `415` | An upload of a type the collection doesn't take. |
 | `422` | Validation failed; `errors` lists each field. |
-| `429` | Too many wrong passwords from one network. `Retry-After` says when to try again. |
-| `503` | The request took longer than 30 seconds. |
+| `429` | Too many wrong passwords from one network, too many passwords being checked at once, or too many client uploads waiting to be used. `Retry-After` says when to try again. |
+| `503` | The request took longer than 30 seconds (uploads get `[uploads] timeout`, 10 minutes by default), or the file storage can't sign a link right now, or a file is being rewritten as you download it. |
 
 JSON request bodies are limited to 10 MiB. [Troubleshooting](/troubleshooting) has the common messages behind each status, and [Limits](/reference/limits) every number.
