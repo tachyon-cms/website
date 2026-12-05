@@ -18,10 +18,13 @@ export async function withRange(request, res) {
   const ifRange = request.headers.get("If-Range");
   if (ifRange !== null && ifRange !== res.headers.get("ETag")) return res;
   const head = request.method === "HEAD";
-  // A HEAD response has no body to measure, so its size comes from Content-Length.
+  // A HEAD response has no body to measure, so its size comes from Content-Length. The
+  // asset store's HEAD sends none, and without a size there's no range to answer.
+  const length = res.headers.get("Content-Length") ?? "";
+  if (head && !/^\d+$/.test(length)) return res;
   const body = head ? null : await res.arrayBuffer();
-  const size = head ? Number(res.headers.get("Content-Length")) : body.byteLength;
-  if (head && !Number.isSafeInteger(size)) return res;
+  const size = head ? Number(length) : body.byteLength;
+  if (!Number.isSafeInteger(size)) return res;
   const [start, end] = m[1] === "" ? [Math.max(0, size - Number(m[2])), size - 1] : [Number(m[1]), Math.min(m[2] === "" ? size - 1 : Number(m[2]), size - 1)];
   const headers = new Headers(res.headers);
   headers.set("Accept-Ranges", "bytes");
