@@ -45,7 +45,7 @@ curl -X PUT localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/schedu
 
 A new time replaces the old one; there's at most one pending publish and one pending unpublish per document. `GET` on the same path shows what's pending, and `DELETE` cancels both and answers `204` with no body.
 
-Times that don't fit are a `422` at the side they're on:
+Times that don't fit are a `422`. Each error sits on the side it's about; the ordering rule below says which side that is:
 
 | Sent | Message |
 |---|---|
@@ -151,7 +151,7 @@ Several servers can share one database. Each job runs once, whichever server's w
 
 ## What happened to a job
 
-Finished jobs, whether they ran, failed or were cancelled, stay in the `jobs` table for 30 days, with `state` and `last_error`, so you can see what happened:
+Finished jobs, whether they ran, failed or were cancelled (by a new time, `DELETE`, or a publish or unpublish by hand), stay in the `jobs` table for 30 days, with `state` and `last_error`, so you can see what happened:
 
 ```sh
 psql "$DATABASE_URL" -c "select kind, state, attempts, last_error, run_at from jobs order by run_at desc limit 10"

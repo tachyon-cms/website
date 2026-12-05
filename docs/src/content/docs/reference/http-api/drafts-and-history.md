@@ -62,7 +62,7 @@ Takes the published copy down and leaves the draft as it was. From v0.5.0 it als
 
 ### `POST /api/globals/{slug}/publish`
 
-Publishes a global's draft. As for a document, with a `403` rather than a `404` when you may not.
+Publishes a global's draft. As for a document, with a `403` rather than a `404` when you may not, and from v0.5.0 it cancels the global's pending scheduled publish the same way.
 
 | | |
 |---|---|
@@ -73,7 +73,7 @@ Publishes a global's draft. As for a document, with a `403` rather than a `404` 
 
 ### `POST /api/globals/{slug}/unpublish`
 
-Takes a global down. Until it's published again, `GET /api/globals/{slug}` reads `{}`.
+Takes a global down. Until it's published again, `GET /api/globals/{slug}` reads `{}`. From v0.5.0 it also cancels both sides of the global's [schedule](/scheduling#publishing-or-unpublishing-by-hand).
 
 | | |
 |---|---|
@@ -83,7 +83,7 @@ Takes a global down. Until it's published again, `GET /api/globals/{slug}` reads
 
 ### `POST /api/publish-batch`
 
-New in v0.4.0. Publishes up to 100 drafts in one transaction, all of them or none. A link from one to another counts as published, so drafts that link each other can go live together. See [Drafts that link each other](/drafts#drafts-that-link-each-other).
+New in v0.4.0. Publishes up to 100 drafts in one transaction, all of them or none. A link from one to another counts as published, so drafts that link each other can go live together. See [Drafts that link each other](/drafts#drafts-that-link-each-other). From v0.5.0, each document's pending scheduled publish is cancelled as it goes live, as on the [single publish](#post-apicollectionidpublish).
 
 | | |
 |---|---|
