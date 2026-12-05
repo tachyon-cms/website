@@ -451,13 +451,15 @@ When a document moves between the two, pull removes the old file, as long as it 
 - posts/lighthouse.json
 ```
 
-Any other file is left alone. After a run, pull lists the files in the folders it pulled that it didn't write, with `?`. A file you wrote yourself, with no `id`, gets `? posts/stray.md: not written by this pull; left as it is`.
+Any other file is left alone. After a run, pull lists the files in the folders it pulled that it didn't write, with `?`. A file you wrote yourself, with no `id`, gets `? posts/stray.md: not written by this pull; left as it is`. Other files in a post folder, images mostly, are listed too: what pull writes points at upload folders or ids, never at them. Pull a site into the folder you pushed it from, and each original gets `? posts/img/boat.png: nothing this pull wrote points at it; left as it is`, so you can see what to clean up.
 
 ### What pull leaves out
 
 Version history, schedules and the trash stay on the server. Users come only when you name them with `--collection users`, and then as JSON, without passwords; push skips a `users` folder. Upload collections come only with `--files`. Globals come with `--globals`, or when you name one.
 
 Pull writes a file over 2 MiB, which push won't read back, and warns you. That mostly happens to a long document with unpublished edits, whose JSON carries both copies.
+
+Pull lists a whole collection before it writes a file of it, so it holds the collection in memory: up to 100,000 documents, and 512 MiB once they're read. Past either, that collection fails and pull carries on with the rest. `--max-documents 250000` raises the count, and the memory allowed grows with it, 512 MiB for every 100,000.
 
 ### Between servers
 
