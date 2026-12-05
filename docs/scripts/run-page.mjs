@@ -1,0 +1,183 @@
+// Runs a docs page's examples against a fresh TachyonCMS and checks each answer.
+//
+//   node docs/scripts/run-page.mjs [page.md|page.mdx ...]
+//
+// With no pages, it runs every page that has something to run. For each page it starts
+// docs/tests/compose.yml from empty (the release image and Postgres 17), then runs,
+// in page order and in one shell's worth of state:
+//
+// - each ```sh run block;
+// - each <Snippet name="..." />, in every client it comes in (curl, Node, Python).
+//
+// If the next code block after one of them is ```json, that's the answer it must give:
+// the output has to parse as JSON and hold everything the block shows. IDs, timestamps
+// and tokens differ on every run, so both sides have them swapped for placeholders
+// first, and a block may leave keys out (pages trim long answers).
+//
+// TACHYON_PORT moves the CMS off port 3000; every localhost:3000 in what runs moves with it.
+
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CLIENTS } from "../src/lib/snippets.mjs";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const docsDir = join(root, "docs/src/content/docs");
+const compose = join(root, "docs/tests/compose.yml");
+
+/** The runnable steps of a page, each with the JSON it must answer, if the page shows one. */
+export function steps(source) {
+  const items = [];
+  const lines = source.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const fence = lines[i].match(/^(`{3,}|~{3,})\s*(\S*)\s*(.*)$/);
+    if (fence) {
+      const end = lines.findIndex((l, j) => j > i && l.startsWith(fence[1]) && l.trim() === fence[1]);
+      if (end < 0) throw new Error(`unclosed code block at line ${i + 1}`);
+      items.push({ kind: "code", lang: fence[2], meta: fence[3].split(/\s+/), body: lines.slice(i + 1, end).join("\n"), line: i + 1 });
+      i = end;
+      continue;
+    }
+    const snippet = lines[i].match(/^\s*<Snippet\s+name="([^"]+)"\s*\/>\s*$/);
+    if (snippet) items.push({ kind: "snippet", name: snippet[1], line: i + 1 });
+  }
+  const out = [];
+  items.forEach((item, n) => {
+    const runnable = item.kind === "snippet" || (item.lang === "sh" && item.meta.includes("run"));
+    if (!runnable) return;
+    const next = items[n + 1];
+    const expect = next?.kind === "code" && next.lang === "json" ? next.body : undefined;
+    out.push({ ...item, expect });
+  });
+  return out;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+const TOKEN = /^tc[sy]_\S*$/;
+
+/** A JSON value with what changes from run to run swapped for placeholders. */
+export function normalise(value) {
+  if (Array.isArray(value)) return value.map(normalise);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, normalise(v)]));
+  if (typeof value !== "string") return value;
+  if (UUID.test(value)) return "<uuid>";
+  if (TIME.test(value)) return "<time>";
+  if (TOKEN.test(value)) return "<token>";
+  return value;
+}
+
+/** Where actual leaves out or differs from something expected shows, as a list of paths. */
+export function missing(expected, actual, path = "$") {
+  if (Array.isArray(expected)) {
+    if (!Array.isArray(actual) || actual.length !== expected.length) return [`${path}: expected ${expected.length} items`];
+    return expected.flatMap((e, i) => missing(e, actual[i], `${path}[${i}]`));
+  }
+  if (expected && typeof expected === "object") {
+    if (!actual || typeof actual !== "object" || Array.isArray(actual)) return [`${path}: expected an object`];
+    return Object.entries(expected).flatMap(([k, v]) => (k in actual ? missing(v, actual[k], `${path}.${k}`) : [`${path}.${k}: missing`]));
+  }
+  return expected === actual ? [] : [`${path}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`];
+}
+
+/** Every page with at least one runnable step. */
+export function runnablePages() {
+  return readdirSync(docsDir, { recursive: true })
+    .filter((f) => /\.mdx?$/.test(f))
+    .map((f) => join(docsDir, f))
+    .filter((f) => steps(readFileSync(f, "utf8")).length)
+    .sort();
+}
+
+const port = process.env.TACHYON_PORT ?? "3000";
+const local = (code) => code.replaceAll("localhost:3000", `localhost:${port}`);
+
+function sh(cmd, args, opts = {}) {
+  return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], ...opts });
+}
+
+async function freshStack() {
+  const env = { ...process.env, TACHYON_PORT: port };
+  sh("docker", ["compose", "-f", compose, "down", "-v", "--remove-orphans"], { env, stdio: "ignore" });
+  sh("docker", ["compose", "-f", compose, "up", "-d", "--wait"], { env, stdio: "inherit" });
+  for (let i = 0; i < 120; i++) {
+    const ok = await fetch(`http://localhost:${port}/api/setup`).then((r) => r.ok, () => false);
+    if (ok) return;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`TachyonCMS didn't answer on localhost:${port}`);
+}
+
+/** Runs one page's steps. Returns the failures, as messages. */
+function runPage(file, dir) {
+  const failures = [];
+  const state = join(dir, "state.sh");
+  writeFileSync(state, "");
+  const snippetsDir = join(root, "docs/snippets");
+  const name = relative(root, file);
+  for (const step of steps(readFileSync(file, "utf8"))) {
+    const runs =
+      step.kind === "snippet"
+        ? CLIENTS.flatMap((c) => {
+            try {
+              return [{ client: c, code: readFileSync(join(snippetsDir, `${step.name}.${c.ext}`), "utf8") }];
+            } catch {
+              return [];
+            }
+          })
+        : [{ client: CLIENTS[0], code: step.body }];
+    if (!runs.length) failures.push(`${name}:${step.line}: no files for snippet ${step.name}`);
+    for (const { client, code } of runs) {
+      const where = `${name}:${step.line}${step.kind === "snippet" ? ` (${client.label})` : ""}`;
+      let script = join(dir, `step.${client.ext}`);
+      // Shell steps share their variables with the steps after them.
+      if (client.ext === "sh") writeFileSync(script, `set -a\n. ${state}\nset +a\n${local(code)}\nexport -p > ${state}\n`);
+      else writeFileSync(script, local(code));
+      const [cmd, ...args] = client.run;
+      const res = spawnSync(cmd, [...args, script], { encoding: "utf8", cwd: dir, env: process.env });
+      if (res.status !== 0) {
+        failures.push(`${where}: exited ${res.status}\n${res.stderr}`);
+        continue;
+      }
+      if (step.expect === undefined) {
+        console.log(`  ok   ${where}`);
+        continue;
+      }
+      let actual;
+      try {
+        actual = JSON.parse(res.stdout);
+      } catch {
+        failures.push(`${where}: output isn't JSON:\n${res.stdout}`);
+        continue;
+      }
+      const diff = missing(normalise(JSON.parse(step.expect)), normalise(actual));
+      if (diff.length) failures.push(`${where}: answer doesn't match the page\n  ${diff.join("\n  ")}\n${res.stdout}`);
+      else console.log(`  ok   ${where} matches its answer`);
+    }
+  }
+  return failures;
+}
+
+async function main(args) {
+  const pages = args.length ? args.map((a) => join(process.cwd(), a)) : runnablePages();
+  const dir = mkdtempSync(join(tmpdir(), "run-page-"));
+  let failed = 0;
+  try {
+    for (const page of pages) {
+      console.log(relative(root, page));
+      await freshStack();
+      for (const f of runPage(page, dir)) {
+        failed++;
+        console.error(`  FAIL ${f}`);
+      }
+    }
+  } finally {
+    sh("docker", ["compose", "-f", compose, "down", "-v", "--remove-orphans"], { stdio: "ignore" });
+  }
+  console.log(failed ? `\n${failed} step(s) failed.` : `\nEvery step on ${pages.length} page(s) ran and matched.`);
+  return failed ? 1 : 0;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) process.exitCode = await main(process.argv.slice(2));

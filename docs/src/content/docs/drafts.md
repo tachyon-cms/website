@@ -9,6 +9,10 @@ Drafts, versions, scheduling and the trash arrived in v0.3.0. Before that, every
 
 This page covers the draft copy and publishing. [Version history](/versions) covers the record every save leaves, [Scheduled publishing](/scheduling) the clock, and [The trash](/trash) what happens on delete.
 
+![Create or update always writes the draft copy. Publish, with full validation, copies it to the published copy that every other read gets. Unpublish takes the published copy off the site and leaves the draft; publish again puts it back.](../../assets/diagrams/drafts.svg)
+
+*Two copies of one document: saves land on the draft, and only publish changes what readers see.*
+
 ## Turn drafts on
 
 Drafts live under the schema's `versions` option. This `posts` collection keeps drafts, autosaves every two seconds, and holds on to 50 versions of each post:

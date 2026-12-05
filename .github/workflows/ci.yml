@@ -130,3 +130,21 @@ jobs:
             echo "::error::CLI pages are stale. Run docs/scripts/fetch-tachyon.sh and gen-cli.mjs, then commit."
             exit 1
           fi
+
+  # Every docs example marked to run (```sh run blocks and <Snippet> files, in curl,
+  # Node and Python) against the release image the docs describe, compared with the
+  # answer the page shows. docs/scripts/run-page.mjs; the stack is docs/tests/compose.yml.
+  # It needs no npm install: the runner uses Node's own modules only.
+  docs-examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Python's requests, for the Python examples
+        run: sudo apt-get install -y --no-install-recommends python3-requests
+      - run: node docs/scripts/run-page.mjs

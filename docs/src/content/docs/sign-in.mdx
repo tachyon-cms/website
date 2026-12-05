@@ -3,13 +3,15 @@ title: Sign-in
 description: Create the first Admin, sign in with a session cookie or a bearer token, and manage sessions and passwords.
 ---
 
+import Snippet from '../../components/Snippet.astro';
+
 People sign in with an email and password and get a **session**. A browser keeps the session in a cookie. Anything else asks for the session token and sends it as a bearer token. For servers and websites that read or write content on their own, use an [API key](/api-keys) instead.
 
 ## The first Admin
 
 A new install has no accounts, and nothing can be changed until the first Admin exists. `GET /api/setup` says whether that's still needed, and `POST /api/setup` creates the Admin once:
 
-```sh
+```sh run
 curl -X POST localhost:3000/api/setup \
   -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
@@ -42,13 +44,9 @@ The cookie is `HttpOnly`, so page scripts can't read it, and `SameSite=Strict`. 
 
 ### Bearer tokens
 
-Add `"bearer": true` and the response also includes the token, `tcs_` followed by 43 characters. Send it as `Authorization: Bearer`:
+Add `"bearer": true` and the response also includes the token, `tcs_` followed by 43 characters. Send it as `Authorization: Bearer`. Here's the same request from a shell, from Node 22 with `fetch`, and from Python with `requests`:
 
-```sh
-curl -X POST localhost:3000/api/auth/login \
-  -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}'
-```
+<Snippet name="sign-in/bearer" />
 
 ```json
 {

@@ -1,0 +1,8 @@
+flowchart TB
+  save(["Create or update"]) -- "always writes" --> draft["`**Draft copy**
+  read with ?draft=true`"]
+  draft -- "publish, with full validation" --> live["`**Published copy**
+  what every other read gets`"]
+  live -- "unpublish" --> off["`**Off the site**
+  reads 404, the draft stays`"]
+  off -- "publish again" --> live

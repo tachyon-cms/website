@@ -1,0 +1,26 @@
+# The stack docs/scripts/run-page.mjs runs page examples against: the release the docs
+# describe (docs/cli-version.txt) and Postgres 17, both pinned by digest. Nothing is
+# published beyond loopback. TACHYON_PORT moves the CMS off port 3000.
+name: tachyon-docs-examples
+services:
+  db:
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    environment:
+      POSTGRES_USER: tachyon
+      POSTGRES_PASSWORD: tachyon
+      POSTGRES_DB: tachyon
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tachyon"]
+      interval: 1s
+      retries: 60
+
+  cms:
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0@sha256:4b6b1eb2bbbf78ecdde385870eb57dec0224c219b35f84be1db9cded6f38f942
+    environment:
+      TACHYON_DATABASE_URL: postgres://tachyon:tachyon@db:5432/tachyon
+      TACHYON_PUBLIC_URL: http://localhost:3000
+    ports:
+      - "127.0.0.1:${TACHYON_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
