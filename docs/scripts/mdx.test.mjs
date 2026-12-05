@@ -31,7 +31,7 @@ test("components come out as Markdown", () => {
     "  </TabItem>",
     "</Tabs>",
     "",
-    '<Video slug="start-here-compose" title="Start it" />',
+    '<Video slug="start-here-compose" title="Start it" youtube="https://www.youtube.com/watch?v=x" />',
     "",
     "![How it flows](../../assets/diagrams/drafts.svg)",
   ].join("\n");
@@ -58,7 +58,7 @@ test("components come out as Markdown", () => {
       "npm i x",
       "```",
       "",
-      "[Video: Start it](/media/video/start-here-compose.mp4) ([captions](/media/video/start-here-compose.vtt))",
+      "[Video: Start it](/media/video/start-here-compose.mp4) ([captions](/media/video/start-here-compose.vtt), [on YouTube](https://www.youtube.com/watch?v=x))",
       "",
       "![How it flows](/_astro/drafts.abc.svg)",
     ].join("\n"),

@@ -36,7 +36,8 @@ export function flatten(body, { mdx, snippet, diagram }) {
       )
       .replace(/^[ \t]*<Video\b[^>]*\/>[ \t]*$/gm, (tag) => {
         const slug = attr(tag, "slug");
-        return `[Video: ${attr(tag, "title")}](/media/video/${slug}.mp4) ([captions](/media/video/${slug}.vtt))`;
+        const youtube = attr(tag, "youtube");
+        return `[Video: ${attr(tag, "title")}](/media/video/${slug}.mp4) ([captions](/media/video/${slug}.vtt)${youtube ? `, [on YouTube](${youtube})` : ""})`;
       })
       .replace(/^[ \t]*<\/?Tabs\b[^>]*>[ \t]*$/gm, "")
       .replace(/^[ \t]*<TabItem\b[^>]*>[ \t]*$/gm, (tag) => `**${attr(tag, "label")}**`)

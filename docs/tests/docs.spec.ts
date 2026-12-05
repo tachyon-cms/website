@@ -567,6 +567,7 @@ test('a video plays from this origin, with captions, and fetches nothing before 
   await expect(video.locator('source')).toHaveAttribute('src', '/media/video/start-here-compose.mp4');
   await expect(video.locator('track[kind="captions"][default]')).toHaveAttribute('src', '/media/video/start-here-compose.vtt');
   await expect(page.locator('main figure.video details summary')).toHaveText('Transcript');
+  await expect(page.locator('main figure.video').getByRole('link', { name: 'Watch on YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=456ED-JQUus');
   await page.waitForLoadState('load');
   expect(media.filter((u) => u.endsWith('.mp4'))).toEqual([]);
   // The browser asks for a range; the Worker passes it to the assets, which answer 206.

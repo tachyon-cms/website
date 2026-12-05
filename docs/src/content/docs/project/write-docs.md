@@ -93,7 +93,7 @@ import Video from '../../components/Video.astro';
 <Video slug="start-here-compose" title="What the clip shows, and how long it is." />
 ```
 
-The player downloads nothing but its poster until someone presses play, shows captions by default, and puts the transcript under the video for anyone who'd rather read. Pass `youtube` with the video's address once it's public there. [Deploy with Docker](/deploy/docker#run-it-with-postgres) has one.
+The player downloads nothing but its poster until someone presses play, shows captions by default, and puts the transcript under the video for anyone who'd rather read. Pass `youtube` with the full address of the same video on YouTube, and the caption links to it. [Deploy with Docker](/deploy/docker#run-it-with-postgres) has one.
 
 Each clip must stay under the 25 MiB a static asset can be. A clip of a terminal comes to about 2 MB a minute at 1080p.
 
