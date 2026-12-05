@@ -498,3 +498,13 @@ test('the header links the same accounts as the site footer, each named', async 
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '[]');
   expect(ld.find((i: { '@type': string }) => i['@type'] === 'Organization').sameAs).toContain('https://www.youtube.com/@TachyonCMS');
 });
+
+test('Markdown is served only at a page’s own URL, and names the page as canonical', async ({ request }) => {
+  for (const path of ['/install/', '/index']) {
+    const res = await request.get(path, { headers: { Accept: 'text/markdown' }, maxRedirects: 0 });
+    expect(res.status(), path).toBe(308);
+  }
+  const home = await request.get('/', { headers: { Accept: 'text/markdown' } });
+  expect(home.headers().link).toMatch(/<[^>]*\/>; rel="canonical"/);
+  expect((await request.get('/index.md')).headers().link).toMatch(/<[^>]*\/>; rel="canonical"/);
+});
