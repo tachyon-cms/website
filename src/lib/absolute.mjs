@@ -35,9 +35,10 @@ export function absoluteMarkdown(md, site) {
     if (i % 3 === 1) out += part; // a fenced block
     else if (i % 3 === 2) continue; // the fence marker the split captured
     else {
-      // Inline code: a run of backticks to the next run of the same length.
+      // Inline code: a run of backticks to the next run of the same length, within one
+      // paragraph. A stray backtick never reaches past a blank line.
       out += part
-        .split(/(`+)([\s\S]*?)(\1)/)
+        .split(/(`+)((?:(?!\n[ \t]*\n)[\s\S])*?)(\1)/)
         .map((s, j) => (j % 4 === 0 ? prose(s) : s))
         .join("");
     }
