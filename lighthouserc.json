@@ -23,7 +23,9 @@
         "http://127.0.0.1:8789/get-started",
         "http://127.0.0.1:8789/reference/query-parameters",
         "http://127.0.0.1:8789/guides/call-from-the-browser",
-        "http://127.0.0.1:8789/guides/responsive-images"
+        "http://127.0.0.1:8789/guides/responsive-images",
+        "http://127.0.0.1:8789/tutorials/info-website",
+        "http://127.0.0.1:8789/reference/packages/live-preview"
       ],
       "numberOfRuns": 3,
       "settings": {

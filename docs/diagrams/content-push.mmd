@@ -1,0 +1,24 @@
+flowchart TB
+  read["`**Read every file**
+  front matter, body and image
+  paths; a bad file fails here,
+  before anything is sent`"] --> match["`**Match each one**
+  a document by id, else slug;
+  an image by a hash of its bytes`"]
+  match --> rights{"Can the key do
+  everything the
+  run needs?"}
+  rights -- "no" --> stop(["Stops before any
+  write, exit 2"])
+  rights -- "yes" --> up["Upload the images
+  the server doesn't have"]
+  up --> write["`**Write, in link order**
+  create, update only what
+  changed, or send nothing`"]
+  write --> pub{"--publish?"}
+  pub -- "no" --> done(["The summary line,
+  exit 0 or 1"])
+  pub -- "yes" --> publish["`**Publish**
+  linked documents first, loops
+  together, or say why not`"]
+  publish --> done

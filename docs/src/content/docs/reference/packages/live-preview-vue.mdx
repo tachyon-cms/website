@@ -1,0 +1,97 @@
+---
+title: "@tachyoncms/live-preview-vue"
+description: The useLivePreview composable in @tachyoncms/live-preview-vue 0.1.0, with every option, the refs it returns, and when it subscribes again.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+A Vue composable for TachyonCMS live preview: call it in `setup` and you get the document with the admin's unsaved changes merged in. It's built on [`@tachyoncms/live-preview`](/reference/packages/live-preview), which handles the messages and the token. [Live preview](/live-preview#vue) walks through using it.
+
+| | |
+|---|---|
+| Version | 0.1.0, the one release so far |
+| Peer dependency | `vue` 3.3 or later |
+| Depends on | `@tachyoncms/live-preview` ^0.1.0, installed with it |
+| Runs in | The browser, from mount to unmount |
+| Source | [`packages/live-preview-vue`](https://github.com/tachyon-cms/tachyoncms/tree/v0.4.0/packages/live-preview-vue) at v0.4.0 |
+
+:::note[Nothing sends these messages yet]
+The composable waits for messages from the TachyonCMS admin's preview pane, and TachyonCMS v0.4.0 has no admin. With v0.4.0, `data` stays on `initialData`.
+:::
+
+## Install
+
+<Tabs syncKey="pkg">
+
+<TabItem label="npm">
+
+```sh
+npm install @tachyoncms/live-preview-vue
+```
+
+</TabItem>
+
+<TabItem label="pnpm">
+
+```sh
+pnpm add @tachyoncms/live-preview-vue
+```
+
+</TabItem>
+
+<TabItem label="yarn">
+
+```sh
+yarn add @tachyoncms/live-preview-vue
+```
+
+</TabItem>
+
+</Tabs>
+
+## `useLivePreview`
+
+```vue
+<script setup>
+import { useLivePreview } from "@tachyoncms/live-preview-vue";
+
+const props = defineProps(["post"]);
+const { data, isLoading } = useLivePreview({
+  serverURL: "https://cms.example.com",
+  initialData: () => props.post,
+  depth: 1,
+});
+</script>
+
+<template>
+  <h1>{{ data.title }}</h1>
+</template>
+```
+
+| Option | Type | Does |
+|---|---|---|
+| `serverURL` | value, ref or getter of `string` | Required. The origin the admin and the API are served from, with no path. |
+| `initialData` | value, ref or getter of `T` | Required. The document as your page rendered it. Pass a getter, `() => props.post`, to follow a prop. |
+| `depth` | value, ref or getter of `number` | How deep to populate links, 0 to 5. Left out, the server's default of 1. |
+| `apiRoute` | value, ref or getter of `string` | The API's path on `serverURL`. Defaults to `/api`. |
+| `requestHandler` | `(url, init) => Promise<Response>` | Sends each request instead of `fetch`. |
+| `onError` | `(error: unknown) => void` | Each change that couldn't be merged, and a bad `serverURL` or `apiRoute`. |
+
+It subscribes when the component mounts and stops when it unmounts. When the value of `serverURL`, `depth` or `apiRoute` changes, it subscribes again. A getter that returns the same value as before doesn't. A new `serverURL` drops the old answer.
+
+It returns `{ data, isLoading }`, both read-only computed refs:
+
+| | Before an answer for this document | After |
+|---|---|---|
+| `data` | `initialData` | The merged document from the server |
+| `isLoading` | `true`, or `false` on a page that nothing frames or opened | `false` |
+
+An answer counts while its `id` matches `initialData`'s. When `initialData` has no `id`, as for a global before its first save, every answer counts.
+
+On a page with no parent frame and no opener, it doesn't listen and doesn't check its options. In a frame or an opened window, a bad `serverURL` or `apiRoute` goes to `onError`, or to `console.error` without one, once per mount and per change of those options, and `isLoading` turns `false`. It never throws.
+
+There's no Vue counterpart to React's `RefreshRouteOnSave`. To re-fetch after each save, listen for `message` yourself and check each event with [`isDocumentEvent`](/reference/packages/live-preview#exports) from `@tachyoncms/live-preview`.
+
+## Types
+
+The package exports `UseLivePreviewOptions<T>`. `Doc`, `RequestHandler` and the rest come from [`@tachyoncms/live-preview`](/reference/packages/live-preview#exports).

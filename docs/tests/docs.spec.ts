@@ -78,7 +78,7 @@ test('a tutorial marks the Tutorials tab current and shows only the Tutorials si
   await expect(tabs(page).getByRole('link', { name: 'Tutorials', exact: true })).toHaveAttribute('aria-current', 'true');
   const sidebar = page.getByRole('navigation', { name: 'Main' });
   const hrefs = await sidebar.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-  expect(hrefs).toEqual(['/tutorials', '/tutorials/build-a-blog']);
+  expect(hrefs).toEqual(['/tutorials', '/tutorials/info-website', '/tutorials/info-website-with-blog', '/tutorials/build-a-blog']);
   await expect(sidebar.locator('a[aria-current="page"]')).toHaveAttribute('href', '/tutorials/build-a-blog');
 });
 
@@ -104,6 +104,9 @@ test('a reference page marks the Reference tab current and shows only the Refere
     '/reference/errors',
     '/reference/limits',
     '/reference/glossary',
+    '/reference/packages/live-preview',
+    '/reference/packages/live-preview-react',
+    '/reference/packages/live-preview-vue',
   ]);
   await expect(sidebar.locator('a[aria-current="page"]')).toHaveAttribute('href', '/reference/http-api');
 });

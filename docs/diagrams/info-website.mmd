@@ -1,0 +1,11 @@
+flowchart TB
+  site["`**site** global
+  name, menu, footer`"] -- "menu items link" --> pages
+  pages["`**pages**
+  title, slug, seo, layout`"] -- "layout is a list of" --> blocks
+  blocks{{"hero, text,
+  image, cta"}}
+  blocks -- "hero and image link" --> media["`**media**
+  the photo, alt text
+  and sizes`"]
+  blocks -- "cta links" --> pages
