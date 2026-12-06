@@ -9,7 +9,7 @@ A Vue composable for TachyonCMS live preview: call it in `setup` and you get the
 
 | | |
 |---|---|
-| Version | 0.1.0, the one release so far |
+| Version | 0.1.0, the first release |
 | Peer dependency | `vue` 3.3 or later |
 | Depends on | `@tachyoncms/live-preview` ^0.1.0, installed with it |
 | Runs in | The browser, from mount to unmount |
@@ -85,6 +85,8 @@ It returns `{ data, isLoading }`, both read-only computed refs:
 |---|---|---|
 | `data` | `initialData` | The merged document from the server |
 | `isLoading` | `true`, or `false` on a page that nothing frames or opened | `false` |
+
+On the server and on the first render, `isLoading` is `true`. On a page nothing frames or opened, it turns `false` once mounted. Nothing touches `window` before then, so server rendering is safe.
 
 An answer counts while its `id` matches `initialData`'s. When `initialData` has no `id`, as for a global before its first save, every answer counts.
 

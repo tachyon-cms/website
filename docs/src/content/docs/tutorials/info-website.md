@@ -268,10 +268,14 @@ pushed 5: 5 created, 0 updated, 0 unchanged, 0 failed; 1 upload
 
 Push wrote the photo before the pages that use it, `visit` before the `home` page that links it, and the global after the pages its menu names. It orders writes by their links, so you never have to. (Your size in brackets will be your photo's.)
 
-The image sizes are made in the background, a moment after the upload. Wait for them, so the build in step 6 has them:
+The image sizes are made in the background, a moment after the upload. Wait for them, for up to a minute, so the build in step 6 has them. The last check fails the step if they never came:
 
 ```sh run
-until curl -sg 'localhost:3000/api/media?select[sizes]=true' | jq -e '.docs[0].sizes.large.formats.avif' > /dev/null; do sleep 1; done
+for i in $(seq 60); do
+  curl -sg 'localhost:3000/api/media?select[sizes]=true' | jq -e '.docs[0].sizes.large.formats.avif' > /dev/null && break
+  sleep 1
+done
+curl -sg 'localhost:3000/api/media?select[sizes]=true' | jq -e '.docs[0].sizes.large.formats.avif' > /dev/null
 ```
 
 ## 5. Read a page back

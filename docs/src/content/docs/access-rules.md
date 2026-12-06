@@ -321,17 +321,14 @@ Without the `create` and `update` rules, only Editors and Admins could set it.
 
 ## How rules are enforced
 
-**Reads.** The rule's filter becomes part of the database query wherever a document can appear: lists and single reads, references, joins, populated links (one you can't read stays a bare ID) and virtual fields (no value from a document you can't read). Filters through relationships are covered too, so nobody can probe hidden documents with `where[author.team]`. A filter through a link into a collection you can't read at all, or into a join of one, is a `400`, ``collection `teams` doesn't exist``, where v0.2.0 matched nothing. A document you can't read is a `404`. A list the rule refuses outright, such as `false` or a role you don't have, is a `401` when you're signed out and a `403` when you're signed in.
-
-**Updates and deletes** are checked against the stored document inside the write. With drafts on, that's the draft: see [Writes go through the draft](#writes-go-through-the-draft). If you can't read the document it's a `404`; if you can read it but the rule says no, it's a `403`. A global's existence is no secret, so an update its rule refuses is always a `403`.
-
-**Creates.** A create rule can only use roles, `signedIn` and `true`/`false`, since there's no document to compare yet. A refused create is a `401` or `403`.
-
-**After a write.** If a write succeeds but you can't read the result, the response holds only its `id`. A new link to a document you can't read gets the same `422` as a link to one that doesn't exist.
-
-**Deletes blocked by links** are a `409`. Only an Admin whose credential isn't narrowed by key scopes sees how many documents link there.
-
-**API keys** stay narrowed by their scopes on top of every rule.
+| Action | What happens |
+|---|---|
+| Reads | The rule's filter becomes part of the database query wherever a document can appear: lists and single reads, references, joins, populated links (one you can't read stays a bare ID) and virtual fields (no value from a document you can't read). Filters through relationships are covered too, so nobody can probe hidden documents with `where[author.team]`. A filter through a link into a collection you can't read at all, or into a join of one, is a `400`, ``collection `teams` doesn't exist``, where v0.2.0 matched nothing. A document you can't read is a `404`. A list the rule refuses outright, such as `false` or a role you don't have, is a `401` when you're signed out and a `403` when you're signed in. |
+| Updates and deletes | Checked against the stored document inside the write. With drafts on, that's the draft: see [Writes go through the draft](#writes-go-through-the-draft). If you can't read the document it's a `404`; if you can read it but the rule says no, it's a `403`. A global's existence is no secret, so an update its rule refuses is always a `403`. |
+| Creates | A create rule can only use roles, `signedIn` and `true`/`false`, since there's no document to compare yet. A refused create is a `401` or `403`. |
+| After a write | If a write succeeds but you can't read the result, the response holds only its `id`. A new link to a document you can't read gets the same `422` as a link to one that doesn't exist. |
+| Deletes blocked by links | A `409`. Only an Admin whose credential isn't narrowed by key scopes sees how many documents link there. |
+| API keys | Stay narrowed by their scopes on top of every rule. |
 
 ## Let visitors write
 
@@ -464,6 +461,6 @@ A `"$user.id"` default is checked here too: see [Fill `author` from the caller](
 
 ## Known limits
 
-- **Unique fields give one thing away.** Saving a duplicate value fails with a `422`, even when the document holding it is one you can't read, so the error tells you some document has that value. Don't make a field unique if its values must stay secret.
-- **Required fields someone can't create.** If a field is required, has no default, and a field rule stops someone writing it, they can't create the document at all. Give it a default, or let them set it.
-- **The `users` collection doesn't take collection rules yet.** Saving one is refused rather than left to do nothing. Rules on its profile fields work.
+- Unique fields give one thing away. Saving a duplicate value fails with a `422`, even when the document holding it is one you can't read, so the error tells you some document has that value. Don't make a field unique if its values must stay secret.
+- Required fields someone can't create. If a field is required, has no default, and a field rule stops someone writing it, they can't create the document at all. Give it a default, or let them set it.
+- The `users` collection doesn't take collection rules yet. Saving one is refused rather than left to do nothing. Rules on its profile fields work.

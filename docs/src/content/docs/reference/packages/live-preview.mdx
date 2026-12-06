@@ -9,9 +9,9 @@ The framework-free live preview package: it listens for the admin's messages, se
 
 | | |
 |---|---|
-| Version | 0.1.0, the one release so far |
+| Version | 0.1.0, the first release |
 | Module | ES module only, with TypeScript types |
-| Runs in | The browser. It uses `window`, `postMessage` and `fetch` |
+| Runs in | The browser, for everything that listens: it uses `window` and `postMessage`. `mergeData` runs anywhere `fetch` does |
 | Source | [`packages/live-preview`](https://github.com/tachyon-cms/tachyoncms/tree/v0.4.0/packages/live-preview) at v0.4.0 |
 
 :::note[Nothing sends these messages yet]
@@ -66,7 +66,7 @@ yarn add @tachyoncms/live-preview
 | `RequestHandler` | type | `(url: string, init: RequestInit) => Promise<Response>`. |
 | `Subscription` | type | `() => void`, what `subscribe` returns. |
 
-Both type guards check the same three things before the message type: the event's origin is `serverURL`'s, its source is the window that frames or opened the page (`window.opener`, else `window.parent`), and its data is an object. Another window on the admin's origin doesn't count.
+Both type guards first check three things: the event's origin is `serverURL`'s, its source is the window that frames or opened the page (`window.opener`, else `window.parent`), and its data is an object. Another window on the admin's origin doesn't count. Then `isLivePreviewEvent` checks the `type` and that `data.data` is an object too, while `isDocumentEvent` checks only the `type`.
 
 ## `subscribe`
 
@@ -133,7 +133,7 @@ Sends `POST {apiRoute}/{collection}/{id}/live-preview`, or `{apiRoute}/globals/{
 | `signal` | `AbortSignal` | Aborts the request. |
 | `requestHandler` | `RequestHandler` | Sends the request instead of `fetch`. |
 
-Resolves to the parsed JSON answer. Rejects with a `LivePreviewError` for an error status, the abort error when `signal` aborts, the `fetch` error when no answer comes, and a `SyntaxError` when the answer isn't JSON.
+Resolves to the parsed JSON answer. Rejects with a `TypeError` for a bad `serverURL` or `apiRoute`, a `LivePreviewError` for an error status, the abort error when `signal` aborts, the `fetch` error when no answer comes, and a `SyntaxError` when the answer isn't JSON.
 
 ## `serverURL` and `apiRoute`
 
@@ -145,7 +145,7 @@ Resolves to the parsed JSON answer. Rejects with a `LivePreviewError` for an err
 | Another scheme | ``serverURL must be http: or https:, not "ftp://cms.example.com"`` |
 | A path, query, fragment or credentials | ``serverURL must be an origin with no path, not "https://cms.example.com/admin"; put a path prefix in apiRoute`` |
 
-`apiRoute` must start with exactly one `/`, with no backslash and no control character. A trailing `/` is dropped. Anything else throws ``apiRoute must be a path starting with one /, not "api"``. Requests only ever go to `serverURL`'s origin. One that would land anywhere else isn't sent, and throws `live preview route left <origin>: <other origin>`.
+`apiRoute` must start with exactly one `/`, with no backslash and no control character. Trailing slashes are dropped, however many. Anything else throws ``apiRoute must be a path starting with one /, not "api"``. Requests only ever go to `serverURL`'s origin. One that would land anywhere else isn't sent, and throws `live preview route left <origin>: <other origin>`.
 
 ## Messages
 

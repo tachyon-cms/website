@@ -9,7 +9,7 @@ Some content belongs next to the code. Docs, changelog entries, a blog that thre
 The `tachyon content` commands arrived in v0.4.0. v0.3.0 has neither.
 :::
 
-Both commands talk to a running server over HTTP with an [API key](/api-keys), the way your site does. They never open the database and never read `tachyon.toml`, so they work from a laptop or a CI job against a server anywhere. Every write goes through the same [access rules](/access-rules) and validation as a save in the admin.
+Both commands talk to a running server over HTTP with an [API key](/api-keys), the way your site does. They never open the database and never read `tachyon.toml`, so they work from a laptop or a CI job against a server anywhere. Every write goes through the same [access rules](/access-rules) and validation as any other write through the API.
 
 ## Lay out a folder
 
@@ -155,7 +155,7 @@ A key that isn't a field fails the file before anything is sent, and so do the f
 
 A `select` or `radio` value the schema doesn't list fails too, in a dry run as well, with the server's own words: `✗ features/admin.md: stage: expected one of: today, headed`. So does a required field left blank, in a collection without drafts: `is required`.
 
-The file only sets what it names. Fields a file doesn't set are never sent, so an editor's work in them is safe. For a field the file does set, the file wins: push doesn't check whether someone changed it in the admin since the last push. Here an editor changes the lighthouse post's title and adds a summary (the Admin's token stands in for the editor), and the file has no `summary`:
+The file only sets what it names. Fields a file doesn't set are never sent, so an editor's work in them is safe. For a field the file does set, the file wins: push doesn't check whether someone changed it since the last push. Here an editor changes the lighthouse post's title and adds a summary (the Admin's token stands in for the editor), and the file has no `summary`:
 
 ```sh run
 LIGHTHOUSE=$(curl -sg 'localhost:3000/api/posts?where[slug][equals]=lighthouse&draft=true' \
@@ -258,7 +258,7 @@ An image an editor has changed is held back like any document, when the change i
 pushed 2: 0 created, 0 updated, 2 unchanged, 0 failed; 3 not published
 ```
 
-The editor had changed the `alt` of `rock-pools`'s image too, so that image is held as well. `rock-pools` itself stays live: its image's published copy is still there to link to. Publish the image in the admin, or put its `alt` in your files, and push again.
+The editor had changed the `alt` of `rock-pools`'s image too, so that image is held as well. `rock-pools` itself stays live: its image's published copy is still there to link to. Publish the image with `POST /api/media/{id}/publish`, or put its `alt` in your files, and push again.
 
 ## Check first, then publish
 
@@ -323,9 +323,9 @@ tachyon content push content --publish
 
  Three posts, three reasons, none of them a failure, and the exit code is still 0.
 
-- **Edits your files didn't make.** An editor added a summary to the lighthouse draft, and the file doesn't set `summary`. Publishing would put the editor's unreviewed edit live under your name, so push leaves it. Publish it in the admin, or add the field to the file.
-- **`_status: draft`.** The file says it isn't ready.
-- **A link to something unpublished.** A published document can only link to published ones, so `hello-world` waits for `lighthouse`.
+- Edits your files didn't make. An editor added a summary to the lighthouse draft, and the file doesn't set `summary`. Publishing would put the editor's unreviewed edit live under your name, so push leaves it. Publish it with `POST /api/{collection}/{id}/publish`, or add the field to the file.
+- `_status: draft`. The file says it isn't ready.
+- A link to something unpublished. A published document can only link to published ones, so `hello-world` waits for `lighthouse`.
 
 A [scheduled](/scheduling) document isn't published either: the editor's schedule wins.
 
@@ -407,8 +407,8 @@ tachyon content pull backup
 ```text
 ! media: an upload collection; pull it with --files
 + authors/ann.json
-+ posts/winter-hours.json
 + posts/hello-world.json
++ posts/winter-hours.json
 + posts/lighthouse.json
 pulled 4: 4 written, 0 failed
 ```
@@ -441,8 +441,8 @@ tachyon content pull moved --markdown --files
 + media/harbour.jpg
 + media/harbour.jpg.json
 + authors/ann.json
-+ posts/winter-hours.md
 + posts/hello-world.md
++ posts/winter-hours.md
 ! posts/lighthouse.json: written as JSON; Markdown would lose the published copy, which differs from the draft
 + posts/lighthouse.json
 pulled 5: 5 written, 0 failed
@@ -572,7 +572,7 @@ An image a post names by path has no id to go on. While the collection still has
 
 The rest of the run goes on. A file the job gave up on, marked [`hashSkipped`](/uploads#files-stored-before-the-upgrade), doesn't hold push up, and nor does an upload document with no file. Once the job has finished, the same push uploads nothing and links the file that's there: `= media/01a24088-9395-70bd-9efb-072c3a8d3848 (posts/img/harbour.jpg)`. So after an upgrade, let the job finish before your first push.
 
-One case doesn't match even then. An image first uploaded in the admin before the upgrade, which the server changed on the way in (stripping its EXIF data, say), was hashed as stored. A copy of the original from your disk has different bytes, so push uploads it again as a second document. A file pulled with `--files` is the stored one, and matches.
+One case doesn't match even then. An image first uploaded through the API before the upgrade, which the server changed on the way in (stripping its EXIF data, say), was hashed as stored. A copy of the original from your disk has different bytes, so push uploads it again as a second document. A file pulled with `--files` is the stored one, and matches.
 
 ## Renames and deletes
 
@@ -584,7 +584,7 @@ Rename a file that has no `id` and push sees a new document:
 + create posts/lighthouse-walk        (posts/lighthouse-walk.md)
 ```
 
-That's a second post. To rename one, set `id:` in the front matter and change `slug:`, or delete the old document in the admin.
+That's a second post. To rename one, set `id:` in the front matter and change `slug:`, or delete the old document with `DELETE /api/posts/{id}`.
 
 When the slug changes on the server, the next pull writes the new file and flags the old one:
 
@@ -694,8 +694,8 @@ TACHYON_API_KEY=$STAGING_KEY tachyon content pull release --markdown --files --s
 + media/harbour.jpg
 + media/harbour.jpg.json
 + authors/ann.json
-+ posts/winter-hours.md
 + posts/hello-world.md
++ posts/winter-hours.md
 + posts/lighthouse.md
 pulled 5: 5 written, 0 failed
 ```

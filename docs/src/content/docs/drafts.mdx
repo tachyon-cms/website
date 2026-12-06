@@ -338,7 +338,7 @@ curl -s -X POST localhost:3000/api/posts/$NOTES/publish -H "authorization: Beare
 ```
 
 :::caution[A scheduled publish still runs after you publish by hand]
-In v0.4.0, publishing by hand leaves a [scheduled publish](/scheduling) waiting. When its time comes, it puts the snapshot it was scheduled with back over what you just published. Cancel the schedule first, with `DELETE /api/{collection}/{id}/schedule`, if you publish a scheduled document yourself.
+In v0.4.0, publishing by hand leaves a [scheduled publish](/scheduling#publishing-or-unpublishing-by-hand) waiting, and when its time comes it puts the snapshot it was scheduled with back over what you just published. Cancel it first with `PUT /api/{collection}/{id}/schedule` and `{"publishAt": null}`, which keeps any scheduled unpublish. From v0.5.0, publishing by hand, on its own, in a batch or as a global, cancels the scheduled publish for you; a scheduled unpublish stays.
 :::
 
 Two more checks wait for publishing:
@@ -473,7 +473,7 @@ curl -s -X POST localhost:3000/api/publish-batch \
 }
 ```
 
-It's all of them or none. If one entry is refused, nothing is published, and the answer is the one that entry would get on its own, with `documents` saying which entries it's about. A link out of the batch to a draft is still refused, as `documents.1.body`, say. Each entry can carry `updatedAt` and `onlyFields`, as above.
+It's all of them or none. If one entry is refused, nothing is published, and the answer is the one that entry would get on its own, with `documents` saying which entries it's about. A link out of the batch to a draft is still refused, as `documents.1.body`, say. Each entry can carry `updatedAt` and `onlyFields`, as above. A batch leaves scheduled publishes waiting too, so [cancel them first](#publish) in v0.4.0. From v0.5.0, each document's scheduled publish is cancelled as it goes live.
 
 ## Unpublish
 
@@ -503,7 +503,7 @@ curl -s -X POST localhost:3000/api/posts/$NOTES/unpublish \
 }
 ```
 
-Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. In v0.4.0, unpublishing by hand cancels nothing [scheduled](/scheduling): a scheduled publish still puts the document back up when its time comes.
+Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. In v0.4.0, unpublishing by hand cancels nothing [scheduled](/scheduling#publishing-or-unpublishing-by-hand): a scheduled publish still puts the document back up when its time comes, so `DELETE /api/{collection}/{id}/schedule` as well. From v0.5.0, unpublishing by hand cancels both sides.
 
 ## Who may do what
 

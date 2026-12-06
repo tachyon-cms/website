@@ -391,7 +391,7 @@ EOF
 cat > site/src/pages/rss.xml.js <<'EOF'
 import { cms, posts } from '../lib/tachyon.js';
 
-const esc = (s = '') => s.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = (s) => String(s ?? '').replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export async function GET({ site }) {
   const { siteName } = await cms('globals/site?select[siteName]=true');

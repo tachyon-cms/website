@@ -9,7 +9,7 @@ React bindings for TachyonCMS live preview: a hook that hands you the document w
 
 | | |
 |---|---|
-| Version | 0.1.0, the one release so far |
+| Version | 0.1.0, the first release |
 | Peer dependency | `react` 18 or later |
 | Depends on | `@tachyoncms/live-preview` ^0.1.0, installed with it |
 | Runs in | The browser. In a framework with server components, the file that uses it starts with `"use client"` |
@@ -82,6 +82,8 @@ It returns `{ data, isLoading }`:
 |---|---|---|
 | `data` | `initialData`, the latest one passed | The merged document from the server |
 | `isLoading` | `true`, or `false` on a page that nothing frames or opened | `false` |
+
+On the server and on the first render, `isLoading` is `true`. On a page nothing frames or opened, it turns `false` once mounted. Nothing touches `window` before then, so server rendering is safe.
 
 An answer counts while its `id` matches `initialData.id`. When `initialData` has no `id`, as for a global before its first save, every answer counts. A new `serverURL` drops the old answer.
 

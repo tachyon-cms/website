@@ -9,8 +9,8 @@ flowchart TB
   each unsaved change goes
   to your page by postMessage`"]
   type -- "the change and the token" --> route["`**4. Merge on the server**
-  your page posts to the
-  live-preview route,
+  your page posts it to
+  /live-preview,
   which saves nothing`"]
   route -- "the document as it
   would read after a save" --> redraw(["5. Your page redraws"])
