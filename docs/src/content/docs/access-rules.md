@@ -15,6 +15,10 @@ description: Decide which documents and fields each person can read and change, 
 
 A rule replaces the role default for the action it covers, and only that action. Actions without a rule keep the [role defaults](/roles#built-in-roles). Admins pass every rule, so nobody can lock themselves out.
 
+![For someone who isn't an Admin, a request to read or change a collection first asks whether the schema has a rule for this action. With none, the role decides: every document, your own, or none. A rule of roles, signedIn, true or false is a yes or no for the whole collection. A filter joins the database query, so what doesn't match is left out.](../../assets/diagrams/access-rules.svg)
+
+*How one action on one collection is decided, once an API key's scopes have let it through. Field rules come after, field by field.*
+
 ## What a rule can say
 
 | Rule | Passes when |
@@ -45,12 +49,37 @@ If you do want people to set such a field themselves, give it an `update` [field
 
 The same trust shapes who a [user manager](/roles#abilities) can reach. See [What a user manager can't do](/roles#what-a-user-manager-cant-do).
 
+## Follow along
+
+The examples on this page run, in order, against a fresh server. This signs you in as the Admin, adds Ann, an Author, and Ed, an Editor, and keeps a token for each, and Ann's user ID:
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+login() { curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d "{\"email\": \"$1\", \"password\": \"$2\", \"bearer\": true}"; }
+TOKEN=$(login you@example.com 'a long passphrase you will remember' | jq -r .token)
+export TOKEN
+user() { curl -s -X POST localhost:3000/api/users -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d "$1" > /dev/null; }
+user '{"email": "ann@example.com", "name": "Ann", "role": "author", "password": "violet kettle under the stairs"}'
+user '{"email": "ed@example.com", "name": "Ed", "role": "editor", "password": "lantern over the harbour wall"}'
+ANN=$(login ann@example.com 'violet kettle under the stairs')
+ANN_TOKEN=$(jq -r .token <<<"$ANN")
+ANN_ID=$(jq -r .user.id <<<"$ANN")
+ED_TOKEN=$(login ed@example.com 'lantern over the harbour wall' | jq -r .token)
+export ANN_TOKEN ANN_ID ED_TOKEN
+```
+
 ## A blog with drafts
 
-Everyone reads what's published, and authors also read their own drafts. This adds a `published` checkbox to `posts` and gives it a read rule (the other `posts` fields are left out here):
+Everyone reads what's published, and authors also read their own drafts. This gives `posts` a `published` checkbox and a read rule. The `internalNotes` field is for [field rules](#field-rules), further down:
 
-```json
-{
+```sh run
+curl -s -X POST localhost:3000/api/admin/collections \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{
   "slug": "posts",
   "access": {
     "read": {"or": [{"published": true}, {"author": "$user.id"}]}
@@ -58,24 +87,32 @@ Everyone reads what's published, and authors also read their own drafts. This ad
   "fields": [
     {"name": "title", "type": "text", "required": true},
     {"name": "published", "type": "checkbox"},
-    {"name": "author", "type": "relationship", "relationTo": "users"}
+    {"name": "author", "type": "relationship", "relationTo": "users"},
+    {"name": "internalNotes", "type": "textarea",
+     "access": {"read": {"role": "editor"}, "create": {"role": "editor"}, "update": {"role": "editor"}}}
   ]
-}
+}' > /dev/null
+SHIPPING=$(curl -s -X POST localhost:3000/api/posts -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"title": "Shipping v0.1.0", "published": true, "internalNotes": "Announce on Mastodon too."}' | jq -r .id)
+export SHIPPING
 ```
+
+The Admin wrote one published post, with a note on it.
 
 The rule compares the `author` field with the caller, so a draft shows to whoever its `author` names. Authors set it when they write:
 
-```sh
-curl -X POST localhost:3000/api/posts \
+```sh run
+curl -s -X POST localhost:3000/api/posts \
   -H "authorization: Bearer $ANN_TOKEN" \
   -H 'content-type: application/json' \
-  -d '{"title": "Ann'\''s draft", "author": "01a18460-fbba-75ad-be56-f085bab18202"}'
+  -d '{"title": "Ann'\''s draft", "author": "'"$ANN_ID"'"}' > /dev/null
 ```
 
 Signed out, only the published post shows. (The rule reads your own `published` field, not `status`. [Real drafts](/drafts) replace this pattern: see [Rules for drafts and history](#rules-for-drafts-and-history).)
 
-```sh
-curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true'
+```sh run
+curl -sg 'localhost:3000/api/posts?select[title]=true&select[published]=true'
 ```
 
 ```json
@@ -97,8 +134,8 @@ Asking for the draft by ID is a `404 Not found`, as if it didn't exist.
 
 Ann sees her draft as well:
 
-```sh
-curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
+```sh run
+curl -sg 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
   -H "authorization: Bearer $ANN_TOKEN"
 ```
 
@@ -121,7 +158,23 @@ curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
 }
 ```
 
-She can read the published post, but she didn't create it, so her role stops her changing it: a `403` with the detail `You can only change documents you created.`
+She can read the published post, but she didn't create it, so she can't change it:
+
+```sh run
+curl -s -X PATCH localhost:3000/api/posts/$SHIPPING \
+  -H "authorization: Bearer $ANN_TOKEN" \
+  -H 'content-type: application/json' -d '{"title": "Shipping v0.1.1"}'
+```
+
+```json
+{
+  "detail": "An access rule doesn't let you change this document.",
+  "status": 403,
+  "title": "Forbidden"
+}
+```
+
+The message is a general one. With a read rule on the collection, TachyonCMS checks that rule and who created the document together, so it doesn't say which one failed. Here it's the second: an Author changes only what they created.
 
 `create`, `update` and `delete` have no rule here, so the [role table](/roles#built-in-roles) still decides them. That's deliberate. An Author's "own" means the user who created the document, which TachyonCMS records itself. `author` is whatever the client sends, and a create rule can't compare it with the caller, so any post can name any user as its author. A rule like `"update": {"author": "$user.id"}` would replace the creator check with that field, and hand edit rights to whoever a post names. To stop a byline being reassigned after the fact, give `author` a field rule such as `"access": {"update": {"role": "admin"}}`, as the [Build a blog](/tutorials/build-a-blog) tutorial does. From v0.4.0, the server can [fill `author` from the caller](#fill-author-from-the-caller) and close the gap at create time too.
 
@@ -167,13 +220,16 @@ They take everything `read` takes, filters and `$user` included. `publish` is a 
 
 This `tips` collection lets only Editors read drafts, so an Author's own drafts are out of reach too:
 
-```json
-{
+```sh run
+curl -s -X POST localhost:3000/api/admin/collections \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{
   "slug": "tips",
   "versions": {"drafts": true},
   "access": {"readDrafts": {"role": "editor"}},
   "fields": [{"name": "text", "type": "text"}]
-}
+}' > /dev/null
 ```
 
 The read rule still applies on top, so a draft you may read is one both rules let through. A version that was a draft needs `readDrafts` as well as `readVersions`.
@@ -182,8 +238,8 @@ The read rule still applies on top, so a draft you may read is one both rules le
 
 In a collection with drafts, every write lands on the draft, so changing or deleting a document also needs `readDrafts`. Creating doesn't. Ann, an Author, can still create a tip, but she can't read the draft she made, so the answer holds only its `id`:
 
-```sh
-curl -X POST localhost:3000/api/tips \
+```sh run
+curl -s -X POST localhost:3000/api/tips \
   -H "authorization: Bearer $ANN_TOKEN" \
   -H 'content-type: application/json' \
   -d '{"text": "Back up first."}'
@@ -207,42 +263,38 @@ A rule that can't apply is refused when you save the schema: ``access.publish: n
 
 ## Field rules
 
-A field rule decides who can read and write one field. Field rules can use roles, `signedIn` and `true`/`false`, but not filters. This field is only for Editors:
+A field rule decides who can read and write one field. Field rules can use roles, `signedIn` and `true`/`false`, but not filters. The `internalNotes` field on `posts` is only for Editors:
 
 ```json
 {"name": "internalNotes", "type": "textarea",
  "access": {"read": {"role": "editor"}, "create": {"role": "editor"}, "update": {"role": "editor"}}}
 ```
 
-A field you can't read is left out of every response, populated and joined documents included. Ann asks for it and doesn't get it:
+A field you can't read is left out of every response, populated and joined documents included. Ann reads the post and gets everything but the note:
 
-```sh
-curl -g 'localhost:3000/api/posts/01a1845f-afdb-75d9-af23-79cecf8ebabc?select[title]=true&select[internalNotes]=true' \
+```sh run
+curl -s "localhost:3000/api/posts/$SHIPPING" -H "authorization: Bearer $ANN_TOKEN" | jq 'keys'
+```
+
+```json
+["createdAt", "id", "published", "status", "title", "updatedAt"]
+```
+
+The same request from the Admin includes `"internalNotes": "Announce on Mastodon too."`. Asking for the field by name doesn't get round it, since `select[internalNotes]=true` is the `400` for a field that doesn't exist, ``select[internalNotes]: unknown field``.
+
+Filtering or sorting on it is the same `400`, so its values can't be guessed one query at a time:
+
+```sh run
+curl -sg 'localhost:3000/api/posts?where[internalNotes][exists]=true' \
   -H "authorization: Bearer $ANN_TOKEN"
 ```
 
 ```json
 {
-  "id": "01a1845f-afdb-75d9-af23-79cecf8ebabc",
-  "title": "Shipping v0.1.0"
+  "detail": "where[internalNotes][exists]: unknown field `internalNotes`",
+  "status": 400
 }
 ```
-
-The same request from the Admin includes `"internalNotes": "Announce on Mastodon too."`.
-
-Filtering or sorting on a field you can't read is a `403` that names the parameter, so its values can't be guessed one query at a time:
-
-```json
-{
-  "detail": "where[internalNotes][exists]: you can't filter or sort by a field you can't read",
-  "requestId": "01a18461-afdb-7299-a754-e125b155423e",
-  "status": 403,
-  "title": "Forbidden",
-  "type": "about:blank"
-}
-```
-
-Sending it in a write you're not allowed, even as `null`, is a `403` that names the field: ``You don't have permission to write `internalNotes`.``
 
 A field you can't read answers exactly as a field that doesn't exist, so nobody can learn it's there:
 
@@ -295,10 +347,11 @@ Naming it is what opts in, even in a branch nobody can pass: `{"and": [{"signedI
 
 ## What am I allowed to do?
 
-`GET /api/access` answers for whoever asks, so a front end can hide the buttons that would fail. Here's Ann, an Author, under the rules above, trimmed to `posts` (two of its fields) and the `site` global (one field):
+`GET /api/access` answers for whoever asks, so a front end can hide the buttons that would fail. Here's Ann, an Author, under the rules above, trimmed with `jq` to `posts` and to `schemas` and `users`:
 
-```sh
-curl localhost:3000/api/access -H "authorization: Bearer $ANN_TOKEN"
+```sh run
+curl -s localhost:3000/api/access -H "authorization: Bearer $ANN_TOKEN" \
+  | jq '{collections: {posts: .collections.posts}, schemas, users}'
 ```
 
 ```json
@@ -308,31 +361,12 @@ curl localhost:3000/api/access -H "authorization: Bearer $ANN_TOKEN"
       "create": true,
       "delete": "conditional",
       "fields": {
-        "authorName": {
-          "create": false,
-          "read": true,
-          "update": false
-        },
-        "seo.title": {
-          "create": true,
-          "read": true,
-          "update": true
-        }
+        "author": { "create": true, "read": true, "update": true },
+        "published": { "create": true, "read": true, "update": true },
+        "title": { "create": true, "read": true, "update": true }
       },
       "read": "conditional",
       "update": "conditional"
-    }
-  },
-  "globals": {
-    "site": {
-      "fields": {
-        "tagline": {
-          "read": true,
-          "update": false
-        }
-      },
-      "read": true,
-      "update": false
     }
   },
   "schemas": false,
@@ -348,25 +382,66 @@ curl localhost:3000/api/access -H "authorization: Bearer $ANN_TOKEN"
 
 ### Drafts and history answers
 
-Here's Ann again, for the `posts` collection from [Drafts and publishing](/drafts), which has drafts and keeps versions, and no rules of its own (trimmed to the collection's answers):
+A `notes` collection with drafts and versions on, like the posts in [Drafts and publishing](/drafts), and no rules of its own, answers like this for Ann, for Ed, and for a key with only `notes:publish`:
+
+```sh run
+curl -s -X POST localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"slug": "notes", "versions": {"drafts": true}, "fields": [{"name": "text", "type": "text"}]}' > /dev/null
+PUBLISH_KEY=$(curl -s -X POST localhost:3000/api/auth/keys -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d '{"name": "publisher", "scopes": ["notes:publish"]}' | jq -r .key)
+notes() { curl -s localhost:3000/api/access -H "authorization: Bearer $1" | jq -c '.collections.notes | del(.fields)'; }
+jq -n --argjson ann "$(notes "$ANN_TOKEN")" --argjson ed "$(notes "$ED_TOKEN")" \
+  --argjson key "$(notes "$PUBLISH_KEY")" '{ann: $ann, ed: $ed, key: $key}'
+```
 
 ```json
 {
-  "create": true,
-  "delete": "conditional",
-  "publish": false,
-  "read": true,
-  "readDrafts": "conditional",
-  "readVersions": "conditional",
-  "update": "conditional"
+  "ann": {
+    "create": true,
+    "delete": "conditional",
+    "publish": false,
+    "read": true,
+    "readDrafts": "conditional",
+    "readVersions": "conditional",
+    "update": "conditional"
+  },
+  "ed": {
+    "create": true,
+    "delete": true,
+    "publish": true,
+    "read": true,
+    "readDrafts": true,
+    "readVersions": true,
+    "update": true
+  },
+  "key": {
+    "create": false,
+    "delete": false,
+    "publish": true,
+    "read": false,
+    "readDrafts": false,
+    "readVersions": false,
+    "update": false
+  }
 }
 ```
 
-She reads her own drafts and history, so both are conditional, and as an Author she can't publish. Ed, an Editor, gets `true` for all seven. A key with only `posts:publish` answers `"publish": true` and `false` for everything else, `read` included: it can publish, and nothing more.
+Ann reads her own drafts and history, so both are conditional, and as an Author she can't publish. Ed, an Editor, gets `true` for all seven. The key can publish, and nothing more, not even read.
+
+Under `tips`, where only Editors read drafts, Ann's `readDrafts` is `false`, and so are `update` and `delete`, since [every write goes through the draft](#writes-go-through-the-draft).
 
 ## Rules are checked when you save
 
 Both the API and [`tachyon schema apply`](/schema-files) refuse a rule that can't work, and name it:
+
+```sh run
+curl -s -X PUT localhost:3000/api/admin/collections/notes \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"schema": {"slug": "notes", "versions": {"drafts": true},
+       "access": {"update": {"role": "boss"}}, "fields": [{"name": "text", "type": "text"}]}}'
+```
 
 ```json
 {

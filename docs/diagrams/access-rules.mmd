@@ -1,0 +1,17 @@
+flowchart TB
+  ask(["A request to read or
+  change a collection, by
+  someone who isn't an Admin"]) --> rule["A rule for
+  this action?"]
+  rule -- "yes" --> kind["What does
+  the rule say?"]
+  rule -- "no" --> role["`**The role decides**
+  every document,
+  your own, or none`"]
+  kind -- "a filter" --> filter["`**Joins the query**
+  what doesn't match
+  is left out`"]
+  kind -- "roles, signedIn,
+  true or false" --> outright["`**Yes or no**
+  for the whole
+  collection`"]

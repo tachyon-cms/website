@@ -2,7 +2,7 @@
 title: Build a blog
 description: Build a blog API with TachyonCMS v0.4.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
 time: about 30 minutes
-tested: { version: 0.4.0, date: 2026-12-05, by: hand }
+tested: { version: 0.4.0, date: 2026-12-06, by: ci }
 ---
 
 In this tutorial you build the back end of a small blog with TachyonCMS v0.4.0. By the end you'll have:
@@ -19,12 +19,12 @@ Everything happens over the HTTP API with `curl`.
 You need:
 
 - Docker, to run Postgres and TachyonCMS;
-- `curl`;
+- `curl`, and [`jq`](https://jqlang.org/) to keep tokens and IDs in shell variables;
 - port 3000 free on your machine.
 
 The tutorial starts from nothing. If you already followed [Install](/install), stop the TachyonCMS container you started there and run the [clean-up step](#11-clean-up) first, since this page uses the same names.
 
-Responses on this page come from a real run. Your IDs, timestamps and tokens will differ. Wherever a command needs one of your values, the page says which response to copy it from.
+Responses on this page come from a real run, and the docs run every request on it again on each release. Your IDs, timestamps and tokens will differ. Commands that need one of your values pick it out of a response with `jq` and keep it in a variable, so run them all in the same terminal.
 
 ## 1. Start TachyonCMS
 
@@ -60,61 +60,51 @@ The warning is expected. You create the Admin next.
 
 The first account is the Admin. Passwords need at least 12 characters, and ones known from data breaches are refused. A password that is one character repeated, or the account's own email in any case, is refused too:
 
-```sh
-curl -X POST localhost:3000/api/setup \
+```sh run
+curl -s -X POST localhost:3000/api/setup \
   -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
 ```
 
-Sign in and ask for a bearer token:
-
-```sh
-curl -X POST localhost:3000/api/auth/login \
-  -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}'
-```
-
 ```json
 {
-  "exp": "2027-01-04T19:13:30.808231Z",
-  "token": "tcs_…",
-  "user": {
-    "createdAt": "2026-12-05T19:13:30.757646Z",
-    "email": "you@example.com",
-    "id": "01a247a0-3289-700d-863c-a76a4a8e9cea",
-    "name": "You",
-    "role": "admin",
-    "status": "published",
-    "updatedAt": "2026-12-05T19:13:30.757646Z"
-  }
+  "createdAt": "2026-12-05T19:13:30.757646Z",
+  "email": "you@example.com",
+  "id": "01a247a0-3289-700d-863c-a76a4a8e9cea",
+  "name": "You",
+  "role": "admin",
+  "status": "published",
+  "updatedAt": "2026-12-05T19:13:30.757646Z"
 }
 ```
 
-Copy the `token` value from your response into a shell variable. It starts with `tcs_`:
+Sign in and ask for a bearer token. `jq` keeps it in `$TOKEN`, which every later command reads:
 
-```sh
-export TOKEN=tcs_...   # your "token" from the response above
+```sh run
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login \
+  -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' \
+  | jq -r .token)
+export TOKEN
+echo "${TOKEN:0:4}…"
 ```
 
-Every later command reads tokens and IDs from variables like this one, so run them all in the same terminal.
+```text
+tcs_…
+```
+
+Session tokens start with `tcs_`. No `jq`? Run the `curl` on its own, copy the `token` from the answer, and `export TOKEN=tcs_...` with it.
 
 ## 3. Add two authors
 
 Create Ann and Ben with the built-in `author` role. An Author can write posts and change only their own:
 
-```sh
-curl -X POST localhost:3000/api/users \
+```sh run
+curl -s -X POST localhost:3000/api/users \
   -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
   -d '{"email": "ann@example.com", "password": "violet kettle under the stairs", "role": "author", "name": "Ann"}'
-
-curl -X POST localhost:3000/api/users \
-  -H "authorization: Bearer $TOKEN" \
-  -H 'content-type: application/json' \
-  -d '{"email": "ben@example.com", "password": "copper lantern by the north gate", "role": "author", "name": "Ben"}'
 ```
-
-Each one comes back as a user. Here's Ann:
 
 ```json
 {
@@ -128,51 +118,49 @@ Each one comes back as a user. Here's Ann:
 }
 ```
 
-Now sign in as each of them, the same way you signed in as the Admin:
+Ben comes back the same way:
 
-```sh
-curl -X POST localhost:3000/api/auth/login \
+```sh run
+curl -s -X POST localhost:3000/api/users \
+  -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
-  -d '{"email": "ann@example.com", "password": "violet kettle under the stairs", "bearer": true}'
+  -d '{"email": "ben@example.com", "password": "copper lantern by the north gate", "role": "author", "name": "Ben"}'
+```
+
+Now sign in as each of them, the same way you signed in as the Admin. This time keep the `user.id` from the answer too, since their posts will name it:
+
+```sh run
+ANN=$(curl -s -X POST localhost:3000/api/auth/login \
+  -H 'content-type: application/json' \
+  -d '{"email": "ann@example.com", "password": "violet kettle under the stairs", "bearer": true}')
+ANN_TOKEN=$(jq -r .token <<<"$ANN")
+ANN_ID=$(jq -r .user.id <<<"$ANN")
+BEN=$(curl -s -X POST localhost:3000/api/auth/login \
+  -H 'content-type: application/json' \
+  -d '{"email": "ben@example.com", "password": "copper lantern by the north gate", "bearer": true}')
+BEN_TOKEN=$(jq -r .token <<<"$BEN")
+BEN_ID=$(jq -r .user.id <<<"$BEN")
+export ANN_TOKEN ANN_ID BEN_TOKEN BEN_ID
+jq '{token: .token[0:4], user: (.user | {id, name, role})}' <<<"$ANN"
 ```
 
 ```json
 {
-  "exp": "2027-01-04T19:13:38.97798Z",
-  "token": "tcs_…",
+  "token": "tcs_",
   "user": {
-    "createdAt": "2026-12-05T19:13:38.81546Z",
-    "email": "ann@example.com",
     "id": "01a247a0-5200-73d1-9e2f-67f16b3618ab",
     "name": "Ann",
-    "role": "author",
-    "status": "published",
-    "updatedAt": "2026-12-05T19:13:38.81546Z"
+    "role": "author"
   }
 }
-```
-
-```sh
-curl -X POST localhost:3000/api/auth/login \
-  -H 'content-type: application/json' \
-  -d '{"email": "ben@example.com", "password": "copper lantern by the north gate", "bearer": true}'
-```
-
-Keep each author's `token` and `user.id` from their sign-in response:
-
-```sh
-export ANN_TOKEN=tcs_...   # "token" from Ann's sign-in
-export ANN_ID=...          # "user.id" from Ann's sign-in
-export BEN_TOKEN=tcs_...   # "token" from Ben's sign-in
-export BEN_ID=...          # "user.id" from Ben's sign-in
 ```
 
 ## 4. Create the posts collection
 
 A collection is a content type. This one has six fields:
 
-```sh
-curl -X POST localhost:3000/api/admin/collections \
+```sh run
+curl -s -X POST localhost:3000/api/admin/collections \
   -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
   -d '{"slug": "posts", "fields": [
@@ -185,11 +173,30 @@ curl -X POST localhost:3000/api/admin/collections \
       ]}'
 ```
 
+```json
+{
+  "id": "01a24c04-eb40-721e-8f8e-561b39cabbb9",
+  "schema": {
+    "fields": [
+      { "maxLength": 120, "name": "title", "required": true, "type": "text" },
+      { "from": "title", "name": "slug", "type": "slug", "unique": true },
+      { "name": "body", "type": "textarea" },
+      { "dateOnly": true, "name": "publishedOn", "type": "date" },
+      { "default": false, "name": "published", "type": "boolean" },
+      { "name": "author", "relationTo": "users", "required": true, "type": "relationship" }
+    ],
+    "kind": "collection",
+    "slug": "posts"
+  },
+  "schemaVersion": 1
+}
+```
+
+The response is the saved schema, with `"schemaVersion": 1`. Notice that `checkbox` comes back as `boolean`: they're two names for the same type.
+
 - `slug` fills itself from `title` when a post arrives without one, so "Hello from Ann" becomes `hello-from-ann`.
 - `published` is the draft flag. It starts as `false`. (The name `status` is reserved, which is why it isn't called that.)
 - `author` links each post to a user.
-
-The response is the saved schema, with `"schemaVersion": 1`. Notice that `checkbox` comes back as `boolean`: they're two names for the same type.
 
 [Fields](/fields) lists every field type and option.
 
@@ -197,24 +204,31 @@ The response is the saved schema, with `"schemaVersion": 1`. Notice that `checkb
 
 Ann writes one published post and one draft. Ben writes a published post. Each sets `author` to their own ID. TachyonCMS can fill it in for them, but this schema doesn't ask it to; step 7 shows how. (The `'"$ANN_ID"'` part closes the single quotes so the shell can insert the variable.)
 
-```sh
-curl -X POST localhost:3000/api/posts \
+Each response is the new post, with its author filled in. The commands keep the IDs of Ann's two posts in `$HELLO_ID` and `$DRAFT_ID` for later, and print the draft:
+
+```sh run
+HELLO_ID=$(curl -s -X POST localhost:3000/api/posts \
   -H "authorization: Bearer $ANN_TOKEN" \
   -H 'content-type: application/json' \
-  -d '{"title": "Hello from Ann", "body": "My first post.", "publishedOn": "2026-10-20", "published": true, "author": "'"$ANN_ID"'"}'
+  -d '{"title": "Hello from Ann", "body": "My first post.", "publishedOn": "2026-10-20", "published": true, "author": "'"$ANN_ID"'"}' \
+  | jq -r .id)
+export HELLO_ID
 
-curl -X POST localhost:3000/api/posts \
+DRAFT=$(curl -s -X POST localhost:3000/api/posts \
   -H "authorization: Bearer $ANN_TOKEN" \
   -H 'content-type: application/json' \
-  -d '{"title": "Notes on a slow Sunday", "body": "Not finished yet.", "author": "'"$ANN_ID"'"}'
+  -d '{"title": "Notes on a slow Sunday", "body": "Not finished yet.", "author": "'"$ANN_ID"'"}')
+DRAFT_ID=$(jq -r .id <<<"$DRAFT")
+export DRAFT_ID
 
-curl -X POST localhost:3000/api/posts \
+curl -s -X POST localhost:3000/api/posts \
   -H "authorization: Bearer $BEN_TOKEN" \
   -H 'content-type: application/json' \
-  -d '{"title": "Ben says hi", "body": "Short and sweet.", "publishedOn": "2026-10-24", "published": true, "author": "'"$BEN_ID"'"}'
-```
+  -d '{"title": "Ben says hi", "body": "Short and sweet.", "publishedOn": "2026-10-24", "published": true, "author": "'"$BEN_ID"'"}' \
+  > /dev/null
 
-Each response is the new post, with its author filled in. Here's the draft:
+echo "$DRAFT"
+```
 
 ```json
 {
@@ -238,19 +252,12 @@ Each response is the new post, with its author filled in. Here's the draft:
 
 `"published": false` is your draft flag. `"status": "published"` is something else: it belongs to TachyonCMS's own [drafts](/drafts), which this collection doesn't turn on, so every document says that.
 
-Keep the IDs of Ann's two posts:
-
-```sh
-export HELLO_ID=...   # "id" from the "Hello from Ann" response
-export DRAFT_ID=...   # "id" from the "Notes on a slow Sunday" response
-```
-
 ## 6. See the problem
 
 List the posts without signing in, as a visitor to the blog would:
 
-```sh
-curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true'
+```sh run
+curl -sg 'localhost:3000/api/posts?select[title]=true&select[published]=true'
 ```
 
 ```json
@@ -282,10 +289,10 @@ Ann's draft is right there. Anyone can read content unless an access rule says o
 
 ## 7. Hide drafts with an access rule
 
-Add an `access` block to `posts`, and a field rule to `author`. A schema change sends the whole schema, so the fields are repeated:
+Add an `access` block to `posts`, and a field rule to `author`. A schema change sends the whole schema, so the fields are repeated. `$user.id` is single-quoted on purpose: it goes to TachyonCMS as written, not through your shell.
 
-```sh
-curl -X PUT localhost:3000/api/admin/collections/posts \
+```sh run
+curl -s -X PUT localhost:3000/api/admin/collections/posts \
   -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
   -d '{"schema": {"slug": "posts",
@@ -300,31 +307,13 @@ curl -X PUT localhost:3000/api/admin/collections/posts \
           {"name": "published", "type": "checkbox", "default": false},
           {"name": "author", "type": "relationship", "relationTo": "users", "required": true,
            "access": {"update": {"role": "admin"}}}
-        ]}}'
+        ]}}' \
+  | jq '{collection: (.collection | {schemaVersion}), preview}'
 ```
 
-Here's what each part does:
-
-- **read:** a filter on each post. The post is published, or its `author` is the person asking. `$user.id` stands for the caller's user ID.
-- **create**, **update** and **delete** have no rule, so the [role](/roles#built-in-roles) decides. Authors may create posts, and change or delete only the posts they created. TachyonCMS records who created each post itself, not from anything the client sends.
-- **The field rule on `author`** lets only Admins change the byline once a post exists.
-
-Why the field rule? `author` is whatever the client sends. A create rule can only check roles, `signedIn` and `true`/`false`, so it can't compare `author` with the caller: a post can name any user as its author, and that user can then read it while it's a draft. The field rule doesn't stop that at create time, but it stops anyone except an Admin reassigning a post's byline later.
-
-The server can close that gap for you. Give `author` `"default": "$user.id"` and a `create` rule as well as the `update` one:
-
 ```json
-{"name": "author", "type": "relationship", "relationTo": "users", "required": true,
- "default": "$user.id", "access": {"create": false, "update": false}}
-```
-
-Authors then leave `author` out of a new post, and the server fills in whoever is asking. Sending it at all, even their own ID, gets the same `403` you'll see in step 8, so nobody but an Admin can name someone else. [Fill `author` from the caller](/access-rules#fill-author-from-the-caller) has the details. This tutorial keeps the simpler schema, so authors go on sending their own ID; switch to the default when you build the real thing.
-
-`$user.id` is single-quoted here on purpose: it goes to TachyonCMS as written, not through your shell.
-
-The response ends with a preview of the change:
-
-```json
+{
+  "collection": { "schemaVersion": 2 },
   "preview": {
     "cleared": 0,
     "diff": {
@@ -350,16 +339,34 @@ The response ends with a preview of the change:
     "needsConfirmation": false,
     "pruned": 0
   }
+}
 ```
 
-Nothing was cleared and nothing needs confirming, so the rules are live. The collection is now at `"schemaVersion": 2`.
+The answer holds the saved collection and a preview of the change, trimmed here to the collection's new version. Nothing was cleared and nothing needs confirming, so the rules are live.
+
+Here's what each part does:
+
+- **read:** a filter on each post. The post is published, or its `author` is the person asking. `$user.id` stands for the caller's user ID.
+- **create**, **update** and **delete** have no rule, so the [role](/roles#built-in-roles) decides. Authors may create posts, and change or delete only the posts they created. TachyonCMS records who created each post itself, not from anything the client sends.
+- **The field rule on `author`** lets only Admins change the byline once a post exists.
+
+Why the field rule? `author` is whatever the client sends. A create rule can only check roles, `signedIn` and `true`/`false`, so it can't compare `author` with the caller: a post can name any user as its author, and that user can then read it while it's a draft. The field rule doesn't stop that at create time, but it stops anyone except an Admin reassigning a post's byline later.
+
+The server can close that gap for you. Give `author` `"default": "$user.id"` and a `create` rule as well as the `update` one:
+
+```json
+{"name": "author", "type": "relationship", "relationTo": "users", "required": true,
+ "default": "$user.id", "access": {"create": false, "update": false}}
+```
+
+Authors then leave `author` out of a new post, and the server fills in whoever is asking. Sending it at all, even their own ID, gets the same `403` you'll see in step 8, so nobody but an Admin can name someone else. [Fill `author` from the caller](/access-rules#fill-author-from-the-caller) has the details. This tutorial keeps the simpler schema, so authors go on sending their own ID; switch to the default when you build the real thing.
 
 ## 8. Check who sees what
 
 Ask again as a visitor:
 
-```sh
-curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true'
+```sh run
+curl -sg 'localhost:3000/api/posts?select[title]=true&select[published]=true'
 ```
 
 ```json
@@ -384,15 +391,15 @@ curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true'
 
 The draft is gone. Ben gets the same two posts:
 
-```sh
-curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
+```sh run
+curl -sg 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
   -H "authorization: Bearer $BEN_TOKEN"
 ```
 
 Ann gets three, because the draft is hers:
 
-```sh
-curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
+```sh run
+curl -sg 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
   -H "authorization: Bearer $ANN_TOKEN"
 ```
 
@@ -423,8 +430,8 @@ curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
 
 Asking for the draft by ID, as a visitor or as Ben, is a `404`, as if it didn't exist:
 
-```sh
-curl localhost:3000/api/posts/$DRAFT_ID -H "authorization: Bearer $BEN_TOKEN"
+```sh run
+curl -s localhost:3000/api/posts/$DRAFT_ID -H "authorization: Bearer $BEN_TOKEN"
 ```
 
 ```json
@@ -438,8 +445,8 @@ curl localhost:3000/api/posts/$DRAFT_ID -H "authorization: Bearer $BEN_TOKEN"
 
 Ben can read Ann's published post, but he can't change it, because he didn't create it:
 
-```sh
-curl -X PATCH localhost:3000/api/posts/$HELLO_ID \
+```sh run
+curl -s -X PATCH localhost:3000/api/posts/$HELLO_ID \
   -H "authorization: Bearer $BEN_TOKEN" \
   -H 'content-type: application/json' \
   -d '{"title": "Ben was here"}'
@@ -459,8 +466,8 @@ The message is a general one. Once a collection has a read rule, TachyonCMS chec
 
 Ann can change her own post, but not its byline. Here she tries to hand it to Ben:
 
-```sh
-curl -X PATCH localhost:3000/api/posts/$HELLO_ID \
+```sh run
+curl -s -X PATCH localhost:3000/api/posts/$HELLO_ID \
   -H "authorization: Bearer $ANN_TOKEN" \
   -H 'content-type: application/json' \
   -d '{"author": "'"$BEN_ID"'"}'
@@ -486,8 +493,8 @@ A front end needs a few queries. None of them need a token, since visitors only 
 
 Newest first, with only the fields a list needs:
 
-```sh
-curl -g 'localhost:3000/api/posts?sort=-publishedOn&select[title]=true&select[slug]=true&select[publishedOn]=true&select[author]=true&populate[users][name]=true'
+```sh run
+curl -sg 'localhost:3000/api/posts?sort=-publishedOn&select[title]=true&select[slug]=true&select[publishedOn]=true&select[author]=true&populate[users][name]=true'
 ```
 
 ```json
@@ -526,8 +533,8 @@ curl -g 'localhost:3000/api/posts?sort=-publishedOn&select[title]=true&select[sl
 
 ### One post, by its slug
 
-```sh
-curl -g 'localhost:3000/api/posts?where[slug][equals]=hello-from-ann&populate[users][name]=true'
+```sh run
+curl -sg 'localhost:3000/api/posts?where[slug][equals]=hello-from-ann&populate[users][name]=true'
 ```
 
 ```json
@@ -561,8 +568,8 @@ Without `select`, every field comes back. The slug is unique, so there's at most
 
 A dotted path in `where` filters through the `author` link:
 
-```sh
-curl -g 'localhost:3000/api/posts?where[author.name][equals]=Ann&select[title]=true'
+```sh run
+curl -sg 'localhost:3000/api/posts?where[author.name][equals]=Ann&select[title]=true'
 ```
 
 ```json
@@ -585,8 +592,8 @@ Ann's draft doesn't match: the read rule applies to filters too.
 
 Ann finishes her post and publishes it:
 
-```sh
-curl -X PATCH localhost:3000/api/posts/$DRAFT_ID \
+```sh run
+curl -s -X PATCH localhost:3000/api/posts/$DRAFT_ID \
   -H "authorization: Bearer $ANN_TOKEN" \
   -H 'content-type: application/json' \
   -d '{"published": true, "publishedOn": "2026-10-28"}'
@@ -594,8 +601,8 @@ curl -X PATCH localhost:3000/api/posts/$DRAFT_ID \
 
 Visitors see it at the top of the front page now:
 
-```sh
-curl -g 'localhost:3000/api/posts?sort=-publishedOn&select[title]=true&select[publishedOn]=true'
+```sh run
+curl -sg 'localhost:3000/api/posts?sort=-publishedOn&select[title]=true&select[publishedOn]=true'
 ```
 
 ```json
