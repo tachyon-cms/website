@@ -23,7 +23,7 @@ Include the scheme: `https://cms.example.com`, not `cms.example.com`.
 
 **`Error: couldn't connect to Postgres at db:5432/tachyon; for local development, start it with `docker compose up -d``**
 
-The lines under `Caused by:` say why. `failed to lookup address information` means the host name is wrong, or the two containers aren't on the same Docker network. `password authentication failed for user "tachyon"` means the password in the URL doesn't match the database's. The server connects once at startup and exits if it can't, so under Compose, `restart: unless-stopped` (or a `depends_on` health check, as in [Get started](/get-started)) brings it back once Postgres is up. The password is never printed.
+The lines under `Caused by:` say why. `failed to lookup address information` means the host name is wrong, or the two containers aren't on the same Docker network. `password authentication failed for user "tachyon"` means the password in the URL doesn't match the database's. While Postgres refuses the connection or says it's still starting, the server keeps trying for 30 seconds, then gives up with `pool timed out while waiting for an open connection`. A wrong host name or password fails at once. Under Compose, `restart: unless-stopped` (or a `depends_on` health check, as in [Get started](/get-started)) covers a database that takes longer to come up. The password is never printed.
 
 **`Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13`**
 
@@ -47,7 +47,7 @@ A misspelt key in the file. Environment variables aren't checked this way, so a 
 
 **`Error: storage.media.secret_access_key can't be in the config file; set TACHYON_STORAGE__MEDIA__SECRET_ACCESS_KEY in the environment instead`**
 
-Storage credentials only come from the environment, so they can't end up in a file you commit. Move it to the variable the message names. Storage, upload and auth settings are checked after the database connects, so these appear after a successful connection.
+Storage credentials only come from the environment, so they can't end up in a file you commit. Move it to the variable the message names. Storage, upload and auth settings, `trusted_proxies` and `client_ip_header` among them, are checked after the database connects, so their errors appear after a successful connection.
 
 **`Error: Address already in use (os error 98)`** (`48` on macOS)
 
@@ -73,7 +73,7 @@ TachyonCMS checks new passwords against the Have I Been Pwned range API, which o
 
 **`Email or password is wrong.`** (`401`)
 
-One of the two is wrong, or the account is locked for your network after too many wrong passwords. The message is the same on purpose, so it doesn't tell a stranger which accounts exist. With the defaults, five wrong passwords on one account from one network locks that account for that network for 15 minutes, even with the right password. Wait it out. The `[auth]` `lockout_` settings change the numbers.
+One of the two is wrong, or the account is locked for your network after too many wrong passwords. The message is the same on purpose, so it doesn't tell a stranger which accounts exist. With the defaults, five wrong passwords on one account from one network locks that account for that network for 15 minutes, even with the right password. Ten times as many from anywhere, 50 by default, locks the account for everyone except networks with a live session on it. Wait it out. The `[auth]` `lockout_` settings change the numbers.
 
 **`Too many wrong passwords from your network. Try again later.`** (`429`)
 
@@ -90,7 +90,7 @@ The rule: `401` means "who are you?", `403` means "I know who you are, and no".
 | Message | Status | What to change |
 |---|---|---|
 | `Sign in first.` | `401` | Send credentials. Reading is open to everyone unless an access rule says otherwise, but writing never is |
-| `Use Authorization: Bearer followed by an API key or a session token.` | `401` | The header is malformed, or the token doesn't start with `tcs_` or `tcy_` |
+| `Use Authorization: Bearer followed by an API key or a session token.` | `401` | The header is malformed, or the token doesn't start with `tcs_`, `tcy_`, `tcp_` (a preview token) or `tcl_` (a share link) |
 | `This session has ended. Sign in again.` | `401` | The `tcs_` token expired, was signed out, or never existed. Sessions end after 7 days unused or 30 days in all, by default |
 | `This API key isn't valid, or has expired or been revoked.` | `401` | Check `TACHYON_API_KEY`, or make a new key |
 | `You don't have permission to do this.` | `403` | The role, an access rule, or the key's scopes don't allow it. A key with `posts:read` can't create a post |
@@ -162,11 +162,11 @@ Deleting would leave a broken link. `GET /api/posts/{id}/references` lists what 
 
 **`a change to `posts` is already queued; wait for job …`** (`409`)
 
-A large schema change runs as a job, and one change per collection waits at a time. Poll `GET /api/admin/jobs/{id}` until it's `done`, then send yours. A queued job only runs if some server has `[jobs] workers` above 0, which is the default.
+A large schema change runs as a job, and one change per collection waits at a time. Poll `GET /api/admin/jobs/{id}` until its `state` is `done`, `failed` or `cancelled`, then send yours. A queued job only runs if some server has `[jobs] workers` above 0, which is the default.
 
-**`Confirmation required`** (`409`)
+**`This change removes or retypes fields, or leaves documents that won't validate. Send it again with "confirm": true to go ahead.`** (`409`)
 
-The schema change would remove or retype data, or leave documents that won't validate. Read the `preview` in the answer, then send the same request again with `"confirm": true`. See [Content types](/content-types).
+The schema change would remove or retype data, or leave documents that won't validate. The start changes with what's at stake, such as `This change deletes 3 old versions.`, but it always ends with the same `Send it again` sentence. Read the `preview` in the answer, then send the same request again with `"confirm": true`. See [Content types](/content-types).
 
 **`the request took too long; try again`** (`503`)
 

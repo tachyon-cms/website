@@ -39,7 +39,7 @@ So you don't find out halfway through a build:
 - **No passkeys, two-factor or single sign-on.** Email and password only.
 - **No importer.** Not from WordPress, not from a spreadsheet. `tachyon content push` takes Markdown and JSON files you've written or generated.
 - **No plugins.**
-- **Collections can't be deleted.**
+- **Collections and globals can't be deleted.**
 
 ## Next
 

@@ -79,7 +79,16 @@ test("a component the flattener can't place, or a missing diagram, fails the bui
   assert.throws(() => flatten('Text <Video slug="a" title="b" /> inline.', opts), /must sit on lines of its own/);
   assert.throws(() => flatten("![x](../../assets/diagrams/nope.svg)", opts), /no built diagram nope/);
   assert.throws(() => flatten('<Aside type="note" />', opts), /<Aside> must sit on lines of its own, and be one mdx.mjs knows/);
-  assert.throws(() => flatten("Text\n\n{frontmatter.title}\n", opts), /expression line/);
+  assert.throws(() => flatten("Text\n\n{frontmatter.title}\n", opts), /expression \{frontmatter.title\}/);
+  // An expression in a sentence is one too.
+  assert.throws(() => flatten("Made by {props.author} for you.", opts), /expression \{props.author\}/);
+  assert.doesNotThrow(() => flatten("A literal \\{brace} is text.", opts));
+  // A snippet's code is code, braces and all.
+  const json = { ...opts, snippet: () => [{ label: "curl", lang: "sh", code: `curl -d '{"a": 1}'` }] };
+  assert.match(flatten('<Snippet name="x" />', json), /-d '\{"a": 1\}'/);
+  // A stray backtick doesn't open a code span that hides what comes after it.
+  assert.throws(() => flatten("A stray ` then <Aside /> and ``a`` pair.", opts), /<Aside>/);
+  assert.throws(() => flatten("Ticks `` then <Aside /> then ` one.", opts), /<Aside>/);
   // Named in backticks, a component is prose, not a component.
   assert.doesNotThrow(() => flatten("Use `<Aside>` and `{x}` sparingly.", opts));
   // Nor is JSON in a code block indented under a list item.

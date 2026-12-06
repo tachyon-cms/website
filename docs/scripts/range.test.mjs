@@ -36,7 +36,7 @@ test("no range, a range it can't read, or a miss passes through untouched", asyn
   assert.equal(await withRange(ask("bytes=0-1"), miss), miss);
 });
 
-// A HEAD response from the asset store has its size in Content-Length and no body.
+// A HEAD response that carries its size in Content-Length, and no body.
 const headOf = () => new Response(null, { headers: { "Content-Type": "video/mp4", "Content-Length": "10", ETag: '"x"' } });
 
 test("HEAD gets the headers of the range and no body", async () => {
@@ -50,6 +50,12 @@ test("HEAD takes the size from Content-Length, so a range near the end isn't a 4
   const res = await withRange(ask("bytes=-3", "HEAD"), headOf());
   assert.equal(res.status, 206);
   assert.equal(res.headers.get("Content-Range"), "bytes 7-9/10");
+});
+
+test("a HEAD response without Content-Length, as the asset store sends, passes through", async () => {
+  // Production's HEAD has no Content-Length; reading it as 0 turned every range into a 416.
+  const res = new Response(null, { headers: { "Content-Type": "video/mp4", ETag: '"x"' } });
+  assert.equal(await withRange(ask("bytes=0-1", "HEAD"), res), res);
 });
 
 test("a range written backwards is ignored, and the whole file comes back", async () => {

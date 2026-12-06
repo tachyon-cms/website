@@ -1,4 +1,5 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
+import { spawn, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -95,8 +96,45 @@ test("Node steps see the variables shell steps exported", () => {
   assert.deepEqual(failures, []);
 });
 
-test("a shell step with no answer runs curl with --fail-with-body, so a 4xx fails it", () => {
-  assert.deepEqual(run(["```sh run", "type curl | grep -q -- --fail-with-body", "```"]), []);
+// A server in its own process, since runPage blocks this one: /ok is a 200, the rest 404.
+const server = spawn(process.execPath, ["-e", `require("node:http").createServer((q, r) => { r.statusCode = q.url === "/ok" ? 200 : 404; r.end("{}"); }).listen(0, "127.0.0.1", function () { console.log(this.address().port); });`]);
+const base = new Promise((resolve) => server.stdout.once("data", (d) => resolve(`http://127.0.0.1:${String(d).trim()}`)));
+after(() => server.kill());
+const hasRequests = spawnSync("python3", ["-c", "import requests"]).status === 0;
+
+test("a shell step with no answer fails on a 4xx", async () => {
+  const url = await base;
+  assert.match(run(["```sh run", `curl -s ${url}/missing`, "```"]).join(), /exited 22/);
+  assert.deepEqual(run(["```sh run", `curl -s ${url}/ok`, "```"]), []);
+});
+
+test("a 4xx inside $(...) fails the step too", async () => {
+  const url = await base;
+  assert.match(run(["```sh run", `X=$(curl -s ${url}/missing | cat)`, "export X", "```"]).join(), /exited 22/);
+});
+
+test("export X=$(...), which would hide a failure, is refused", async () => {
+  const url = await base;
+  for (const line of [`export X=$(curl -s ${url}/ok)`, `export X="$(curl -s ${url}/ok)"`, `export X=\`curl -s ${url}/ok\``, `declare -x X=$(curl -s ${url}/ok)`, `  local X=$(curl -s ${url}/ok)`]) {
+    assert.match(run(["```sh run", line, "```"]).join(), /hides a failure/, line);
+  }
+  assert.deepEqual(run(["```sh run", `X=$(curl -s ${url}/ok)`, "export X", "```"]), []);
+});
+
+test("a Node step with no answer fails on a 4xx", async () => {
+  const url = await base;
+  const fetching = (path) => ({ "t/get.mjs": `const res = await fetch("${url}${path}");\nconsole.log(await res.text());` });
+  const page = ['<Snippet name="t/get" />'];
+  assert.match(run(page, fetching("/missing")).join(), /exited 1[\s\S]*404 from/);
+  assert.deepEqual(run(page, fetching("/ok")), []);
+});
+
+test("a Python step with no answer fails on a 4xx", { skip: !hasRequests && "no requests module here" }, async () => {
+  const url = await base;
+  const getting = (path) => ({ "t/get.py": `import requests\nprint(requests.get("${url}${path}").text)` });
+  const page = ['<Snippet name="t/get" />'];
+  assert.match(run(page, getting("/missing")).join(), /exited 1[\s\S]*404/);
+  assert.deepEqual(run(page, getting("/ok")), []);
 });
 
 test("a shell step with an answer is judged by the answer, not curl's exit code", () => {

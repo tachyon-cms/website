@@ -106,6 +106,7 @@ A network here is one IPv4 address, or one IPv6 `/64`. Behind a proxy, it's the 
 | A live preview token | 10 minutes | The same 401 |
 | A share link's `expiresIn` | 60 seconds to 7 days, default 15 minutes | `expiresIn can be 60 to 604800 seconds (7 days).` (400) |
 | A share link's `note` | 200 characters | (400) |
+| A page of share links | `limit` 1 to 200, default 100 | `limit must be between 1 and 200` (400) |
 | Live share links per person | 200 | `You have 200 live share links; revoke some first.` (409) |
 | `depth` through a share link | 1 | Asked-for depth is cut to 1 |
 
@@ -135,7 +136,7 @@ Nothing empties the trash on its own. A deleted document stays there until someo
 |---|---|---|
 | File size | 25 MB (25,000,000 bytes). Set with `[uploads] max_file_size`, or a collection's `filesizeLimit` | `the file is over this collection's limit of 25000000 bytes` (413) |
 | Image size | 50,000,000 pixels, every frame counted. Set with `[uploads] max_pixels`; a collection's `limitInputPixels` can only lower it | `this image is … pixels, all its frames counted; the limit is 50000000` (422) |
-| Widest image size made | 16,383 px for WebP; 65,535 for JPEG, GIF and AVIF | `this image can't be made into a WebP: …` (422) |
+| Widest image size made | 16,383 px for WebP; 65,535 for JPEG, GIF and AVIF; 256 for an icon (ICO) | `this image can't be made into a WebP: …` (422) |
 | `_data` part of a multipart upload | 10 MiB | (413) |
 | A pasted URL | 8 KiB long, 5 redirects, public addresses only | `this URL is too long`, `this URL redirects more than 5 times`, `this URL points at a private address` (422) |
 | Client uploads waiting to be used | 100 per person per collection, each link good for 15 minutes | `100 uploads wait for you to use them here; use or let some expire first` (429) |

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { outDir, palette, problems, sourceDir, stamp } from "./diagrams.mjs";
+import { mermaidConfig, mermaidVersion, outDir, palette, problems, sourceDir, stamp } from "./diagrams.mjs";
 
 const sources = readdirSync(sourceDir).filter((f) => f.endsWith(".mmd"));
 const renders = readdirSync(outDir).filter((f) => f.endsWith(".svg"));
@@ -47,4 +47,13 @@ test("the checks catch what they are for", () => {
 
 test("the stamp changes with the source", () => {
   assert.notEqual(stamp("flowchart TB\n a"), stamp("flowchart TB\n b"));
+});
+
+test("the stamp changes with the Mermaid version and the config, so either makes a render stale", () => {
+  const source = "flowchart TB\n a";
+  const [version, config] = [mermaidVersion(), mermaidConfig()];
+  assert.equal(stamp(source), stamp(source, version, config));
+  assert.notEqual(stamp(source, version, config), stamp(source, `${version}-next`, config));
+  const recoloured = { ...config, themeVariables: { ...config.themeVariables, primaryColor: "#000001" } };
+  assert.notEqual(stamp(source, version, config), stamp(source, version, recoloured));
 });

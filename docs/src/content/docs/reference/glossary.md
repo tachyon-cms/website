@@ -7,7 +7,7 @@ The words these docs use, in a sentence or two each, with the page that explains
 
 ## Access rule
 
-A condition in a schema that narrows what a role allows, for one collection, global or field: published posts for everyone, drafts for their author. Rules on reads become part of the database query. See [Access rules](/access-rules).
+A condition in a schema that replaces the role default for one action on a collection, global or field. It can tighten the default or open it up: published posts for everyone, drafts for their author, edits by Viewers. Rules on reads become part of the database query. See [Access rules](/access-rules).
 
 ## Admin, Editor, Author, Viewer
 
@@ -35,7 +35,7 @@ How many levels of relationships a read fills in with the documents they point a
 
 ## Document
 
-One entry in a collection, stored as JSON. Every document has an `id`, `createdAt`, `updatedAt` and `status`.
+One entry in a collection, stored as JSON. Every document has an `id`, `createdAt`, `updatedAt` and `status`, plus `publishedAt` where drafts are on. The server picks the `id`, unless `allow_id_on_create` is on and you send one.
 
 ## Draft
 
@@ -75,7 +75,7 @@ A field that links to documents in another collection, or in several, stored as 
 
 ## Request ID
 
-The UUID in every answer's `x-request-id` header and every error's `requestId`, also written in the server's log line for that request. Quote it when you report a problem.
+The ID in every answer's `x-request-id` header and every error's `requestId`: a fresh UUID, or the `x-request-id` the request sent. There's no access log, but anything the server logs while handling a request, such as an internal error, carries it. Quote it when you report a problem.
 
 ## Rich text
 
@@ -111,7 +111,7 @@ A link that shows a draft to someone without an account, for up to 7 days, and c
 
 ## Slug
 
-A short, URL-safe name. A collection's slug names its routes (`posts`); a `slug` field gives a document one (`my-first-post`), and `tachyon content push` matches files to documents by it.
+A short, URL-safe name. A collection's slug names its routes (`posts`); a `slug` field gives a document one (`my-first-post`). `tachyon content push` matches a file to a document by its `id` first, then by slug.
 
 ## Storage
 
@@ -127,7 +127,7 @@ A collection with `upload` set, whose documents each hold one file, and image si
 
 ## Version
 
-A saved past state of a document, kept when the schema turns `versions` on. Versions can be compared and restored. See [Version history](/versions).
+A saved past state of a document, kept when the schema turns `versions` on. Versions can be compared and restored. Each document keeps 100 unless `maxVersions` says otherwise, oldest dropped first. [Drafts](#draft) are a `versions` option, `versions.drafts`, so they always come with versions. See [Version history](/versions).
 
 ## Virtual field
 
