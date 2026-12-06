@@ -27,13 +27,18 @@ export function flatten(body, { mdx, snippet, diagram }) {
       return `](${url})`;
     });
     if (!mdx) return out;
+    // Snippets go in after the checks below, which are for the page's prose, not its code.
+    const code = [];
     out = out
       .replace(/^import\s.+?from\s+['"][^'"]+['"];?[ \t]*$/gm, "")
-      .replace(/^[ \t]*<Snippet\b[^>]*\/>[ \t]*$/gm, (tag) =>
-        snippet(attr(tag, "name"))
-          .map((v) => `**${v.label}**\n\n\`\`\`${v.lang}\n${v.code}\n\`\`\``)
-          .join("\n\n"),
-      )
+      .replace(/^[ \t]*<Snippet\b[^>]*\/>[ \t]*$/gm, (tag) => {
+        code.push(
+          snippet(attr(tag, "name"))
+            .map((v) => `**${v.label}**\n\n\`\`\`${v.lang}\n${v.code}\n\`\`\``)
+            .join("\n\n"),
+        );
+        return `\0${code.length - 1}\0`;
+      })
       .replace(/^[ \t]*<Video\b[^>]*\/>[ \t]*$/gm, (tag) => {
         const slug = attr(tag, "slug");
         const youtube = attr(tag, "youtube");
@@ -43,14 +48,17 @@ export function flatten(body, { mdx, snippet, diagram }) {
       .replace(/^[ \t]*<TabItem\b[^>]*>[ \t]*$/gm, (tag) => `**${attr(tag, "label")}**`)
       .replace(/^[ \t]*<\/TabItem>[ \t]*$/gm, "");
     // Anything JSX left after that would reach the Markdown copy as source: a component
-    // the flattener doesn't know, one written inline, or a {expression} line.
-    // Inline code is skipped, since a page about the components names them in backticks.
-    const bare = out.replace(/(`+)[^\n]*?\1/g, "");
+    // the flattener doesn't know, one written inline, or a {expression}, on its own line
+    // or in a sentence. Inline code is skipped, since a page about the components names
+    // them in backticks. A code span closes only on a run of as many backticks as opened
+    // it, so a stray backtick is text and can't swallow what follows it.
+    const bare = out.replace(/(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/g, "");
     const left = bare.match(/<\/?([A-Z][\w.]*)/);
     if (left) throw new Error(`mdx: <${left[1]}> must sit on lines of its own, and be one mdx.mjs knows, to come out as Markdown`);
-    const expr = bare.match(/^[ \t]*\{.*$/m);
-    if (expr) throw new Error(`mdx: the expression line ${expr[0].trim()} can't come out as Markdown`);
-    return out.replace(/\n{3,}/g, "\n\n");
+    // An escaped \{ is MDX's literal brace.
+    const expr = bare.match(/(?<!\\)\{[^\n]*/);
+    if (expr) throw new Error(`mdx: the expression ${expr[0].trim()} can't come out as Markdown`);
+    return out.replace(/\0(\d+)\0/g, (_, n) => code[n]).replace(/\n{3,}/g, "\n\n");
   };
   // Fenced blocks (``` or ~~~, to the matching fence) stay as they are.
   // Indented ones too, as inside a list item.

@@ -35,7 +35,7 @@ Inside the container the server listens on `0.0.0.0:3000`, which is why `TACHYON
 
 <TabItem label="Release binary">
 
-Each release has a static binary for Linux (x86_64 and arm64) and macOS (Intel and Apple silicon). Download yours, with the checksums and their signature. This is Apple silicon; [Deploy as a binary](/deploy/binary) lists all four archives:
+Each release has a binary for Linux (x86_64 and arm64) and macOS (Intel and Apple silicon). The Linux ones are static musl builds that need no libraries installed. The macOS ones link the system's own, as every Mac program does. Download yours, with the checksums and their signature. This is Apple silicon; [Deploy as a binary](/deploy/binary) lists all four archives:
 
 ```sh
 gh release download v0.4.0 -R tachyon-cms/tachyoncms \
@@ -80,10 +80,10 @@ cd tachyoncms
 cp .env.example .env
 docker compose up -d
 set -a; source .env; set +a
-cargo run -p tachyon -- serve
+SQLX_OFFLINE=true cargo run -p tachyon -- serve
 ```
 
-The first build takes a few minutes, then it listens on `127.0.0.1:3000`. Leave out `--branch v0.4.0` and you build `main`, which holds work that isn't released and isn't what these docs describe.
+`SQLX_OFFLINE=true` builds against the query data checked into `.sqlx`. Without it, `DATABASE_URL` from `.env` sends the build to check every query against your new, empty database, and it fails with `relation "accounts" does not exist`. The first build takes a few minutes, then it listens on `127.0.0.1:3000`. Leave out `--branch v0.4.0` and you build `main`, which holds work that isn't released and isn't what these docs describe.
 
 </TabItem>
 
@@ -130,7 +130,7 @@ curl -s -X POST localhost:3000/api/setup \
 }
 ```
 
-Every document, users included, comes back with `"status": "published"`. Only a collection with [drafts](/drafts) on ever says anything else.
+Every document, users included, comes back with `"status": "published"`. Only a collection or global with [drafts](/drafts) on ever says anything else.
 
 Run setup a second time and you get a `409`:
 
@@ -159,10 +159,11 @@ Here's the Docker way from the [Start here video](https://www.youtube.com/watch?
 A browser that signs in gets a session cookie. From the command line, ask for a bearer token with `"bearer": true` and keep it in a shell variable; the rest of these docs send it as `$TOKEN`. This uses [`jq`](https://jqlang.org/) to pick the token out of the answer:
 
 ```sh run
-export TOKEN=$(curl -s -X POST localhost:3000/api/auth/login \
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login \
   -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' \
   | jq -r .token)
+export TOKEN
 echo "${TOKEN:0:4}…"
 ```
 
@@ -186,6 +187,7 @@ curl -s -X POST localhost:3000/api/admin/collections \
 
 ```json
 {
+  "id": "01a24865-e158-736e-9a0d-85324f99b81f",
   "schema": {
     "fields": [
       { "maxLength": 120, "name": "title", "required": true, "type": "text" },

@@ -30,6 +30,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "astro": "7.4.13",
+    "esbuild": "0.28.2",
     "fontkit": "3.0.0",
     "mermaid": "12.3.0",
     "micromark": "4.0.3",

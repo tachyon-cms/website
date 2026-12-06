@@ -87,7 +87,7 @@ docker compose logs cms
 
 Then create the first Admin as in [Install](/install#create-the-first-admin).
 
-The `home` volume holds the uploads. It's mounted on the whole of `/home/nonroot`, not on `uploads` below it, for a reason: Docker creates a volume on a path the image doesn't have as owned by root, and the server, which isn't root, can't write to it. Every upload then fails with a `500`. Mounted where the image already has a folder, the volume takes that folder's owner, and uploads work. Upload files to a bucket instead and you don't need it; see [Storage](/storage).
+The `home` volume holds the uploads. It's mounted on the whole of `/home/nonroot`, not on `uploads` below it, for a reason: Docker creates a volume on a path the image doesn't have as owned by root, and the server, which isn't root, can't write to it. Every upload then fails with a `500`. Mounted where the image already has a folder, the volume takes that folder's owner, and uploads work. That's true of a named volume like this one. A bind mount of a host folder keeps the host folder's owner, so on Linux run `sudo chown 65532:65532` on the folder first. Upload files to a bucket instead and you don't need it; see [Storage](/storage).
 
 Here's that run from start to finish: a compose file, `up`, the logs asking for setup, and the first Admin. It uses port 4000, because something else had 3000 on the machine it was recorded on.
 

@@ -49,10 +49,10 @@ export function palette() {
   };
 }
 
-const mermaidVersion = () => JSON.parse(readFileSync(join(root, "node_modules/mermaid/package.json"), "utf8")).version;
-export const hashOf = (source) =>
-  createHash("sha256").update(JSON.stringify([source, mermaidVersion(), mermaidConfig()])).digest("hex");
-export const stamp = (source) => `<!-- source sha256 ${hashOf(source)} -->`;
+export const mermaidVersion = () => JSON.parse(readFileSync(join(root, "node_modules/mermaid/package.json"), "utf8")).version;
+export const hashOf = (source, version = mermaidVersion(), config = mermaidConfig()) =>
+  createHash("sha256").update(JSON.stringify([source, version, config])).digest("hex");
+export const stamp = (source, version, config) => `<!-- source sha256 ${hashOf(source, version, config)} -->`;
 
 /** Everything a diagram file must not hold, as a list of problems. */
 export function problems(svg) {
@@ -69,7 +69,7 @@ export function problems(svg) {
   return found;
 }
 
-function mermaidConfig() {
+export function mermaidConfig() {
   const c = palette();
   return {
     startOnLoad: false,

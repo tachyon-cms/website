@@ -92,10 +92,11 @@ That works once. Passwords need 12 characters or more, and ones known from data 
 A browser that signs in gets a session cookie. Your terminal has nowhere to keep one, so ask for a bearer token with `"bearer": true` and keep it in a variable:
 
 ```sh run
-export TOKEN=$(curl -s -X POST localhost:3000/api/auth/login \
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login \
   -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' \
   | jq -r .token)
+export TOKEN
 echo "${TOKEN:0:4}…"
 ```
 
@@ -103,7 +104,7 @@ echo "${TOKEN:0:4}…"
 tcs_…
 ```
 
-Session tokens start with `tcs_` and last 30 days. Treat this one like the password it stands for.
+Session tokens start with `tcs_`. One ends after 7 days unused, or 30 days after you signed in, whichever comes first. Treat this one like the password it stands for.
 
 ## Describe your posts
 

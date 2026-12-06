@@ -15,8 +15,12 @@
 // and tokens differ on every run, so both sides have them swapped for placeholders
 // first, and a block may leave keys out (pages trim long answers).
 //
-// A shell step with no answer to check must still succeed: curl runs with
-// --fail-with-body there, so an error status fails the step rather than passing on exit 0.
+// A step with no answer to check must still succeed. In the shell, curl runs with
+// --fail-with-body there, so an error status fails the step rather than passing on exit 0;
+// Node's fetch and Python's requests are wrapped to fail on one the same way. Shell steps
+// run with errexit, which `export X=$(...)` would defeat by hiding the substitution's
+// status, so a page writes `X=$(...)` and `export X` on its own line, and the runner
+// refuses the first form.
 // Node and Python steps see the variables earlier shell steps exported, such as $TOKEN.
 //
 // TACHYON_PORT moves the CMS off port 3000; every localhost:3000 in what runs moves with it.
@@ -25,7 +29,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { CLIENTS } from "../src/lib/snippets.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -120,11 +124,39 @@ async function freshStack() {
   throw new Error(`TachyonCMS didn't answer on localhost:${port}`);
 }
 
+// Node and Python steps with no answer to check run through these, which fail on a 4xx or 5xx.
+const STRICT_NODE = `const fetch_ = globalThis.fetch;
+globalThis.fetch = async (...args) => {
+  const res = await fetch_(...args);
+  if (res.status >= 400) throw new Error(\`\${res.status} from \${res.url}\`);
+  return res;
+};
+`;
+const STRICT_PYTHON = `import runpy, sys
+try:
+    import requests
+    request_ = requests.Session.request
+    def request(self, *args, **kwargs):
+        res = request_(self, *args, **kwargs)
+        res.raise_for_status()
+        return res
+    requests.Session.request = request
+except ImportError:
+    pass
+runpy.run_path(sys.argv[1], run_name="__main__")
+`;
+
+// `export X=$(...)` always succeeds, whatever the command inside did; so do `local` and
+// `declare -x`, quoted or with backticks.
+const HIDDEN_STATUS = /^\s*(?:export|declare\s+-x|local)\s+[A-Za-z_]\w*=["']?(?:\$\(|`)/m;
+
 /** Runs one page's steps. Returns the failures, as messages. */
 export function runPage(file, dir, snippetsDir = join(root, "docs/snippets")) {
   const failures = [];
   const state = join(dir, "state.sh");
   writeFileSync(state, "");
+  writeFileSync(join(dir, "strict.mjs"), STRICT_NODE);
+  writeFileSync(join(dir, "strict.py"), STRICT_PYTHON);
   const name = relative(root, file);
   for (const step of steps(readFileSync(file, "utf8"))) {
     const runs =
@@ -140,14 +172,21 @@ export function runPage(file, dir, snippetsDir = join(root, "docs/snippets")) {
     if (!runs.length) failures.push(`${name}:${step.line}: no files for snippet ${step.name}`);
     for (const { client, code } of runs) {
       const where = `${name}:${step.line}${step.kind === "snippet" ? ` (${client.label})` : ""}`;
+      if (client.ext === "sh" && HIDDEN_STATUS.test(code)) {
+        failures.push(`${where}: \`export X=$(...)\` hides a failure; write X=$(...), then export X`);
+        continue;
+      }
       let script = join(dir, `step.${client.ext}`);
       // With no answer to compare, an error status has to fail the step.
-      const strict = step.expect === undefined ? `set -o pipefail\ncurl() { command curl --fail-with-body "$@"; }\n` : "";
-      // Shell steps share their variables with the steps after them.
-      if (client.ext === "sh") writeFileSync(script, `set -a\n. ${state}\nset +a\n${strict}${local(code)}\nexport -p > ${state}\n`);
+      const checked = step.expect === undefined;
+      const strict = checked ? `set -o pipefail\ncurl() { command curl --fail-with-body "$@"; }\n` : "";
+      // Shell steps share their variables with the steps after them. inherit_errexit is
+      // bash 4.4 and later; macOS still ships 3.2.
+      if (client.ext === "sh") writeFileSync(script, `shopt -s inherit_errexit 2>/dev/null || true\nset -a\n. ${state}\nset +a\n${strict}${local(code)}\nexport -p > ${state}\n`);
       else writeFileSync(script, local(code));
+      const wrap = !checked ? [] : client.ext === "mjs" ? ["--import", pathToFileURL(join(dir, "strict.mjs")).href] : client.ext === "py" ? [join(dir, "strict.py")] : [];
       // Node and Python run under a shell that has loaded those variables too.
-      const run = [...client.run, script].map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(" ");
+      const run = [...client.run, ...wrap, script].map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(" ");
       const res = spawnSync("bash", ["-c", `set -a; . '${state}'; set +a; exec ${run}`], { encoding: "utf8", cwd: dir, env: process.env });
       if (res.status !== 0) {
         failures.push(`${where}: exited ${res.status}\n${res.stderr}`);
