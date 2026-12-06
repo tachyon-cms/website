@@ -1,12 +1,12 @@
 ---
 title: Security model
-description: What TachyonCMS v0.3.0 protects, how it does it, and what it leaves to you.
+description: What TachyonCMS v0.4.0 protects, how it does it, and what it leaves to you.
 ---
 
-This page describes how v0.3.0 handles credentials, access and untrusted input, and what it leaves to the way you deploy it. To report a vulnerability, see [Reporting a security issue](/get-involved#report-a-security-issue).
+This page describes how v0.4.0 handles credentials, access and untrusted input, and what it leaves to the way you deploy it. To report a vulnerability, see [Reporting a security issue](/get-involved#report-a-security-issue).
 
 :::caution[Pre-alpha]
-v0.3.0 hasn't had an outside security review. Keep it off public networks for now.
+v0.4.0 hasn't had an outside security review. Keep it off public networks for now.
 :::
 
 ## Passwords

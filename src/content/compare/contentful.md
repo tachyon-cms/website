@@ -1,6 +1,7 @@
 ---
 name: Contentful
 summary: "Contentful is a hosted content platform with editors, previews and a CDN ready to go. TachyonCMS is software you run yourself, and it's still an API without an admin."
+description: "Contentful is a hosted platform with editors, previews and a CDN ready to go. TachyonCMS is software you run yourself, and still an API without an admin."
 checked: 2026-10-28
 rows:
   - topic: Where it runs

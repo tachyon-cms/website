@@ -1,0 +1,212 @@
+---
+title: Deploy with Docker
+description: Run the signed TachyonCMS v0.4.0 container image with Postgres and Caddy for HTTPS, keep its data and uploads, and verify the image.
+---
+
+import Video from '../../../components/Video.astro';
+
+Each release publishes a container image at `ghcr.io/tachyon-cms/tachyoncms`, for `linux/amd64` and `linux/arm64`. This page takes it from a quick local run to a Compose file with HTTPS in front, a database that survives restarts, and uploads that do too.
+
+:::caution[Pre-alpha]
+v0.4.0 isn't ready for a public network. These steps suit a private server, a staging setup or a local machine.
+:::
+
+## The image
+
+- Built on `gcr.io/distroless/static-debian12:nonroot`, with the static `tachyon` binary and nothing else: no shell and no package manager.
+- Runs as user 65532, not root, in `/home/nonroot`.
+- Listens on `0.0.0.0:3000` (`TACHYON_LISTEN`) and exposes port 3000.
+- Runs `tachyon serve` by default. Pass another command, such as `migrate` or `schema export`, as the container's arguments.
+- Needs `TACHYON_DATABASE_URL`, and `TACHYON_PUBLIC_URL` because it listens beyond loopback. See [Configuration](/configuration).
+- Keeps uploaded files in `/home/nonroot/uploads` unless you set up [other storage](/storage). That's inside the container, so give it a volume, as below.
+
+Pin the version tag, `v0.4.0`, rather than a moving tag.
+
+## Verify the image
+
+The image is signed with [cosign](https://docs.sigstore.dev/cosign/) by the release workflow. Check it before you run it:
+
+```sh
+cosign verify ghcr.io/tachyon-cms/tachyoncms:v0.4.0 \
+  --certificate-identity 'https://github.com/tachyon-cms/tachyoncms/.github/workflows/release.yml@refs/heads/main' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+```text
+Verification for ghcr.io/tachyon-cms/tachyoncms:v0.4.0 --
+The following checks were performed on each of these signatures:
+  - The cosign claims were validated
+  - Existence of the claims in the transparency log was verified offline
+  - The code-signing certificate was verified using trusted certificate authority certificates
+```
+
+cosign then prints the signature details as JSON (left out here).
+
+## Run it with Postgres
+
+The [Install](/install) page starts both containers with `docker run`. For something that survives restarts, use Compose with named volumes for the database and the uploads. Save this as `compose.yaml`:
+
+```yaml
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tachyon
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: tachyon
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tachyon"]
+      interval: 2s
+    restart: unless-stopped
+
+  cms:
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0
+    environment:
+      TACHYON_DATABASE_URL: postgres://tachyon:change-me@db:5432/tachyon
+      TACHYON_PUBLIC_URL: http://localhost:3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - home:/home/nonroot
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  home:
+```
+
+```sh
+docker compose up -d --wait
+docker compose logs cms
+```
+
+Then create the first Admin as in [Install](/install#create-the-first-admin).
+
+The `home` volume holds the uploads. It's mounted on the whole of `/home/nonroot`, not on `uploads` below it, for a reason: Docker creates a volume on a path the image doesn't have as owned by root, and the server, which isn't root, can't write to it. Every upload then fails with a `500`. Mounted where the image already has a folder, the volume takes that folder's owner, and uploads work. Upload files to a bucket instead and you don't need it; see [Storage](/storage).
+
+Here's that run from start to finish: a compose file, `up`, the logs asking for setup, and the first Admin. It uses port 4000, because something else had 3000 on the machine it was recorded on.
+
+<Video slug="start-here-compose" title="From the Start here video: two containers, start them, create the first Admin (1 minute 14 seconds, captions on)." youtube="https://www.youtube.com/watch?v=456ED-JQUus" />
+
+## Put HTTPS in front
+
+Browsers only send the session cookie over HTTPS, `localhost` aside, so anything beyond your own machine needs a TLS-terminating proxy in front. Caddy gets and renews certificates by itself, which makes it the shortest way there:
+
+![Browsers, your site and scripts reach caddy over HTTPS on port 443. Caddy holds the certificates and tells the CMS who the visitor is, then passes requests over plain HTTP on the compose network to the cms container, tachyoncms v0.4.0 on port 3000. The cms talks to the db container, postgres 17, on port 5432. The db keeps content, schemas and users in the pgdata volume; caddy keeps its certificates in the caddy volume.](../../../assets/diagrams/docker-compose.svg)
+
+*Three containers: only Caddy is published, and only the CMS talks to Postgres.*
+
+Point a DNS name at the server first, and open ports 80 and 443 to it: Caddy needs both to get a certificate. Then keep the two values that differ per server in a `.env` file beside `compose.yaml`, with a password nobody chose:
+
+```sh
+printf 'CMS_HOST=cms.example.com\nDB_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
+```
+
+And this as `compose.yaml`:
+
+```yaml
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tachyon
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: tachyon
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tachyon"]
+      interval: 2s
+    restart: unless-stopped
+
+  cms:
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0
+    environment:
+      TACHYON_DATABASE_URL: postgres://tachyon:${DB_PASSWORD}@db:5432/tachyon
+      TACHYON_PUBLIC_URL: https://${CMS_HOST:?set CMS_HOST in .env}
+      # Caddy's address below: only it may say who the visitor is.
+      TACHYON_TRUSTED_PROXIES: '["172.30.0.10"]'
+    volumes:
+      - home:/home/nonroot
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    command: caddy reverse-proxy --from ${CMS_HOST} --to cms:3000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    networks:
+      default:
+        ipv4_address: 172.30.0.10
+    depends_on:
+      - cms
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  pgdata:
+  home:
+  caddy:
+```
+
+```sh
+docker compose up -d --wait
+curl https://cms.example.com/api/setup
+```
+
+```json
+{"needed":true}
+```
+
+What each part is for:
+
+- **Only Caddy publishes a port.** The CMS and Postgres are reachable on the compose network alone.
+- **`TACHYON_PUBLIC_URL` is the HTTPS address,** since browser sign-ins only accept changes that come from it.
+- **`TACHYON_TRUSTED_PROXIES` names Caddy.** Caddy tells the CMS who the visitor is in `X-Forwarded-For`, and the CMS believes that header only from a trusted proxy. Without it every visitor counts as Caddy, and one person's wrong passwords [lock everyone out](/sign-in#wrong-passwords-and-lockout). The fixed subnet gives Caddy an address you can name. To check it's working, sign in through Caddy and look at your session's `ip` in [`GET /api/auth/sessions`](/reference/http-api/auth#get-apiauthsessions): it should be your address, not `172.30.0.10`.
+- **The password comes from `.env`,** so it isn't in a file you commit. Keep `.env` out of Git.
+
+We ran this with Caddy 2.11 and `CMS_HOST=localhost`, where Caddy uses its own local certificate authority rather than a public one. [Troubleshooting](/troubleshooting#the-server-wont-start) has the messages the CMS prints if a setting is off.
+
+Other settings go in as `TACHYON_` variables. See [Configuration](/configuration).
+
+## Run other commands
+
+Use `docker compose run` for one-off commands such as [schema files](/schema-files):
+
+```sh
+docker compose run --rm -v "$PWD:/work" -w /work cms schema diff schema.json
+```
+
+Database migrations run automatically each time the server starts, so upgrading is a matter of changing the image tag and recreating the container:
+
+```sh
+docker compose pull cms
+docker compose up -d --wait cms
+```
+
+Back up first. The new release's migrations change the database, and `tachyon` has no command that reverses them, so the way back to the old tag is a restore.
+
+## Back up
+
+Two things hold your data:
+
+- **Postgres:** content, schemas, users, sessions and key hashes. Back it up with your usual Postgres tools, such as `pg_dump`.
+- **The `home` volume:** uploaded files, if they're on local disk. A document whose file is missing is served as a `404`, so back the two up together.
+
+[`tachyon content pull`](/content-files) also writes everything out as Markdown and JSON, and with `--files` the uploads too, which makes a readable second copy, though not a replacement for a database backup.

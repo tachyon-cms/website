@@ -11,7 +11,7 @@ sources:
 
 ## What's true today
 
-There's no admin screen in v0.4.0. You manage content types, users and documents over HTTP or with the `tachyon` command, and that's the whole interface. I'd rather say so here than show you a mockup and let you guess.
+There's no admin screen in v0.4.0. You manage content types, users and documents over HTTP or with the `tachyon` command, and that's the whole interface. We'd rather say so here than show you a mockup and let you guess.
 
 ## The test it has to pass
 

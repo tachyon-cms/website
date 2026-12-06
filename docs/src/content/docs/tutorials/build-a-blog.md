@@ -1,9 +1,11 @@
 ---
 title: Build a blog
-description: Build a blog API with TachyonCMS v0.3.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
+description: Build a blog API with TachyonCMS v0.4.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
+time: about 30 minutes
+tested: { version: 0.4.0, date: 2026-12-05, by: hand }
 ---
 
-In this tutorial you build the back end of a small blog with TachyonCMS v0.3.0. By the end you'll have:
+In this tutorial you build the back end of a small blog with TachyonCMS v0.4.0. By the end you'll have:
 
 - two authors, Ann and Ben, who sign in and write posts;
 - a `posts` collection with a title, slug, body, date, author and a `published` flag;
@@ -48,8 +50,8 @@ docker logs tachyon
 You should see two lines like these:
 
 ```json
-{"timestamp":"2026-10-28T22:02:26.460361Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
-{"timestamp":"2026-10-28T22:02:26.461066Z","level":"WARN","fields":{"message":"setup needed: create the first Admin with POST /api/setup (see the README's First run)"},"target":"tachyon"}
+{"timestamp":"2026-12-05T19:13:22.567820Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
+{"timestamp":"2026-12-05T19:13:22.569871Z","level":"WARN","fields":{"message":"setup needed: create the first Admin with POST /api/setup (see the README's First run)"},"target":"tachyon"}
 ```
 
 The warning is expected. You create the Admin next.
@@ -74,16 +76,16 @@ curl -X POST localhost:3000/api/auth/login \
 
 ```json
 {
-  "exp": "2026-11-27T22:02:34.069234428Z",
+  "exp": "2027-01-04T19:13:30.808231Z",
   "token": "tcs_…",
   "user": {
-    "createdAt": "2026-10-28T22:02:34.01709Z",
+    "createdAt": "2026-12-05T19:13:30.757646Z",
     "email": "you@example.com",
-    "id": "01a18489-50a1-7195-8d74-2744b490edc9",
+    "id": "01a247a0-3289-700d-863c-a76a4a8e9cea",
     "name": "You",
     "role": "admin",
     "status": "published",
-    "updatedAt": "2026-10-28T22:02:34.01709Z"
+    "updatedAt": "2026-12-05T19:13:30.757646Z"
   }
 }
 ```
@@ -116,13 +118,13 @@ Each one comes back as a user. Here's Ann:
 
 ```json
 {
-  "createdAt": "2026-10-28T22:02:34.150615Z",
+  "createdAt": "2026-12-05T19:13:38.81546Z",
   "email": "ann@example.com",
-  "id": "01a18489-5126-71d4-a75a-9eae07484303",
+  "id": "01a247a0-5200-73d1-9e2f-67f16b3618ab",
   "name": "Ann",
   "role": "author",
   "status": "published",
-  "updatedAt": "2026-10-28T22:02:34.150615Z"
+  "updatedAt": "2026-12-05T19:13:38.81546Z"
 }
 ```
 
@@ -136,16 +138,16 @@ curl -X POST localhost:3000/api/auth/login \
 
 ```json
 {
-  "exp": "2026-11-27T22:02:34.258214428Z",
+  "exp": "2027-01-04T19:13:38.97798Z",
   "token": "tcs_…",
   "user": {
-    "createdAt": "2026-10-28T22:02:34.150615Z",
+    "createdAt": "2026-12-05T19:13:38.81546Z",
     "email": "ann@example.com",
-    "id": "01a18489-5126-71d4-a75a-9eae07484303",
+    "id": "01a247a0-5200-73d1-9e2f-67f16b3618ab",
     "name": "Ann",
     "role": "author",
     "status": "published",
-    "updatedAt": "2026-10-28T22:02:34.150615Z"
+    "updatedAt": "2026-12-05T19:13:38.81546Z"
   }
 }
 ```
@@ -193,7 +195,7 @@ The response is the saved schema, with `"schemaVersion": 1`. Notice that `checkb
 
 ## 5. Write some posts
 
-Ann writes one published post and one draft. Ben writes a published post. Each sets `author` to their own ID, since TachyonCMS v0.3.0 doesn't fill it in for them. (The `'"$ANN_ID"'` part closes the single quotes so the shell can insert the variable.)
+Ann writes one published post and one draft. Ben writes a published post. Each sets `author` to their own ID. TachyonCMS can fill it in for them, but this schema doesn't ask it to; step 7 shows how. (The `'"$ANN_ID"'` part closes the single quotes so the shell can insert the variable.)
 
 ```sh
 curl -X POST localhost:3000/api/posts \
@@ -217,20 +219,20 @@ Each response is the new post, with its author filled in. Here's the draft:
 ```json
 {
   "author": {
-    "createdAt": "2026-10-28T22:02:34.150615Z",
-    "id": "01a18489-5126-71d4-a75a-9eae07484303",
+    "createdAt": "2026-12-05T19:13:38.81546Z",
+    "id": "01a247a0-5200-73d1-9e2f-67f16b3618ab",
     "name": "Ann",
     "status": "published",
-    "updatedAt": "2026-10-28T22:02:34.150615Z"
+    "updatedAt": "2026-12-05T19:13:38.81546Z"
   },
   "body": "Not finished yet.",
-  "createdAt": "2026-10-28T22:02:34.332527Z",
-  "id": "01a18489-51dc-7642-952f-1fff2a8198b1",
+  "createdAt": "2026-12-05T19:13:44.21673Z",
+  "id": "01a247a0-671a-7181-afc5-48171eeade18",
   "published": false,
   "slug": "notes-on-a-slow-sunday",
   "status": "published",
   "title": "Notes on a slow Sunday",
-  "updatedAt": "2026-10-28T22:02:34.332527Z"
+  "updatedAt": "2026-12-05T19:13:44.21673Z"
 }
 ```
 
@@ -255,17 +257,17 @@ curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true'
 {
   "docs": [
     {
-      "id": "01a18489-51e6-7196-9b72-ccd6a1c4382b",
+      "id": "01a247a0-672b-77ea-a322-ba48aa049a6d",
       "published": true,
       "title": "Ben says hi"
     },
     {
-      "id": "01a18489-51dc-7642-952f-1fff2a8198b1",
+      "id": "01a247a0-671a-7181-afc5-48171eeade18",
       "published": false,
       "title": "Notes on a slow Sunday"
     },
     {
-      "id": "01a18489-51d1-7289-b20c-b5ea8d13caeb",
+      "id": "01a247a0-6709-7355-b8f0-f589c935cb64",
       "published": true,
       "title": "Hello from Ann"
     }
@@ -309,14 +311,14 @@ Here's what each part does:
 
 Why the field rule? `author` is whatever the client sends. A create rule can only check roles, `signedIn` and `true`/`false`, so it can't compare `author` with the caller: a post can name any user as its author, and that user can then read it while it's a draft. The field rule doesn't stop that at create time, but it stops anyone except an Admin reassigning a post's byline later.
 
-From v0.4.0, the server can close that gap. Give `author` `"default": "$user.id"` and a `create` rule as well as the `update` one:
+The server can close that gap for you. Give `author` `"default": "$user.id"` and a `create` rule as well as the `update` one:
 
 ```json
 {"name": "author", "type": "relationship", "relationTo": "users", "required": true,
  "default": "$user.id", "access": {"create": false, "update": false}}
 ```
 
-Authors then leave `author` out of a new post, and the server fills in whoever is asking. Sending it at all, even their own ID, gets the same `403` you'll see in step 8, so nobody but an Admin can name someone else. [Fill `author` from the caller](/access-rules#fill-author-from-the-caller) has the details. The rest of this tutorial uses v0.3.0, where authors send their own ID.
+Authors then leave `author` out of a new post, and the server fills in whoever is asking. Sending it at all, even their own ID, gets the same `403` you'll see in step 8, so nobody but an Admin can name someone else. [Fill `author` from the caller](/access-rules#fill-author-from-the-caller) has the details. This tutorial keeps the simpler schema, so authors go on sending their own ID; switch to the default when you build the real thing.
 
 `$user.id` is single-quoted here on purpose: it goes to TachyonCMS as written, not through your shell.
 
@@ -339,12 +341,14 @@ The response ends with a preview of the change:
     "documents": 3,
     "duplicates": [],
     "examples": [],
+    "holdingFiles": 0,
     "indexes": {
       "create": [],
       "drop": []
     },
     "invalid": 0,
-    "needsConfirmation": false
+    "needsConfirmation": false,
+    "pruned": 0
   }
 ```
 
@@ -362,12 +366,12 @@ curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true'
 {
   "docs": [
     {
-      "id": "01a18489-51e6-7196-9b72-ccd6a1c4382b",
+      "id": "01a247a0-672b-77ea-a322-ba48aa049a6d",
       "published": true,
       "title": "Ben says hi"
     },
     {
-      "id": "01a18489-51d1-7289-b20c-b5ea8d13caeb",
+      "id": "01a247a0-6709-7355-b8f0-f589c935cb64",
       "published": true,
       "title": "Hello from Ann"
     }
@@ -396,17 +400,17 @@ curl -g 'localhost:3000/api/posts?select[title]=true&select[published]=true' \
 {
   "docs": [
     {
-      "id": "01a18489-51e6-7196-9b72-ccd6a1c4382b",
+      "id": "01a247a0-672b-77ea-a322-ba48aa049a6d",
       "published": true,
       "title": "Ben says hi"
     },
     {
-      "id": "01a18489-51dc-7642-952f-1fff2a8198b1",
+      "id": "01a247a0-671a-7181-afc5-48171eeade18",
       "published": false,
       "title": "Notes on a slow Sunday"
     },
     {
-      "id": "01a18489-51d1-7289-b20c-b5ea8d13caeb",
+      "id": "01a247a0-6709-7355-b8f0-f589c935cb64",
       "published": true,
       "title": "Hello from Ann"
     }
@@ -425,7 +429,7 @@ curl localhost:3000/api/posts/$DRAFT_ID -H "authorization: Bearer $BEN_TOKEN"
 
 ```json
 {
-  "requestId": "01a18489-522f-71d0-86ae-cc648a93c5ec",
+  "requestId": "01a247a0-922f-75bc-95d3-d0a921648336",
   "status": 404,
   "title": "Not found",
   "type": "about:blank"
@@ -443,13 +447,15 @@ curl -X PATCH localhost:3000/api/posts/$HELLO_ID \
 
 ```json
 {
-  "detail": "You can only change documents you created.",
-  "requestId": "01a18489-523b-7509-a1b5-7f77d27b1f62",
+  "detail": "An access rule doesn't let you change this document.",
+  "requestId": "01a247a0-9247-7055-9a83-8d9897aae734",
   "status": 403,
   "title": "Forbidden",
   "type": "about:blank"
 }
 ```
+
+The message is a general one. Once a collection has a read rule, TachyonCMS checks that rule and who created the post together, so it doesn't say which one failed. Here it's the second.
 
 Ann can change her own post, but not its byline. Here she tries to hand it to Ben:
 
@@ -463,7 +469,7 @@ curl -X PATCH localhost:3000/api/posts/$HELLO_ID \
 ```json
 {
   "detail": "You don't have permission to write `author`.",
-  "requestId": "01a18489-5247-756e-b9f9-109b233ed16e",
+  "requestId": "01a247a0-9255-70f8-8ca6-5d2a831c7d64",
   "status": 403,
   "title": "Forbidden",
   "type": "about:blank"
@@ -489,20 +495,20 @@ curl -g 'localhost:3000/api/posts?sort=-publishedOn&select[title]=true&select[sl
   "docs": [
     {
       "author": {
-        "id": "01a18489-5169-7483-8a0b-563169464da8",
+        "id": "01a247a0-527a-71e0-91ff-35f990c77f5c",
         "name": "Ben"
       },
-      "id": "01a18489-51e6-7196-9b72-ccd6a1c4382b",
+      "id": "01a247a0-672b-77ea-a322-ba48aa049a6d",
       "publishedOn": "2026-10-24",
       "slug": "ben-says-hi",
       "title": "Ben says hi"
     },
     {
       "author": {
-        "id": "01a18489-5126-71d4-a75a-9eae07484303",
+        "id": "01a247a0-5200-73d1-9e2f-67f16b3618ab",
         "name": "Ann"
       },
-      "id": "01a18489-51d1-7289-b20c-b5ea8d13caeb",
+      "id": "01a247a0-6709-7355-b8f0-f589c935cb64",
       "publishedOn": "2026-10-20",
       "slug": "hello-from-ann",
       "title": "Hello from Ann"
@@ -529,18 +535,18 @@ curl -g 'localhost:3000/api/posts?where[slug][equals]=hello-from-ann&populate[us
   "docs": [
     {
       "author": {
-        "id": "01a18489-5126-71d4-a75a-9eae07484303",
+        "id": "01a247a0-5200-73d1-9e2f-67f16b3618ab",
         "name": "Ann"
       },
       "body": "My first post.",
-      "createdAt": "2026-10-28T22:02:34.321417Z",
-      "id": "01a18489-51d1-7289-b20c-b5ea8d13caeb",
+      "createdAt": "2026-12-05T19:13:44.199065Z",
+      "id": "01a247a0-6709-7355-b8f0-f589c935cb64",
       "published": true,
       "publishedOn": "2026-10-20",
       "slug": "hello-from-ann",
       "status": "published",
       "title": "Hello from Ann",
-      "updatedAt": "2026-10-28T22:02:34.321417Z"
+      "updatedAt": "2026-12-05T19:13:44.199065Z"
     }
   ],
   "hasNextPage": false,
@@ -563,7 +569,7 @@ curl -g 'localhost:3000/api/posts?where[author.name][equals]=Ann&select[title]=t
 {
   "docs": [
     {
-      "id": "01a18489-51d1-7289-b20c-b5ea8d13caeb",
+      "id": "01a247a0-6709-7355-b8f0-f589c935cb64",
       "title": "Hello from Ann"
     }
   ],
@@ -596,17 +602,17 @@ curl -g 'localhost:3000/api/posts?sort=-publishedOn&select[title]=true&select[pu
 {
   "docs": [
     {
-      "id": "01a18489-51dc-7642-952f-1fff2a8198b1",
+      "id": "01a247a0-671a-7181-afc5-48171eeade18",
       "publishedOn": "2026-10-28",
       "title": "Notes on a slow Sunday"
     },
     {
-      "id": "01a18489-51e6-7196-9b72-ccd6a1c4382b",
+      "id": "01a247a0-672b-77ea-a322-ba48aa049a6d",
       "publishedOn": "2026-10-24",
       "title": "Ben says hi"
     },
     {
-      "id": "01a18489-51d1-7289-b20c-b5ea8d13caeb",
+      "id": "01a247a0-6709-7355-b8f0-f589c935cb64",
       "publishedOn": "2026-10-20",
       "title": "Hello from Ann"
     }

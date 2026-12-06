@@ -1,6 +1,7 @@
 ---
 name: Strapi
 summary: "Strapi's Community edition and TachyonCMS are both open-source headless CMSs under MIT. Strapi has an admin panel, media, drafts and translations today. TachyonCMS has a REST API, access rules, blocks and rich text, drafts and uploads, and no admin or translations yet."
+description: "Strapi and TachyonCMS are both MIT headless CMSs. Strapi has an admin, media, drafts and translations today; TachyonCMS has no admin or translations yet."
 checked: 2026-10-28
 rows:
   - topic: Built with
@@ -26,7 +27,7 @@ rows:
   - topic: Content history
     tachyon: Not yet.
     them: On the Growth plan (14 days kept) and Enterprise (you choose).
-    source: https://strapi.io/pricing-self-hosted
+    source: https://strapi.io/pricing-cms
   - topic: Translations
     tachyon: Not yet. Localization is planned, with no date.
     them: Internationalization, free, with content kept per locale.
@@ -46,7 +47,7 @@ rows:
   - topic: Licence and price
     tachyon: MIT, and free. There's no paid tier.
     them: The Community edition is MIT and free. Growth is $45 a month with three users; Enterprise is quoted.
-    source: https://strapi.io/pricing-self-hosted
+    source: https://strapi.io/pricing-cms
   - topic: Hosted for you
     tachyon: No. You run it, beside your own Postgres.
     them: Strapi Cloud, from $35 a project a month.
@@ -66,4 +67,4 @@ notYet:
 
 **Pick TachyonCMS** if what you care about most is one Rust binary on Postgres and access rules down to a single field that land in the database query itself. Today, that's a developer's tool. Pick it if you can build against an API now and wait for the admin.
 
-Plenty of people will try both. That's fine by me.
+Plenty of people will try both. That's fine by us.

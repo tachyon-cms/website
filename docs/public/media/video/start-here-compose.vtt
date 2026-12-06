@@ -1,0 +1,77 @@
+WEBVTT
+
+00:00:00.617 --> 00:00:03.537
+You'll need Docker, curl and
+jq, and that's the list.
+
+00:00:04.181 --> 00:00:06.181
+This compose file runs two containers.
+
+00:00:06.181 --> 00:00:10.721
+Postgres 17 holds your content,
+your schemas and your users.
+
+00:00:11.100 --> 00:00:17.060
+The other is the TachyonCMS image itself,
+version 0.4, the signed image published
+
+00:00:17.060 --> 00:00:18.260
+with the release.
+
+00:00:18.662 --> 00:00:24.702
+Something on my laptop already has port
+3000, so this one listens on 4000, and only
+
+00:00:24.702 --> 00:00:29.210
+on this machine. The database lives in
+a named volume, so a restart keeps your
+
+00:00:29.210 --> 00:00:31.070
+content. That's the stack.
+
+00:00:32.017 --> 00:00:37.017
+One command starts both. Compose waits until
+Postgres says it's healthy, then starts
+
+00:00:37.017 --> 00:00:38.217
+the CMS.
+
+00:00:38.576 --> 00:00:42.676
+So what's it doing? The logs are
+JSON, so jq pulls out the messages.
+
+00:00:43.078 --> 00:00:45.998
+It's listening, and it tells
+you what it needs: setup.
+
+00:00:46.638 --> 00:00:50.498
+Until someone creates the first Admin,
+nothing on this server can be changed.
+
+00:00:51.483 --> 00:00:55.123
+Setup is one request. An
+email, a name, and a password.
+
+00:00:55.523 --> 00:00:57.750
+This one says not-real, because it isn't.
+
+00:00:57.830 --> 00:01:02.110
+Passwords need at least twelve characters,
+and ones known from data breaches are
+
+00:01:02.110 --> 00:01:03.310
+turned away.
+
+00:01:03.431 --> 00:01:06.211
+What comes back is the first
+user, and look at the role.
+
+00:01:06.434 --> 00:01:07.634
+Admin.
+
+00:01:07.651 --> 00:01:09.211
+Now, what if someone tries it again?
+
+00:01:09.451 --> 00:01:13.571
+It says no. A 409. Setup
+works once, and only once.

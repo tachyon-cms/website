@@ -1,6 +1,7 @@
 ---
 name: Directus
 summary: "Directus puts an API and a web app on top of a SQL database, and it's ready for editors now. TachyonCMS is Postgres-only, MIT, and still an API without an admin."
+description: "Directus puts an API and a web app on a SQL database, ready for editors now. TachyonCMS is Postgres-only, MIT, and still an API without an admin."
 checked: 2026-10-28
 rows:
   - topic: Database

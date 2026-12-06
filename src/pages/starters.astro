@@ -3,7 +3,7 @@ import PageHero from '../components/PageHero.astro';
 import Prose from '../components/Prose.astro';
 import Base from '../layouts/Base.astro';
 
-const poll = 'https://github.com/tachyon-cms/tachyoncms/discussions/38';
+const poll = 'https://github.com/orgs/tachyon-cms/discussions/38';
 const options = ['Astro', 'Next.js', 'SvelteKit', 'Nuxt', 'Remix / React Router', 'Something else'];
 ---
 
@@ -24,7 +24,7 @@ const options = ['Astro', 'Next.js', 'SvelteKit', 'Nuxt', 'Remix / React Router'
     <Prose split>
       <h2>Vote for your front end</h2>
       <p>
-        I'll build the first starter for whichever framework most of you would actually use. The poll is open in{' '}
+        We'll build the first starter for whichever framework most of you would actually use. The poll is open in{' '}
         <a href={poll}>Discussion #38</a>, with these on the ballot:
       </p>
       <ul>{options.map((o) => <li>{o}</li>)}</ul>

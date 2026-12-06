@@ -5,6 +5,7 @@ import PostAside from '../../components/PostAside.astro';
 import Prose from '../../components/Prose.astro';
 import Base from '../../layouts/Base.astro';
 import { postDate, publishedPosts } from '../../lib/posts';
+import { breadcrumbs, organization } from '../../lib/schema.mjs';
 
 export async function getStaticPaths() {
   return (await publishedPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
@@ -15,6 +16,28 @@ const { Content, headings } = await render(post);
 const path = `/blog/${post.id}`;
 const words = (post.body ?? '').replace(/```[\s\S]*?```|<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 const minutes = Math.max(1, Math.round(words / 230));
+const url = new URL(path, Astro.site).href;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: post.data.date.toISOString(),
+    author: { '@type': 'Person', name: post.data.author },
+    publisher: { '@id': organization['@id'] },
+    inLanguage: 'en-GB',
+    wordCount: words,
+    ...(post.data.image && { image: new URL(post.data.image, Astro.site).href }),
+  },
+  breadcrumbs([
+    ['TachyonCMS', 'https://tachyoncms.com/'],
+    ['Blog', 'https://tachyoncms.com/blog'],
+    [post.data.title, url],
+  ]),
+];
 ---
 
 <Base
@@ -24,6 +47,7 @@ const minutes = Math.max(1, Math.round(words / 230));
   image={post.data.image}
   imageAlt={post.data.imageAlt}
   published={post.data.date}
+  schema={schema}
 >
   <article>
     <PageHero title={post.data.title} lede={post.data.description}>

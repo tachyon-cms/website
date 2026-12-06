@@ -1,6 +1,7 @@
 ---
 title: "Your content model belongs in a pull request."
 summary: "Export every content type to one JSON file, compare it with the running server, and apply it. Renames keep their data, and nothing destructive happens without a preview."
+description: "Export every content type to one JSON file, compare it with the server and apply it. Renames keep their data, and nothing destructive happens without a preview."
 status: today
 sources:
   - README.md#changing-your-content-types

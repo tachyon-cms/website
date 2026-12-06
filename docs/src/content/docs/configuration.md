@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Every TachyonCMS v0.3.0 setting, in tachyon.toml or as TACHYON_ environment variables, including the [jobs], [uploads] and [storage] sections.
+description: "Every TachyonCMS v0.4.0 setting, in tachyon.toml or as TACHYON_ environment variables, including the [jobs], [uploads], [storage] and [live_preview] sections."
 ---
 
 TachyonCMS reads its settings from three places, each overriding the one before:
@@ -14,10 +14,10 @@ The only setting without a default is `database_url`.
 A top-level key TachyonCMS doesn't know, such as a misspelt `publc_url`, stops `tachyon` at startup instead of being ignored. That goes for every command, since `serve`, `migrate` and `schema` read the same config:
 
 ```text
-unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, listen, public_url, auth
+Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview
 ```
 
-Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. The list also names `database_pool`, `trusted_proxies`, `client_ip_header`, [`jobs`](#jobs), [`uploads`](#uploads) and [`storage`](#storage).
+Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. v0.3.0's list leaves out `allow_id_on_create` and `live_preview`.
 
 ## A complete file
 
@@ -177,6 +177,17 @@ Do this only when your server accepts connections from Cloudflare alone. If peop
 
 To check the setting, sign in through the proxy and [list your sessions](/reference/http-api/auth#get-apiauthsessions). The current session's `ip` should be your own address, not the proxy's.
 
+### `allow_id_on_create`
+
+New in v0.4.0. Whether a create may choose its document's ID, so content keeps its IDs, and every link between documents, when you [move it from one server to another](/content-files#between-servers).
+
+| | |
+|---|---|
+| Variable | `TACHYON_ALLOW_ID_ON_CREATE` |
+| Default | `false` |
+
+When it's on, a `POST /api/{collection}` or `POST /api/users` that sends a UUID `id` keeps it. When it's off, a sent `id` is ignored. An ID that's taken, by a live document, one in the trash or a deleted one, is a `409`.
+
 ## `[auth]`
 
 Durations are a whole number and a unit: `s`, `m`, `h` or `d`, such as `15m` or `7d`. A duration the server can't read stops it at startup and names the setting:
@@ -268,6 +279,19 @@ signed_downloads = false
 ```
 
 The settings are `adapter`, `root`, `bucket`, `container`, `account`, `prefix`, `endpoint`, `region`, `public_url`, `client_uploads`, `signed_downloads` and `sign_with_identity`. Each takes a variable named after the storage, such as `TACHYON_STORAGE__R2__BUCKET`. Keys and tokens are never settings: they come only from variables like `TACHYON_STORAGE__R2__ACCESS_KEY_ID` and `TACHYON_STORAGE__R2__SECRET_ACCESS_KEY`, and one written in the file stops the server. [Storage](/storage) covers every setting and adapter.
+
+## `[live_preview]`
+
+New in v0.4.0. Where [live preview](/live-preview) opens your site, and the preview settings every listed collection and global starts from. v0.3.0 stops on the section as an unknown key.
+
+```toml
+[live_preview]
+site_url = "https://www.example.com"
+url = "/blog/{slug}"
+collections = ["posts"]
+```
+
+`site_url` is your site: each preview template is a path added after it, and its origin is the only one the live preview routes answer CORS for. Without it, the preview routes and share link mints answer `409`. `url` and `breakpoints` are the defaults for what `collections` and `globals` list, and a schema's own `livePreview` wins key by key. [The config reference](/reference/config#live_preview) has every key, its variable and its limits.
 
 ## Logs
 

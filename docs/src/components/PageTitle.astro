@@ -4,9 +4,12 @@
 // grid masked to the top right, a blue glow and frozen streaks on the two grid rows
 // above the title. No script, no motion.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { metaLine } from '../lib/frontmatter.mjs';
 
 const here = `/${Astro.locals.starlightRoute.id}`;
 const isRoot = Astro.locals.starlightSidebarTopics.topics.some((topic) => topic.link === here);
+// A tutorial's time, cost and last tested run, under its title (src/lib/frontmatter.mjs).
+const meta = metaLine(Astro.locals.starlightRoute.entry.data);
 
 // [row, from x, to x, opacity] in a 900 × 160 box pinned to the top right, so each
 // streak sits on a grid row (y = row · 64), above the title.
@@ -47,8 +50,14 @@ const streaks = [
   )
 }
 <Default />
+{meta && <p class="page-meta">{meta}</p>}
 
 <style>
+  .page-meta {
+    margin-top: 0.5rem;
+    color: var(--c-muted);
+    font-size: var(--sl-text-sm);
+  }
   /* The band fills the title's panel, from edge to edge of the content column. */
   :global(.content-panel:has(.topic-band)) {
     position: relative;

@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { overflowing } from './fit';
 
-// Each post with the day it was published.
+// Each post with the moment it was published.
 const dated: [string, string][] = [
-  ['/blog/v0-4-0', '2026-12-04'],
-  ['/blog/v0-3-0', '2026-12-01'],
-  ['/blog/v0-2-0', '2026-11-05'],
-  ['/blog/v0-1-0', '2026-10-28'],
-  ['/blog/where-tachyoncms-is-headed', '2026-10-28'],
+  ['/blog/v0-4-0', '2026-12-05T05:07:17.000Z'],
+  ['/blog/v0-3-0', '2026-12-01T13:57:11.000Z'],
+  ['/blog/v0-2-0', '2026-11-05T09:22:51.000Z'],
+  ['/blog/v0-1-0', '2026-10-28T16:31:02.000Z'],
+  ['/blog/where-tachyoncms-is-headed', '2026-10-28T16:30:00.000Z'],
 ];
 const posts = dated.map(([path]) => path);
 
@@ -23,10 +23,8 @@ test('/blog lists every post and marks Blog in the nav', async ({ page }) => {
 
 test('the home page shows the latest posts', async ({ page }) => {
   await page.goto('/');
-  // Three newest; the third is a tie between two posts of the same day, so only the two
-  // newest are named.
   await expect(page.locator('#latest a[href^="/blog/"]')).toHaveCount(3);
-  for (const path of posts.slice(0, 2)) await expect(page.locator(`#latest a[href="${path}"]`)).toBeVisible();
+  for (const path of posts.slice(0, 3)) await expect(page.locator(`#latest a[href="${path}"]`)).toBeVisible();
 });
 
 for (const [path, day] of dated) {
@@ -36,12 +34,19 @@ for (const [path, day] of dated) {
     const slug = path.split('/').pop();
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `https://tachyoncms.com/media/blog/${slug}/card.png`);
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
-    await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute('content', `${day}T00:00:00.000Z`);
+    await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute('content', day);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
     const card = await page.request.get(`/media/blog/${slug}/card.png`);
     expect(card.ok()).toBe(true);
     const infographic = page.locator(`main img[src="/media/blog/${slug}/infographic.png"]`);
     await expect(infographic).toHaveAttribute('alt', /.{40,}/);
+    // Served as AVIF or WebP at the width the screen needs; the PNG stays the download.
+    for (const type of ['avif', 'webp']) {
+      const srcset = await page.locator(`main picture source[type="image/${type}"]`).getAttribute('srcset');
+      for (const [url] of (srcset ?? '').split(', ').map((s) => s.split(' '))) expect((await page.request.get(url)).ok(), url).toBe(true);
+    }
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', `https://tachyoncms.com/media/blog/${slug}/card.png`);
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
     await expect(page.locator('a[href^="https://x.com/intent/post?url=https%3A%2F%2Ftachyoncms.com%2Fblog%2F"]')).toBeVisible();
     await expect(page.locator('a[href^="https://www.linkedin.com/sharing/share-offsite/"]')).toBeVisible();
   });
@@ -73,3 +78,24 @@ for (const width of [320, 390]) {
     }
   });
 }
+
+test('the feed carries each post in full, and says what it is', async ({ request }) => {
+  const res = await request.get('/rss.xml');
+  expect(res.headers()['content-type']).toBe('application/rss+xml; charset=utf-8');
+  const xml = await res.text();
+  expect(xml).toContain('<atom:link href="https://tachyoncms.com/rss.xml" rel="self" type="application/rss+xml"/>');
+  expect(xml).toContain('<language>en-gb</language>');
+  expect(xml).toMatch(/<lastBuildDate>[^<]+<\/lastBuildDate>/);
+  expect(xml.match(/<content:encoded>/g)).toHaveLength(posts.length);
+  // Two posts went out on 28 October; they still have an order.
+  expect(new Set(xml.match(/<pubDate>[^<]+<\/pubDate>/g)).size).toBe(posts.length);
+});
+
+test('every link, image and srcset candidate in the feed names the site', async ({ request }) => {
+  const xml = await (await request.get('/rss.xml')).text();
+  const html = xml.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const urls = [...html.matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
+  const sets = [...html.matchAll(/\bsrcset="([^"]*)"/g)].flatMap((m) => m[1].split(',').map((c) => c.trim().split(/\s+/)[0]));
+  expect(sets.length).toBeGreaterThan(0);
+  for (const url of [...urls, ...sets]) expect(url, url).toMatch(/^(https?:|mailto:|#)/);
+});

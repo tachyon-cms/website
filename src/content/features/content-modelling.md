@@ -1,6 +1,7 @@
 ---
 title: "Describe your content once. The API follows."
 summary: "Twenty-two field types, from plain text to map points, pages built from blocks and real rich text. Send a content type to the server and its endpoints exist from that moment."
+description: "Twenty-two field types, pages built from blocks, and real rich text. Send a content type to the server and its endpoints exist from that moment."
 status: today
 sources:
   - README.md#what-works-today

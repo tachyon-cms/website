@@ -7,6 +7,7 @@ import Base from '../layouts/Base.astro';
 import Icon from './Icon.astro';
 import PageHero from './PageHero.astro';
 import Prose from './Prose.astro';
+import { breadcrumbs } from '../lib/schema.mjs';
 
 interface Props {
   /** The entry's id, which is its file name in src/content/features. */
@@ -21,7 +22,7 @@ const { id, name, path, docs = [] } = Astro.props;
 const entry = await getEntry('features', id);
 if (!entry) throw new Error(`FeaturePage: no feature called ${id}`);
 const { Content } = await render(entry);
-const { title, summary, status, sources } = entry.data;
+const { title, summary, description, status, sources } = entry.data;
 
 const repo = 'https://github.com/tachyon-cms/tachyoncms';
 const sourceHref = (s: string) => (s.startsWith('https://') ? s : `${repo}/blob/v0.4.0/${s}`);
@@ -39,7 +40,12 @@ const product = [
 const inProduct = product.some(([href]) => href === path);
 ---
 
-<Base title={`${name} · TachyonCMS`} description={summary} path={path}>
+<Base
+  title={`${name} · TachyonCMS`}
+  description={description ?? summary}
+  path={path}
+  schema={[breadcrumbs([['TachyonCMS', 'https://tachyoncms.com/'], [name, `https://tachyoncms.com${path}`]])]}
+>
   {
     inProduct && (
       <nav class="product-nav" aria-label="Product">
@@ -81,7 +87,7 @@ const inProduct = product.some(([href]) => href === path);
       <h2 id="sources-title">{status === 'today' ? 'Checked against v0.4.0' : 'Where this comes from'}</h2>
       <p>
         Every claim on this page comes from one of these. If one's out of date,{' '}
-        <a href="https://github.com/tachyon-cms/tachyoncms/issues">tell me in an issue</a>.
+        <a href="https://github.com/tachyon-cms/tachyoncms/issues">tell us in an issue</a>.
       </p>
       <ul>
         {

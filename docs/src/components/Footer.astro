@@ -1,0 +1,26 @@
+---
+// Starlight's footer (Edit page, Last updated, previous and next), after one line
+// that opens a docs issue on GitHub with the page already filled in. No script and
+// no third party: a plain link to the issue form (.github/ISSUE_TEMPLATE/docs.yml).
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { feedbackUrl } from '../lib/feedback.mjs';
+
+const { id, entry } = Astro.locals.starlightRoute;
+---
+
+{
+  id !== '404' && (
+    <p class="feedback">
+      Something wrong or missing here? <a href={feedbackUrl(id, entry.data.title)}>Tell us on GitHub</a>.
+    </p>
+  )
+}
+<Default />
+
+<style>
+  .feedback {
+    margin-top: 3rem;
+    color: var(--c-muted);
+    font-size: var(--sl-text-sm);
+  }
+</style>

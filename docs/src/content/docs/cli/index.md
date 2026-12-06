@@ -1,6 +1,6 @@
 ---
 title: CLI
-description: Commands and flags for the TachyonCMS command-line tool.
+description: "Commands and flags for tachyon, the TachyonCMS command-line tool: serve the API, run migrations, keep schemas in a JSON file, and push or pull content as files."
 # Linked as Overview in the sidebar; this keeps it out of the generated Commands list.
 sidebar:
   hidden: true

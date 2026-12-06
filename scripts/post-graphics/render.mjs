@@ -1,6 +1,7 @@
 // Renders a post's media kit from the HTML beside this script:
 //   <slug>/card.html        -> public/media/blog/<slug>/card.png (1200x630, the social card)
-//   <slug>/infographic.html -> public/media/blog/<slug>/infographic.png (1600 wide, full height)
+//   <slug>/infographic.html -> public/media/blog/<slug>/infographic.png (1600 wide, full height),
+//                              and its AVIF and WebP copies (variants.mjs)
 //   <slug>/video.html       -> public/media/blog/<slug>/video.mp4, if the post has one. The page
 //                              must define window.seek(seconds) and <body data-seconds="N">;
 //                              each frame is a screenshot at 30 fps, encoded with ffmpeg.
@@ -12,6 +13,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { variants } from './variants.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [slug, only] = process.argv.slice(2);
@@ -62,8 +64,10 @@ const open = async (file, width, height) => {
 
 const jobs = {
   card: async () => (await open('card.html', 1200, 630)).screenshot({ path: join(out, 'card.png') }),
-  infographic: async () =>
-    (await open('infographic.html', 1600, 900)).screenshot({ path: join(out, 'infographic.png'), fullPage: true }),
+  infographic: async () => {
+    await (await open('infographic.html', 1600, 900)).screenshot({ path: join(out, 'infographic.png'), fullPage: true });
+    await variants(slug);
+  },
   video: async () => {
     const page = await open('video.html', 1920, 1080);
     const fps = 30;

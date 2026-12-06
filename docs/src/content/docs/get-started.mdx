@@ -1,0 +1,254 @@
+---
+title: Get started
+description: Five minutes from nothing to a post you wrote in Markdown, read back from your own CMS as HTML. Docker, curl and five requests.
+time: about 5 minutes
+tested: { version: 0.4.0, date: 2026-12-05, by: ci }
+---
+
+import Video from '../../components/Video.astro';
+
+By the end of this page you'll have TachyonCMS running on your machine, a `posts` collection you described in one request, and a post you wrote in Markdown coming back as HTML to anyone who asks. No code, no migrations, no restart. Five requests.
+
+**You need:** Docker with Compose, `curl`, and [`jq`](https://jqlang.org/) to keep a token in a shell variable. Port 3000 free on your machine.
+
+Rather watch first? The whole run is the [Start here video on YouTube](https://www.youtube.com/watch?v=456ED-JQUus), with captions. This page says everything it does.
+
+## Start Postgres and TachyonCMS
+
+Make an empty folder and save this as `compose.yaml` in it:
+
+```yaml
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tachyon
+      POSTGRES_PASSWORD: not-real
+      POSTGRES_DB: tachyon
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tachyon"]
+      interval: 1s
+
+  cms:
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0
+    environment:
+      TACHYON_DATABASE_URL: postgres://tachyon:not-real@db:5432/tachyon
+      TACHYON_PUBLIC_URL: http://localhost:3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+```
+
+Two containers. Postgres holds your content, your schemas and your users; the other is the signed TachyonCMS v0.4.0 image. The port is published on `127.0.0.1` only, so nothing outside your machine can reach it. Start both:
+
+```sh
+docker compose up -d --wait
+docker compose logs cms
+```
+
+Compose waits for Postgres to report healthy before it starts the CMS. The CMS runs its migrations, then logs one JSON line per event:
+
+```json
+{"timestamp":"2026-12-05T21:18:32.276872Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
+{"timestamp":"2026-12-05T21:18:32.282176Z","level":"WARN","fields":{"message":"setup needed: create the first Admin with POST /api/setup (see the README's First run)"},"target":"tachyon"}
+```
+
+It's listening, and it's telling you what it needs. Until somebody creates the first Admin, nothing on this server can be changed.
+
+<Video slug="start-here-compose" title="From the Start here video: the compose file, starting it, and the first Admin (1 minute 14 seconds, captions on). It was recorded on port 4000, because something else had 3000." youtube="https://www.youtube.com/watch?v=456ED-JQUus" />
+
+## Create the first Admin
+
+```sh run
+curl -s -X POST localhost:3000/api/setup \
+  -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
+```
+
+```json
+{
+  "createdAt": "2026-12-05T21:19:42.354894Z",
+  "email": "you@example.com",
+  "id": "01a24813-bb13-7168-ab68-263b2932a059",
+  "name": "You",
+  "role": "admin",
+  "status": "published",
+  "updatedAt": "2026-12-05T21:19:42.354894Z"
+}
+```
+
+That works once. Passwords need 12 characters or more, and ones known from data breaches are refused, so pick a passphrase. Every later attempt gets a `409` telling you to sign in instead.
+
+## Sign in and keep the token
+
+A browser that signs in gets a session cookie. Your terminal has nowhere to keep one, so ask for a bearer token with `"bearer": true` and keep it in a variable:
+
+```sh run
+export TOKEN=$(curl -s -X POST localhost:3000/api/auth/login \
+  -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' \
+  | jq -r .token)
+echo "${TOKEN:0:4}…"
+```
+
+```text
+tcs_…
+```
+
+Session tokens start with `tcs_` and last 30 days. Treat this one like the password it stands for.
+
+## Describe your posts
+
+A content type is a **collection**: a slug and a list of fields. This one has a title, which every post must have, and a body of rich text:
+
+```sh run
+curl -s -X POST localhost:3000/api/admin/collections \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"slug": "posts", "fields": [
+        {"name": "title", "type": "text", "required": true, "maxLength": 120},
+        {"name": "body", "type": "richText"}
+      ]}'
+```
+
+```json
+{
+  "id": "01a24813-bb94-706e-9fa3-a351c6e60db1",
+  "schema": {
+    "fields": [
+      { "maxLength": 120, "name": "title", "required": true, "type": "text" },
+      { "name": "body", "type": "richText" }
+    ],
+    "kind": "collection",
+    "slug": "posts"
+  },
+  "schemaVersion": 1
+}
+```
+
+You didn't write a migration, and nothing restarted. As of that answer, `/api/posts` exists.
+
+## Write a post in Markdown
+
+Rich text is stored as JSON, but you don't have to write JSON to fill it. Send `"format": "markdown"` and TachyonCMS converts it on the way in:
+
+```sh run
+curl -s -X POST localhost:3000/api/posts \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"title": "Hello, world", "body": {"format": "markdown",
+       "value": "Our **first** post, written in Markdown."}}'
+```
+
+```json
+{
+  "body": {
+    "content": [
+      {
+        "content": [
+          { "text": "Our ", "type": "text" },
+          { "marks": [{ "type": "bold" }], "text": "first", "type": "text" },
+          { "text": " post, written in Markdown.", "type": "text" }
+        ],
+        "type": "paragraph"
+      }
+    ],
+    "type": "doc"
+  },
+  "createdAt": "2026-12-05T21:19:42.561319Z",
+  "id": "01a24813-bbea-763a-a1ef-0ef276a1ffa2",
+  "status": "published",
+  "title": "Hello, world",
+  "updatedAt": "2026-12-05T21:19:42.561319Z"
+}
+```
+
+What if you forget the title? You get a `422` that names the field, so whatever calls your API can put the message next to the box that needs fixing:
+
+```sh run
+curl -s -X POST localhost:3000/api/posts \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"body": {"format": "markdown", "value": "No title."}}'
+```
+
+```json
+{
+  "errors": [{ "message": "is required", "path": "title" }],
+  "requestId": "01a24813-bc0d-71ca-afb2-e86bf1e00e53",
+  "status": 422,
+  "title": "Validation failed",
+  "type": "about:blank"
+}
+```
+
+## Read it back as HTML
+
+Here's the point of the whole exercise. Ask for the posts with no token at all, and add `format=html`:
+
+```sh run
+curl -s 'localhost:3000/api/posts?format=html'
+```
+
+```json
+{
+  "docs": [
+    {
+      "body": "<p>Our <strong>first</strong> post, written in Markdown.</p>",
+      "createdAt": "2026-12-05T21:19:42.561319Z",
+      "id": "01a24813-bbea-763a-a1ef-0ef276a1ffa2",
+      "status": "published",
+      "title": "Hello, world",
+      "updatedAt": "2026-12-05T21:19:42.561319Z"
+    }
+  ],
+  "hasNextPage": false,
+  "limit": 10,
+  "page": 1
+}
+```
+
+There's your post, with the Markdown turned into HTML you can drop into a page. `format=markdown` gives the Markdown back, and `format=text` gives plain text, which suits a search index or a meta description.
+
+Reading is open to anyone unless an [access rule](/access-rules) says otherwise. Writing never is:
+
+```sh run
+curl -s -X POST localhost:3000/api/posts \
+  -H 'content-type: application/json' \
+  -d '{"title": "Who am I?"}'
+```
+
+```json
+{
+  "detail": "Sign in first.",
+  "requestId": "01a24813-bc50-73a6-aba2-a5f2a45b3baa",
+  "status": 401,
+  "title": "Unauthorized",
+  "type": "about:blank"
+}
+```
+
+## Clean up
+
+This stops both containers and deletes the database volume, and with it the Admin, the collection and the post:
+
+```sh
+docker compose down -v
+```
+
+Leave off `-v` to keep the data for next time.
+
+## Where to go next
+
+- [Concepts](/concepts): collections, documents, drafts, roles and access rules, and how a request finds its way through them.
+- [Build a blog](/tutorials/build-a-blog): authors who sign in, drafts only their writer can see, and posts linked to their authors.
+- [Querying](/querying) and the [query parameters](/reference/query-parameters): filter, sort, page and trim what comes back.
+- [Deploy with Docker](/deploy/docker): this compose file, ready for a server.

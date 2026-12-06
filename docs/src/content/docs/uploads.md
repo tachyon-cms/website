@@ -1,6 +1,6 @@
 ---
 title: Uploads and the media library
-description: Turn any collection into a media library, upload files over the API, get resized copies in AVIF and WebP, crop, paste from a URL and serve files under your access rules. New in v0.3.0.
+description: "Turn a collection into a media library: upload over the API, get resized AVIF and WebP copies, crop, paste from a URL, and serve files under your access rules."
 ---
 
 A blog needs cover images. A product page needs a PDF price list. A team page needs headshots that only staff can see until launch day. Each is a collection that holds files: give a collection `upload` and every document in it carries one file, with its name, type, size and, for images, its dimensions and resized copies.

@@ -7,7 +7,7 @@ TachyonCMS is open source under the MIT License, and built in the open on GitHub
 
 ## Ask a question or share an idea
 
-Use [GitHub Discussions](https://github.com/tachyon-cms/tachyoncms/discussions) for questions, ideas and anything you're unsure is a bug.
+Use [GitHub Discussions](https://github.com/orgs/tachyon-cms/discussions) for questions, ideas and anything you're unsure is a bug.
 
 ## Report a bug
 

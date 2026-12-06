@@ -5,8 +5,11 @@
 ## Start here
 
 - [Overview](https://docs.tachyoncms.com/)
-- [Install](https://docs.tachyoncms.com/install): from a release binary or the Docker image.
-- [Concepts](https://docs.tachyoncms.com/concepts): collections, globals, documents, fields, roles and access rules.
+- [Get started](https://docs.tachyoncms.com/get-started): five minutes from Docker to a Markdown post read back as HTML.
+- [Install](https://docs.tachyoncms.com/install): with Docker, a signed release binary, or from source.
+- [Concepts](https://docs.tachyoncms.com/concepts): collections, globals, documents, drafts, roles and access rules, and how a request is checked.
+- [Troubleshooting](https://docs.tachyoncms.com/troubleshooting): the messages TachyonCMS prints or answers with, and what to change for each.
+- [Status and roadmap](https://docs.tachyoncms.com/status): what v0.4.0 does, which release added each part, and what it can't do yet.
 
 ## Content
 
@@ -48,7 +51,7 @@ New in v0.3.0.
 ## Running it
 
 - [Configuration](https://docs.tachyoncms.com/configuration)
-- [Deploy with Docker](https://docs.tachyoncms.com/deploy/docker)
+- [Deploy with Docker](https://docs.tachyoncms.com/deploy/docker): Compose with Postgres, uploads on a volume, and Caddy for HTTPS.
 - [Deploy the binary](https://docs.tachyoncms.com/deploy/binary)
 - [Security model](https://docs.tachyoncms.com/security-model)
 
@@ -60,12 +63,25 @@ New in v0.3.0.
 
 - [HTTP API](https://docs.tachyoncms.com/reference/http-api): [auth](https://docs.tachyoncms.com/reference/http-api/auth), [users and roles](https://docs.tachyoncms.com/reference/http-api/users-and-roles), [collections](https://docs.tachyoncms.com/reference/http-api/collections), [documents](https://docs.tachyoncms.com/reference/http-api/documents), [drafts and history](https://docs.tachyoncms.com/reference/http-api/drafts-and-history) (new in v0.3.0), [uploads](https://docs.tachyoncms.com/reference/http-api/uploads) (new in v0.3.0)
 - [Field types](https://docs.tachyoncms.com/reference/field-types)
+- [Query parameters](https://docs.tachyoncms.com/reference/query-parameters): every parameter, on which routes, with defaults, limits and errors.
 - [Filters](https://docs.tachyoncms.com/reference/filters)
 - [Config](https://docs.tachyoncms.com/reference/config)
 - [Errors](https://docs.tachyoncms.com/reference/errors)
-- [CLI](https://docs.tachyoncms.com/cli): `tachyon serve`, `tachyon migrate`, `tachyon schema export|diff|apply`
+- [Limits](https://docs.tachyoncms.com/reference/limits): every fixed and configurable limit, with the error past it.
+- [Glossary](https://docs.tachyoncms.com/reference/glossary)
+- [CLI](https://docs.tachyoncms.com/cli): `tachyon serve`, `tachyon migrate`, `tachyon schema export|diff|apply`, `tachyon content push|pull`
+
+## Project
+
+- [Get involved](https://docs.tachyoncms.com/get-involved)
+- [Style guide](https://docs.tachyoncms.com/project/style): how the docs are written
+- [Write and test docs](https://docs.tachyoncms.com/project/write-docs): run the docs, runnable examples, diagrams and video
 
 ## Elsewhere
 
 - [Website](https://tachyoncms.com)
 - [Source code](https://github.com/tachyon-cms/tachyoncms)
+
+## Optional
+
+- [The whole of the docs in one file](https://docs.tachyoncms.com/llms-full.txt): every page above as Markdown. Each page is also at its own URL plus `.md`, such as https://docs.tachyoncms.com/install.md.

@@ -24,13 +24,22 @@ npm test                                  # unit tests and script tests
 npm run build:site && npm run build:docs
 node scripts/claims.mjs dist docs/dist    # banned words, benchmark numbers
 node scripts/claims.mjs --source          # the hashed name, in tracked source
-node scripts/links.mjs dist docs/dist     # every site link resolves
+node scripts/links.mjs dist docs/dist     # every site link resolves, none says just "More"
+node scripts/seo.mjs dist docs/dist       # descriptions, social tags, JSON-LD, sitemap dates
 npx playwright install chromium           # once
 npm run test:e2e                          # browser tests for both builds
 npm audit --audit-level=moderate
 ```
 
 CI also runs Lighthouse on mobile and desktop and needs 100 in every category. To run it locally after both builds: `npx lhci autorun --config=lighthouserc.mobile.json`, then the same with `lighthouserc.json`.
+
+## Docs pages
+
+[Write and test docs](https://docs.tachyoncms.com/project/write-docs) covers runnable examples in tabs, diagrams, videos and the rules every page keeps, and the [style guide](https://docs.tachyoncms.com/project/style) how we write them. To run the docs examples against the release image (needs Docker and Python's `requests`):
+
+```sh
+npm -w docs run examples
+```
 
 ## Docs previews
 
