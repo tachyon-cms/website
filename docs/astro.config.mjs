@@ -122,7 +122,10 @@ export default defineConfig({
             label: 'Docs',
             link: '/',
             items: [
-              { label: 'Start here', items: [{ label: 'Overview', slug: 'index' }, 'install', 'concepts'] },
+              {
+                label: 'Start here',
+                items: [{ label: 'Overview', slug: 'index' }, 'get-started', 'install', 'concepts', 'troubleshooting', 'status'],
+              },
               {
                 label: 'Content',
                 items: [
@@ -171,9 +174,12 @@ export default defineConfig({
                 ],
               },
               'reference/field-types',
+              'reference/query-parameters',
               'reference/filters',
               'reference/config',
               'reference/errors',
+              'reference/limits',
+              'reference/glossary',
             ],
           },
           {

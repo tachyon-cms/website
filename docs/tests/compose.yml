@@ -18,7 +18,7 @@ services:
     image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0@sha256:4b6b1eb2bbbf78ecdde385870eb57dec0224c219b35f84be1db9cded6f38f942
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:tachyon@db:5432/tachyon
-      TACHYON_PUBLIC_URL: http://localhost:3000
+      TACHYON_PUBLIC_URL: http://localhost:${TACHYON_PORT:-3000}
     ports:
       - "127.0.0.1:${TACHYON_PORT:-3000}:3000"
     depends_on:

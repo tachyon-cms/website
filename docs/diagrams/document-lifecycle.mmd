@@ -1,0 +1,9 @@
+flowchart TB
+  create(["POST /api/posts"]) --> doc["`**The document**
+  every read gets it`"]
+  doc -- "PATCH: the
+  fields you send" --> doc
+  doc -- "DELETE" --> trash["`**In the trash**
+  out of every read`"]
+  trash -- "restore" --> doc
+  trash -- "delete for good" --> gone(["Gone"])

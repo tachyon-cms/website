@@ -44,7 +44,7 @@ The cookie is `HttpOnly`, so page scripts can't read it, and `SameSite=Strict`. 
 
 ### Bearer tokens
 
-Add `"bearer": true` and the response also includes the token, `tcs_` followed by 43 characters. Send it as `Authorization: Bearer`. Here's the same request from a shell, from Node 22 with `fetch`, and from Python with `requests`:
+Add `"bearer": true` and the response also includes the token, `tcs_` followed by 43 characters. Send it as `Authorization: Bearer`. Here's the same request from a shell, from Node 22 with `fetch`, and from Python with `requests`, which is a separate install (`pip install requests`):
 
 <Snippet name="sign-in/bearer" />
 
