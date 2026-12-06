@@ -1,0 +1,29 @@
+name: Docs problem
+description: A docs page is wrong, out of date, or left you stuck.
+type: Bug
+labels: ["documentation", "writers wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. If a page lost you, that's on the page, not on you. You can also fix it yourself: **Edit page** at the bottom of every docs page opens it on GitHub.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page.
+      placeholder: https://docs.tachyoncms.com/install/
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong or unclear
+      description: Quote the sentence if you can. If you followed a step, say what you ran and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected to find
+      description: What you were trying to do when you landed there.
