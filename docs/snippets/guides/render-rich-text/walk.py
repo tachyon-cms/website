@@ -1,17 +1,29 @@
 """Renders a rich text value to HTML, with the callout block as an <aside>."""
 import json
 import os
+import re
 from html import escape
 
 import requests
 
 TAGS = {"paragraph": "p", "bulletList": "ul", "orderedList": "ol", "listItem": "li", "blockquote": "blockquote"}
 MARKS = {"bold": "strong", "italic": "em", "underline": "u", "strike": "s", "code": "code"}
+# The link kinds the server's own writer lets through.
+SAFE = re.compile(r"(https?://|mailto:|tel:|#|/(?!/))", re.I)
+
+
+def safe(url):
+    return bool(SAFE.match(url)) and not re.search(r"[\s\\]", url)
+
+
+def unrendered(what):
+    """Shown where a node would otherwise vanish, so review catches a missing case."""
+    return f'<div class="unrendered">Not rendered yet: {escape(what)}</div>'
 
 
 def href(attrs):
     if attrs.get("href"):
-        return attrs["href"]  # checked by the server when it was saved
+        return attrs["href"] if safe(attrs["href"]) else None
     doc = attrs["doc"]
     value = doc["value"]
     # At depth 0, or for a document you can't read, value is a bare ID: no link.
@@ -36,13 +48,24 @@ def render(node):
         return html
     if kind == "heading":
         return f"<h{node['attrs']['level']}>{inner}</h{node['attrs']['level']}>"
+    if kind == "hardBreak":
+        return "<br>"
+    if kind == "horizontalRule":
+        return "<hr>"
+    if kind == "codeBlock":
+        lang = (node.get("attrs") or {}).get("language")
+        code = "".join(escape(t["text"]) for t in node.get("content", []))
+        cls = f' class="language-{escape(lang)}"' if lang else ""
+        return f"<pre><code{cls}>{code}</code></pre>"
     if kind == "block":
         if node["attrs"]["blockType"] != "callout":
-            return ""
+            return unrendered(f"block {node['attrs']['blockType']}")
         fields = node["attrs"]["fields"]
         return f'<aside class="callout callout-{escape(fields.get("kind", "note"))}">{escape(fields.get("text", ""))}</aside>'
-    # doc, and anything this doesn't know: its contents, unwrapped.
-    return f"<{TAGS[kind]}>{inner}</{TAGS[kind]}>" if kind in TAGS else inner
+    if kind in TAGS:
+        return f"<{TAGS[kind]}>{inner}</{TAGS[kind]}>"
+    # doc, and anything else with contents: the contents, unwrapped. Without: say so.
+    return inner if "content" in node or kind == "doc" else unrendered(kind)
 
 
 res = requests.get(

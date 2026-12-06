@@ -69,7 +69,7 @@ The best fix is not to call from the browser at all. Whatever builds your HTML, 
 Send `/api/*` on your site's own origin to TachyonCMS. The browser sees one site, so there's nothing cross-origin to block, and your code fetches `/api/posts` with a relative URL. Pick the tool you already run.
 
 <Tabs syncKey="proxy">
-<TabItem label="Vite (development)">
+<TabItem label="Vite (dev)">
 
 In `vite.config.js`, so that `npm run dev` answers `/api/*` from TachyonCMS on port 3000:
 

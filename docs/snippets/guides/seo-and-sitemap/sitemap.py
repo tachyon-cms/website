@@ -1,6 +1,7 @@
 """Writes sitemap.xml from every page and post that isn't marked noIndex."""
 import json
 import os
+from urllib.parse import quote
 
 import requests
 
@@ -31,8 +32,10 @@ def walk(collection):
 entries = []
 for collection, path in SECTIONS:
     for doc in walk(collection):
-        entries.append({"loc": SITE + path.format(slug=doc["slug"]), "lastmod": doc["updatedAt"]})
-# Slugs are made of letters, digits and dashes, so nothing here needs XML escaping.
+        # A slug can hold any letter, café's é included: percent-encode it for the URL.
+        loc = SITE + path.format(slug=quote(doc["slug"], safe=""))
+        entries.append({"loc": loc, "lastmod": doc["updatedAt"]})
+# Encoded slugs and timestamps hold nothing XML needs escaped.
 with open("sitemap.xml", "w", encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
     f.write('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')

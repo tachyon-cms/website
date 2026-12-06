@@ -43,10 +43,11 @@ volumes:
   home:
 ```
 
-It's the one from [Get started](/get-started), with two additions:
+It's the one from [Get started](/get-started), with two additions and one thing left out:
 
-- **`home`** keeps uploaded files, which live in `/home/nonroot/uploads` inside the container, across restarts.
-- **`TACHYON_LIVE_PREVIEW__SITE_URL`** points [preview and share links](/guides/preview-drafts) at your dev server. Use your framework's port: 5173 for Vite, 3000 for Next.js (then move TachyonCMS to another port, below), 4321 for Astro.
+- `home` keeps uploaded files, which live in `/home/nonroot/uploads` inside the container, across restarts.
+- `TACHYON_LIVE_PREVIEW__SITE_URL` points [preview and share links](/guides/preview-drafts) at your dev server. Use your framework's port: 5173 for Vite, 3000 for Next.js (then move TachyonCMS to another port, below), 4321 for Astro.
+- There's no `restart: unless-stopped`, so the containers stay stopped after a reboot until you `docker compose up` again. Put it back if you'd rather they came back on their own.
 
 `TACHYON_PUBLIC_URL` must be the address your browser uses for TachyonCMS. File URLs are built from it, so an image URL in an answer only loads if it's right. To run TachyonCMS on port 4000 instead, change both the port mapping, `"127.0.0.1:4000:3000"`, and the URL, `http://localhost:4000`.
 
@@ -102,10 +103,10 @@ Then fetch `/api/posts` from the browser. [Call the API from a browser](/guides/
 
 ## When something's off
 
-- **`docker compose logs cms`** shows what the server did, one JSON line per event, each request with its `requestId`. An error answer's `requestId` finds its line.
-- **Port 3000 taken?** Next.js wants it too. Move TachyonCMS, as above, and change `TACHYON_SERVER` to match.
-- **An upgrade.** Change the image tag and `docker compose up -d`. Migrations run when the server starts. An older version won't start on a database a newer one has migrated, so to go back, reset instead.
-- **Messages you don't recognise:** [Troubleshooting](/troubleshooting).
+- `docker compose logs cms` shows startup, warnings and errors, one JSON line each. It doesn't log every request. A `500`'s `requestId` is the id on its error line, so that's how to find what went wrong.
+- Port 3000 taken? Next.js wants it too. Move TachyonCMS, as above, and change `TACHYON_SERVER` to match.
+- To upgrade, change the image tag and `docker compose up -d`. Migrations run when the server starts. An older version won't start on a database a newer one has migrated, so to go back, reset instead.
+- For messages you don't recognise, see [Troubleshooting](/troubleshooting).
 
 ## Next
 

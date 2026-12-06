@@ -24,7 +24,7 @@ The examples on this page run, in order, against a fresh server started with the
 
 ## The schema file
 
-On a server that already has your collections, `tachyon schema export` writes this file for you. Here it's written out:
+On a server that already has your collections, `tachyon schema export` writes this file for you. It reads the database, so run it through the `cms` service, as the script below does for `apply`: `docker compose run --rm -T cms schema export > seed/schema.json`. Here it's written out:
 
 ```sh run
 mkdir -p seed/content/media seed/content/authors seed/content/posts
@@ -93,23 +93,23 @@ token=$(curl -sf -X POST "$server/api/auth/login" -H 'content-type: application/
 # The collections, written to the database by the server's own binary.
 docker compose run --rm -T -v "$PWD/seed/schema.json:/schema.json:ro" cms schema apply /schema.json
 
-# A key for this run only: made, used, revoked.
+# A key for this run only: made, used, and revoked on the way out, even if the push fails.
 key=$(curl -sf -X POST "$server/api/auth/keys" -H "authorization: Bearer $token" \
   -H 'content-type: application/json' \
   -d '{"name": "seed", "scopes": ["media:write", "authors:write", "posts:write", "posts:publish"]}')
+trap 'curl -sf -X DELETE "$server/api/auth/keys/$(jq -r .id <<<"$key")" -H "authorization: Bearer $token"' EXIT
 TACHYON_SERVER=$server TACHYON_API_KEY=$(jq -r .key <<<"$key") \
   tachyon content push seed/content --publish
-curl -sf -X DELETE "$server/api/auth/keys/$(jq -r .id <<<"$key")" -H "authorization: Bearer $token"
 EOF
 chmod +x seed.sh
 ```
 
 What each step does, and why it's safe to run again:
 
-1. **The first Admin** is created only when `GET /api/setup` says `{"needed": true}`. On a database that has one, the script signs in with the same details. Use throwaway details: this is for development and CI, never a server people use.
-2. **`schema apply`** runs inside the `cms` service's own image, so you don't need the database's port open or a second copy of `tachyon` that matches the server. That's why the script runs from the folder that holds `compose.yaml`. It creates what's missing, changes what differs, leaves what matches, and stops on a change that would delete or retype data until you add `--yes`.
-3. **`content push`** creates what's missing and leaves what matches, by slug for documents and by a hash of the bytes for images. `--publish` puts the posts live.
-4. **The key** lives for one run. The script makes it, pushes with it, and revokes it, so seeding never leaves a key with write access lying around.
+1. The first Admin is created only when `GET /api/setup` says `{"needed": true}`. On a database that has one, the script signs in with the same details. Use throwaway details: this is for development and CI, never a server people use.
+2. `schema apply` runs inside the `cms` service's own image, so you don't need the database's port open or a second copy of `tachyon` that matches the server. That's why the script runs from the folder that holds `compose.yaml`. It creates what's missing, changes what differs, leaves what matches, and stops on a change that would delete or retype data until you add `--yes`.
+3. `content push` creates what's missing and leaves what matches, by slug for documents and by a hash of the bytes for images. `--publish` puts the posts live.
+4. The key lives for one run. The script makes it, pushes with it, and revokes it when the script exits, whether the push worked or not, so seeding never leaves a key with write access lying around.
 
 ## Run it
 
@@ -184,9 +184,9 @@ Nothing written. Add a post to the folder or a field to the schema, run it again
 
 ## Use it everywhere
 
-- **After a reset.** `docker compose down -v && docker compose up -d --wait`, wait for `/api/setup` to answer, then `./seed.sh`. [Develop locally](/guides/local-development#start-it-and-start-over) has the reset.
-- **In CI.** Start the same compose file in the job, seed, then run your site's tests or build against a database that's the same every time.
-- **Against a shared server.** Push needs only HTTP and a key, so the content half works anywhere. `schema apply` needs to reach the database, so on a server you don't run in compose, apply the schema where the database is, or ask whoever runs it to.
+- After a reset: `docker compose down -v && docker compose up -d --wait`, wait for `/api/setup` to answer, then `./seed.sh`. [Develop locally](/guides/local-development#start-it-and-start-over) has the reset.
+- In CI, start the same compose file in the job, seed, then run your site's tests or build against a database that's the same every time.
+- Against a shared server, push needs only HTTP and a key, so the content half works anywhere. `schema apply` needs to reach the database, so on a server you don't run in compose, apply the schema where the database is, or ask whoever runs it to.
 
 :::caution[Seed data on a real server]
 Push sets the fields a file names and leaves the rest, but where a file and an editor disagree, the file wins. Seeding a server that people edit puts your files' values over theirs. Keep seeding to databases you can throw away.

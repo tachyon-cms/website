@@ -25,10 +25,11 @@ async function* walk(collection) {
 const entries = [];
 for (const [collection, path] of SECTIONS) {
   for await (const doc of walk(collection)) {
-    entries.push({ loc: SITE + path(doc.slug), lastmod: doc.updatedAt });
+    // A slug can hold any letter, café's é included: percent-encode it for the URL.
+    entries.push({ loc: SITE + path(encodeURIComponent(doc.slug)), lastmod: doc.updatedAt });
   }
 }
-// Slugs are made of letters, digits and dashes, so nothing here needs XML escaping.
+// Encoded slugs and timestamps hold nothing XML needs escaped.
 const xml =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

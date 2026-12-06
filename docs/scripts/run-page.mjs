@@ -23,7 +23,7 @@
 // and moves back in answers before they're compared.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -194,9 +194,15 @@ async function main(args) {
     for (const page of pages) {
       console.log(relative(root, page));
       await freshStack();
-      for (const f of runPage(page, pageDir(page))) {
-        failed++;
-        console.error(`  FAIL ${f}`);
+      const dir = pageDir(page);
+      try {
+        for (const f of runPage(page, dir)) {
+          failed++;
+          console.error(`  FAIL ${f}`);
+        }
+      } finally {
+        // state.sh in it holds every variable the steps exported, tokens and keys included.
+        rmSync(dir, { recursive: true, force: true });
       }
     }
   } finally {

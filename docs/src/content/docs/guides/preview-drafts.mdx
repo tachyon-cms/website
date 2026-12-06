@@ -28,7 +28,7 @@ export TOKEN
 api() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' -d "$3"; }
 api POST admin/collections '{"slug": "posts", "versions": {"drafts": true},
-  "admin": {"preview": {"url": "/preview/blog/{slug}", "shareUrl": "/blog/{slug}?id={id}#token={token}"}},
+  "admin": {"preview": {"url": "/preview/blog/{slug}", "shareUrl": "/share?collection={collection}&id={id}#token={token}"}},
   "fields": [{"name": "title", "type": "text", "required": true}, {"name": "slug", "type": "slug", "from": "title"}]}' > /dev/null
 PUBLISHED=$(api POST posts '{"title": "Hello world"}' | jq -r .id)
 api POST "posts/$PUBLISHED/publish" '{}' > /dev/null
@@ -80,9 +80,9 @@ Then the route asks for `draft=true`:
 
 The key is the easy part. The route is the part to get right, because whoever reaches it reads every draft the key can:
 
-- **Check who's asking before you read.** Your site's own sign-in, a password on the preview path, or your host's access controls. TachyonCMS can't do this check for you: the visitor never talks to it.
-- **Never cache a preview.** The answer already carries `Cache-Control: no-store`, since a key read it. Make sure your framework and CDN pass that on, and keep preview pages out of any static build.
-- **Tell search engines to stay away:** `<meta name="robots" content="noindex">` on the preview template.
+- **Check who's asking before you read:** your site's own sign-in, a password on the preview path, or your host's access controls. TachyonCMS can't do this check for you: the visitor never talks to it.
+- Never cache a preview. The answer already carries `Cache-Control: no-store`, since a key read it. Make sure your framework and CDN pass that on, and keep preview pages out of any static build.
+- Tell search engines to stay away, with `<meta name="robots" content="noindex">` on the preview template.
 
 `posts:read:drafts` can't write, publish or read version history, and reads no more than the person who made it. If that person loses the right to read drafts, so does the key, at once. [API keys](/api-keys#read-drafts-keys) has the details.
 
@@ -101,32 +101,39 @@ jq '{url, note}' <<<"$SHARE"
 
 ```text
 {
-  "url": "http://localhost:4321/blog/winter-hours?id=01a248b0-8ac5-73cf-a031-c8f41e592d9e#token=tcl_…",
+  "url": "http://localhost:4321/share?collection=posts&id=01a248b0-8ac5-73cf-a031-c8f41e592d9e#token=tcl_…",
   "note": "for the client"
 }
 ```
 
-`url` is your `shareUrl`, filled in. The token sits after the `#` on purpose: a browser never sends the fragment to any server, so it stays out of access logs, CDN logs and `Referer` headers. That leaves your page two jobs.
+`url` is your `shareUrl`, filled in. It points at one `/share` route on your site, by collection and ID, rather than at the post's own address: a draft that's never been published has no page at `/blog/winter-hours` yet, so a link there would be a 404. The token sits after the `#` on purpose: a browser never sends the fragment to any server, so it stays out of access logs, CDN logs and `Referer` headers. That leaves the `/share` page two jobs.
 
-**In the browser,** read the token from the fragment, take it out of the address bar, and hand it to your own server:
+In the browser, read the token from the fragment, take it out of the address bar, and hand it to your own server. Put this inline, first in the page's `<head>`, ahead of any analytics, so the token is gone from the address before another script can record it. It's a classic script rather than a module for the same reason: a module waits until the page has been parsed.
 
-```js
-const token = new URLSearchParams(location.hash.slice(1)).get('token');
-if (token) {
-  history.replaceState(null, '', location.pathname + location.search);
-  const id = new URLSearchParams(location.search).get('id');
-  const res = await fetch('/preview/shared', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ collection: 'posts', id, token }),
-  });
-  document.querySelector('main').innerHTML = await res.text();
-}
+```html
+<script>
+  (() => {
+    const token = new URLSearchParams(location.hash.slice(1)).get('token');
+    if (!token) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const query = new URLSearchParams(location.search);
+    const draft = fetch('/preview/shared', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ collection: query.get('collection'), id: query.get('id'), token }),
+    }).then((res) => (res.ok ? res.text() : null));
+    addEventListener('DOMContentLoaded', async () => {
+      const html = await draft.catch(() => null);
+      document.querySelector('main').innerHTML =
+        html ?? '<p>This preview link has ended. Ask whoever sent it for a new one.</p>';
+    });
+  })();
+</script>
 ```
 
-The browser can't read the draft itself: document routes answer [no CORS](/guides/call-from-the-browser).
+The token lives only in that page's memory, so a reload shows the `/share` page as it is without one. Have its `<main>` say to open the link again, which brings the draft back. We ran this script in a browser, with an analytics-style script after it: that script never saw the token in `location.href`. The browser can't read the draft itself, because document routes answer [no CORS](/guides/call-from-the-browser).
 
-**On your server,** read the draft with the token and exactly one `Tachyon-Share: 1` header, then render it:
+On your server, `/preview/shared` checks what it was sent, reads the draft with the token and exactly one `Tachyon-Share: 1` header, and answers with the draft rendered by your own templates. Answer with `Cache-Control: no-store` and `X-Robots-Tag: noindex`, so no cache keeps the draft and no search engine lists it. The reading part:
 
 <Snippet name="guides/preview-drafts/shared" />
 

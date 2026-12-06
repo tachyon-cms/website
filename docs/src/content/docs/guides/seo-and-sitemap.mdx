@@ -65,7 +65,7 @@ curl -s -X POST localhost:3000/api/posts -H "authorization: Bearer $TOKEN" -H 'c
 
 The group is copied into each schema rather than shared, so keep the schemas in a [schema file](/schema-files) and the copies can't drift apart. A group's fields can't be `unique`, which an seo title doesn't need anyway.
 
-Now some content: a page, two posts, and a thank-you page that search engines should skip:
+Now some content: a page, three posts, and a thank-you page that search engines should skip:
 
 ```sh run
 api() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $TOKEN" \
@@ -75,6 +75,7 @@ api POST pages '{"title": "Thanks for booking", "seo": {"noIndex": true}}' > /de
 api POST posts '{"title": "Winter hours", "summary": {"format": "markdown",
   "value": "From November we close on **Mondays**, and open at nine the rest of the week."}}' > /dev/null
 api POST posts '{"title": "New menu", "seo": {"title": "Our new spring menu"}}' > /dev/null
+api POST posts '{"title": "Café opening hours"}' > /dev/null
 ```
 
 ## Fill the gaps when you render
@@ -102,7 +103,7 @@ curl -sg 'localhost:3000/api/posts?where[slug][equals]=winter-hours&format=text&
 
 No `seo` came back: this post never had one set, so there's nothing to select.
 
-In your template, that's `seo.title ?? title` for the title, and `seo.description ?? summary` for the description, cut to 160 characters on a word boundary. Escape both as you would any text in an attribute: `format=text` isn't HTML. And when `seo.noIndex` is `true`, add `<meta name="robots" content="noindex">`.
+In your template, that's `seo?.title ?? title` for the title, and `seo?.description ?? summary` for the description, cut to 160 characters on a word boundary. Escape both as you would any text in an attribute: `format=text` isn't HTML. And when `seo?.noIndex` is `true`, add `<meta name="robots" content="noindex">`.
 
 Site-wide defaults, the site's name for the end of every title and a fallback share image, fit in the global from [Menus and site settings with globals](/guides/globals-for-navigation).
 
@@ -117,6 +118,7 @@ A sitemap needs two things from each document: where it lives and when it last c
   "written": "sitemap.xml",
   "entries": [
     { "loc": "https://www.example.com/about-us", "lastmod": "2026-12-06T00:14:01.096084Z" },
+    { "loc": "https://www.example.com/blog/caf%C3%A9-opening-hours", "lastmod": "2026-12-06T00:14:01.141875Z" },
     { "loc": "https://www.example.com/blog/new-menu", "lastmod": "2026-12-06T00:14:01.129428Z" },
     { "loc": "https://www.example.com/blog/winter-hours", "lastmod": "2026-12-06T00:14:01.11906Z" }
   ]
@@ -129,15 +131,17 @@ That wrote:
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.example.com/about-us</loc><lastmod>2026-12-06T00:14:01.096084Z</lastmod></url>
+  <url><loc>https://www.example.com/blog/caf%C3%A9-opening-hours</loc><lastmod>2026-12-06T00:14:01.141875Z</lastmod></url>
   <url><loc>https://www.example.com/blog/new-menu</loc><lastmod>2026-12-06T00:14:01.129428Z</lastmod></url>
   <url><loc>https://www.example.com/blog/winter-hours</loc><lastmod>2026-12-06T00:14:01.11906Z</lastmod></url>
 </urlset>
 ```
 
-- **`where[seo.noIndex][not_equals]=true`**, not `equals=false`. A document saved before the group existed, or without ticking the box, has no `noIndex` at all. `not_equals=true` lets those through, where `equals=false` would leave them out of your sitemap.
-- **`updatedAt` moves with every save**, so `lastmod` follows the edits. [`tachyon content push`](/content-files) writes nothing for a file that hasn't changed, so pushing from CI on every commit leaves it alone.
-- **Signed out, the list holds only what's public.** Drafts and anything an access rule hides from the public stay out, which is what a sitemap wants. Don't build it with a key that reads drafts.
-- **The sitemap protocol allows 50,000 URLs in one file.** Past that, split by collection and add a sitemap index.
+- It filters on `where[seo.noIndex][not_equals]=true`, not `equals=false`. A document saved before the group existed, or without ticking the box, has no `noIndex` at all. `not_equals=true` lets those through, where `equals=false` would leave them out of your sitemap.
+- `updatedAt` moves with every save, so `lastmod` follows the edits. [`tachyon content push`](/content-files) writes nothing for a file that hasn't changed, so pushing from CI on every commit leaves it alone.
+- Signed out, the list holds only what's public. Drafts and anything an access rule hides from the public stay out, which is what a sitemap wants. Don't build it with a key that reads drafts.
+- Slugs can hold letters beyond ASCII, so the code percent-encodes each one: `café-opening-hours` is `caf%C3%A9-opening-hours` in `<loc>`.
+- The sitemap protocol allows 50,000 URLs in one file. Past that, split by collection and add a sitemap index.
 
 Build it where you build the rest of the site: at build time for a static site, or as a route that renders on request, cached for an hour or so. [Keep a static site up to date](/guides/static-site-updates) covers when a static build runs.
 

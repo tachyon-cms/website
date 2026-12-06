@@ -1,11 +1,15 @@
 // Renders a rich text value to HTML, with the callout block as an <aside>.
 const esc = (s) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tags = { paragraph: 'p', bulletList: 'ul', orderedList: 'ol', listItem: 'li', blockquote: 'blockquote' };
 const marks = { bold: 'strong', italic: 'em', underline: 'u', strike: 's', code: 'code' };
+// The link kinds the server's own writer lets through.
+const safe = (url) => /^(https?:\/\/|mailto:|tel:|#|\/(?!\/))/i.test(url) && !/[\s\\]/.test(url);
+// Shown where a node would otherwise vanish, so review catches a missing case.
+const unrendered = (what) => `<div class="unrendered">Not rendered yet: ${esc(what)}</div>`;
 
 function href({ attrs }) {
-  if (attrs.href) return attrs.href; // checked by the server when it was saved
+  if (attrs.href) return safe(attrs.href) ? attrs.href : null;
   const { relationTo, value } = attrs.doc;
   // At depth 0, or for a document you can't read, value is a bare ID: no link.
   return relationTo === 'articles' && value?.slug ? `/blog/${value.slug}` : null;
@@ -28,14 +32,24 @@ function render(node) {
     }
     case 'heading':
       return `<h${node.attrs.level}>${inner()}</h${node.attrs.level}>`;
+    case 'hardBreak':
+      return '<br>';
+    case 'horizontalRule':
+      return '<hr>';
+    case 'codeBlock': {
+      const lang = node.attrs?.language;
+      const code = (node.content ?? []).map((t) => esc(t.text)).join('');
+      return `<pre><code${lang ? ` class="language-${esc(lang)}"` : ''}>${code}</code></pre>`;
+    }
     case 'block': {
-      if (node.attrs.blockType !== 'callout') return '';
+      if (node.attrs.blockType !== 'callout') return unrendered(`block ${node.attrs.blockType}`);
       const { kind = 'note', text = '' } = node.attrs.fields;
       return `<aside class="callout callout-${esc(kind)}">${esc(text)}</aside>`;
     }
     default:
-      // doc, and anything this doesn't know: its contents, unwrapped.
-      return tags[node.type] ? `<${tags[node.type]}>${inner()}</${tags[node.type]}>` : inner();
+      if (tags[node.type]) return `<${tags[node.type]}>${inner()}</${tags[node.type]}>`;
+      // doc, and anything else with contents: the contents, unwrapped. Without: say so.
+      return node.content || node.type === 'doc' ? inner() : unrendered(node.type);
   }
 }
 

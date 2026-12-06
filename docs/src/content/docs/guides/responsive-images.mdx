@@ -87,10 +87,11 @@ That's trimmed: every size has the same keys as `card`, and each file also has i
 
 Each size comes in the original's type, JPEG here, with an AVIF and a WebP copy under `formats`. Your site reading the post gets all of that inside `cover`, because an upload field is a link and the default `depth=1` fills it in.
 
-Two things to plan for:
+Three cases to plan for, all of which the code below skips:
 
-- **A size can be `null`.** Every key of a size is `null` while its job hasn't run yet, and for good if the photo is smaller than the size: a 600-pixel photo gets no 768-pixel card. Skip those.
-- **Sizes made later.** Add a size to `imageSizes` and every file is resized in the background. Until a file's turn comes, that size isn't in its `sizes` at all.
+- Until its job has run, a size is `null`: `"card": null`.
+- A size bigger than the photo is never made. Its entry stays, with every key `null`, so a 600-pixel photo has a `card` with no `url`.
+- Add a size to `imageSizes` and every file is resized in the background. Until a file's turn comes, that size isn't in its `sizes` at all.
 
 ## Build the picture element
 
@@ -118,14 +119,17 @@ Laid out, that's:
 
 What each part is for:
 
-- **One `<source>` per format.** The browser takes the first `type` it can show, so AVIF goes first, then WebP. The `<img>` holds the JPEGs, for anything else.
-- **`srcset` with widths.** Each candidate says how wide it is, `768w`, and the browser picks by screen size and pixel density. The original goes last in the `<img>` set: it's the widest JPEG there is.
-- **Only sizes of one shape.** Every candidate in a `srcset` must be the same picture at a different width. The 400×300 thumbnail is cropped, so mixing it in would show a phone a different crop of the photo. Give it a `<picture>` of its own wherever you show thumbnails.
-- **`sizes`** tells the browser how wide the image will be on the page, before it has laid the page out. `(max-width: 800px) 100vw, 800px` says full width on small screens and 800 pixels after that. Get it from your layout; a wrong value only means a bigger or smaller file than needed.
-- **`width` and `height`** from the original. The browser reserves the space from their ratio before a byte arrives, so nothing jumps when the image loads. CSS still sets the shown size: add `img { height: auto; max-width: 100%; }`.
-- **`loading="lazy"`** for images below the fold. Leave it off the one image at the top of the page, so the browser fetches that one straight away.
+| Part | Why |
+|---|---|
+| One `<source>` per format | The browser takes the first `type` it can show, so AVIF goes first, then WebP. The `<img>` holds the JPEGs, for anything else |
+| `srcset` with widths | Each candidate says how wide it is, `768w`, and the browser picks by screen size and pixel density. The original goes last in the `<img>` set: it's the widest JPEG there is |
+| `sizes` | How wide the image will be on the page, before the browser has laid the page out. `(max-width: 800px) 100vw, 800px` says full width on small screens and 800 pixels after that. Take it from your layout; a wrong value only means a bigger or smaller file than needed |
+| `width` and `height` | From the original. The browser reserves the space from their ratio before a byte arrives, so nothing jumps when the image loads. CSS still sets the shown size: `img { height: auto; max-width: 100%; }` |
+| `loading="lazy"` | For images below the fold. Leave it off the one image at the top of the page, so the browser fetches that one straight away |
 
-The server's own HTML for an upload inside [rich text](/guides/render-rich-text) follows the same pattern, with `sizes` set to the image's own width.
+**Only put sizes of one shape in a `srcset`.** Every candidate must be the same picture at a different width. The 400×300 thumbnail is cropped, so mixing it in would show a phone a different crop of the photo. That's why the code names `card` and `hero` and leaves `thumbnail` out. Give the thumbnail a `<picture>` of its own wherever you show thumbnails.
+
+The server's own HTML for an upload inside [rich text](/guides/render-rich-text) doesn't make that choice: its `srcset` holds every size of the image, cropped ones included, with `sizes` set to the image's own width. If your upload collection has cropped sizes and you show its images in rich text, render the upload nodes yourself from the JSON with code like the above, rather than use `format=html`.
 
 ## Keep the focal point in view
 

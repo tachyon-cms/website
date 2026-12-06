@@ -5,11 +5,11 @@ description: Keep a site's menu, footer and settings in one TachyonCMS global, l
 
 import Snippet from '../../../components/Snippet.astro';
 
-Every page on your site shows the same header and footer. Hard-code them and every new page, renamed page or changed phone number is a deploy. Put them in a **global** instead, a collection with exactly one document, and an editor changes the menu the way they change a post. Your site reads it in one request and renders it on every page.
+Every page on your site shows the same header and footer. Hard-code them and every new page, renamed page or changed phone number is a deploy. Put them in a global instead, a collection with exactly one document, and an editor changes the menu the way they change a post. Your site reads it in one request and renders it on every page.
 
 ## Follow along
 
-The examples run, in order, against a fresh server. This makes a `pages` collection whose documents live at `/{slug}`, and three pages:
+The examples run, in order, against a fresh server. This makes a `pages` collection whose documents live at `/{slug}`, and two pages:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
@@ -121,8 +121,8 @@ Your site reads the global on every page, so read it once per request or build, 
 
 A menu change goes live the moment it's saved, on every page at once. Two settings make that less nerve-racking:
 
-- **Drafts.** Add `"versions": {"drafts": true}` to the global and edits go to a draft. `GET /api/globals/site?draft=true` shows it to people who may read drafts, and `POST /api/globals/site/publish` puts it live. Until its first publish, the global reads `{}`, so publish before your site depends on it. See [Drafts and publishing](/drafts).
-- **History.** With `versions` on, `"versions": true` or with drafts, saves keep versions, and `POST /api/globals/site/versions/{id}/restore` puts an old one back. Without it there's no history: `` `site` keeps no versions ``. See [Version history](/versions).
+- Drafts: add `"versions": {"drafts": true}` to the global and edits go to a draft. `GET /api/globals/site?draft=true` shows it to people who may read drafts, and `POST /api/globals/site/publish` puts it live. Until its first publish, the global reads as its fields' defaults, or `{}` for fields with none: no menu at all. Publish before your site depends on it. See [Drafts and publishing](/drafts).
+- History: with `versions` on, `"versions": true` or with drafts, saves keep versions, and `POST /api/globals/site/versions/{id}/restore` puts an old one back. Without it there's no history: `` `site` keeps no versions ``. See [Version history](/versions).
 
 A global's one document can't be deleted, only changed, so the footer can't vanish from under your site.
 

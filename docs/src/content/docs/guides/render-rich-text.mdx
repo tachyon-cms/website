@@ -26,13 +26,13 @@ api POST admin/collections '{"slug": "articles", "url": "/blog/{slug}", "fields"
       {"name": "kind", "type": "select", "options": ["note", "warning"]}, {"name": "text", "type": "text"}]}]}]}' > /dev/null
 api POST articles '{"title": "Back up first"}' > /dev/null
 api POST articles '{"title": "Clean up", "body": {"format": "markdown", "value":
-  "## Before you start\n\nBack up first. The [backup guide](doc:articles/back-up-first) has the steps. Keep `a < b` in mind.\n\n::callout{kind=\"warning\" text=\"This empties the bin.\"}\n\n- Close the app\n- Run **clean**\n"}}' > /dev/null
+  "## Before you start\n\nBack up first. The [backup guide](doc:articles/back-up-first) has the steps. Keep `a < b` in mind.\n\n::callout{kind=\"warning\" text=\"This empties the bin.\"}\n\n- Close the app\n- Run **clean**\n\n---\n\n```sh\nmyapp clean --all\n```\n"}}' > /dev/null
 export TACHYON_SERVER=http://localhost:3000
 ```
 
 ## Pick a format
 
-`format` works on every read, lists and single documents, globals too. It changes every rich text field in the answer, in linked and joined documents as well.
+`format` works on lists and single reads of collections and globals. It changes every rich text field in the answer, in linked and joined documents as well. The trash list doesn't take it, and neither do reads made with a preview token or a share link, which take only `draft` and `depth`.
 
 | `format` | You get | Use it for |
 |---|---|---|
@@ -51,7 +51,7 @@ curl -sg 'localhost:3000/api/articles?where[slug][equals]=clean-up&format=html&s
 {
   "docs": [
     {
-      "body": "<h2 id=\"h-before-you-start\">Before you start</h2><p>Back up first. The <a href=\"/blog/back-up-first\">backup guide</a> has the steps. Keep <code>a &lt; b</code> in mind.</p><div data-block=\"callout\" data-kind=\"warning\" data-text=\"This empties the bin.\"></div><ul><li><p>Close the app</p></li><li><p>Run <strong>clean</strong></p></li></ul>",
+      "body": "<h2 id=\"h-before-you-start\">Before you start</h2><p>Back up first. The <a href=\"/blog/back-up-first\">backup guide</a> has the steps. Keep <code>a &lt; b</code> in mind.</p><div data-block=\"callout\" data-kind=\"warning\" data-text=\"This empties the bin.\"></div><ul><li><p>Close the app</p></li><li><p>Run <strong>clean</strong></p></li></ul><hr><pre><code class=\"language-sh\">myapp clean --all</code></pre>",
       "id": "01a248ab-b5a3-7a0b-bba6-3b8e2b0ed1c2"
     }
   ],
@@ -99,23 +99,23 @@ The `h-` ids make a table of contents easy: link to `#h-before-you-start`. [Rich
 
 ## Render the JSON yourself
 
-When a block should be one of your components, or a link should go through your router, read the tree and render it. Leave `format` off and the field comes back as JSON, with links to documents filled in at the default `depth=1`, so the linked article's `slug` is right there. This renders the nodes the field above allows, and the callout as an `<aside>`:
+When a block should be one of your components, or a link should go through your router, read the tree and render it. Leave `format` off and the field comes back as JSON, with links to documents filled in at the default `depth=1`, so the linked article's `slug` is right there. This renders headings, paragraphs, lists, quotes, rules, line breaks and code blocks, and the callout as an `<aside>`:
 
 <Snippet name="guides/render-rich-text/walk" />
 
 ```json
 {
-  "html": "<h2>Before you start</h2><p>Back up first. The <a href=\"/blog/back-up-first\">backup guide</a> has the steps. Keep <code>a &lt; b</code> in mind.</p><aside class=\"callout callout-warning\">This empties the bin.</aside><ul><li><p>Close the app</p></li><li><p>Run <strong>clean</strong></p></li></ul>"
+  "html": "<h2>Before you start</h2><p>Back up first. The <a href=\"/blog/back-up-first\">backup guide</a> has the steps. Keep <code>a &lt; b</code> in mind.</p><aside class=\"callout callout-warning\">This empties the bin.</aside><ul><li><p>Close the app</p></li><li><p>Run <strong>clean</strong></p></li></ul><hr><pre><code class=\"language-sh\">myapp clean --all</code></pre>"
 }
 ```
 
 In a component framework, swap the strings for components: each `case` returns a `<Callout>` or an `<a>` from your router instead. Three things the walker has to do that the server's writer did for you:
 
-- **Escape text.** Every `text` value and every attribute, as `esc` does. Frameworks that build elements, rather than strings, escape for you.
-- **Handle what you don't show.** A walker meets every node type the field's `features` allow, so cover each one, or decide what an unknown one becomes. This one renders its contents unwrapped, so nothing an editor wrote disappears silently. [Rich text](/rich-text#nodes) lists every node and mark.
+- Escape text: every `text` value and every attribute, as `esc` does. Frameworks that build elements, rather than strings, escape for you.
+- Decide what every node becomes. A walker meets every node type the field's `features` allow. This one renders the contents of a node it doesn't know unwrapped, so a table or a task list keeps its words but loses its layout. A node with no contents of its own, such as a relationship or upload node, or a block type it has no case for, becomes a visible `Not rendered yet` box, so a missing case shows up in review rather than as a quiet gap. Add a case for each node your fields allow before you ship. [Rich text](/rich-text#nodes) lists every node and mark.
 - **Expect bare IDs.** A link's `doc.value`, and a relationship or upload node's `value`, is the linked document only when it was populated. At `depth=0`, or for one the reader can't see, it's a bare ID string. Treat that as "no link", as `href` does.
 
-An `href` was checked when it was saved, so it's always one of the safe kinds above.
+An `href` was checked when it was saved, but the server's own writer checks it again on the way out, and so does `safe` here: it's a cheap guard against data written before a rule tightened, or by something other than the API.
 
 ## Text for a meta description
 
@@ -129,7 +129,7 @@ curl -sg 'localhost:3000/api/articles?where[slug][equals]=clean-up&format=text&s
 {
   "docs": [
     {
-      "body": "Before you start\n\nBack up first. The backup guide has the steps. Keep a < b in mind.\n\nClose the app\nRun clean",
+      "body": "Before you start\n\nBack up first. The backup guide has the steps. Keep a < b in mind.\n\nClose the app\nRun clean\n\nmyapp clean --all",
       "id": "01a248ab-b5a3-7a0b-bba6-3b8e2b0ed1c2"
     }
   ],

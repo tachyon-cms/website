@@ -28,13 +28,13 @@ const res = await fetch(`${process.env.TACHYON_SERVER}/api/posts?limit=10`, {
 });
 ```
 
-A publish shows up within five minutes, and TachyonCMS sees one request per page per five minutes, however busy the site. This is the best fit for most sites with a server. Pick the timer by how long an editor will wait before asking why their change isn't live.
+A publish shows up within five minutes, and TachyonCMS sees one request per page per five minutes, however busy the site. With Next.js's `cacheComponents` turned on, `revalidate` gives way to a `'use cache'` function with `cacheLife`; the idea is the same. This is the best fit for most sites with a server. Pick the timer by how long an editor will wait before asking why their change isn't live.
 
 ## Scheduled rebuild
 
 A fully static site, pure HTML on a CDN, has nothing to revalidate: it changes when it's rebuilt. Every static host gives you a build hook, a secret URL that starts a build when you `POST` to it. Netlify, Vercel and Cloudflare Pages all have them. Call it on a schedule.
 
-Rebuilding every 15 minutes whether anything changed or not wastes build minutes. Better to check first. A collection changes when its newest `updatedAt` moves or its number of documents changes, which covers edits, publishes, unpublishes and deletes. Both come back from one small request per collection:
+Rebuilding every 15 minutes whether anything changed or not wastes build minutes. Better to check first. A collection changes when its newest `updatedAt` moves or its number of documents changes, which covers edits, publishes, unpublishes and deletes. Both come back from one small request per collection. List every collection your site shows, the ones it reaches through links included, since a renamed author changes a post page without changing the post. A [global](/guides/globals-for-navigation) changes when its own `updatedAt` does: `GET /api/globals/site?select[updatedAt]=true`.
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
@@ -52,13 +52,19 @@ export TACHYON_SERVER=http://localhost:3000
 ```
 
 ```sh run
-fingerprint() {
-  for c in pages posts; do
-    curl -sg "$TACHYON_SERVER/api/$c?limit=1&sort=-updatedAt&count=true&select[updatedAt]=true" \
-      | jq -c --arg c "$c" '{($c): [.totalDocs, (.docs[0].updatedAt // null)]}'
-  done | jq -sc add
-}
-fingerprint > built.json
+cat > fingerprint.sh <<'EOF'
+#!/usr/bin/env bash
+# Prints {"pages": [count, newest updatedAt], "posts": [...]}, or fails if a read does.
+set -euo pipefail
+all='{}'
+for c in pages posts; do
+  page=$(curl -sg --fail-with-body "$TACHYON_SERVER/api/$c?limit=1&sort=-updatedAt&count=true&select[updatedAt]=true")
+  all=$(jq -c --arg c "$c" --argjson p "$page" '. + {($c): [$p.totalDocs, ($p.docs[0].updatedAt // null)]}' <<<"$all")
+done
+echo "$all"
+EOF
+chmod +x fingerprint.sh
+./fingerprint.sh > built.json
 cat built.json
 ```
 
@@ -71,7 +77,8 @@ Save that with each build. Next time, compare before building:
 ```sh run
 curl -s -X POST localhost:3000/api/posts -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
   -d '{"title": "Winter hours"}' > /dev/null
-if [ "$(fingerprint)" = "$(cat built.json)" ]; then echo "nothing changed"; else echo "changed: build"; fi
+now=$(./fingerprint.sh)
+if [ "$now" = "$(cat built.json)" ]; then echo "nothing changed"; else echo "changed: build"; fi
 ```
 
 ```text
@@ -87,29 +94,37 @@ on:
     - cron: '*/15 * * * *'
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - name: Compare the CMS with the live site
+        shell: bash
         env:
           TACHYON_SERVER: https://cms.example.com
           BUILD_HOOK: ${{ secrets.BUILD_HOOK }}
         run: |
-          now=$(for c in pages posts; do
-            curl -sfg "$TACHYON_SERVER/api/$c?limit=1&sort=-updatedAt&count=true&select[updatedAt]=true" \
-              | jq -c --arg c "$c" '{($c): [.totalDocs, (.docs[0].updatedAt // null)]}'
-          done | jq -sc add)
+          now='{}'
+          for c in pages posts; do
+            if ! page=$(curl -sfg "$TACHYON_SERVER/api/$c?limit=1&sort=-updatedAt&count=true&select[updatedAt]=true"); then
+              echo "::warning::couldn't read $c from the CMS; no build this time"
+              exit 0
+            fi
+            now=$(jq -c --arg c "$c" --argjson p "$page" '. + {($c): [$p.totalDocs, ($p.docs[0].updatedAt // null)]}' <<<"$now")
+          done
           live=$(curl -sf https://www.example.com/content-version.json || echo none)
           if [ "$now" != "$live" ]; then curl -sf -X POST "$BUILD_HOOK"; fi
 ```
 
 Things to know before you rely on it:
 
-- **GitHub runs scheduled workflows late** when it's busy, and the shortest interval it takes is five minutes. Fine for a blog; not for a sale that starts at nine sharp.
-- **The check reads as the public does**, with no key, so drafts and anything hidden from the public don't count as changes. That's what you want: a draft save shouldn't rebuild the site.
-- **[Scheduled publishing](/scheduling)** changes `updatedAt` when the job publishes, so the next check picks it up. The post goes live on the site up to one interval after its time.
-- **Keep `BUILD_HOOK` secret.** Anyone with the URL can start your builds.
+- If the CMS can't be reached, the job warns and builds nothing, rather than read a failed request as a change and rebuild every 15 minutes until it's back.
+- GitHub runs scheduled workflows late when it's busy, and the shortest interval it takes is five minutes. Fine for a blog; not for a sale that starts at nine sharp. In a public repository, it also turns a schedule off after 60 days with no activity in the repository.
+- The check reads as the public does, with no key, so drafts and anything hidden from the public don't count as changes. That's what you want: a draft save shouldn't rebuild the site.
+- [Scheduled publishing](/scheduling) changes `updatedAt` when the job publishes, so the next check picks it up. The post goes live on the site up to one interval after its time.
+- Keep `BUILD_HOOK` secret. Anyone with the URL can start your builds.
 
 ## Rebuild from CI
 
