@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { addLastmod, candidates, datedIndex } from "./sitemap-lastmod.mjs";
+import { addLastmod, candidates, datedBy, datedIndex } from "./sitemap-lastmod.mjs";
 
 const root = new URL("../", import.meta.url);
 const first = (dir, path) => candidates(path).find((f) => existsSync(new URL(f, new URL(dir, root))));
@@ -32,4 +32,12 @@ test("the index carries the newest date of each sitemap it lists", () => {
     datedIndex(xml, (name) => (name === "sitemap-0.xml" ? "2026-12-05" : undefined)),
     "<sitemapindex><sitemap><loc>https://tachyoncms.com/sitemap-0.xml</loc><lastmod>2026-12-05</lastmod></sitemap></sitemapindex>",
   );
+});
+
+test("a page not committed yet is dated today locally, and left undated in CI", () => {
+  assert.equal(datedBy("2026-12-01", "", false, "2026-12-05"), "2026-12-01");
+  assert.equal(datedBy("", "?? src/pages/new.astro", false, "2026-12-05"), "2026-12-05");
+  assert.equal(datedBy("", "A  src/pages/new.astro", false, "2026-12-05"), "2026-12-05");
+  assert.equal(datedBy("", "?? src/pages/new.astro", true, "2026-12-05"), undefined);
+  assert.equal(datedBy("", "", false, "2026-12-05"), undefined);
 });

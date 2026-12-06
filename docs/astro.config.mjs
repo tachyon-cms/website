@@ -96,6 +96,8 @@ export default defineConfig({
         Head: './src/components/Head.astro',
         // The topics render as tabs in the header, so the sidebar drops the plugin's topic list.
         Header: './src/components/TopicTabs.astro',
+        // A line under every page asking for a docs issue, with the page filled in.
+        Footer: './src/components/Footer.astro',
         // The site header's lockup, with the mark inline so it can draw itself in.
         SiteTitle: './src/components/SiteTitle.astro',
         // Topic roots open on a slim, still streak band, like the site's page header.
@@ -110,6 +112,9 @@ export default defineConfig({
         ThemeSelect: './src/components/ThemeProvider.astro',
       },
       editLink: { baseUrl: 'https://github.com/tachyon-cms/website/edit/main/docs/' },
+      // Each page's footer dates its last commit. The build deepens a shallow clone first
+      // (package.json), or every page would carry the date of the one commit it has.
+      lastUpdated: true,
       plugins: [
         // Every page lives under one of these four roots. Each topic gets its own sidebar.
         starlightSidebarTopics([
@@ -117,7 +122,10 @@ export default defineConfig({
             label: 'Docs',
             link: '/',
             items: [
-              { label: 'Start here', items: [{ label: 'Overview', slug: 'index' }, 'install', 'concepts'] },
+              {
+                label: 'Start here',
+                items: [{ label: 'Overview', slug: 'index' }, 'get-started', 'install', 'concepts', 'troubleshooting', 'status'],
+              },
               {
                 label: 'Content',
                 items: [
@@ -140,7 +148,7 @@ export default defineConfig({
                 label: 'Running it',
                 items: ['configuration', 'deploy/docker', 'deploy/binary', 'security-model'],
               },
-              { label: 'Project', items: ['get-involved'] },
+              { label: 'Project', items: ['get-involved', 'project/style', 'project/write-docs'] },
             ],
           },
           {
@@ -166,9 +174,12 @@ export default defineConfig({
                 ],
               },
               'reference/field-types',
+              'reference/query-parameters',
               'reference/filters',
               'reference/config',
               'reference/errors',
+              'reference/limits',
+              'reference/glossary',
             ],
           },
           {

@@ -9,9 +9,12 @@ The reference lists everything TachyonCMS v0.4.0 offers, one subject per page, i
 |---|---|
 | [HTTP API](/reference/http-api) | Every endpoint: who can call it, its parameters, body, response and errors, with a real example. [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads) hold the ones v0.3.0 added, and the preview and share link ones from v0.4.0. |
 | [Field types](/reference/field-types) | Every field type and option, the values each accepts, and the validation messages. |
+| [Query parameters](/reference/query-parameters) | Every query parameter, which routes take it, its default and limits, and the error a bad value gets. |
 | [Filters and sorting](/reference/filters) | Every `where` operator, which fields it works on, paths, sorting and limits. |
 | [Configuration keys](/reference/config) | Every setting and `TACHYON_` environment variable, with types and defaults. |
 | [Errors](/reference/errors) | The problem+json format, every status, and the common messages. |
+| [Limits](/reference/limits) | Every fixed and configurable limit in one place, with the setting that changes it and the error past it. |
+| [Glossary](/reference/glossary) | The words the docs use, a sentence or two each. |
 
 Every example response on these pages came from a real TachyonCMS server: v0.1.0, or for what v0.2.0 added, the v0.2.0 code, or for what v0.3.0 and v0.4.0 added, the code of that release. IDs and timestamps differ on yours, tokens are shortened to `tcs_…` and `tcy_…`, and trimmed responses say so.
 

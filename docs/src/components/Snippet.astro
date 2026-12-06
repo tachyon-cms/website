@@ -1,0 +1,29 @@
+---
+// One runnable example in every client it comes in, as tabs that remember the
+// reader's choice across pages (syncKey "client"). The code is the file
+// run-page.mjs runs, so what the page shows is what CI ran.
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import { variants } from '../lib/snippets.mjs';
+
+interface Props {
+  /** "<page>/<name>", for docs/snippets/<page>/<name>.{sh,mjs,py}. */
+  name: string;
+}
+
+const files = import.meta.glob<string>('../../snippets/**/*.{sh,mjs,py}', { query: '?raw', import: 'default', eager: true });
+const found = variants(Astro.props.name, files);
+---
+
+{
+  found.length === 1 ? (
+    <Code code={found[0].code} lang={found[0].lang} />
+  ) : (
+    <Tabs syncKey="client">
+      {found.map((v) => (
+        <TabItem label={v.label}>
+          <Code code={v.code} lang={v.lang} />
+        </TabItem>
+      ))}
+    </Tabs>
+  )
+}

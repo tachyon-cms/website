@@ -1,0 +1,16 @@
+flowchart TB
+  visitor(["Browsers, your
+  site, scripts"]) -- "HTTPS on 443" --> caddy["`**caddy**
+  certificates, and
+  who the visitor is`"]
+  caddy -- "HTTP on the
+  compose network" --> cms["`**cms**
+  tachyoncms
+  v0.4.0, port 3000`"]
+  cms -- "postgres:// on 5432" --> db["`**db**
+  postgres:17`"]
+  db --- pgdata[("pgdata volume:
+  content, schemas,
+  users")]
+  caddy --- caddydata[("caddy volume:
+  certificates")]

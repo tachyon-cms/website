@@ -103,8 +103,14 @@ jobs:
           PREVIEW: ${{ runner.temp }}/preview
         run: |
           cp docs/wrangler.jsonc "$PREVIEW/wrangler.jsonc"
-          # The Worker in front of the assets, also from main, once main has one.
-          if [ -f docs/worker.js ]; then cp docs/worker.js docs/headers-file.mjs "$PREVIEW/"; fi
+          # The Worker in front of the assets, also from main, once main has one,
+          # with every module of its own it imports (headers-file.mjs, range.mjs).
+          if [ -f docs/worker.js ]; then
+            cp docs/worker.js "$PREVIEW/"
+            for m in $(grep -oE 'from "\./[^"]+\.mjs"' docs/worker.js | sed -E 's/from "\.\/(.*)"/\1/'); do
+              cp "docs/$m" "$PREVIEW/"
+            done
+          fi
           name=$(sed '/^[[:space:]]*\/\//d' docs/wrangler.jsonc | jq -er .name)
           echo "name=$name" >> "$GITHUB_OUTPUT"
       # `versions upload` doesn't change the Worker's settings, so turn preview URLs

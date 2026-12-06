@@ -33,6 +33,14 @@ npm audit --audit-level=moderate
 
 CI also runs Lighthouse on mobile and desktop and needs 100 in every category. To run it locally after both builds: `npx lhci autorun --config=lighthouserc.mobile.json`, then the same with `lighthouserc.json`.
 
+## Docs pages
+
+[Write and test docs](https://docs.tachyoncms.com/project/write-docs) covers runnable examples in tabs, diagrams, videos and the rules every page keeps, and the [style guide](https://docs.tachyoncms.com/project/style) how we write them. To run the docs examples against the release image (needs Docker and Python's `requests`):
+
+```sh
+npm -w docs run examples
+```
+
 ## Docs previews
 
 Each push to a branch in this repo, other than `main`, uploads the docs as a Cloudflare Worker version without deploying it. The preview URL is in the summary of the run of the Preview docs workflow. Pull requests from forks don't get a preview.

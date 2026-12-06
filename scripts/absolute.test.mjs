@@ -33,3 +33,8 @@ test("Markdown links and raw HTML become absolute, code doesn't", () => {
   assert.deepEqual(out.slice(3, 10), ["```md", '[x](/a "Title")', '<img src="/c.png">', "```", "~~~", "[z](/c)", "~~~"]);
   assert.equal(out[10], "After [docs](https://tachyoncms.com/docs).");
 });
+
+test("a stray backtick doesn't turn the paragraphs after it into code", () => {
+  const md = "a stray ` backtick\n\n[q](/q)\n\n`code`";
+  assert.equal(absoluteMarkdown(md, site), "a stray ` backtick\n\n[q](https://tachyoncms.com/q)\n\n`code`");
+});
