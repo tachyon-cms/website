@@ -37,6 +37,8 @@ jobs:
           name: docs-dist
           path: docs/dist
           if-no-files-found: error
+          # .well-known/security.txt is a hidden path, which the upload skips by default.
+          include-hidden-files: true
           retention-days: 1
 
   deploy:
@@ -73,6 +75,9 @@ jobs:
         with:
           name: docs-dist
           path: docs/dist
+      - if: steps.secrets.outputs.ready == 'true'
+        name: The build carries its hidden files
+        run: test -f docs/dist/.well-known/security.txt || { echo "::error::docs/dist lost .well-known/security.txt on the way here"; exit 1; }
       - if: steps.secrets.outputs.ready == 'true'
         name: Deploy to Workers static assets
         env:
