@@ -259,6 +259,8 @@ Once Ann adds a title, the same request goes through and returns what's now live
 
 Ann, as an Author, can't publish at all; she gets a `403 You don't have permission to do this.` That's the `publish` right, covered [below](#who-may-do-what).
 
+From v0.5.0, publishing by hand also cancels a [scheduled publish](/scheduling#publishing-or-unpublishing-by-hand) still waiting, so its older snapshot can't replace what you just put live.
+
 Two more checks wait for publishing:
 
 - Every link has to point at a published document you can read. A link to a series that's still only a draft saves fine, then stops the publish with ``doesn't match any document in the related collection`` at `series`.
@@ -364,7 +366,7 @@ Reading it without `draft=true` is a `404` from then on. Unpublishing something 
 }
 ```
 
-Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`.
+Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. From v0.5.0, unpublishing also cancels anything [scheduled](/scheduling#publishing-or-unpublishing-by-hand) for the document, publish and unpublish both.
 
 ## Who may do what
 

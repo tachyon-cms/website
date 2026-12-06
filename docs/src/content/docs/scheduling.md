@@ -43,15 +43,19 @@ curl -X PUT localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/schedu
 }
 ```
 
-A new time replaces the old one; there's at most one pending publish and one pending unpublish per document. `GET` on the same path shows what's pending, and `DELETE` cancels both and answers `{"publishAt": null, "unpublishAt": null}`.
+A new time replaces the old one; there's at most one pending publish and one pending unpublish per document. `GET` on the same path shows what's pending, and `DELETE` cancels both and answers `204` with no body.
 
-Times that don't fit are a `422` at the side they're on:
+Times that don't fit are a `422`. Each error sits on the side it's about; the ordering rule below says which side that is:
 
 | Sent | Message |
 |---|---|
 | A time that has passed | `must be in the future` |
 | More than 10 years ahead | `must be at most 10 years from now` |
 | Anything but an RFC 3339 time or `null`, such as `"monday"` | `must be an RFC 3339 date and time, or null` |
+| An unpublish at or before the publish, from v0.5.0 | `must be after publishAt` |
+| Only `publishAt`, at or after the unpublish already scheduled, from v0.5.0 | `must be before unpublishAt` |
+
+The unpublish has to come after the publish. A side you leave out counts as whatever is already scheduled, so sending one side at a time won't get round it. The error sits on `unpublishAt`, unless `publishAt` is all you sent; then it's on `publishAt`. Why refuse? An unpublish that ran first would find nothing live, and the publish after it would stay up with nothing left to take it down.
 
 A key other than `publishAt` or `unpublishAt` is a `400`. A global schedules at `/api/globals/{slug}/schedule`.
 
@@ -88,6 +92,16 @@ Once the time has passed, the public reads the body as it was scheduled (trimmed
 The draft still holds `"Second draft, written after scheduling."`. To ship that too, publish again or schedule again.
 
 When a job runs, it checks the snapshot again: every link has to reach a published document the scheduler can read, and unique values have to be free. Trashing the document cancels both sides of its schedule.
+
+## Publishing or unpublishing by hand
+
+From v0.5.0, what you do by hand wins over what's scheduled. Publish a document yourself, on its own, in a [batch](/drafts#drafts-that-link-each-other) or as a global, and its pending scheduled publish is cancelled in the same step. That's true even when `skipUnchanged` finds nothing to publish. Left alone, the job would ship its older snapshot over the copy you just put live, and before v0.5.0 that's what happened. A scheduled unpublish stays, because it's when your live copy expires.
+
+Unpublishing by hand cancels both sides. The scheduled publish would put the document back up, and the scheduled unpublish would have nothing left to take down.
+
+Want a post off the site for the weekend and back on Monday? That takes two steps, since a schedule can't hold an unpublish before its publish. Take it down first, by hand or with `unpublishAt`. Once it's down, schedule the `publishAt`.
+
+An unpublish job that finds nothing live, say one scheduled on a draft that was never published, finishes as `done`. Before v0.5.0 it failed.
 
 ## Who can schedule
 
@@ -137,7 +151,7 @@ Several servers can share one database. Each job runs once, whichever server's w
 
 ## What happened to a job
 
-Finished jobs, whether they ran, failed or were cancelled, stay in the `jobs` table for 30 days, with `state` and `last_error`, so you can see what happened:
+Finished jobs, whether they ran, failed or were cancelled (by a new time, `DELETE`, or a publish or unpublish by hand), stay in the `jobs` table for 30 days, with `state` and `last_error`, so you can see what happened:
 
 ```sh
 psql "$DATABASE_URL" -c "select kind, state, attempts, last_error, run_at from jobs order by run_at desc limit 10"
