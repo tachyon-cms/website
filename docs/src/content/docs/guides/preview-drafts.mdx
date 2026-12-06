@@ -108,7 +108,7 @@ jq '{url, note}' <<<"$SHARE"
 
 `url` is your `shareUrl`, filled in. It points at one `/share` route on your site, by collection and ID, rather than at the post's own address: a draft that's never been published has no page at `/blog/winter-hours` yet, so a link there would be a 404. The token sits after the `#` on purpose: a browser never sends the fragment to any server, so it stays out of access logs, CDN logs and `Referer` headers. That leaves the `/share` page two jobs.
 
-In the browser, read the token from the fragment, take it out of the address bar, and hand it to your own server. Put this inline, first in the page's `<head>`, ahead of any analytics, so the token is gone from the address before another script can record it. It's a classic script rather than a module for the same reason: a module waits until the page has been parsed.
+In the browser, read the token from the fragment, take it out of the address bar, and hand it to your own server. Put this inline, first in the page's `<head>`, ahead of any analytics, so the token is gone from the address before another script can record it. It's a classic script rather than a module for the same reason: a module waits until the page has been parsed. Under a strict Content Security Policy, an inline script needs its hash or a nonce in `script-src`.
 
 ```html
 <script>
@@ -121,11 +121,12 @@ In the browser, read the token from the fragment, take it out of the address bar
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ collection: query.get('collection'), id: query.get('id'), token }),
-    }).then((res) => (res.ok ? res.text() : null));
+    })
+      .then((res) => (res.ok ? res.text() : '<p>This preview link has ended. Ask whoever sent it for a new one.</p>'))
+      .catch(() => '<p>The preview couldn\'t load. Check your connection and open the link again.</p>');
     addEventListener('DOMContentLoaded', async () => {
-      const html = await draft.catch(() => null);
-      document.querySelector('main').innerHTML =
-        html ?? '<p>This preview link has ended. Ask whoever sent it for a new one.</p>';
+      const main = document.querySelector('main');
+      if (main) main.innerHTML = await draft;
     });
   })();
 </script>

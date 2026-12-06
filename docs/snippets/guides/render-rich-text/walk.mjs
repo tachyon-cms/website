@@ -4,7 +4,7 @@ const esc = (s) =>
 const tags = { paragraph: 'p', bulletList: 'ul', orderedList: 'ol', listItem: 'li', blockquote: 'blockquote' };
 const marks = { bold: 'strong', italic: 'em', underline: 'u', strike: 's', code: 'code' };
 // The link kinds the server's own writer lets through.
-const safe = (url) => /^(https?:\/\/|mailto:|tel:|#|\/(?!\/))/i.test(url) && !/[\s\\]/.test(url);
+const safe = (url) => /^(https?:\/\/|mailto:|tel:|#|\/(?!\/))/i.test(url) && !/[\s\\\x00-\x1f\x7f]/.test(url);
 // Shown where a node would otherwise vanish, so review catches a missing case.
 const unrendered = (what) => `<div class="unrendered">Not rendered yet: ${esc(what)}</div>`;
 
@@ -30,8 +30,10 @@ function render(node) {
       }
       return html;
     }
-    case 'heading':
-      return `<h${node.attrs.level}>${inner()}</h${node.attrs.level}>`;
+    case 'heading': {
+      const level = Math.min(6, Math.max(1, node.attrs.level | 0));
+      return `<h${level}>${inner()}</h${level}>`;
+    }
     case 'hardBreak':
       return '<br>';
     case 'horizontalRule':

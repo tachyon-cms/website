@@ -57,6 +57,7 @@ cat > fingerprint.sh <<'EOF'
 # Prints {"pages": [count, newest updatedAt], "posts": [...]}, or fails if a read does.
 set -euo pipefail
 all='{}'
+# Add your globals and linked collections here.
 for c in pages posts; do
   page=$(curl -sg --fail-with-body "$TACHYON_SERVER/api/$c?limit=1&sort=-updatedAt&count=true&select[updatedAt]=true")
   all=$(jq -c --arg c "$c" --argjson p "$page" '. + {($c): [$p.totalDocs, ($p.docs[0].updatedAt // null)]}' <<<"$all")
@@ -107,6 +108,7 @@ jobs:
           BUILD_HOOK: ${{ secrets.BUILD_HOOK }}
         run: |
           now='{}'
+          # Add your globals and linked collections here.
           for c in pages posts; do
             if ! page=$(curl -sfg "$TACHYON_SERVER/api/$c?limit=1&sort=-updatedAt&count=true&select[updatedAt]=true"); then
               echo "::warning::couldn't read $c from the CMS; no build this time"
@@ -114,13 +116,18 @@ jobs:
             fi
             now=$(jq -c --arg c "$c" --argjson p "$page" '. + {($c): [$p.totalDocs, ($p.docs[0].updatedAt // null)]}' <<<"$now")
           done
-          live=$(curl -sf https://www.example.com/content-version.json || echo none)
+          code=$(curl -s -o live.json -w '%{http_code}' https://www.example.com/content-version.json || true)
+          case "$code" in
+            200) live=$(cat live.json) ;;
+            404) live=none ;; # no fingerprint yet: the first build writes one
+            *) echo "::warning::the live site answered ${code}; no build this time"; exit 0 ;;
+          esac
           if [ "$now" != "$live" ]; then curl -sf -X POST "$BUILD_HOOK"; fi
 ```
 
 Things to know before you rely on it:
 
-- If the CMS can't be reached, the job warns and builds nothing, rather than read a failed request as a change and rebuild every 15 minutes until it's back.
+- If the CMS can't be reached, the job warns and builds nothing, rather than read a failed request as a change and rebuild every 15 minutes until it's back. The same goes for the live site: only a `404` for `content-version.json`, which means no build has written one yet, counts as a change. Any other failure, the site down included, skips the build.
 - GitHub runs scheduled workflows late when it's busy, and the shortest interval it takes is five minutes. Fine for a blog; not for a sale that starts at nine sharp. In a public repository, it also turns a schedule off after 60 days with no activity in the repository.
 - The check reads as the public does, with no key, so drafts and anything hidden from the public don't count as changes. That's what you want: a draft save shouldn't rebuild the site.
 - [Scheduled publishing](/scheduling) changes `updatedAt` when the job publishes, so the next check picks it up. The post goes live on the site up to one interval after its time.

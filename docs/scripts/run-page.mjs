@@ -189,6 +189,8 @@ async function main(args) {
   const pages = args.length ? args.map((a) => join(process.cwd(), a)) : runnablePages();
   // So a page's own `docker compose run cms ...` reaches this stack, as it would the reader's.
   process.env.COMPOSE_FILE = compose;
+  // A project of this run's own, so `down -v` never removes someone else's examples stack.
+  process.env.COMPOSE_PROJECT_NAME ||= `tachyon-docs-examples-${process.pid}`;
   let failed = 0;
   try {
     for (const page of pages) {

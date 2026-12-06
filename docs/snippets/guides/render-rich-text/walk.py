@@ -13,7 +13,7 @@ SAFE = re.compile(r"(https?://|mailto:|tel:|#|/(?!/))", re.I)
 
 
 def safe(url):
-    return bool(SAFE.match(url)) and not re.search(r"[\s\\]", url)
+    return bool(SAFE.match(url)) and not re.search(r"[\s\\\x00-\x1f\x7f]", url)
 
 
 def unrendered(what):
@@ -47,7 +47,8 @@ def render(node):
                 html = f"<{tag}>{html}</{tag}>"
         return html
     if kind == "heading":
-        return f"<h{node['attrs']['level']}>{inner}</h{node['attrs']['level']}>"
+        level = min(6, max(1, int(node["attrs"].get("level") or 1)))
+        return f"<h{level}>{inner}</h{level}>"
     if kind == "hardBreak":
         return "<br>"
     if kind == "horizontalRule":
