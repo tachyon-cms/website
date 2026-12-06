@@ -5,10 +5,6 @@ description: TachyonCMS has no webhooks yet. Four ways to get a publish onto you
 
 An editor presses publish and expects to see the change on the site. With a site built ahead of time, that only happens when something rebuilds it. Plenty of CMSs call your host's build hook the moment content changes. TachyonCMS v0.4.0 doesn't: webhooks are on the [roadmap](https://tachyoncms.com/roadmap), not shipped. So the question is how your site finds out, and there are four honest answers.
 
-![An editor publishes. When does your site read it? On every request: render on request, live at once, but the CMS must be reachable. After a timer runs out: timed revalidation, live within the timer, needs a server. At the next build: a scheduled rebuild, where a cron job checks for changes, then builds. When content is pushed: rebuild from CI, with content push then build in one job.](../../../assets/diagrams/static-site-updates.svg)
-
-*Four ways a publish reaches the site, from the most immediate to the most static.*
-
 | Pattern | A publish shows up | Needs |
 |---|---|---|
 | [Render on request](#render-on-request) | At once | A server for your site, and TachyonCMS reachable from it |

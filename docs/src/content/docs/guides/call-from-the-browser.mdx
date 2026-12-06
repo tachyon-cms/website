@@ -9,7 +9,7 @@ You wrote `fetch('https://cms.example.com/api/posts')` in a component, opened th
 
 What you do instead is make the call from somewhere that isn't a browser on another origin. There are three ways, and most sites end up using two of them.
 
-![A page on www.example.com that fetches from cms.example.com gets no CORS headers back and is blocked. A fetch to /api/posts on its own origin goes to your proxy or host (Caddy, nginx, Vite in development, a Netlify or Vercel rewrite, or a Cloudflare Worker), which passes it to TachyonCMS. Your site's server or build step calls TachyonCMS directly, with no CORS involved, and sends the page HTML with the content already in it.](../../../assets/diagrams/browser-calls.svg)
+![A page in the browser that fetches from the CMS's own origin gets no CORS headers back and is blocked. A fetch to /api/posts on its own origin goes to your proxy or host (Caddy, nginx, Vite in development, a Netlify or Vercel rewrite, or a Cloudflare Worker), which passes it to TachyonCMS. Your site's server or build step calls TachyonCMS directly, with no CORS involved, and sends the page HTML with the content already in it.](../../../assets/diagrams/browser-calls.svg)
 
 *The blocked call, and the two routes around it.*
 
@@ -71,7 +71,7 @@ Send `/api/*` on your site's own origin to TachyonCMS. The browser sees one site
 <Tabs syncKey="proxy">
 <TabItem label="Vite (development)">
 
-`vite.config.js`. `npm run dev` then answers `/api/*` from TachyonCMS on port 3000:
+In `vite.config.js`, so that `npm run dev` answers `/api/*` from TachyonCMS on port 3000:
 
 ```js
 import { defineConfig } from 'vite';

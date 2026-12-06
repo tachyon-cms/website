@@ -1,7 +1,8 @@
 flowchart TB
-  page(["A page in the browser
-  on www.example.com"])
-  page -- "fetch to cms.example.com" --> blocked(["Blocked: no CORS
+  page(["A page in
+  the browser"])
+  page -- "fetch to the CMS's
+  own origin" --> blocked(["Blocked: no CORS
   headers come back"])
   page -- "fetch /api/posts
   on its own origin" --> proxy["`**Your proxy or host**
