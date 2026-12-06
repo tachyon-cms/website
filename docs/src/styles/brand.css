@@ -110,3 +110,9 @@ html {
   display: block;
   margin-inline: auto;
 }
+
+/* Tabs wrap onto a second row rather than scroll: a scrolled tab strip gives no sign on a
+ * phone that more tabs sit off to the right. */
+starlight-tabs [role='tablist'] {
+  flex-wrap: wrap;
+}

@@ -112,7 +112,7 @@ Three ways to get the content into a page:
 - **Serve the CMS on the same origin.** A reverse proxy, or your dev server's proxy, sends `/api` to TachyonCMS, and the browser sees one site.
 - **Rewrite on your host.** Netlify, Vercel and Cloudflare can forward `/api/*` to the CMS.
 
-`auth.allowed_origins` doesn't change any of this. It lists extra origins a signed-in browser may send changes from.
+`auth.allowed_origins` doesn't change any of this. It lists extra origins a signed-in browser may send changes from. [Call the API from a browser](/guides/call-from-the-browser) has a config for each: Vite, Caddy and a Cloudflare Worker that we ran against v0.4.0, and the Netlify and Vercel forms their own docs give.
 
 ## Request errors
 

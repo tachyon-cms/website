@@ -1,0 +1,19 @@
+flowchart TB
+  who{"Who is looking
+  at the draft?"}
+  who -- "someone on your team" --> route["`**Your preview route**
+  checks they may preview,
+  then reads ?draft=true with
+  a read:drafts key`"]
+  who -- "a reviewer with
+  no account" --> link["`**A share link**
+  minted by an Editor or a
+  share key, token after #`"]
+  link --> script["A script on the page
+  sends the token to
+  your server"]
+  script --> read["`**Your server** reads
+  the draft with the tcl_
+  token and Tachyon-Share: 1`"]
+  route --> page(["The page, with the draft in it"])
+  read --> page

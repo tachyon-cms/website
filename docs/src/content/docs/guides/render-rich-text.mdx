@@ -1,0 +1,148 @@
+---
+title: Render rich text
+description: Turn a TachyonCMS rich text field into your page's HTML, either as the server's own HTML or by walking the JSON yourself, with block nodes as your components.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+A rich text field is stored as a tree of JSON nodes. Your page wants HTML. You can have the server do the conversion with `?format=html` and drop the string in, or walk the tree yourself and render each node as one of your own components. Most sites start with the first and move a field to the second the day an editor adds a block the HTML can't show the way the design wants.
+
+## Follow along
+
+The examples run, in order, against a fresh server. This makes an `articles` collection whose `body` takes links to other articles and a `callout` block, and writes two articles, one in Markdown:
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
+export TOKEN
+api() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d "$3"; }
+api POST admin/collections '{"slug": "articles", "url": "/blog/{slug}", "fields": [
+  {"name": "title", "type": "text", "required": true}, {"name": "slug", "type": "slug", "from": "title"},
+  {"name": "body", "type": "richText", "relationTo": ["articles"], "blocks": [
+    {"slug": "callout", "fields": [
+      {"name": "kind", "type": "select", "options": ["note", "warning"]}, {"name": "text", "type": "text"}]}]}]}' > /dev/null
+api POST articles '{"title": "Back up first"}' > /dev/null
+api POST articles '{"title": "Clean up", "body": {"format": "markdown", "value":
+  "## Before you start\n\nBack up first. The [backup guide](doc:articles/back-up-first) has the steps. Keep `a < b` in mind.\n\n::callout{kind=\"warning\" text=\"This empties the bin.\"}\n\n- Close the app\n- Run **clean**\n\n---\n\n```sh\nmyapp clean --all\n```\n"}}' > /dev/null
+export TACHYON_SERVER=http://localhost:3000
+```
+
+## Pick a format
+
+`format` works on lists and single reads of collections and globals. It changes every rich text field in the answer, in linked and joined documents as well. The trash list doesn't take it, and neither do reads made with a preview token or a share link, which take only `draft` and `depth`.
+
+| `format` | You get | Use it for |
+|---|---|---|
+| `json` | The stored tree. The default | Rendering nodes as your own components, rewriting links, anything the HTML can't do |
+| `html` | A string of HTML | Dropping into a page as it is |
+| `markdown` | A string of Markdown | A static site generator or an MDX pipeline that already renders Markdown |
+| `text` | The words alone | Meta descriptions, search indexes, reading-time estimates |
+
+## Use the server's HTML
+
+```sh run
+curl -sg 'localhost:3000/api/articles?where[slug][equals]=clean-up&format=html&select[body]=true'
+```
+
+```json
+{
+  "docs": [
+    {
+      "body": "<h2 id=\"h-before-you-start\">Before you start</h2><p>Back up first. The <a href=\"/blog/back-up-first\">backup guide</a> has the steps. Keep <code>a &lt; b</code> in mind.</p><div data-block=\"callout\" data-kind=\"warning\" data-text=\"This empties the bin.\"></div><ul><li><p>Close the app</p></li><li><p>Run <strong>clean</strong></p></li></ul><hr><pre><code class=\"language-sh\">myapp clean --all</code></pre>",
+      "id": "01a248ab-b5a3-7a0b-bba6-3b8e2b0ed1c2"
+    }
+  ],
+  "hasNextPage": false,
+  "limit": 10,
+  "page": 1
+}
+```
+
+Put it in the page with your framework's raw-HTML escape hatch: `set:html` in Astro, `dangerouslySetInnerHTML` in React, `v-html` in Vue, `{@html}` in Svelte. That's safe here, because the writer escapes every piece of text and every attribute, so `a < b` arrives as `a &lt; b`. Links are checked again on the way out, so only links starting `http://`, `https://`, `mailto:`, `tel:`, `/` or `#` survive, and raw HTML can't be stored in the first place. A link to another document goes to that collection's `url`, here `/blog/{slug}`.
+
+What it leaves out, rather than guess:
+
+- a link to a document in a collection with no `url`, or one the reader can't see: just its text;
+- a relationship or upload node pointing at something the reader can't see: nothing;
+- a block node's look: it's an empty `<div data-block="callout">` with each field as a `data-` attribute. You decide what a callout looks like.
+
+### Style it
+
+The HTML has no classes of its own, so style it by element under one wrapper, and the block nodes by their attributes. These are all the elements and attributes it writes:
+
+| HTML | From |
+|---|---|
+| `<p>`, `<blockquote>`, `<hr>`, `<br>` | Paragraphs, quotes, rules, hard breaks |
+| `<h1>` to `<h6>` with an `id` | Headings. The `id` starts `h-`, from the heading's text, unique in the field: `h-before-you-start` |
+| `<ul>`, `<ol start="…">`, `<li>` | Lists. `start` only when it isn't 1 |
+| `<ul data-task-list>`, `<li data-checked="true">` | Task lists |
+| `<pre><code class="language-…">` | Code blocks. `class` only when the block names a language |
+| `<table>`, `<tr>`, `<td>`, `<th>`, with `colspan` and `rowspan` | Tables |
+| `<strong>`, `<em>`, `<u>`, `<s>`, `<sub>`, `<sup>`, `<code>` | Marks |
+| `<a href>`, with `target="_blank" rel="noopener noreferrer"` for new-tab links | Links |
+| `<div data-block="…" data-…>` | Block nodes, fields as attributes. `ctaLabel` becomes `data-cta-label`; anything that isn't plain text is JSON |
+| `<div data-relationship>` | Relationship nodes: the linked document's first text field |
+| `<picture>`, `<source>`, `<img>`, or `<a>` for other files | Upload nodes. See [Serve responsive images](/guides/responsive-images) |
+
+```css
+.prose h2 { margin-block: 2em 0.5em; }
+.prose ul[data-task-list] { list-style: none; padding-inline-start: 0; }
+.prose li[data-checked="true"] { text-decoration: line-through; }
+.prose [data-block="callout"]::before { content: attr(data-text); }
+.prose [data-block="callout"][data-kind="warning"] { border-inline-start: 4px solid orange; padding: 0.5em 1em; }
+```
+
+The `h-` ids make a table of contents easy: link to `#h-before-you-start`. [Rich text](/rich-text#html) has the fine print on each element.
+
+## Render the JSON yourself
+
+When a block should be one of your components, or a link should go through your router, read the tree and render it. Leave `format` off and the field comes back as JSON, with links to documents filled in at the default `depth=1`, so the linked article's `slug` is right there. This renders headings, paragraphs, lists, quotes, rules, line breaks and code blocks, and the callout as an `<aside>`:
+
+<Snippet name="guides/render-rich-text/walk" />
+
+```json
+{
+  "html": "<h2>Before you start</h2><p>Back up first. The <a href=\"/blog/back-up-first\">backup guide</a> has the steps. Keep <code>a &lt; b</code> in mind.</p><aside class=\"callout callout-warning\">This empties the bin.</aside><ul><li><p>Close the app</p></li><li><p>Run <strong>clean</strong></p></li></ul><hr><pre><code class=\"language-sh\">myapp clean --all</code></pre>"
+}
+```
+
+In a component framework, swap the strings for components: each `case` returns a `<Callout>` or an `<a>` from your router instead. Three things the walker has to do that the server's writer did for you:
+
+- Escape text: every `text` value and every attribute, as `esc` does. Frameworks that build elements, rather than strings, escape for you.
+- Decide what every node becomes. A walker meets every node type the field's `features` allow. This one renders the contents of a node it doesn't know unwrapped, so a table or a task list keeps its words but loses its layout. A node with no contents of its own, such as a relationship or upload node, or a block type it has no case for, becomes a visible `Not rendered yet` box, so a missing case shows up in review rather than as a quiet gap. Add a case for each node your fields allow before you ship. [Rich text](/rich-text#nodes) lists every node and mark.
+- **Expect bare IDs.** A link's `doc.value`, and a relationship or upload node's `value`, is the linked document only when it was populated. At `depth=0`, or for one the reader can't see, it's a bare ID string. Treat that as "no link", as `href` does.
+
+An `href` was checked when it was saved, but the server's own writer checks it again on the way out, and so does `safe` here: it's a cheap guard against data written before a rule tightened, or by something other than the API.
+
+## Text for a meta description
+
+`format=text` gives the words with the structure taken out: blocks a blank line apart, list items one per line, links as their text. A block node gives only the rich text in its fields, so this callout, whose `text` is a plain text field, leaves nothing.
+
+```sh run
+curl -sg 'localhost:3000/api/articles?where[slug][equals]=clean-up&format=text&select[body]=true'
+```
+
+```json
+{
+  "docs": [
+    {
+      "body": "Before you start\n\nBack up first. The backup guide has the steps. Keep a < b in mind.\n\nClose the app\nRun clean\n\nmyapp clean --all",
+      "id": "01a248ab-b5a3-7a0b-bba6-3b8e2b0ed1c2"
+    }
+  ],
+  "hasNextPage": false,
+  "limit": 10,
+  "page": 1
+}
+```
+
+It isn't escaped, because it isn't HTML. Put it through your template's normal escaping, and cut it to length yourself.
+
+## Next
+
+- [Rich text](/rich-text): every node, mark and option, and how each format writes them.
+- [Markdown input](/markdown-input): writing rich text as Markdown, as the setup above does.
+- [Serve responsive images](/guides/responsive-images): upload nodes and upload fields as `<picture>`.

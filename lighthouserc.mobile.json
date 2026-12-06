@@ -21,7 +21,9 @@
         "http://127.0.0.1:8789/drafts",
         "http://127.0.0.1:8789/deploy/docker",
         "http://127.0.0.1:8789/get-started",
-        "http://127.0.0.1:8789/reference/query-parameters"
+        "http://127.0.0.1:8789/reference/query-parameters",
+        "http://127.0.0.1:8789/guides/call-from-the-browser",
+        "http://127.0.0.1:8789/guides/responsive-images"
       ],
       "numberOfRuns": 3,
       "settings": {

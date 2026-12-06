@@ -1,0 +1,148 @@
+---
+title: Keep a static site up to date
+description: TachyonCMS has no webhooks yet. Four ways to get a publish onto your site anyway, from rendering on request to a rebuild that only runs when content changed.
+---
+
+An editor presses publish and expects to see the change on the site. With a site built ahead of time, that only happens when something rebuilds it. Plenty of CMSs call your host's build hook the moment content changes. TachyonCMS v0.4.0 doesn't: webhooks are on the [roadmap](https://tachyoncms.com/roadmap), not shipped. So the question is how your site finds out, and there are four honest answers.
+
+| Pattern | A publish shows up | Needs |
+|---|---|---|
+| [Render on request](#render-on-request) | At once | A server for your site, and TachyonCMS reachable from it |
+| [Timed revalidation](#timed-revalidation) | Within the timer, say five minutes | A framework and host that support it |
+| [Scheduled rebuild](#scheduled-rebuild) | At the next check, say every 15 minutes | A scheduler and a build hook |
+| [Rebuild from CI](#rebuild-from-ci) | When the content's commit lands | Content kept as files in Git |
+
+## Render on request
+
+Don't build the pages ahead of time: render each one when it's asked for, reading TachyonCMS as it goes. Every framework with a server mode does this, and a publish is live on the next request. The cost is a TachyonCMS request on every page view, and a site that's down when TachyonCMS is. Put a cache in front, your CDN or your framework's own, with a short lifetime, and both costs shrink.
+
+Pages read with an API key come back `Cache-Control: no-store`, and anonymous ones with no `Cache-Control` at all. Either way, caching is your site's decision. See [Caching](/guides/fetch-content#caching).
+
+## Timed revalidation
+
+Frameworks that support it build a page once, serve it from cache, and rebuild it in the background once it's older than a timer you set. In Next.js:
+
+```js
+const res = await fetch(`${process.env.TACHYON_SERVER}/api/posts?limit=10`, {
+  next: { revalidate: 300 },
+});
+```
+
+A publish shows up within five minutes, and TachyonCMS sees one request per page per five minutes, however busy the site. With Next.js's `cacheComponents` turned on, `revalidate` gives way to a `'use cache'` function with `cacheLife`; the idea is the same. This is the best fit for most sites with a server. Pick the timer by how long an editor will wait before asking why their change isn't live.
+
+## Scheduled rebuild
+
+A fully static site, pure HTML on a CDN, has nothing to revalidate: it changes when it's rebuilt. Every static host gives you a build hook, a secret URL that starts a build when you `POST` to it. Netlify, Vercel and Cloudflare Pages all have them. Call it on a schedule.
+
+Rebuilding every 15 minutes whether anything changed or not wastes build minutes. Better to check first. A collection changes when its newest `updatedAt` moves or its number of documents changes, which covers edits, publishes, unpublishes and deletes. Both come back from one small request per collection. List every collection your site shows, the ones it reaches through links included, since a renamed author changes a post page without changing the post. A [global](/guides/globals-for-navigation) changes when its own `updatedAt` does: `GET /api/globals/site?select[updatedAt]=true`.
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
+export TOKEN
+for c in pages posts; do
+  curl -s -X POST localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+    -d "{\"slug\": \"$c\", \"fields\": [{\"name\": \"title\", \"type\": \"text\", \"required\": true}]}" > /dev/null
+  curl -s -X POST "localhost:3000/api/$c" -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+    -d '{"title": "First"}' > /dev/null
+done
+export TACHYON_SERVER=http://localhost:3000
+```
+
+```sh run
+cat > fingerprint.sh <<'EOF'
+#!/usr/bin/env bash
+# Prints {"pages": [count, newest updatedAt], "posts": [...]}, or fails if a read does.
+set -euo pipefail
+all='{}'
+# Add your globals and linked collections here.
+for c in pages posts; do
+  page=$(curl -sg --fail-with-body "$TACHYON_SERVER/api/$c?limit=1&sort=-updatedAt&count=true&select[updatedAt]=true")
+  all=$(jq -c --arg c "$c" --argjson p "$page" '. + {($c): [$p.totalDocs, ($p.docs[0].updatedAt // null)]}' <<<"$all")
+done
+echo "$all"
+EOF
+chmod +x fingerprint.sh
+./fingerprint.sh > built.json
+cat built.json
+```
+
+```text
+{"pages":[1,"2026-12-06T00:31:15.902231Z"],"posts":[1,"2026-12-06T00:31:15.913348Z"]}
+```
+
+Save that with each build. Next time, compare before building:
+
+```sh run
+curl -s -X POST localhost:3000/api/posts -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"title": "Winter hours"}' > /dev/null
+now=$(./fingerprint.sh)
+if [ "$now" = "$(cat built.json)" ]; then echo "nothing changed"; else echo "changed: build"; fi
+```
+
+```text
+changed: build
+```
+
+The easy place to keep the last fingerprint is the site itself: have the build write it to `/content-version.json`, and the scheduled job fetch it from the live site. The job then needs no storage of its own. In GitHub Actions:
+
+```yaml
+name: Rebuild when content changes
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare the CMS with the live site
+        shell: bash
+        env:
+          TACHYON_SERVER: https://cms.example.com
+          BUILD_HOOK: ${{ secrets.BUILD_HOOK }}
+        run: |
+          now='{}'
+          # Add your globals and linked collections here.
+          for c in pages posts; do
+            if ! page=$(curl -sfg "$TACHYON_SERVER/api/$c?limit=1&sort=-updatedAt&count=true&select[updatedAt]=true"); then
+              echo "::warning::couldn't read $c from the CMS; no build this time"
+              exit 0
+            fi
+            now=$(jq -c --arg c "$c" --argjson p "$page" '. + {($c): [$p.totalDocs, ($p.docs[0].updatedAt // null)]}' <<<"$now")
+          done
+          code=$(curl -s -o live.json -w '%{http_code}' https://www.example.com/content-version.json || true)
+          case "$code" in
+            200) live=$(cat live.json) ;;
+            404) live=none ;; # no fingerprint yet: the first build writes one
+            *) echo "::warning::the live site answered ${code}; no build this time"; exit 0 ;;
+          esac
+          if [ "$now" != "$live" ]; then curl -sf -X POST "$BUILD_HOOK"; fi
+```
+
+Things to know before you rely on it:
+
+- If the CMS can't be reached, the job warns and builds nothing, rather than read a failed request as a change and rebuild every 15 minutes until it's back. The same goes for the live site: only a `404` for `content-version.json`, which means no build has written one yet, counts as a change. Any other failure, the site down included, skips the build.
+- GitHub runs scheduled workflows late when it's busy, and the shortest interval it takes is five minutes. Fine for a blog; not for a sale that starts at nine sharp. In a public repository, it also turns a schedule off after 60 days with no activity in the repository.
+- The check reads as the public does, with no key, so drafts and anything hidden from the public don't count as changes. That's what you want: a draft save shouldn't rebuild the site.
+- [Scheduled publishing](/scheduling) changes `updatedAt` when the job publishes, so the next check picks it up. The post goes live on the site up to one interval after its time.
+- Keep `BUILD_HOOK` secret. Anyone with the URL can start your builds.
+
+## Rebuild from CI
+
+If your content lives in Git as Markdown and pushes to TachyonCMS with [`tachyon content push`](/content-files), you already know when it changes: on every commit. Push the content and build the site in the same job, one after the other, and the site is current the moment the job ends. [Push content from CI](/guides/content-from-ci) has the workflow. Edits made by people in the CMS between commits still need one of the patterns above.
+
+## Mixing them
+
+Most real sites combine two: rebuild from CI for the pages developers write, plus a scheduled check for what editors change in the CMS. Or render on request for the blog index, and build the rest statically. Each page can use whichever pattern suits how often it changes.
+
+## Next
+
+- [Fetch content for your site](/guides/fetch-content): reading content at build or request time.
+- [Push content from CI](/guides/content-from-ci): the workflow for content kept in Git.
+- [Scheduled publishing](/scheduling): publishing at a set time, and the workers that do it.

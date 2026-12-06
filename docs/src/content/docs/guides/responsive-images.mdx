@@ -1,0 +1,172 @@
+---
+title: Serve responsive images
+description: Turn a TachyonCMS upload's sizes into a picture element with AVIF and WebP, a srcset browsers can choose from, no layout shift, and the editor's focal point.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+An editor uploads one 2400-pixel photo. A phone on a slow connection should get a 768-pixel AVIF, a desktop the 1600-pixel one, and an old browser a JPEG. TachyonCMS makes every one of those files when the photo is uploaded. Your job is to write the `<picture>` that lets the browser choose, and this guide does it from the `sizes` an upload comes back with.
+
+## Follow along
+
+The examples run, in order, against a fresh server. This makes a `media` upload collection with three sizes, and `posts` with a `cover` image:
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
+export TOKEN
+api() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d "$3"; }
+api POST admin/collections '{"slug": "media", "upload": {"mimeTypes": ["image/*"], "imageSizes": [
+  {"name": "thumbnail", "width": 400, "height": 300},
+  {"name": "card", "width": 768},
+  {"name": "hero", "width": 1600}]},
+  "fields": [{"name": "alt", "type": "text"}]}' > /dev/null
+api POST admin/collections '{"slug": "posts", "fields": [
+  {"name": "title", "type": "text", "required": true}, {"name": "slug", "type": "slug", "from": "title"},
+  {"name": "cover", "type": "upload", "relationTo": "media"}]}' > /dev/null
+export TACHYON_SERVER=http://localhost:3000
+```
+
+`thumbnail` is cropped to 400×300. `card` and `hero` give only a width, so their height follows the photo's shape. That difference matters below.
+
+## Upload with the sizes made
+
+Sizes are made by a background job after the upload answers. Add `?wait=true` and the answer waits for them, which suits a script like this one:
+
+```sh run
+MEDIA=$(curl -s -X POST 'localhost:3000/api/media?wait=true' \
+  -H "authorization: Bearer $TOKEN" \
+  -F file=@harbour.jpg \
+  -F '_data={"alt": "Fishing boats in the harbour at dawn"}' | jq -r .id)
+export MEDIA
+curl -s -X POST localhost:3000/api/posts -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d "{\"title\": \"Harbour at dawn\", \"cover\": \"$MEDIA\"}" > /dev/null
+curl -sg "localhost:3000/api/media/$MEDIA?select[width]=true&select[height]=true&select[url]=true&select[sizes]=true"
+```
+
+```json
+{
+  "height": 1600,
+  "id": "01a248ae-0f78-72d6-8fb6-bf61284da0bd",
+  "sizes": {
+    "card": {
+      "filename": "harbour-768x512.jpg",
+      "formats": {
+        "avif": {
+          "filename": "harbour-768x512.avif",
+          "height": 512,
+          "mimeType": "image/avif",
+          "url": "http://localhost:3000/api/media/file/harbour-768x512.avif",
+          "width": 768
+        },
+        "webp": {
+          "filename": "harbour-768x512.webp",
+          "height": 512,
+          "mimeType": "image/webp",
+          "url": "http://localhost:3000/api/media/file/harbour-768x512.webp",
+          "width": 768
+        }
+      },
+      "height": 512,
+      "mimeType": "image/jpeg",
+      "url": "http://localhost:3000/api/media/file/harbour-768x512.jpg",
+      "width": 768
+    },
+    "hero": { "height": 1067, "url": "http://localhost:3000/api/media/file/harbour-1600x1067.jpg", "width": 1600 },
+    "thumbnail": { "height": 300, "url": "http://localhost:3000/api/media/file/harbour-400x300.jpg", "width": 400 }
+  },
+  "url": "http://localhost:3000/api/media/file/harbour.jpg",
+  "width": 2400
+}
+```
+
+That's trimmed: every size has the same keys as `card`, and each file also has its `filesize` in bytes.
+
+Each size comes in the original's type, JPEG here, with an AVIF and a WebP copy under `formats`. Your site reading the post gets all of that inside `cover`, because an upload field is a link and the default `depth=1` fills it in.
+
+Three cases to plan for, all of which the code below skips:
+
+- Until its job has run, a size is `null`: `"card": null`.
+- A size bigger than the photo is never made. Its entry stays, with every key `null`, so a 600-pixel photo has a `card` with no `url`.
+- Add a size to `imageSizes` and every file is resized in the background. Until a file's turn comes, that size isn't in its `sizes` at all.
+
+## Build the picture element
+
+<Snippet name="guides/responsive-images/picture" />
+
+```json
+{
+  "html": "<picture><source type=\"image/avif\" srcset=\"http://localhost:3000/api/media/file/harbour-768x512.avif 768w, http://localhost:3000/api/media/file/harbour-1600x1067.avif 1600w\" sizes=\"(max-width: 800px) 100vw, 800px\"><source type=\"image/webp\" srcset=\"http://localhost:3000/api/media/file/harbour-768x512.webp 768w, http://localhost:3000/api/media/file/harbour-1600x1067.webp 1600w\" sizes=\"(max-width: 800px) 100vw, 800px\"><img src=\"http://localhost:3000/api/media/file/harbour.jpg\" srcset=\"http://localhost:3000/api/media/file/harbour-768x512.jpg 768w, http://localhost:3000/api/media/file/harbour-1600x1067.jpg 1600w, http://localhost:3000/api/media/file/harbour.jpg 2400w\" sizes=\"(max-width: 800px) 100vw, 800px\" width=\"2400\" height=\"1600\" alt=\"Fishing boats in the harbour at dawn\" loading=\"lazy\" decoding=\"async\"></picture>"
+}
+```
+
+Laid out, that's:
+
+```html
+<picture>
+  <source type="image/avif" srcset="…/harbour-768x512.avif 768w, …/harbour-1600x1067.avif 1600w" sizes="(max-width: 800px) 100vw, 800px">
+  <source type="image/webp" srcset="…/harbour-768x512.webp 768w, …/harbour-1600x1067.webp 1600w" sizes="(max-width: 800px) 100vw, 800px">
+  <img src="…/harbour.jpg"
+       srcset="…/harbour-768x512.jpg 768w, …/harbour-1600x1067.jpg 1600w, …/harbour.jpg 2400w"
+       sizes="(max-width: 800px) 100vw, 800px"
+       width="2400" height="1600" alt="Fishing boats in the harbour at dawn"
+       loading="lazy" decoding="async">
+</picture>
+```
+
+What each part is for:
+
+| Part | Why |
+|---|---|
+| One `<source>` per format | The browser takes the first `type` it can show, so AVIF goes first, then WebP. The `<img>` holds the JPEGs, for anything else |
+| `srcset` with widths | Each candidate says how wide it is, `768w`, and the browser picks by screen size and pixel density. The original goes last in the `<img>` set: it's the widest JPEG there is |
+| `sizes` | How wide the image will be on the page, before the browser has laid the page out. `(max-width: 800px) 100vw, 800px` says full width on small screens and 800 pixels after that. Take it from your layout; a wrong value only means a bigger or smaller file than needed |
+| `width` and `height` | From the original. The browser reserves the space from their ratio before a byte arrives, so nothing jumps when the image loads. CSS still sets the shown size: `img { height: auto; max-width: 100%; }` |
+| `loading="lazy"` | For images below the fold. Leave it off the one image at the top of the page, so the browser fetches that one straight away |
+
+**Only put sizes of one shape in a `srcset`.** Every candidate must be the same picture at a different width. The 400×300 thumbnail is cropped, so mixing it in would show a phone a different crop of the photo. That's why the code names `card` and `hero` and leaves `thumbnail` out. Give the thumbnail a `<picture>` of its own wherever you show thumbnails.
+
+The server's own HTML for an upload inside [rich text](/guides/render-rich-text) doesn't make that choice: its `srcset` holds every size of the image, cropped ones included, with `sizes` set to the image's own width. If your upload collection has cropped sizes and you show its images in rich text, render the upload nodes yourself from the JSON with code like the above, rather than use `format=html`.
+
+## Keep the focal point in view
+
+Each upload has `focalX` and `focalY`, from 0 to 100, measured from the left and the top. An editor moves it to the part of the photo that matters, and every cropped size keeps that point in view. The thumbnail above was cut around it. Move it and the cropped sizes are made again:
+
+```sh run
+curl -s -X PATCH "localhost:3000/api/media/$MEDIA?wait=true" \
+  -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"focalX": 70, "focalY": 30}' | jq '{focalX, focalY, thumbnail: .sizes.thumbnail.url}'
+```
+
+```json
+{
+  "focalX": 70,
+  "focalY": 30,
+  "thumbnail": "http://localhost:3000/api/media/file/harbour-400x300.jpg"
+}
+```
+
+When your CSS crops instead, with `object-fit: cover` on a box of a different shape, use the same point:
+
+```html
+<img src="…" class="banner" style="object-position: 70% 30%" alt="…">
+```
+
+```css
+.banner { width: 100%; height: 320px; object-fit: cover; }
+```
+
+Write `object-position` from `focalX` and `focalY` as percentages and the banner keeps the same part of the photo as the cropped sizes do.
+
+## While it loads
+
+Each image also has a `blurhash`, a short string that decodes to a blurred version of the picture. With a BlurHash decoder on your side, paint it as the placeholder and the space reserved by `width` and `height` shows roughly the right colours until the image arrives. It's an extra library, so skip it if a plain background colour is enough.
+
+## Next
+
+- [Uploads](/uploads): every upload option, crops, sizes and the file route's caching.
+- [Storage](/storage): serving files straight from a bucket or a CDN.
+- [Render rich text](/guides/render-rich-text): images inside rich text.

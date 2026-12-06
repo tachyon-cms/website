@@ -1,0 +1,193 @@
+---
+title: Call the API from a browser
+description: TachyonCMS content routes answer no CORS. Three ways to get content into a page anyway, with a dev proxy, Caddy, Netlify, Vercel or a Cloudflare Worker.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+You wrote `fetch('https://cms.example.com/api/posts')` in a component, opened the page, and the console said `blocked by CORS policy`. That's on purpose. TachyonCMS answers no CORS on its content routes, so a page on another origin can't read them, whatever it sends. Nobody can lift that with a setting, either: there isn't one.
+
+What you do instead is make the call from somewhere that isn't a browser on another origin. There are three ways, and most sites end up using two of them.
+
+![A page in the browser that fetches from the CMS's own origin gets no CORS headers back and is blocked. A fetch to /api/posts on its own origin goes to your proxy or host (Caddy, nginx, Vite in development, a Netlify or Vercel rewrite, or a Cloudflare Worker), which passes it to TachyonCMS. Your site's server or build step calls TachyonCMS directly, with no CORS involved, and sends the page HTML with the content already in it.](../../../assets/diagrams/browser-calls.svg)
+
+*The blocked call, and the two routes around it.*
+
+## See it for yourself
+
+On a fresh server with one post, this is what a browser on `http://localhost:5173` gets. First the preflight, which a browser sends before any request with an `authorization` header or a JSON body:
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
+export TOKEN
+curl -s -X POST localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"slug": "posts", "fields": [{"name": "title", "type": "text", "required": true}]}' > /dev/null
+curl -s -X POST localhost:3000/api/posts -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"title": "Hello world"}' > /dev/null
+```
+
+```sh run
+curl -s -X OPTIONS localhost:3000/api/posts \
+  -H 'origin: http://localhost:5173' \
+  -H 'access-control-request-method: GET' \
+  -H 'access-control-request-headers: authorization'
+```
+
+```json
+{
+  "requestId": "01a248a5-1e51-70b7-8409-b3d20a4e2dd9",
+  "status": 405,
+  "title": "Method not allowed",
+  "type": "about:blank"
+}
+```
+
+A `405`, because no content route takes `OPTIONS`. The browser stops there and never sends the real request. A plain `GET` with no headers of its own skips the preflight, and the server answers it, but with no `Access-Control-Allow-Origin`, so the browser won't hand the body to your code:
+
+```sh run
+curl -s -o /dev/null -D - localhost:3000/api/posts -H 'origin: http://localhost:5173' \
+  | grep -i '^access-control' || echo "no access-control headers"
+```
+
+```text
+no access-control headers
+```
+
+Only the two [live preview](/live-preview#calling-from-the-browser) routes answer CORS, and only for the origin in `[live_preview] site_url`. [Troubleshooting](/troubleshooting#calling-the-api-from-a-browser) quotes the console message word for word, so searching for it lands somewhere useful.
+
+## Fetch on your server
+
+The best fix is not to call from the browser at all. Whatever builds your HTML, a server component, a loader, `+page.server.ts`, an Astro page, a build script, runs outside the browser, and CORS doesn't apply to it. Fetch there and send the page with the content already in it. Your API key stays on the server, the page shows without waiting for a second request, and search engines see the words.
+
+[Fetch content for your site](/guides/fetch-content) sets this up. Reach for the other two patterns only for what has to happen after the page loads: a search box, a "load more" button, a single-page app with no server of its own.
+
+## Serve the API from your site's origin
+
+Send `/api/*` on your site's own origin to TachyonCMS. The browser sees one site, so there's nothing cross-origin to block, and your code fetches `/api/posts` with a relative URL. Pick the tool you already run.
+
+<Tabs syncKey="proxy">
+<TabItem label="Vite (dev)">
+
+In `vite.config.js`, so that `npm run dev` answers `/api/*` from TachyonCMS on port 3000:
+
+```js
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  server: {
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
+});
+```
+
+That covers the dev server only. In production, put one of the others in front of the built site.
+
+</TabItem>
+<TabItem label="Caddy">
+
+A `Caddyfile` that serves the built site and passes `/api/*` through:
+
+```text
+www.example.com {
+	handle /api/* {
+		reverse_proxy localhost:3000
+	}
+	handle {
+		root * /srv/site
+		file_server
+	}
+}
+```
+
+Caddy gets the certificate itself and adds `X-Forwarded-For`.
+
+</TabItem>
+<TabItem label="Netlify">
+
+A line in `_redirects` at the root of what you deploy. The `200` makes it a proxy rather than a redirect:
+
+```text
+/api/*  https://cms.example.com/api/:splat  200
+```
+
+</TabItem>
+<TabItem label="Vercel">
+
+`vercel.json`:
+
+```json
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://cms.example.com/api/:path*" }
+  ]
+}
+```
+
+</TabItem>
+<TabItem label="Cloudflare">
+
+A Worker with [static assets](https://developers.cloudflare.com/workers/static-assets/) runs first for `/api/*` and serves the built site for everything else. `wrangler.jsonc`:
+
+```json
+{
+  "name": "my-site",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "vars": { "TACHYON_SERVER": "https://cms.example.com" }
+}
+```
+
+`worker.js`:
+
+```js
+// Sends /api/* to TachyonCMS and serves everything else from the built site.
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) {
+      const target = new URL(url.pathname + url.search, env.TACHYON_SERVER);
+      return fetch(new Request(target, request));
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+We ran the Vite, Caddy and Cloudflare versions against TachyonCMS v0.4.0, with `wrangler dev` standing in for Cloudflare. The Netlify and Vercel lines are the forms their own docs give for proxying to another origin.
+
+Two things to set on the TachyonCMS side once a proxy sits in front of it:
+
+- **`trusted_proxies`.** Every request now comes from the proxy's address. Until TachyonCMS trusts it, one visitor's wrong passwords count against everyone behind it. See [`trusted_proxies`](/configuration#trusted_proxies) and the `429` in [Troubleshooting](/troubleshooting#setting-up-and-signing-in).
+- **`public_url`** stays the address TachyonCMS itself is reached at. It's what file URLs and sign-in checks use.
+
+:::caution[A key in the browser is public]
+Anything your page sends, anyone can copy from the network tab, scopes and all. Published content that anyone may read needs no key, so send none. If the browser must read something only a key can, have the proxy add the key on its way through and accept that anyone who can reach `/api` reads with that key's rights. A key that can write never goes near a browser.
+:::
+
+## Signing people in from your pages
+
+If your own pages sign people in, editors on an intranet say, the same-origin proxy is what makes it work. The session cookie is `__Host-`, `Secure` and `SameSite=Strict`, so the browser keeps it for the origin it signed in on and sends it only there.
+
+Changes made with that cookie have to come from a known origin. A browser sends `Origin` with every `POST`, `PATCH` and `DELETE`, and TachyonCMS refuses one that isn't `public_url` with `403 This request came from another site.` Behind your proxy, `Origin` is your site's. Add it to `auth.allowed_origins`:
+
+```toml
+[auth]
+allowed_origins = ["https://www.example.com"]
+```
+
+or `TACHYON_AUTH__ALLOWED_ORIGINS='["https://www.example.com"]'`. List each origin in full; wildcards are refused at startup. This changes nothing about CORS: it only says which origins may send cookie-signed changes. Bearer tokens and API keys aren't checked against it, since a browser never sends them by itself.
+
+## Next
+
+- [Fetch content for your site](/guides/fetch-content): the server-side half.
+- [Develop locally](/guides/local-development): TachyonCMS next to your dev server, proxy included.
+- [Security model](/security-model): what the cookie and origin checks protect against.

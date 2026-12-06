@@ -1,0 +1,191 @@
+---
+title: Fetch content for your site
+description: Read TachyonCMS content from your site's server or build step, with a read-only key, small answers, cursor paging and the cache headers it sends.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+Your site asks TachyonCMS for content the same way whatever it's built with: an HTTP `GET` from code that runs on a server or at build time, with the answer as JSON. This guide sets that up once, properly. Two environment variables, a key that can only read, answers trimmed to what the page shows, and a loop that walks a whole collection without missing anything.
+
+Why on the server? Because the content routes send no CORS headers, so a browser on your site's origin can't read them. A server component, a loader, a build script or an Astro page's frontmatter can. [Call the API from a browser](/guides/call-from-the-browser) covers the cases where the browser has to.
+
+## Follow along
+
+Every example on this page runs, in order, against a fresh server. This sets one up: an Admin, `authors` and `posts`, and 120 posts by Ann, the newest three with real titles.
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
+export TOKEN
+api() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d "$3"; }
+api POST admin/collections '{"slug": "authors", "fields": [{"name": "name", "type": "text", "required": true}]}' > /dev/null
+api POST admin/collections '{"slug": "posts", "fields": [
+  {"name": "title", "type": "text", "required": true}, {"name": "slug", "type": "slug", "from": "title"},
+  {"name": "author", "type": "relationship", "relationTo": "authors"}, {"name": "body", "type": "richText"}]}' > /dev/null
+ANN=$(api POST authors '{"name": "Ann"}' | jq -r .id)
+for n in $(seq 1 117); do api POST posts "{\"title\": \"Notice $n\", \"author\": \"$ANN\"}" > /dev/null; done
+for title in "Winter hours" "The lighthouse walk" "Hello world"; do
+  api POST posts "{\"title\": \"$title\", \"author\": \"$ANN\"}" > /dev/null
+done
+```
+
+## Decide whether you need a key
+
+Published content in a collection with no [access rules](/access-rules) can be read by anyone, with no credentials at all. If that's your site, skip the key: fewer secrets to keep, and the answers can be cached (see [Caching](#caching)).
+
+You need a key when:
+
+- an access rule keeps signed-out callers from reading something your site shows;
+- your site's server reads [drafts](/drafts), for a preview route, say;
+- you want to see who's reading in the key's `lastUsedAt`.
+
+Give the site a key of its own, and let it only read. Make it while signed in:
+
+```sh run
+TACHYON_API_KEY=$(curl -s -X POST localhost:3000/api/auth/keys \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"name": "website", "scopes": ["posts:read", "authors:read"]}' | jq -r .key)
+export TACHYON_API_KEY
+echo "${TACHYON_API_KEY:0:4}…"
+```
+
+```text
+tcy_…
+```
+
+A key reads as the person who made it, narrowed to its scopes, so it never sees more than you could. Name every collection the site reads, including the ones it reaches through links: a key with `posts:read` alone gets each post's `author` back as a bare ID, and `populate[authors]` is a `400`, ``populate[authors]: no such collection``, as if `authors` weren't there. A global is named by its slug, as in `site:read`. [API keys](/api-keys#scopes) lists every scope.
+
+If the site reads drafts, use `posts:read:drafts` rather than `posts:write`. It reads drafts and can't change anything.
+
+## Keep the address and key out of your code
+
+Put both in environment variables, read on the server only:
+
+```sh run
+export TACHYON_SERVER=http://localhost:3000
+```
+
+The names match the ones `tachyon content` reads, so one `.env` file serves both. Never give the key a name your framework copies into the browser bundle: no `NEXT_PUBLIC_`, `VITE_`, `PUBLIC_` or `NUXT_PUBLIC_` prefix. Anything in the bundle is public, whatever its scopes.
+
+## Read a list
+
+Every list answers with `docs` and paging keys. Here are the two newest posts, with just the fields a list of links needs:
+
+<Snippet name="guides/fetch-content/list" />
+
+```json
+{
+  "docs": [
+    {
+      "author": { "id": "01a248a8-0ded-77c0-ac06-75937f7ebb69", "name": "Ann" },
+      "id": "01a248a8-135e-735c-832a-e1e82321041f",
+      "slug": "hello-world",
+      "title": "Hello world"
+    },
+    {
+      "author": { "id": "01a248a8-0ded-77c0-ac06-75937f7ebb69", "name": "Ann" },
+      "id": "01a248a8-1354-72a4-b1fd-a857421e9568",
+      "slug": "the-lighthouse-walk",
+      "title": "The lighthouse walk"
+    }
+  ],
+  "hasNextPage": true,
+  "limit": 2,
+  "page": 1
+}
+```
+
+The answer also holds `nextCursor`, a long hex string, left out above. It's how you get the next page, as [Walk the whole collection](#walk-the-whole-collection) shows.
+
+Three parameters did the trimming:
+
+- `select[title]=true` keeps only the fields you name, plus `id`. A list page that shows titles doesn't need every body.
+- `depth=1`, the default, fills each link with the document it points at. `depth=0` leaves links as IDs, which is the cheapest read when you don't show them.
+- `populate[authors][name]=true` trims the linked authors the way `select` trims the posts.
+
+The JavaScript tab builds the query string by hand rather than with `URLSearchParams`, which would encode the square brackets. The server reads them either way, and `requests` sends them as `%5B` and `%5D`; bare brackets are just easier to read in logs. In curl, `-g` stops it reading the brackets as a pattern.
+
+[Query parameters](/reference/query-parameters) has every parameter, with its limits. A parameter a route doesn't take is a `400` naming it, never ignored, so a typo like `?serach=` fails loudly in development rather than quietly in production.
+
+## Read one document by its slug
+
+Pages are found by slug, not by ID. Filter on it, and take the first:
+
+```sh run
+curl -sg "$TACHYON_SERVER/api/posts?where[slug][equals]=the-lighthouse-walk&limit=1&select[title]=true" \
+  -H "authorization: Bearer $TACHYON_API_KEY"
+```
+
+```json
+{
+  "docs": [{ "id": "01a248a8-1354-72a4-b1fd-a857421e9568", "title": "The lighthouse walk" }],
+  "hasNextPage": false,
+  "limit": 1,
+  "page": 1
+}
+```
+
+No match is an empty `docs`, not a `404`, so your 404 page is your code's call. The same goes for a post the key may not read: it isn't in the list.
+
+## Walk the whole collection
+
+A build that renders every post needs every post, and a page holds at most 100. Follow `nextCursor` until there isn't one:
+
+<Snippet name="guides/fetch-content/walk" />
+
+```json
+{
+  "count": 120,
+  "first": "hello-world",
+  "last": "notice-1"
+}
+```
+
+Use the cursor rather than `page=2`, `page=3`. A post published while the build runs shifts every page number by one, so page numbers can skip a post or show one twice; a cursor carries on from the last document you saw. Keep the same `where` and `sort` for every page of the walk: a cursor from one sort is refused under another, with ``after doesn't match this sort; start again without it``.
+
+## Caching
+
+What TachyonCMS says about caching depends on who's asking:
+
+| Caller | `Cache-Control` | Why |
+|---|---|---|
+| No credentials | none | The answer is the same for anyone, so you decide how long to keep it |
+| An API key or a signed-in session | `no-store` | The answer is what that caller may see, so no shared cache may keep it |
+
+Check it on your own server:
+
+```sh run
+curl -s -o /dev/null -D - "$TACHYON_SERVER/api/posts?limit=1" | grep -i '^cache-control' || echo "no cache-control"
+curl -s -o /dev/null -D - "$TACHYON_SERVER/api/posts?limit=1" \
+  -H "authorization: Bearer $TACHYON_API_KEY" | grep -i '^cache-control'
+```
+
+```text
+no cache-control
+cache-control: no-store
+```
+
+There's no `ETag` or `Last-Modified` on content answers, so a cache can't revalidate cheaply. Cache in your own code instead: your framework's revalidation timer, or a build that runs on a schedule. [Keep a static site up to date](/guides/static-site-updates) compares the options. Files are different: the file route sends `ETag`s, and `public, no-cache` for files anyone may read. See [Uploads](/uploads#read-a-file).
+
+## When a request fails
+
+Errors come back as `application/problem+json`: a `status`, a `title`, usually a `detail` saying what to change, and a `requestId` that matches the server's log line. A `422` lists `errors` by field instead. Log the `requestId` with every failure, and whoever runs the server can find the request.
+
+| Status | What it usually means here |
+|---|---|
+| `400` | A parameter the route doesn't take, or a bad value. `detail` names it |
+| `401` | The key is wrong, revoked or expired: ``This API key isn't valid, or has expired or been revoked.`` |
+| `403` | The key's scopes don't cover what it asked for |
+| `503` | The server is busy or can't reach storage. Retry with a backoff |
+
+A request that runs past 30 seconds ends with a `503` too. [Troubleshooting](/troubleshooting) has the full list of messages.
+
+## Next
+
+- [Querying](/querying) filters, sorts and pages with worked examples.
+- [Render rich text](/guides/render-rich-text) turns a `body` into HTML.
+- [Menus and site settings with globals](/guides/globals-for-navigation) reads the parts of a site there's only one of.

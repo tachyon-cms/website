@@ -1,0 +1,212 @@
+---
+title: Push content from CI
+description: Keep posts as Markdown in Git, check them with tachyon content push --dry-run on every pull request, and publish them from GitHub Actions on merge.
+---
+
+Your changelog, your docs, a blog three developers write in their editors: content like that is happiest in Git, reviewed in a pull request like the code beside it. This guide wires it up. Every pull request that touches `content/` gets a dry run that fails the check if a file is wrong, and every merge to `main` pushes and publishes, with a key that can do nothing else.
+
+It builds on [Content as files](/content-files), which covers the folder layout, front matter and every line `tachyon content push` prints. Here we're only concerned with running it unattended.
+
+## Follow along
+
+The commands below run, in order, against a fresh server: the same ones the workflow at the end runs. You need the `tachyon` binary on your `PATH` ([Install](/install)). This sets up a `media` collection for images and `posts` with [drafts](/drafts):
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
+export TOKEN
+api() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d "$3"; }
+api POST admin/collections '{"slug": "media", "upload": {"mimeTypes": ["image/*"]},
+  "fields": [{"name": "alt", "type": "text"}]}' > /dev/null
+api POST admin/collections '{"slug": "posts", "versions": {"drafts": true}, "fields": [
+  {"name": "title", "type": "text", "required": true}, {"name": "slug", "type": "slug", "from": "title"},
+  {"name": "cover", "type": "upload", "relationTo": "media"},
+  {"name": "body", "type": "richText", "relationTo": ["media"], "upload": {"collections": {"media": {}}}}]}' > /dev/null
+```
+
+And two posts, one of them not ready yet. The cover image, `content/posts/img/harbour.jpg`, sits beside them:
+
+```sh run
+mkdir -p content/posts
+cat > content/posts/hello-world.md <<'EOF'
+---
+title: Hello world
+cover: img/harbour.jpg
+---
+We were back by six, with the boats tied up and the nets drying on the wall.
+EOF
+cat > content/posts/winter-hours.md <<'EOF'
+---
+title: Winter hours
+_status: draft
+---
+From November we close on Mondays.
+EOF
+```
+
+## Make two keys
+
+CI gets keys of its own, and two of them, because the check and the publish don't need the same rights. Pull requests only need to check; only a merge to `main` should be able to put anything live. Make both while signed in:
+
+```sh run
+CHECK_KEY=$(curl -s -X POST localhost:3000/api/auth/keys \
+  -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"name": "ci content check", "scopes": ["posts:write", "media:write"]}' | jq -r .key)
+PUBLISH_KEY=$(curl -s -X POST localhost:3000/api/auth/keys \
+  -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"name": "ci content publish", "scopes": ["posts:write", "posts:publish", "media:write"]}' | jq -r .key)
+export CHECK_KEY PUBLISH_KEY
+export TACHYON_SERVER=http://localhost:3000
+```
+
+| Scope | Why |
+|---|---|
+| `posts:write` | Create and update posts. A dry run needs it too: it checks the key could make every write it reports |
+| `posts:publish` | Only for `--publish`, so only on the publish key. Without it, a publishing run stops before writing anything, dry run or not |
+| `media:write` | Upload images, and read their hashes so each one is uploaded once |
+
+Each key acts as the person who made it, so make the publish key as someone whose role can publish posts: an Editor or an Admin. Push reads the key from `TACHYON_API_KEY` and nothing else, so it never goes on the command line or into the job's log. The server's address comes from `TACHYON_SERVER`, and must be `https://`; plain `http://` is refused for anything but your own machine.
+
+## Check on every pull request
+
+`--dry-run` reads the server, compares, and prints what a real push would do, without writing anything:
+
+```sh run
+TACHYON_API_KEY=$CHECK_KEY tachyon content push content --dry-run
+```
+
+```text
++ upload posts/img/harbour.jpg → media (16 KB)
++ create posts/hello-world            (posts/hello-world.md)
++ create posts/winter-hours           (posts/winter-hours.md)
+pushed 2: 2 created, 0 updated, 0 unchanged, 0 failed; 1 upload
+```
+
+What fails the check is the exit code:
+
+| Exit | Means | In CI |
+|---|---|---|
+| `0` | Everything would go through. `!` lines, such as a draft held back, don't count | Pass |
+| `1` | At least one file would fail: an unknown field, a link to nothing, a missing image | Fail, with the file named in the log |
+| `2` | The run couldn't start: no key, a refused key, a server it can't reach | Fail |
+
+A dry run can't see the server's own validation, such as a required field left empty, so a pull request can pass and the real push still fail that one file. [Dry run](/content-files#dry-run) lists what it can and can't catch.
+
+## Publish on merge
+
+The publish key, without `--dry-run`, writes and publishes:
+
+```sh run
+TACHYON_API_KEY=$PUBLISH_KEY tachyon content push content --publish
+```
+
+```text
++ upload posts/img/harbour.jpg → media (16 KB)
++ create posts/hello-world            (posts/hello-world.md)
+^ publish posts/hello-world
++ create posts/winter-hours           (posts/winter-hours.md)
+! posts/winter-hours: not published; its file says `_status: draft`
+pushed 2: 2 created, 0 updated, 0 unchanged, 0 failed; 1 upload; 1 published, 1 not published
+```
+
+Push again with nothing changed and nothing is written. No new versions, no new `updatedAt`, no second copy of the image:
+
+```sh run
+TACHYON_API_KEY=$PUBLISH_KEY tachyon content push content --publish
+```
+
+```text
+= media/01a248f0-3401-746d-9965-2f627d87b0de (posts/img/harbour.jpg)
+= posts/hello-world
+= posts/winter-hours
+! posts/winter-hours: not published; its file says `_status: draft`
+pushed 2: 0 created, 0 updated, 2 unchanged, 0 failed; 1 not published
+```
+
+That's what makes it safe to run on every merge, even ones that didn't touch the posts you're thinking of. Edits an editor makes in the CMS, to fields your files don't set, survive the push. Push won't publish a draft that holds such an edit either, and says so with a `!` line. [Publish](/content-files#publish) has the rules.
+
+## The workflow
+
+Two jobs: `check` on pull requests with the check key, and `publish` on `main` with the publish key. `.github/workflows/content.yml`:
+
+```yaml
+name: Content
+on:
+  pull_request:
+    paths: ['content/**']
+  push:
+    branches: [main]
+    paths: ['content/**']
+
+permissions:
+  contents: read
+
+env:
+  TACHYON_SERVER: https://cms.example.com
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    # A newer commit on the same pull request replaces an older check.
+    concurrency:
+      group: content-check-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      TACHYON_API_KEY: ${{ secrets.TACHYON_CHECK_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install tachyon 0.4.0
+        run: |
+          name=tachyon_0.4.0_x86_64-unknown-linux-musl
+          curl -fsSLO "https://github.com/tachyon-cms/tachyoncms/releases/download/v0.4.0/$name.tar.gz"
+          echo "c29ad03792888fcc3f054b26399abeee515f9b311141140fbebad537a965e64f  $name.tar.gz" | sha256sum -c -
+          tar xzf "$name.tar.gz"
+          echo "$PWD/$name" >> "$GITHUB_PATH"
+      - run: tachyon content push content --dry-run
+
+  publish:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    # The publish key is an environment secret, which only this job can read.
+    environment: production
+    # One publish at a time, and never cancel one halfway.
+    concurrency:
+      group: content-publish
+      cancel-in-progress: false
+    env:
+      TACHYON_API_KEY: ${{ secrets.TACHYON_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install tachyon 0.4.0
+        run: |
+          name=tachyon_0.4.0_x86_64-unknown-linux-musl
+          curl -fsSLO "https://github.com/tachyon-cms/tachyoncms/releases/download/v0.4.0/$name.tar.gz"
+          echo "c29ad03792888fcc3f054b26399abeee515f9b311141140fbebad537a965e64f  $name.tar.gz" | sha256sum -c -
+          tar xzf "$name.tar.gz"
+          echo "$PWD/$name" >> "$GITHUB_PATH"
+      - run: tachyon content push content --publish
+```
+
+In GitHub, under Settings, then Environments, make an environment called `production`, limit its deployment branches to `main`, and store the publish key there as `TACHYON_API_KEY`. Store the check key as a repository secret, `TACHYON_CHECK_KEY`. Then:
+
+- **The publish key never reaches a pull request.** A repository secret is handed to every workflow run from a branch in the repository, and a pull request runs its own copy of the workflow, which its author can edit. An environment secret limited to `main` is only handed to jobs running on `main`.
+- The check key can write. A dry run checks that the key could make every write, so the check key needs `posts:write` and `media:write`. Someone who edits the workflow in their pull request could drop `--dry-run` and push their files as drafts. It can't publish them. If even drafts from unmerged branches matter, point the check at a staging server instead.
+- The two jobs have separate concurrency groups. Checks on the same pull request replace each other; publishes queue one behind another and never cancel. A check can't cancel a publish that's waiting its turn.
+- The checksum pins the binary. It's the SHA-256 of that archive from the release's `checksums.txt`, so a changed download fails the step. Change the version and the hash together when you upgrade, and keep the version in step with your server's. [Install](/install) shows how to check the release's signature too.
+- The server's address is written into the workflow, since it isn't a secret. Pull requests from forks get no secrets, so their check stops with exit 2 and `set TACHYON_API_KEY to an API key (Settings > API keys)`. If outsiders send you content, add `&& github.event.pull_request.head.repo.full_name == github.repository` to the check's `if`, and review their files by hand.
+
+Your site still has to pick up what was published. If it's built statically, build it in the same job, after the push: see [Rebuild from CI](/guides/static-site-updates#rebuild-from-ci).
+
+## Next
+
+- [Content as files](/content-files): the folder layout, front matter, images, pull, and every message.
+- [Seed a database](/guides/seed-content): the same folder, used to fill a new database.
+- [API keys](/api-keys): scopes, rotation and revocation.

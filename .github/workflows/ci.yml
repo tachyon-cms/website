@@ -147,4 +147,8 @@ jobs:
           package-manager-cache: false
       - name: Python's requests, for the Python examples
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-requests
+      - name: The tachyon binary, for pages that run tachyon content push
+        run: |
+          bin=$(sh docs/scripts/fetch-tachyon.sh "$RUNNER_TEMP/tachyon")
+          dirname "$bin" >> "$GITHUB_PATH"
       - run: node docs/scripts/run-page.mjs

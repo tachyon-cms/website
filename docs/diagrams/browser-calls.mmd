@@ -1,0 +1,16 @@
+flowchart TB
+  page(["A page in
+  the browser"])
+  page -- "fetch to the CMS's
+  own origin" --> blocked(["Blocked: no CORS
+  headers come back"])
+  page -- "fetch /api/posts
+  on its own origin" --> proxy["`**Your proxy or host**
+  Caddy, nginx, Vite in dev,
+  a Netlify or Vercel rewrite,
+  a Cloudflare Worker`"]
+  proxy --> cms[("TachyonCMS")]
+  server["`**Your site's server**
+  or build step`"] -- "any origin, no CORS" --> cms
+  server -- "HTML with the
+  content in it" --> page
