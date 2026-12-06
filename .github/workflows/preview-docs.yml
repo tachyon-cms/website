@@ -101,7 +101,13 @@ jobs:
           if [ -f docs/worker.js ]; then
             cp docs/worker.js "$PREVIEW/"
             # On its own line, so a failure stops the step instead of copying nothing.
-            mods=$(node docs/scripts/worker-modules.mjs)
+            # Main gains worker-modules.mjs with this change; until then, take the
+            # Worker's own imports the way main did.
+            if [ -f docs/scripts/worker-modules.mjs ]; then
+              mods=$(node docs/scripts/worker-modules.mjs)
+            else
+              mods=$(grep -oE 'from "\./[^"]+\.mjs"' docs/worker.js | sed -E 's/from "\.\/(.*)"/\1/')
+            fi
             for m in $mods; do
               mkdir -p "$PREVIEW/$(dirname "$m")"
               cp "docs/$m" "$PREVIEW/$m"
