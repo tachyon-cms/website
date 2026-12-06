@@ -95,3 +95,21 @@ test("the docs deploy builds without secrets and deploys with the docs workspace
   assert.match(runs(job), /wrangler="\$GITHUB_WORKSPACE\/docs\/node_modules\/\.bin\/wrangler"\n\[ -x "\$wrangler" \] \|\| wrangler="\$GITHUB_WORKSPACE\/node_modules\/\.bin\/wrangler"\n"\$wrangler" deploy -c docs\/wrangler\.jsonc/);
   assert.doesNotMatch(runs(job), /npx/);
 });
+
+// docs/dist/.well-known/security.txt is a hidden path: an artifact drops it unless told not to.
+test("both docs workflows keep hidden files in the docs artifact", () => {
+  for (const name of ["deploy-docs.yml", "preview-docs.yml"]) {
+    const flow = parse(read(`.github/workflows/${name}`));
+    const uploads = Object.values(flow.jobs).flatMap((j) => j.steps).filter((s) => s.uses?.startsWith("actions/upload-artifact@"));
+    assert.ok(uploads.length, name);
+    for (const step of uploads) assert.equal(step.with["include-hidden-files"], true, name);
+  }
+});
+
+test("both docs workflows check the downloaded build still has security.txt", () => {
+  for (const name of ["deploy-docs.yml", "preview-docs.yml"]) {
+    const flow = parse(read(`.github/workflows/${name}`));
+    const runs = Object.values(flow.jobs).flatMap((j) => j.steps).map((s) => s.run ?? "").join("\n");
+    assert.match(runs, /test -f "?[^\s"]*dist\/\.well-known\/security\.txt"?/, name);
+  }
+});
