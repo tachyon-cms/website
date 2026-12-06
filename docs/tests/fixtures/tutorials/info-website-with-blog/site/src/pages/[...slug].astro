@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Blocks from '../components/Blocks.astro';
+import { cms } from '../lib/tachyon.js';
+
+export async function getStaticPaths() {
+  const pages = [];
+  for (let page = 1; ; page++) {
+    const res = await cms(`pages?format=html&limit=100&page=${page}&populate[pages][slug]=true`);
+    pages.push(...res.docs);
+    if (!res.hasNextPage) break;
+  }
+  return pages.map((p) => ({ params: { slug: p.slug === 'home' ? undefined : p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props;
+---
+<Base title={p.seo?.title ?? p.title} description={p.seo?.description}>
+  {p.layout?.[0]?.blockType !== 'hero' && <h1>{p.title}</h1>}
+  <Blocks layout={p.layout} />
+</Base>

@@ -171,7 +171,10 @@ export default defineConfig({
           {
             label: 'Tutorials',
             link: '/tutorials',
-            items: [{ label: 'Overview', slug: 'tutorials' }, 'tutorials/build-a-blog'],
+            items: [
+              { label: 'Overview', slug: 'tutorials' },
+              { label: 'Websites', items: ['tutorials/info-website', 'tutorials/info-website-with-blog', 'tutorials/build-a-blog'] },
+            ],
           },
           {
             label: 'Reference',
@@ -197,6 +200,10 @@ export default defineConfig({
               'reference/errors',
               'reference/limits',
               'reference/glossary',
+              {
+                label: 'Packages',
+                items: ['reference/packages/live-preview', 'reference/packages/live-preview-react', 'reference/packages/live-preview-vue'],
+              },
             ],
           },
           {

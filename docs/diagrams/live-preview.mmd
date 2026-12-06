@@ -1,0 +1,17 @@
+flowchart TB
+  ask["`**1. Ask for the links**
+  someone signed in posts
+  to the preview route`"]
+  ask -- "livePreview.url and a tcp_ token" --> open["`**2. Open your page**
+  in a frame or a window`"]
+  open -- "your page posts ready;
+  the token comes back by postMessage" --> type["`**3. Type**
+  each unsaved change goes
+  to your page by postMessage`"]
+  type -- "the change and the token" --> route["`**4. Merge on the server**
+  your page posts to the
+  live-preview route,
+  which saves nothing`"]
+  route -- "the document as it
+  would read after a save" --> redraw(["5. Your page redraws"])
+  redraw -. "next change" .-> type

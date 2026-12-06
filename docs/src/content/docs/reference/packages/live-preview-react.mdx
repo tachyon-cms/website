@@ -1,0 +1,114 @@
+---
+title: "@tachyoncms/live-preview-react"
+description: The useLivePreview hook and RefreshRouteOnSave component in @tachyoncms/live-preview-react 0.1.0, with every option and what each returns.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+React bindings for TachyonCMS live preview: a hook that hands you the document with the admin's unsaved changes merged in, and a component that refreshes your route after each save. Both are built on [`@tachyoncms/live-preview`](/reference/packages/live-preview), which handles the messages and the token. [Live preview](/live-preview#react) walks through using them.
+
+| | |
+|---|---|
+| Version | 0.1.0, the one release so far |
+| Peer dependency | `react` 18 or later |
+| Depends on | `@tachyoncms/live-preview` ^0.1.0, installed with it |
+| Runs in | The browser. In a framework with server components, the file that uses it starts with `"use client"` |
+| Source | [`packages/live-preview-react`](https://github.com/tachyon-cms/tachyoncms/tree/v0.4.0/packages/live-preview-react) at v0.4.0 |
+
+:::note[Nothing sends these messages yet]
+Both exports wait for messages from the TachyonCMS admin's preview pane, and TachyonCMS v0.4.0 has no admin. With v0.4.0, `useLivePreview` returns `initialData` and `RefreshRouteOnSave` never calls `refresh`.
+:::
+
+## Install
+
+<Tabs syncKey="pkg">
+
+<TabItem label="npm">
+
+```sh
+npm install @tachyoncms/live-preview-react
+```
+
+</TabItem>
+
+<TabItem label="pnpm">
+
+```sh
+pnpm add @tachyoncms/live-preview-react
+```
+
+</TabItem>
+
+<TabItem label="yarn">
+
+```sh
+yarn add @tachyoncms/live-preview-react
+```
+
+</TabItem>
+
+</Tabs>
+
+## `useLivePreview`
+
+```tsx
+"use client";
+import { useLivePreview } from "@tachyoncms/live-preview-react";
+
+export function Post({ post }: { post: { id: string; title: string } }) {
+  const { data, isLoading } = useLivePreview({
+    serverURL: "https://cms.example.com",
+    initialData: post,
+    depth: 1,
+  });
+  return <h1>{data.title}</h1>;
+}
+```
+
+| Option | Type | Does |
+|---|---|---|
+| `serverURL` | `string` | Required. The origin the admin and the API are served from, with no path. |
+| `initialData` | `T` | Required. The document as your page rendered it. |
+| `depth` | `number` | How deep to populate links, 0 to 5. Left out, the server's default of 1. |
+| `apiRoute` | `string` | The API's path on `serverURL`. Defaults to `/api`. |
+| `requestHandler` | `(url, init) => Promise<Response>` | Sends each request instead of `fetch`. |
+| `onError` | `(error: unknown) => void` | Each change that couldn't be merged, and a bad `serverURL` or `apiRoute`. |
+
+Changing `serverURL`, `depth` or `apiRoute` subscribes again. Changing `requestHandler`, `onError` or `initialData` doesn't, so inline functions and objects are fine.
+
+It returns `{ data, isLoading }`:
+
+| | Before an answer for this document | After |
+|---|---|---|
+| `data` | `initialData`, the latest one passed | The merged document from the server |
+| `isLoading` | `true`, or `false` on a page that nothing frames or opened | `false` |
+
+An answer counts while its `id` matches `initialData.id`. When `initialData` has no `id`, as for a global before its first save, every answer counts. A new `serverURL` drops the old answer.
+
+On a page with no parent frame and no opener, the hook doesn't listen and doesn't check its options. In a frame or an opened window, a bad `serverURL` or `apiRoute` goes to `onError`, or to `console.error` without one, once per mount and per change of those options, and the hook returns `initialData` with `isLoading` `false`. It never throws. StrictMode mounts twice in development, so you'll see that error twice there.
+
+## `RefreshRouteOnSave`
+
+For pages that read drafts on the server with a [`read:drafts` key](/api-keys#read-drafts-keys): it calls `refresh` after each create, save, autosave, publish and delete in the admin, and renders nothing.
+
+```tsx
+"use client";
+import { RefreshRouteOnSave } from "@tachyoncms/live-preview-react";
+import { useRouter } from "next/navigation";
+
+export function Refresh() {
+  const router = useRouter();
+  return <RefreshRouteOnSave serverURL="https://cms.example.com" refresh={() => router.refresh()} />;
+}
+```
+
+| Prop | Type | Does |
+|---|---|---|
+| `serverURL` | `string` | Required. Events from any other origin, or any window but the one that frames or opened the page, are ignored. |
+| `refresh` | `() => void` | Required. Re-fetches the page's data. The latest one passed is called. |
+
+Like the hook, it doesn't listen on a page with no parent frame and no opener. In a frame or an opened window, a bad `serverURL` goes to `console.error`, once per mount and per change of `serverURL`.
+
+## Types
+
+The package exports `UseLivePreviewOptions<T>` and `RefreshRouteOnSaveProps`. `Doc`, `RequestHandler` and the rest come from [`@tachyoncms/live-preview`](/reference/packages/live-preview#exports).

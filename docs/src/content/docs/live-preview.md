@@ -11,6 +11,12 @@ Everything on this page arrived in v0.4.0. v0.3.0 has no preview or share routes
 This is the server half. The admin's preview pane, which hands its tokens to your site, comes later, and so do the helpers for your site's preview route. Until they land, the routes below work, but nothing in the admin calls them for you.
 :::
 
+Here's the whole round trip, from asking for the links to your page redrawing. Step 1 is a request you can send yourself. Steps 2 and 3 are the admin's job, and its preview pane hasn't shipped, so for now nothing does them for you. Steps 4 and 5 work today, given the token from step 1:
+
+![Someone signed in asks the preview route for the links and gets a live preview URL and a tcp_ token. Your page opens in a frame or window, posts ready, and receives the token by postMessage. Each unsaved change reaches your page by postMessage; your page sends it with the token to the live-preview route, which saves nothing and answers with the document as it would read after a save, and your page redraws. The next change goes round again.](../../assets/diagrams/live-preview.svg)
+
+*Live preview, one change at a time. Nothing is saved until the editor saves.*
+
 ## Say where your site is
 
 Templates in a schema are paths, never full addresses. The site they open on comes from the server's config, so one schema works in development, staging and production:
@@ -200,9 +206,9 @@ You don't have to write the browser half yourself. Three packages wait for the a
 
 | Package | For |
 |---|---|
-| `@tachyoncms/live-preview` | Any page. No framework and no dependencies. |
-| `@tachyoncms/live-preview-react` | React 18 or later: the `useLivePreview` hook and `RefreshRouteOnSave`. |
-| `@tachyoncms/live-preview-vue` | Vue 3.3 or later: the `useLivePreview` composable. |
+| [`@tachyoncms/live-preview`](/reference/packages/live-preview) | Any page. No framework and no dependencies. |
+| [`@tachyoncms/live-preview-react`](/reference/packages/live-preview-react) | React 18 or later: the `useLivePreview` hook and `RefreshRouteOnSave`. |
+| [`@tachyoncms/live-preview-vue`](/reference/packages/live-preview-vue) | Vue 3.3 or later: the `useLivePreview` composable. |
 
 :::note[The admin comes later]
 The packages are on npm, version 0.1.0. The admin's preview pane, which sends the messages they listen for, isn't built yet. Until it does, a page using them renders what you gave it and nothing more.

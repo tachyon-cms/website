@@ -1,0 +1,14 @@
+flowchart TB
+  categories["`**categories**
+  name, slug, and a posts
+  join that lists every
+  post naming it`"]
+  posts["`**posts**
+  keeps drafts; title, slug,
+  date, excerpt, body`"]
+  posts -- "category" --> categories
+  posts -- "author" --> authors["`**authors**
+  name, slug`"]
+  authors ~~~ media["`**media**
+  from part 1`"]
+  posts -- "cover" --> media
