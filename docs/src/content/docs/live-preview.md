@@ -8,8 +8,14 @@ A draft is only half reviewed until you've seen it on the page. The headline tha
 :::note[New in v0.4.0]
 Everything on this page arrived in v0.4.0. v0.3.0 has no preview or share routes, and stops on a `[live_preview]` section as an unknown key.
 
-This is the server half. The admin's preview pane, which hands its tokens to your site, comes later, and so do the helpers for your site's preview route. Until they land, the routes below work, but nothing in the admin calls them for you.
+This is the server half, plus the [packages](#listen-from-your-site) your site listens with. The admin's preview pane, which hands its tokens to your site, comes later. Until it lands, the routes below work, but nothing in the admin calls them for you.
 :::
+
+Here's the whole round trip, from asking for the links to your page redrawing. Step 1 is a request you can send yourself. Steps 2 and 3 are the admin's job, and its preview pane hasn't shipped, so for now nothing does them for you. Steps 4 and 5 work today, given the token from step 1:
+
+![Someone signed in asks the preview route for the links and gets a live preview URL and a tcp_ token. Your page opens in a frame or window, posts ready, and receives the token by postMessage. Each unsaved change reaches your page by postMessage; your page sends it with the token to the live-preview route, which saves nothing and answers with the document as it would read after a save, and your page redraws. The next change goes round again.](../../assets/diagrams/live-preview.svg)
+
+*Live preview, one change at a time. Nothing is saved until the editor saves.*
 
 ## Say where your site is
 
@@ -200,9 +206,9 @@ You don't have to write the browser half yourself. Three packages wait for the a
 
 | Package | For |
 |---|---|
-| `@tachyoncms/live-preview` | Any page. No framework and no dependencies. |
-| `@tachyoncms/live-preview-react` | React 18 or later: the `useLivePreview` hook and `RefreshRouteOnSave`. |
-| `@tachyoncms/live-preview-vue` | Vue 3.3 or later: the `useLivePreview` composable. |
+| [`@tachyoncms/live-preview`](/reference/packages/live-preview) | Any page. No framework and no dependencies. |
+| [`@tachyoncms/live-preview-react`](/reference/packages/live-preview-react) | React 18 or later: the `useLivePreview` hook and `RefreshRouteOnSave`. |
+| [`@tachyoncms/live-preview-vue`](/reference/packages/live-preview-vue) | Vue 3.3 or later: the `useLivePreview` composable. |
 
 :::note[The admin comes later]
 The packages are on npm, version 0.1.0. The admin's preview pane, which sends the messages they listen for, isn't built yet. Until it does, a page using them renders what you gave it and nothing more.
@@ -311,7 +317,7 @@ The hooks and `subscribe` take the same options, apart from the first two rows:
 
 `serverURL` is an origin and nothing else: `http:` or `https:`, a host, maybe a port, and at most a trailing `/`. `https://cms.example.com/admin` is refused, because a path would still match the admin's messages but send every request to the wrong place. If your API sits under a prefix, put the whole of it in `apiRoute` instead: `apiRoute: "/cms/api"`.
 
-`apiRoute` is a path starting with exactly one `/`. A backslash or a control character is refused, since a URL parser reads `/\evil.example.com` as another host. A trailing `/` is dropped. Every request goes to `serverURL`'s origin, and one that would land anywhere else isn't sent.
+`apiRoute` is a path starting with exactly one `/`. A backslash or a control character is refused, since a URL parser reads `/\evil.example.com` as another host. Trailing slashes are dropped, however many. Every request goes to `serverURL`'s origin, and one that would land anywhere else isn't sent.
 
 `depth` isn't checked in the browser. Outside 0 to 5, the server answers every change with a `400`, and it goes to `onError`.
 
@@ -326,7 +332,7 @@ Whichever it is, the page keeps the last answer until the next change. Nothing i
 
 ### What `data` and `isLoading` hold
 
-Until an answer for this document comes back, `data` is `initialData`, the latest you passed, and `isLoading` is `true`. After that, `data` is the server's answer and `isLoading` is `false`.
+Until an answer for this document comes back, `data` is `initialData`, the latest you passed, and `isLoading` is `true`. After that, `data` is the server's answer and `isLoading` is `false`. On the server and on the first render, `isLoading` is `true`. On a page nothing frames or opened, it turns `false` once mounted. Nothing touches `window` before then, so server rendering is safe.
 
 An answer counts only while its `id` matches `initialData`'s. A router that keeps the component mounted while you move to another post passes that post's `initialData`, so you see it, and not the last post's changes. If `initialData` has no `id`, as for a global before its first save or a query that leaves `id` out, every answer counts. Change `serverURL` and the old admin's answer goes too.
 
@@ -336,7 +342,7 @@ The hooks and `RefreshRouteOnSave` listen whenever your page is in a frame, any 
 
 A normal visit, which is nearly every public one, has neither a frame nor an opener. Nothing will ever answer, so:
 
-- the hooks don't listen, don't check their options, and render `initialData`. `isLoading` turns `false` once the component mounts. A missing `serverURL` in a production build can't break a public page.
+- the hooks don't listen, don't check their options, and render `initialData`. `isLoading` is `true` on the server and on the first render, and turns `false` once the component mounts. A missing `serverURL` in a production build can't break a public page.
 - `RefreshRouteOnSave` doesn't listen.
 - `subscribe` still checks its options and throws on a bad one, but nothing ever calls `callback`.
 

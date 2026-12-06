@@ -72,6 +72,8 @@ New in v0.3.0.
 
 ## Tutorials
 
+- [Build an information website](https://docs.tachyoncms.com/tutorials/info-website): a café site from blocks, a menu global and one photo, built to static HTML with Astro.
+- [Add a blog to it](https://docs.tachyoncms.com/tutorials/info-website-with-blog): posts, authors, categories with a join, cursor paging, an RSS feed, and a preview build for drafts.
 - [Build a blog](https://docs.tachyoncms.com/tutorials/build-a-blog)
 
 ## Reference
@@ -84,6 +86,7 @@ New in v0.3.0.
 - [Errors](https://docs.tachyoncms.com/reference/errors)
 - [Limits](https://docs.tachyoncms.com/reference/limits): every fixed and configurable limit, with the error past it.
 - [Glossary](https://docs.tachyoncms.com/reference/glossary)
+- [Live preview packages](https://docs.tachyoncms.com/reference/packages/live-preview): every export of [@tachyoncms/live-preview](https://docs.tachyoncms.com/reference/packages/live-preview), [-react](https://docs.tachyoncms.com/reference/packages/live-preview-react) and [-vue](https://docs.tachyoncms.com/reference/packages/live-preview-vue), version 0.1.0.
 - [CLI](https://docs.tachyoncms.com/cli): `tachyon serve`, `tachyon migrate`, `tachyon schema export|diff|apply`, `tachyon content push|pull`
 
 ## Project

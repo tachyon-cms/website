@@ -1,0 +1,35 @@
+---
+import Picture from './Picture.astro';
+import { href } from '../lib/tachyon.js';
+const { layout = [] } = Astro.props;
+---
+{layout.map((block) => {
+  switch (block.blockType) {
+    case 'hero':
+      return (
+        <section class="hero">
+          <h1>{block.heading}</h1>
+          {block.intro && <p>{block.intro}</p>}
+          {typeof block.image === 'object' && block.image && <Picture image={block.image} />}
+        </section>
+      );
+    case 'text':
+      return <section class="text" set:html={block.body} />;
+    case 'image':
+      return typeof block.image === 'object' && block.image && (
+        <figure>
+          <Picture image={block.image} />
+          {block.caption && <figcaption>{block.caption}</figcaption>}
+        </figure>
+      );
+    case 'cta':
+      return (
+        <section class="cta">
+          <h2>{block.heading}</h2>
+          <a href={href(block)}>{block.label}</a>
+        </section>
+      );
+    default:
+      return null;
+  }
+})}

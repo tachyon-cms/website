@@ -1,0 +1,172 @@
+---
+title: "@tachyoncms/live-preview"
+description: Every export, option, message and error of @tachyoncms/live-preview 0.1.0, the framework-free live preview package for TachyonCMS.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+The framework-free live preview package: it listens for the admin's messages, sends each unsaved change to the [live preview route](/live-preview#show-unsaved-changes), and calls you back with the merged document. No dependencies. The React and Vue packages are built on it. [Live preview](/live-preview#listen-from-your-site) explains how the pieces fit; this page lists them.
+
+| | |
+|---|---|
+| Version | 0.1.0, the first release |
+| Module | ES module only, with TypeScript types |
+| Runs in | The browser, for everything that listens: it uses `window` and `postMessage`. `mergeData` runs anywhere `fetch` does |
+| Source | [`packages/live-preview`](https://github.com/tachyon-cms/tachyoncms/tree/v0.4.0/packages/live-preview) at v0.4.0 |
+
+:::note[Nothing sends these messages yet]
+The package waits for messages from the TachyonCMS admin's preview pane. TachyonCMS v0.4.0 has no admin, so with v0.4.0 a page using the package renders what you gave it and nothing more. `mergeData` is the exception: it calls the route directly, given a token.
+:::
+
+## Install
+
+<Tabs syncKey="pkg">
+
+<TabItem label="npm">
+
+```sh
+npm install @tachyoncms/live-preview
+```
+
+</TabItem>
+
+<TabItem label="pnpm">
+
+```sh
+pnpm add @tachyoncms/live-preview
+```
+
+</TabItem>
+
+<TabItem label="yarn">
+
+```sh
+yarn add @tachyoncms/live-preview
+```
+
+</TabItem>
+
+</Tabs>
+
+## Exports
+
+| Export | Kind | Does |
+|---|---|---|
+| [`subscribe(options)`](#subscribe) | function | Listens for the admin and calls `callback` with each merged document. Returns a `Subscription`. |
+| `unsubscribe(subscription)` | function | Stops listening, clears a waiting change and aborts the request in flight. Same as calling the subscription. |
+| [`mergeData(options)`](#mergedata) | async function | Makes one live preview request and resolves to the merged document. |
+| `ready(serverURL)` | function | Posts `{type: "tachyon-live-preview", ready: true}` to the window that frames or opened the page, addressed to `serverURL`'s origin. `subscribe` already calls it. Throws as `originOf` does. |
+| `originOf(serverURL)` | function | Returns the origin of `serverURL`, or throws a `TypeError`. See [`serverURL`](#serverurl-and-apiroute). |
+| `isLivePreviewEvent(event, serverURL)` | function | `true` for a form change from the admin at `serverURL`. A type guard for `MessageEvent<LivePreviewMessage>`. |
+| `isDocumentEvent(event, serverURL)` | function | `true` for a create, save, autosave, publish or delete from the admin at `serverURL`. A type guard for `MessageEvent<DocumentEventMessage>`. |
+| `LivePreviewError` | class | What `mergeData` throws for an error status. |
+| `Doc` | type | `Record<string, unknown>`: a document as the API answers it. |
+| `LivePreviewMessage`, `DocumentEventMessage`, `TokenMessage` | types | The [messages](#messages) from the admin. |
+| `SubscribeOptions<T>`, `MergeDataOptions` | types | The options below. |
+| `RequestHandler` | type | `(url: string, init: RequestInit) => Promise<Response>`. |
+| `Subscription` | type | `() => void`, what `subscribe` returns. |
+
+Both type guards first check three things: the event's origin is `serverURL`'s, its source is the window that frames or opened the page (`window.opener`, else `window.parent`), and its data is an object. Another window on the admin's origin doesn't count. Then `isLivePreviewEvent` checks the `type` and that `data.data` is an object too, while `isDocumentEvent` checks only the `type`.
+
+## `subscribe`
+
+```js
+import { subscribe, unsubscribe } from '@tachyoncms/live-preview';
+
+const sub = subscribe({
+  serverURL: 'https://cms.example.com',
+  depth: 1,
+  callback: (post) => {
+    document.querySelector('h1').textContent = post.title;
+  },
+});
+
+// When the page is done with it:
+unsubscribe(sub);
+```
+
+| Option | Type | Default | Does |
+|---|---|---|---|
+| `callback` | `(data: T) => void` | required | Called with the document as it would read after a save. |
+| `serverURL` | `string` | required | The origin the admin and the API are served from. |
+| `apiRoute` | `string` | `"/api"` | The API's path on `serverURL`. |
+| `depth` | `number` | the server's, 1 | How deep to populate links, 0 to 5. Not checked in the browser: outside that range every change gets a `400`, which goes to `onError`. |
+| `requestHandler` | `RequestHandler` | `fetch` | Sends each request instead of `fetch`, to add headers or go through a proxy. |
+| `onError` | `(error: unknown) => void` | none | Called for each change that couldn't be merged. See [Errors](#errors). |
+
+What it does, in order:
+
+1. Checks `serverURL` and `apiRoute`, and throws a `TypeError` at once if either is bad.
+2. Adds a `message` listener to `window` and calls `ready(serverURL)`.
+3. On a `tachyon-live-preview-token` message, keeps the token in memory. A change that was waiting for one goes out at once.
+4. On a `tachyon-live-preview` message, aborts any request in flight and, once there's a token, sends the change once a tenth of a second passes with no newer one.
+5. On an answer, calls `callback`. On a `401`, drops the token and waits for the next, then sends the latest change. On anything else, calls `onError` and keeps the last answer.
+
+It never logs. The token is never written to a URL, storage or the console.
+
+## `mergeData`
+
+```js
+import { mergeData } from '@tachyoncms/live-preview';
+
+const post = await mergeData({
+  serverURL: 'https://cms.example.com',
+  token, // a live preview token, tcp_…
+  collection: 'posts',
+  id: '0196f0b2-…',
+  data: { title: 'Not saved yet' },
+  depth: 1,
+});
+```
+
+Sends `POST {apiRoute}/{collection}/{id}/live-preview`, or `{apiRoute}/globals/{global}/live-preview` when `global` is set, with `{"data", "depth"}` as the body (`depth` only when you pass it). The token goes in `authorization: Bearer`, with `credentials: "omit"` and `redirect: "error"`.
+
+| Option | Type | Does |
+|---|---|---|
+| `serverURL` | `string` | Required. As for `subscribe`. |
+| `apiRoute` | `string` | As for `subscribe`. |
+| `token` | `string` | Required. The live preview token. |
+| `collection`, `id` | `string` | The document. Both, or `global` instead. |
+| `global` | `string` | A global's slug. Wins over `collection` and `id`. |
+| `data` | `Doc` | Required. The unsaved fields. |
+| `depth` | `number` | 0 to 5. |
+| `signal` | `AbortSignal` | Aborts the request. |
+| `requestHandler` | `RequestHandler` | Sends the request instead of `fetch`. |
+
+Resolves to the parsed JSON answer. Rejects with a `TypeError` for a bad `serverURL` or `apiRoute`, a `LivePreviewError` for an error status, the abort error when `signal` aborts, the `fetch` error when no answer comes, and a `SyntaxError` when the answer isn't JSON.
+
+## `serverURL` and `apiRoute`
+
+`serverURL` must be an absolute `http:` or `https:` URL with no path, query, fragment or credentials. A trailing `/` is fine. Anything else throws a `TypeError`:
+
+| Given | Thrown |
+|---|---|
+| Not a URL | ``serverURL must be an absolute URL, not "cms.example.com"`` |
+| Another scheme | ``serverURL must be http: or https:, not "ftp://cms.example.com"`` |
+| A path, query, fragment or credentials | ``serverURL must be an origin with no path, not "https://cms.example.com/admin"; put a path prefix in apiRoute`` |
+
+`apiRoute` must start with exactly one `/`, with no backslash and no control character. Trailing slashes are dropped, however many. Anything else throws ``apiRoute must be a path starting with one /, not "api"``. Requests only ever go to `serverURL`'s origin. One that would land anywhere else isn't sent, and throws `live preview route left <origin>: <other origin>`.
+
+## Messages
+
+What the admin sends, and what the page sends back. Every message is an object with a `type`.
+
+| Type | From | Fields |
+|---|---|---|
+| `tachyon-live-preview` | your page | `ready: true`. Sent by `ready`, to the admin's origin only. |
+| `tachyon-live-preview` | the admin | `data`: the form's unsaved fields. `collection` and `id`, or `global`. |
+| `tachyon-live-preview-token` | the admin | `token`, a live preview token, and `expiresAt`. After `ready`, and again when the token is rotated. |
+| `tachyon-document-event` | the admin | `operation`: `create`, `update`, `delete` or `publish`. `id`, and `collection` or `global`. After each create, save, autosave, publish and delete. |
+
+## Errors
+
+`onError` gets, and `mergeData` throws:
+
+| Error | When |
+|---|---|
+| `LivePreviewError` | The server answered with an error status. `status` holds it, and the message is `live preview request failed with <status>`. `subscribe` never passes on a `401`: it waits for the next token instead. |
+| The `fetch` error | No answer: a network failure, a redirect, or a CORS block. A CORS block usually means `[live_preview] site_url` isn't your site. |
+| `Error` | The message can't be routed: `live preview needs a global, or a collection and an id`, or ``live preview can't route to ".."`` for a slug or ID of `.`, `..` or anything that isn't a string. |
+| `SyntaxError` | The answer wasn't JSON. |
+
+The server's own refusals, and what each status means, are in [Live preview](/live-preview#errors).

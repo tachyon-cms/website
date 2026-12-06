@@ -3,6 +3,8 @@ title: Drafts and publishing
 description: Keep a working draft beside what's live, read drafts with ?draft=true, and publish or unpublish when you're ready. New in v0.3.0.
 ---
 
+import Snippet from '../../components/Snippet.astro';
+
 Without drafts, saving is publishing. Fix a typo in a live post and the fix is live; start a new post and the half-written version is out there too. Turn drafts on and each document keeps two copies instead: the published one everyone reads, and a draft that only people who may read drafts ever see. Edit the draft as often as you like. Nothing changes on your site until someone publishes it.
 
 Drafts, versions, scheduling and the trash arrived in v0.3.0. Before that, every save went live and `status` was always `"published"`.
@@ -13,23 +15,47 @@ This page covers the draft copy and publishing. [Version history](/versions) cov
 
 *Two copies of one document: saves land on the draft, and only publish changes what readers see.*
 
+## Follow along
+
+The examples on this page run, in order, against a fresh server. This signs you in as the Admin, adds Ann, an Author, and Ed, an Editor, and keeps a token for each. It also makes a `series` collection with drafts, which posts will link to:
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+login() { curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d "{\"email\": \"$1\", \"password\": \"$2\", \"bearer\": true}" | jq -r .token; }
+TOKEN=$(login you@example.com 'a long passphrase you will remember')
+export TOKEN
+user() { curl -s -X POST localhost:3000/api/users -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d "$1" > /dev/null; }
+user '{"email": "ann@example.com", "name": "Ann", "role": "author", "password": "violet kettle under the stairs"}'
+user '{"email": "ed@example.com", "name": "Ed", "role": "editor", "password": "lantern over the harbour wall"}'
+ANN_TOKEN=$(login ann@example.com 'violet kettle under the stairs')
+ED_TOKEN=$(login ed@example.com 'lantern over the harbour wall')
+export ANN_TOKEN ED_TOKEN
+curl -s -X POST localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"slug": "series", "versions": {"drafts": true}, "fields": [{"name": "name", "type": "text", "required": true}]}' > /dev/null
+```
+
 ## Turn drafts on
 
-Drafts live under the schema's `versions` option. This `posts` collection keeps drafts, autosaves every two seconds, and holds on to 50 versions of each post:
+Drafts live under the schema's `versions` option. This `posts` collection keeps drafts, autosaves every two seconds, and holds on to 50 versions of each post. The schema comes back with the option as saved, picked out here with `jq`:
 
-```sh
-curl -X POST localhost:3000/api/admin/collections \
+```sh run
+curl -s -X POST localhost:3000/api/admin/collections \
   -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
   -d '{"slug": "posts", "versions": {"drafts": {"autosave": {"interval": 2000}}, "maxVersions": 50}, "fields": [
         {"name": "title", "type": "text", "required": true},
         {"name": "slug", "type": "slug", "from": "title", "unique": true},
+        {"name": "summary", "type": "textarea"},
         {"name": "body", "type": "textarea"},
-        {"name": "author", "type": "relationship", "relationTo": "users"}
-      ]}'
+        {"name": "series", "type": "relationship", "relationTo": "series"},
+        {"name": "related", "type": "relationship", "relationTo": "posts"}
+      ]}' \
+  | jq '{versions: .schema.versions}'
 ```
-
-The schema comes back with the option as saved (trimmed to it):
 
 ```json
 {
@@ -59,6 +85,13 @@ Turning drafts on for a collection that already has documents starts each draft 
 
 A published copy carries `publishedAt`, the moment it went live. In a collection with drafts, that name belongs to TachyonCMS, alongside `id`, `createdAt`, `updatedAt` and `status`. Turning drafts on while the schema has a top-level `publishedAt` field of its own is refused:
 
+```sh run
+curl -s -X POST localhost:3000/api/admin/collections \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"slug": "events", "versions": {"drafts": true}, "fields": [{"name": "publishedAt", "type": "date"}]}'
+```
+
 ```json
 {
   "errors": [
@@ -78,13 +111,14 @@ Rename the field first, with [`renames`](/content-types#rename-a-field). A `publ
 
 ## Write a draft
 
-In a collection with drafts, every create and update writes the draft. `required` waits until you publish, so Ann, an Author, can save notes before she has a title:
+In a collection with drafts, every create and update writes the draft. `required` waits until you publish, so Ann can save notes before she has a title. `tee` keeps the answer, so the next commands can use its `id`:
 
-```sh
-curl -X POST localhost:3000/api/posts \
+```sh run
+curl -s -X POST localhost:3000/api/posts \
   -H "authorization: Bearer $ANN_TOKEN" \
   -H 'content-type: application/json' \
-  -d '{"body": "Notes for a post about the new release."}'
+  -d '{"body": "Notes for a post about the new release."}' \
+  | tee notes.json
 ```
 
 ```json
@@ -97,6 +131,11 @@ curl -X POST localhost:3000/api/posts \
 }
 ```
 
+```sh run
+NOTES=$(jq -r .id notes.json)
+export NOTES
+```
+
 Every other check still runs on a draft: a number out of range, a bad email or a link to a document that doesn't exist is a `422` straight away. Only `required` waits.
 
 What comes back is the draft. Its `status` tells you whether anything is live, not what the draft holds: `draft` until the first publish, then `published` until someone unpublishes, however far the draft has moved on since.
@@ -105,8 +144,8 @@ What comes back is the draft. Its `status` tells you whether anything is live, n
 
 Reads stay on what's published. The post above doesn't exist as far as the public is concerned:
 
-```sh
-curl localhost:3000/api/posts
+```sh run
+curl -s localhost:3000/api/posts
 ```
 
 ```json
@@ -118,10 +157,10 @@ curl localhost:3000/api/posts
 }
 ```
 
-`GET /api/posts/01a1aeda-…` is a `404` too. Add `?draft=true` to a list, a single read or a global to read drafts instead:
+`GET /api/posts/$NOTES` is a `404` too. Add `?draft=true` to a list, a single read or a global to read drafts instead:
 
-```sh
-curl 'localhost:3000/api/posts?draft=true' -H "authorization: Bearer $ANN_TOKEN"
+```sh run
+curl -s 'localhost:3000/api/posts?draft=true' -H "authorization: Bearer $ANN_TOKEN"
 ```
 
 ```json
@@ -143,7 +182,13 @@ curl 'localhost:3000/api/posts?draft=true' -H "authorization: Bearer $ANN_TOKEN"
 
 That list holds the documents whose drafts you may read, which for an Author means the ones they created. A list with `draft=true` skips documents whose draft you can't read; it doesn't fall back to what's published.
 
-The parameter takes `true` or `false`, and anything else is a `400`. So is asking where there are no drafts: `` `draft`: `users` has no drafts ``. Asking without the right is a `403`, or a `401` if you aren't signed in:
+The parameter takes `true` or `false`, and anything else is a `400`. So is asking where there are no drafts: `` `draft`: `users` has no drafts ``. Asking without the right is a `403`, or a `401` if you aren't signed in. Here an API key that may only read posts asks:
+
+```sh run
+KEY=$(curl -s -X POST localhost:3000/api/auth/keys -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d '{"name": "reader", "scopes": ["posts:read"]}' | jq -r .key)
+curl -s 'localhost:3000/api/posts?draft=true' -H "authorization: Bearer $KEY"
+```
 
 ```json
 {
@@ -161,12 +206,25 @@ The parameter takes `true` or `false`, and anything else is a `400`. So is askin
 
 A draft that links to other documents raises a question: which copy of *those* should you see? TachyonCMS answers it link by link. Each linked document shows as its draft where you may read that draft, and as what's published where you may not.
 
-Say posts also link to a `series` collection that has drafts of its own. Ed, an Editor, published a series called `Release notes`, then renamed its draft to `Monthly release notes`. Ann's post links to it.
+Posts link to the `series` collection, which has drafts of its own. Ed publishes a series called `Release notes`, then renames its draft to `Monthly release notes`. Ann writes a post in it, and Ed publishes that too:
+
+```sh run
+ed() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $ED_TOKEN" \
+  -H 'content-type: application/json' -d "$3"; }
+SERIES=$(ed POST series '{"name": "Release notes"}' | jq -r .id)
+ed POST "series/$SERIES/publish" '{}' > /dev/null
+ed PATCH "series/$SERIES" '{"name": "Monthly release notes"}' > /dev/null
+NOVEMBER=$(curl -s -X POST localhost:3000/api/posts -H "authorization: Bearer $ANN_TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"title": "What is new in November", "series": "'"$SERIES"'"}' | jq -r .id)
+ed POST "posts/$NOVEMBER/publish" '{}' > /dev/null
+export NOVEMBER
+```
 
 The public sees the published series:
 
-```sh
-curl -g 'localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86?select[title]=true&select[series]=true'
+```sh run
+curl -sg "localhost:3000/api/posts/$NOVEMBER?select[title]=true&select[series]=true"
 ```
 
 ```json
@@ -186,8 +244,8 @@ curl -g 'localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86?select[ti
 
 Ed, reading the post's draft, sees the series' draft as well, since he may read every draft:
 
-```sh
-curl -g 'localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86?draft=true&select[title]=true&select[series]=true' \
+```sh run
+curl -sg "localhost:3000/api/posts/$NOVEMBER?draft=true&select[title]=true&select[series]=true" \
   -H "authorization: Bearer $ED_TOKEN"
 ```
 
@@ -206,7 +264,16 @@ curl -g 'localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86?draft=tru
 }
 ```
 
-Ann sends the same request and gets `"name": "Release notes"`. The post's draft is hers, so she reads it; the series' draft is Ed's, so for that link she gets what's published.
+Ann sends the same request and gets the published name. The post's draft is hers, so she reads it; the series' draft is Ed's, so for that link she gets what's published:
+
+```sh run
+curl -sg "localhost:3000/api/posts/$NOVEMBER?draft=true&select[series]=true" \
+  -H "authorization: Bearer $ANN_TOKEN" | jq '.series.name'
+```
+
+```json
+"Release notes"
+```
 
 The same goes everywhere a link is followed: populated links, [virtual fields and joins](/joins-and-virtual-fields), filters through relationships such as `where[series.name][equals]=…`, and [`?format=`](/rich-text#read-it-as-html-markdown-or-text) output. Without `draft=true`, every link reads what's published.
 
@@ -214,8 +281,8 @@ The same goes everywhere a link is followed: populated links, [virtual fields an
 
 `POST /api/{collection}/{id}/publish` copies the draft over what's live. This is where the full validation happens, so Ann's title-less draft is refused when Ed tries:
 
-```sh
-curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/publish \
+```sh run
+curl -s -X POST localhost:3000/api/posts/$NOTES/publish \
   -H "authorization: Bearer $ED_TOKEN"
 ```
 
@@ -234,17 +301,16 @@ curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/publi
 }
 ```
 
-Once Ann adds a title, the same request goes through and returns what's now live, links filled in to depth 1:
+Once Ann adds a title, the same request goes through and returns what's now live:
+
+```sh run
+curl -s -X PATCH localhost:3000/api/posts/$NOTES -H "authorization: Bearer $ANN_TOKEN" \
+  -H 'content-type: application/json' -d '{"title": "What is new this month"}' > /dev/null
+curl -s -X POST localhost:3000/api/posts/$NOTES/publish -H "authorization: Bearer $ED_TOKEN"
+```
 
 ```json
 {
-  "author": {
-    "createdAt": "2026-11-06T03:14:24.082132Z",
-    "id": "01a1aed9-aed3-7414-9852-db19d65bbe99",
-    "name": "Ann",
-    "status": "published",
-    "updatedAt": "2026-11-06T03:14:24.082132Z"
-  },
   "body": "Notes for a post about the new release.",
   "createdAt": "2026-11-06T03:14:54.202298Z",
   "id": "01a1aeda-247d-7036-8c3e-6858c3682b86",
@@ -255,11 +321,25 @@ Once Ann adds a title, the same request goes through and returns what's now live
 }
 ```
 
-`updatedAt` on what's live tells you when the live copy last changed, here the publish. Ann can go on saving her draft, and a published read keeps showing `2026-11-06T03:15:00.406018Z` until the next publish, so nobody reading the site can tell a draft is moving. `?draft=true` shows the time of her latest save.
+`updatedAt` on what's live tells you when the live copy last changed, here the publish. Ann can go on saving her draft, and a published read keeps showing the publish time until the next publish, so nobody reading the site can tell a draft is moving. `?draft=true` shows the time of her latest save.
 
-Ann, as an Author, can't publish at all; she gets a `403 You don't have permission to do this.` That's the `publish` right, covered [below](#who-may-do-what).
+Ann, as an Author, can't publish at all. That's the `publish` right, covered [below](#who-may-do-what):
 
-From v0.5.0, publishing by hand also cancels a [scheduled publish](/scheduling#publishing-or-unpublishing-by-hand) still waiting, so its older snapshot can't replace what you just put live.
+```sh run
+curl -s -X POST localhost:3000/api/posts/$NOTES/publish -H "authorization: Bearer $ANN_TOKEN"
+```
+
+```json
+{
+  "detail": "You don't have permission to do this.",
+  "status": 403,
+  "title": "Forbidden"
+}
+```
+
+:::caution[A scheduled publish still runs after you publish by hand]
+In v0.4.0, publishing by hand leaves a [scheduled publish](/scheduling#publishing-or-unpublishing-by-hand) waiting, and when its time comes it puts the snapshot it was scheduled with back over what you just published. Cancel it first with `PUT /api/{collection}/{id}/schedule` and `{"publishAt": null}`, which keeps any scheduled unpublish. From v0.5.0, publishing by hand, on its own, in a batch or as a global, cancels the scheduled publish for you; a scheduled unpublish stays.
+:::
 
 Two more checks wait for publishing:
 
@@ -278,14 +358,26 @@ New in v0.4.0. Publishing copies the whole draft, including edits someone else m
 | `onlyFields` | The fields you mean to publish, up to 1,000. If the draft differs from what's live in any other field, nothing is published. Inside a group, name a subfield by its path, `seo.title`, to publish it without the rest of the group. |
 | `skipUnchanged` | `true`: if the draft is the same as what's live, publish nothing and answer `200` with the live copy, its `publishedAt` unchanged. |
 
-Say Ed published the tide tables post, then someone added a `summary` to its draft. A script that changed only the title asks to publish the title:
+Say Ed published the tide tables post, then Ann added a `summary` to its draft, and a script with a publishing key changed the title:
 
-```sh
-curl -X POST localhost:3020/api/posts/01a24049-f775-726b-a771-6e47566854f6/publish \
-  -H "authorization: Bearer $TOKEN" \
+```sh run
+TIDES=$(curl -s -X POST localhost:3000/api/posts -H "authorization: Bearer $ANN_TOKEN" \
+  -H 'content-type: application/json' -d '{"title": "Tide tables"}' | jq -r .id)
+curl -s -X POST localhost:3000/api/posts/$TIDES/publish -H "authorization: Bearer $ED_TOKEN" > /dev/null
+curl -s -X PATCH localhost:3000/api/posts/$TIDES -H "authorization: Bearer $ANN_TOKEN" \
+  -H 'content-type: application/json' -d '{"summary": "When the water turns, week by week."}' > /dev/null
+TACHYON_API_KEY=$(curl -s -X POST localhost:3000/api/auth/keys -H "authorization: Bearer $TOKEN" \
   -H 'content-type: application/json' \
-  -d '{"onlyFields": ["title"]}'
+  -d '{"name": "publisher", "scopes": ["posts:write", "posts:publish"]}' | jq -r .key)
+curl -s -X PATCH localhost:3000/api/posts/$TIDES -H "authorization: Bearer $TACHYON_API_KEY" \
+  -H 'content-type: application/json' -d '{"title": "Tide tables for December"}' > /dev/null
+TACHYON_SERVER=http://localhost:3000
+export TIDES TACHYON_API_KEY TACHYON_SERVER
 ```
+
+The script only changed the title, so it asks to publish only the title:
+
+<Snippet name="drafts/publish-only" />
 
 ```json
 {
@@ -304,7 +396,21 @@ curl -X POST localhost:3020/api/posts/01a24049-f775-726b-a771-6e47566854f6/publi
 
 `fields` lists the fields that held it back, among those you can read. Name `seo.title` while someone has also changed `seo.description`, and `fields` says `seo.description`. A changed field you can't read holds it back too, even when you name it, and is only counted. That goes for a group holding one: name the subfields you can read instead, and only a change to a hidden one holds it back. Either way it's counted: in `hidden`, and as `(and 1 field you can't read)` at the end of `detail`. A field compares with the live copy's value, or where the live copy has none, with its default, so a new post whose `featured` defaults to `false` isn't held back by it. A field that defaults to the signed-in user, where the live copy has none, compares with whoever created the document, so publishing with another key doesn't trip on it.
 
-Once someone has checked the summary, `{"onlyFields": ["title", "summary"], "skipUnchanged": true}` publishes both, with `"publishedAt": "2026-12-04T09:01:59.132566Z"`. Send `{"skipUnchanged": true}` once more and nothing is written: the answer has the same `publishedAt`. A caller who can't read every field always publishes, since skipping would tell them a hidden field matches.
+Once someone has checked the summary, name both, and add `skipUnchanged`:
+
+```sh run
+publish() { curl -s -X POST localhost:3000/api/posts/$TIDES/publish \
+  -H "authorization: Bearer $TACHYON_API_KEY" -H 'content-type: application/json' -d "$1"; }
+FIRST=$(publish '{"onlyFields": ["title", "summary"], "skipUnchanged": true}' | jq -r .publishedAt)
+AGAIN=$(publish '{"skipUnchanged": true}' | jq -r .publishedAt)
+jq -n --arg first "$FIRST" --arg again "$AGAIN" '{same: ($first == $again)}'
+```
+
+```json
+{ "same": true }
+```
+
+The first request publishes both fields. The second finds the draft the same as what's live, writes nothing, and answers with the same `publishedAt`. A caller who can't read every field always publishes, since skipping would tell them a hidden field matches.
 
 A script shouldn't match on `detail`, whose wording can change. Each refusal it can act on carries a `code` instead:
 
@@ -324,13 +430,37 @@ A global publishes at `POST /api/globals/{slug}/publish`, and takes the same bod
 
 New in v0.4.0. A publish refuses a draft that links a document that isn't published, so two drafts that link each other can't go live one at a time: each waits for the other. `POST /api/publish-batch` publishes them together, in one transaction, and a link between them counts as published:
 
-```sh
-curl -X POST localhost:3020/api/publish-batch \
-  -H "authorization: Bearer $TOKEN" \
+Ann writes two posts that link each other. Publishing either on its own is refused, with the `missing-link` code:
+
+```sh run
+ann() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $ANN_TOKEN" \
+  -H 'content-type: application/json' -d "$3"; }
+LOW=$(ann POST posts '{"title": "Low water"}' | jq -r .id)
+HIGH=$(ann POST posts '{"title": "High water", "related": "'"$LOW"'"}' | jq -r .id)
+ann PATCH "posts/$LOW" '{"related": "'"$HIGH"'"}' > /dev/null
+export LOW HIGH
+curl -s -X POST localhost:3000/api/posts/$LOW/publish -H "authorization: Bearer $ED_TOKEN"
+```
+
+```json
+{
+  "code": "missing-link",
+  "errors": [
+    { "message": "doesn't match any document in the related collection", "path": "related" }
+  ],
+  "status": 422
+}
+```
+
+Together, they go:
+
+```sh run
+curl -s -X POST localhost:3000/api/publish-batch \
+  -H "authorization: Bearer $ED_TOKEN" \
   -H 'content-type: application/json' \
   -d '{"documents": [
-        {"collection": "posts", "id": "01a24049-f775-726b-a771-6e47566854f6"},
-        {"collection": "posts", "id": "01a24049-f80c-7f2a-9d4e-31c6a0b7e912"}
+        {"collection": "posts", "id": "'"$LOW"'"},
+        {"collection": "posts", "id": "'"$HIGH"'"}
       ]}'
 ```
 
@@ -343,30 +473,37 @@ curl -X POST localhost:3020/api/publish-batch \
 }
 ```
 
-It's all of them or none. If one entry is refused, nothing is published, and the answer is the one that entry would get on its own, with `documents` saying which entries it's about. A link out of the batch to a draft is still refused, as `documents.1.body`, say. Each entry can carry `updatedAt` and `onlyFields`, as above.
+It's all of them or none. If one entry is refused, nothing is published, and the answer is the one that entry would get on its own, with `documents` saying which entries it's about. A link out of the batch to a draft is still refused, as `documents.1.body`, say. Each entry can carry `updatedAt` and `onlyFields`, as above. A batch leaves scheduled publishes waiting too, so [cancel them first](#publish) in v0.4.0. From v0.5.0, each document's scheduled publish is cancelled as it goes live.
 
 ## Unpublish
 
 `POST /api/{collection}/{id}/unpublish` takes a document off the site and leaves its draft as it was. The answer is the draft, now with `"status": "draft"` and no `publishedAt`:
 
-```sh
-curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/unpublish \
+```sh run
+curl -s -X POST localhost:3000/api/posts/$NOTES/unpublish \
+  -H "authorization: Bearer $ED_TOKEN" | jq '{status, publishedAt}'
+```
+
+```json
+{ "status": "draft", "publishedAt": null }
+```
+
+Reading it without `draft=true` is a `404` from then on. Unpublishing something that isn't published is a `409`, whose `detail` names the document, as in `` `01a1aeda-…` isn't published ``:
+
+```sh run
+curl -s -X POST localhost:3000/api/posts/$NOTES/unpublish \
   -H "authorization: Bearer $ED_TOKEN"
 ```
 
-Reading it without `draft=true` is a `404` from then on. Unpublishing something that isn't published is a `409`:
-
 ```json
 {
-  "detail": "`01a1aeda-247d-7036-8c3e-6858c3682b86` isn't published",
-  "requestId": "01a1aeda-6662-702e-8b20-882bd8a68f9c",
   "status": 409,
   "title": "Conflict",
   "type": "about:blank"
 }
 ```
 
-Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. From v0.5.0, unpublishing also cancels anything [scheduled](/scheduling#publishing-or-unpublishing-by-hand) for the document, publish and unpublish both.
+Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. In v0.4.0, unpublishing by hand cancels nothing [scheduled](/scheduling#publishing-or-unpublishing-by-hand): a scheduled publish still puts the document back up when its time comes, so `DELETE /api/{collection}/{id}/schedule` as well. From v0.5.0, unpublishing by hand cancels both sides.
 
 ## Who may do what
 
@@ -398,11 +535,25 @@ Ann reading Ed's published post can see it exists, so changing it is a `403`. Ed
 
 ## Turning drafts off
 
-Turning drafts off is refused with a `409` while any document, trashed ones included, has a draft that differs from what's published or was never published:
+Turning drafts off is refused with a `409` while any document, trashed ones included, has a draft that differs from what's published or was never published. Ann's notes post is off the site, so its draft is unpublished work:
+
+```sh run
+curl -s -X PUT localhost:3000/api/admin/collections/posts \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"schema": {"slug": "posts", "fields": [
+        {"name": "title", "type": "text", "required": true},
+        {"name": "slug", "type": "slug", "from": "title", "unique": true},
+        {"name": "summary", "type": "textarea"},
+        {"name": "body", "type": "textarea"},
+        {"name": "series", "type": "relationship", "relationTo": "series"},
+        {"name": "related", "type": "relationship", "relationTo": "posts"}
+      ]}}'
+```
 
 ```json
 {
-  "detail": "3 documents have unpublished drafts; publish or delete them first",
+  "detail": "1 document has an unpublished draft; publish or delete it first",
   "requestId": "01a1aedd-b4d2-715a-a871-2b950b21ef1e",
   "status": 409,
   "title": "Conflict",

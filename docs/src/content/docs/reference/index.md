@@ -15,6 +15,7 @@ The reference lists everything TachyonCMS v0.4.0 offers, one subject per page, i
 | [Errors](/reference/errors) | The problem+json format, every status, and the common messages. |
 | [Limits](/reference/limits) | Every fixed and configurable limit in one place, with the setting that changes it and the error past it. |
 | [Glossary](/reference/glossary) | The words the docs use, a sentence or two each. |
+| [Live preview packages](/reference/packages/live-preview) | Every export of the three npm packages for live preview: [`@tachyoncms/live-preview`](/reference/packages/live-preview), [`-react`](/reference/packages/live-preview-react) and [`-vue`](/reference/packages/live-preview-vue). |
 
 Every example response on these pages came from a real TachyonCMS server: v0.1.0, or for what v0.2.0 added, the v0.2.0 code, or for what v0.3.0 and v0.4.0 added, the code of that release. IDs and timestamps differ on yours, tokens are shortened to `tcs_…` and `tcy_…`, and trimmed responses say so.
 

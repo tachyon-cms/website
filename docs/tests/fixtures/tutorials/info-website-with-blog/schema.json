@@ -1,0 +1,41 @@
+{
+  "collections": [
+    {"slug": "media", "upload": {"mimeTypes": ["image/*"], "imageSizes": [
+        {"name": "small", "width": 480},
+        {"name": "large", "width": 800}]},
+     "fields": [{"name": "alt", "type": "text", "required": true}]},
+    {"slug": "pages", "url": "/{slug}", "fields": [
+      {"name": "title", "type": "text", "required": true},
+      {"name": "slug", "type": "slug", "from": "title"},
+      {"name": "layout", "type": "blocks", "maxRows": 20, "blocks": [
+        {"slug": "hero", "fields": [
+          {"name": "heading", "type": "text", "required": true},
+          {"name": "intro", "type": "textarea"},
+          {"name": "image", "type": "upload", "relationTo": "media"}]},
+        {"slug": "text", "fields": [
+          {"name": "body", "type": "richText"}]},
+        {"slug": "image", "fields": [
+          {"name": "image", "type": "upload", "relationTo": "media", "required": true},
+          {"name": "caption", "type": "text"}]},
+        {"slug": "cta", "fields": [
+          {"name": "heading", "type": "text", "required": true},
+          {"name": "label", "type": "text", "required": true},
+          {"name": "page", "type": "relationship", "relationTo": "pages"},
+          {"name": "url", "type": "url"}]}
+      ]},
+      {"name": "seo", "type": "group", "fields": [
+        {"name": "title", "type": "text", "maxLength": 60},
+        {"name": "description", "type": "textarea", "maxLength": 160}]}
+    ]},
+    {"slug": "site", "kind": "global", "fields": [
+      {"name": "siteName", "type": "text", "required": true},
+      {"name": "menu", "type": "array", "maxRows": 8, "fields": [
+        {"name": "label", "type": "text", "required": true},
+        {"name": "page", "type": "relationship", "relationTo": "pages"},
+        {"name": "url", "type": "url"}]},
+      {"name": "footer", "type": "group", "fields": [
+        {"name": "note", "type": "text"},
+        {"name": "phone", "type": "text"}]}
+    ]}
+  ]
+}
