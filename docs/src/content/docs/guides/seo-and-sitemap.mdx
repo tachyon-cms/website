@@ -1,0 +1,148 @@
+---
+title: SEO fields and a sitemap
+description: Give TachyonCMS pages and posts an seo group with length limits, fall back to the title and summary, and build sitemap.xml from slugs and updatedAt.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+Search engines read three things you control: the page's title, its description, and a sitemap that lists every page and when it last changed. All three belong with the content, so the person who writes the page can write its snippet too. This guide adds an `seo` group that refuses a title too long to show in full, falls back to the page's own title and summary when it's empty, and builds `sitemap.xml` from two fields.
+
+## Follow along
+
+The examples run, in order, against a fresh server:
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
+export TOKEN
+export TACHYON_SERVER=http://localhost:3000
+```
+
+## Add an seo group
+
+Put the same group on every collection that has pages of its own. Here it's `pages` and `posts`:
+
+```sh run
+SEO='{"name": "seo", "type": "group", "fields": [
+  {"name": "title", "type": "text", "maxLength": 60},
+  {"name": "description", "type": "textarea", "maxLength": 160},
+  {"name": "noIndex", "type": "checkbox"}]}'
+for c in pages posts; do
+  curl -s -X POST localhost:3000/api/admin/collections \
+    -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+    -d "{\"slug\": \"$c\", \"fields\": [
+          {\"name\": \"title\", \"type\": \"text\", \"required\": true},
+          {\"name\": \"slug\", \"type\": \"slug\", \"from\": \"title\"},
+          {\"name\": \"summary\", \"type\": \"richText\", \"features\": [\"bold\", \"italic\", \"link\"]},
+          $SEO]}" > /dev/null
+done
+```
+
+| Field | For |
+|---|---|
+| `seo.title` | The `<title>` and `og:title`, when it should differ from the heading. 60 characters at most |
+| `seo.description` | The `<meta name="description">` and `og:description`. 160 at most |
+| `seo.noIndex` | Keeps the page out of search: `noindex` in its meta, and out of the sitemap |
+
+The limits are enforced where the writing happens. Too long, and the save is refused with the field named, so nobody finds out from a search result:
+
+```sh run
+curl -s -X POST localhost:3000/api/posts -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"title": "Winter hours", "seo": {"title": "Winter opening hours at the harbour café, from November to the end of February"}}'
+```
+
+```json
+{
+  "errors": [{ "message": "must be at most 60 characters", "path": "seo.title" }],
+  "requestId": "01a248b3-5174-7044-82e8-50bf327e0ffe",
+  "status": 422,
+  "title": "Validation failed",
+  "type": "about:blank"
+}
+```
+
+The group is copied into each schema rather than shared, so keep the schemas in a [schema file](/schema-files) and the copies can't drift apart. A group's fields can't be `unique`, which an seo title doesn't need anyway.
+
+Now some content: a page, two posts, and a thank-you page that search engines should skip:
+
+```sh run
+api() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d "$3"; }
+api POST pages '{"title": "About us", "seo": {"description": "A café on the harbour wall since 1998."}}' > /dev/null
+api POST pages '{"title": "Thanks for booking", "seo": {"noIndex": true}}' > /dev/null
+api POST posts '{"title": "Winter hours", "summary": {"format": "markdown",
+  "value": "From November we close on **Mondays**, and open at nine the rest of the week."}}' > /dev/null
+api POST posts '{"title": "New menu", "seo": {"title": "Our new spring menu"}}' > /dev/null
+```
+
+## Fill the gaps when you render
+
+Most posts never get a hand-written seo title. Fall back to what's there: the page's `title`, and the `summary` as plain text. `format=text` gives the summary without markup, ready for a meta tag:
+
+```sh run
+curl -sg 'localhost:3000/api/posts?where[slug][equals]=winter-hours&format=text&select[title]=true&select[summary]=true&select[seo]=true'
+```
+
+```json
+{
+  "docs": [
+    {
+      "id": "01a248b3-519f-7091-adff-f11bccd8e109",
+      "summary": "From November we close on Mondays, and open at nine the rest of the week.",
+      "title": "Winter hours"
+    }
+  ],
+  "hasNextPage": false,
+  "limit": 10,
+  "page": 1
+}
+```
+
+No `seo` came back: this post never had one set, so there's nothing to select.
+
+In your template, that's `seo.title ?? title` for the title, and `seo.description ?? summary` for the description, cut to 160 characters on a word boundary. Escape both as you would any text in an attribute: `format=text` isn't HTML. And when `seo.noIndex` is `true`, add `<meta name="robots" content="noindex">`.
+
+Site-wide defaults, the site's name for the end of every title and a fallback share image, fit in the global from [Menus and site settings with globals](/guides/globals-for-navigation).
+
+## Build the sitemap
+
+A sitemap needs two things from each document: where it lives and when it last changed. Ask for exactly those, `select[slug]` and `select[updatedAt]`, leave out anything marked `noIndex`, and follow the cursor so a collection of any size fits:
+
+<Snippet name="guides/seo-and-sitemap/sitemap" />
+
+```json
+{
+  "written": "sitemap.xml",
+  "entries": [
+    { "loc": "https://www.example.com/about-us", "lastmod": "2026-12-06T00:14:01.096084Z" },
+    { "loc": "https://www.example.com/blog/new-menu", "lastmod": "2026-12-06T00:14:01.129428Z" },
+    { "loc": "https://www.example.com/blog/winter-hours", "lastmod": "2026-12-06T00:14:01.11906Z" }
+  ]
+}
+```
+
+That wrote:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.example.com/about-us</loc><lastmod>2026-12-06T00:14:01.096084Z</lastmod></url>
+  <url><loc>https://www.example.com/blog/new-menu</loc><lastmod>2026-12-06T00:14:01.129428Z</lastmod></url>
+  <url><loc>https://www.example.com/blog/winter-hours</loc><lastmod>2026-12-06T00:14:01.11906Z</lastmod></url>
+</urlset>
+```
+
+- **`where[seo.noIndex][not_equals]=true`**, not `equals=false`. A document saved before the group existed, or without ticking the box, has no `noIndex` at all. `not_equals=true` lets those through, where `equals=false` would leave them out of your sitemap.
+- **`updatedAt` moves with every save**, so `lastmod` follows the edits. [`tachyon content push`](/content-files) writes nothing for a file that hasn't changed, so pushing from CI on every commit leaves it alone.
+- **Signed out, the list holds only what's public.** Drafts and anything an access rule hides from the public stay out, which is what a sitemap wants. Don't build it with a key that reads drafts.
+- **The sitemap protocol allows 50,000 URLs in one file.** Past that, split by collection and add a sitemap index.
+
+Build it where you build the rest of the site: at build time for a static site, or as a route that renders on request, cached for an hour or so. [Keep a static site up to date](/guides/static-site-updates) covers when a static build runs.
+
+## Next
+
+- [Fetch content for your site](/guides/fetch-content): cursors, `select` and keys in more depth.
+- [Render rich text](/guides/render-rich-text): the other formats a summary can come in.
+- [Filters](/reference/filters): every operator, including `not_equals` and `exists`.

@@ -48,6 +48,21 @@ New in v0.3.0.
 - [API keys](https://docs.tachyoncms.com/api-keys)
 - [Access rules](https://docs.tachyoncms.com/access-rules)
 
+## Guides
+
+- [Guides](https://docs.tachyoncms.com/guides): what each task guide is for.
+- [Fetch content for your site](https://docs.tachyoncms.com/guides/fetch-content): reading from your site's server or build step, keys, `select`, cursor paging and cache headers.
+- [Call the API from a browser](https://docs.tachyoncms.com/guides/call-from-the-browser): why content routes answer no CORS, and same-origin proxies for Vite, Caddy, Netlify, Vercel and Cloudflare.
+- [Render rich text](https://docs.tachyoncms.com/guides/render-rich-text): `format=html` and the elements it writes, or walking the JSON yourself.
+- [Serve responsive images](https://docs.tachyoncms.com/guides/responsive-images): a `<picture>` with AVIF, WebP and `srcset` from an upload's sizes, and the focal point.
+- [Preview drafts on your site](https://docs.tachyoncms.com/guides/preview-drafts): a preview route with a `read:drafts` key, and share links for reviewers.
+- [Menus and site settings with globals](https://docs.tachyoncms.com/guides/globals-for-navigation): a `site` global with a menu that links pages.
+- [SEO fields and a sitemap](https://docs.tachyoncms.com/guides/seo-and-sitemap): an `seo` group with length limits, and `sitemap.xml` from slugs and `updatedAt`.
+- [Keep a static site up to date](https://docs.tachyoncms.com/guides/static-site-updates): no webhooks yet; render on request, revalidate, rebuild on a schedule, or rebuild from CI.
+- [Push content from CI](https://docs.tachyoncms.com/guides/content-from-ci): `tachyon content push --dry-run` on pull requests and `--publish` on merge, in GitHub Actions.
+- [Develop locally](https://docs.tachyoncms.com/guides/local-development): Compose beside your dev server, a dev proxy, and resetting.
+- [Seed a database](https://docs.tachyoncms.com/guides/seed-content): a schema file, a content folder and a script that brings any empty database to the same state.
+
 ## Running it
 
 - [Configuration](https://docs.tachyoncms.com/configuration)

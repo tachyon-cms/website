@@ -1,0 +1,199 @@
+---
+title: Seed a database
+description: Keep a schema file and a content folder in Git, and bring any empty TachyonCMS database to the same state with one script, images included.
+---
+
+A new teammate clones the site and needs content to look at. CI needs the same posts every run, so a test that counts them means something. You've just reset your own database. Each time, the answer should be one command that leaves the database exactly as everyone expects. This guide builds that command from two files you keep in Git, a schema file and a content folder, and runs it twice to show the second run changes nothing.
+
+## What goes in Git
+
+```text
+seed/
+  schema.json                    every collection, as tachyon schema export writes it
+  content/
+    media/harbour.jpg            an image
+    media/harbour.jpg.json       its fields: the alt text
+    authors/ann.md
+    posts/hello-world.md
+seed.sh                          puts them in a database
+```
+
+The schema says what the collections are, and the content folder fills them. They're separate because they reach the server differently: `tachyon schema apply` writes collections straight to the database, and `tachyon content push` writes documents over HTTP with an API key, through the same validation and access rules as anything else.
+
+The examples on this page run, in order, against a fresh server started with the compose file from [Develop locally](/guides/local-development). You need `tachyon`, `jq` and Docker. `harbour.jpg` is any photo you have.
+
+## The schema file
+
+On a server that already has your collections, `tachyon schema export` writes this file for you. Here it's written out:
+
+```sh run
+mkdir -p seed/content/media seed/content/authors seed/content/posts
+mv harbour.jpg seed/content/media/
+cat > seed/schema.json <<'EOF'
+{
+  "collections": [
+    {"slug": "media", "upload": {"mimeTypes": ["image/*"], "imageSizes": [{"name": "card", "width": 768}]},
+     "fields": [{"name": "alt", "type": "text"}]},
+    {"slug": "authors", "fields": [
+      {"name": "name", "type": "text", "required": true},
+      {"name": "slug", "type": "slug", "from": "name"}]},
+    {"slug": "posts", "versions": {"drafts": true}, "fields": [
+      {"name": "title", "type": "text", "required": true},
+      {"name": "slug", "type": "slug", "from": "title"},
+      {"name": "author", "type": "relationship", "relationTo": "authors"},
+      {"name": "cover", "type": "upload", "relationTo": "media"},
+      {"name": "body", "type": "richText"}]}
+  ]
+}
+EOF
+```
+
+[Schema files](/schema-files) covers export, diff and apply in full.
+
+## The content folder
+
+One folder per collection, one file per document. The image's fields go in a sidecar beside it, named after it with `.json` on the end. The post names its author by slug and its cover by path:
+
+```sh run
+echo '{"alt": "Fishing boats in the harbour at dawn"}' > seed/content/media/harbour.jpg.json
+cat > seed/content/authors/ann.md <<'EOF'
+---
+name: Ann
+---
+EOF
+cat > seed/content/posts/hello-world.md <<'EOF'
+---
+title: Hello world
+author: ann
+cover: ../media/harbour.jpg
+---
+We were back by six, with the boats tied up and the nets drying on the wall.
+EOF
+```
+
+`tachyon content pull seed/content --markdown --files` writes a folder like this from a server that already has the content, uploads included. See [Pull](/content-files#pull).
+
+## The script
+
+```sh run
+cat > seed.sh <<'EOF'
+#!/usr/bin/env bash
+# Brings the TachyonCMS in compose.yaml to a known state: an Admin, the schema, the content.
+set -euo pipefail
+server=http://localhost:3000
+login='{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
+
+# The first Admin, on a new database only.
+if [ "$(curl -sf "$server/api/setup" | jq -r .needed)" = true ]; then
+  curl -sf -X POST "$server/api/setup" -H 'content-type: application/json' -d "$login" > /dev/null
+fi
+token=$(curl -sf -X POST "$server/api/auth/login" -H 'content-type: application/json' \
+  -d "$(jq -c '{email, password, bearer: true}' <<<"$login")" | jq -r .token)
+
+# The collections, written to the database by the server's own binary.
+docker compose run --rm -T -v "$PWD/seed/schema.json:/schema.json:ro" cms schema apply /schema.json
+
+# A key for this run only: made, used, revoked.
+key=$(curl -sf -X POST "$server/api/auth/keys" -H "authorization: Bearer $token" \
+  -H 'content-type: application/json' \
+  -d '{"name": "seed", "scopes": ["media:write", "authors:write", "posts:write", "posts:publish"]}')
+TACHYON_SERVER=$server TACHYON_API_KEY=$(jq -r .key <<<"$key") \
+  tachyon content push seed/content --publish
+curl -sf -X DELETE "$server/api/auth/keys/$(jq -r .id <<<"$key")" -H "authorization: Bearer $token"
+EOF
+chmod +x seed.sh
+```
+
+What each step does, and why it's safe to run again:
+
+1. **The first Admin** is created only when `GET /api/setup` says `{"needed": true}`. On a database that has one, the script signs in with the same details. Use throwaway details: this is for development and CI, never a server people use.
+2. **`schema apply`** runs inside the `cms` service's own image, so you don't need the database's port open or a second copy of `tachyon` that matches the server. That's why the script runs from the folder that holds `compose.yaml`. It creates what's missing, changes what differs, leaves what matches, and stops on a change that would delete or retype data until you add `--yes`.
+3. **`content push`** creates what's missing and leaves what matches, by slug for documents and by a hash of the bytes for images. `--publish` puts the posts live.
+4. **The key** lives for one run. The script makes it, pushes with it, and revokes it, so seeding never leaves a key with write access lying around.
+
+## Run it
+
+```sh run
+./seed.sh
+```
+
+```text
++ create media
++ create authors
++ create posts
+  folders isn't in the file; left as it is
+  users isn't in the file; left as it is
+
+Applied.
++ upload media/harbour.jpg → media (16 KB)
++ create authors/ann                  (authors/ann.md)
++ create posts/hello-world            (posts/hello-world.md)
+^ publish posts/hello-world
+pushed 3: 3 created, 0 updated, 0 unchanged, 0 failed; 1 upload; 1 published
+```
+
+The post went in after the author and the image it links, because push orders writes by their links. Read it back:
+
+```sh run
+curl -sg 'localhost:3000/api/posts?select[title]=true&select[author]=true&select[cover]=true&populate[authors][name]=true&populate[media][alt]=true&populate[media][url]=true'
+```
+
+```json
+{
+  "docs": [
+    {
+      "author": { "id": "01a248b8-5488-721a-8ae6-49015f6f1169", "name": "Ann" },
+      "cover": {
+        "alt": "Fishing boats in the harbour at dawn",
+        "id": "01a248b8-547b-703f-a757-02ca2a8409bd",
+        "url": "http://localhost:3000/api/media/file/harbour.jpg"
+      },
+      "id": "01a248b8-5490-7123-a944-b08777783159",
+      "title": "Hello world"
+    }
+  ],
+  "hasNextPage": false,
+  "limit": 10,
+  "page": 1
+}
+```
+
+The cover is the same upload the `media` folder made, found by its bytes, not a second copy.
+
+Run it again, as you would after pulling a teammate's change:
+
+```sh run
+./seed.sh
+```
+
+```text
+= media unchanged
+= authors unchanged
+= posts unchanged
+  folders isn't in the file; left as it is
+  users isn't in the file; left as it is
+
+Applied.
+= media/01a248b8-547b-703f-a757-02ca2a8409bd (media/harbour.jpg)
+= authors/ann
+= posts/hello-world
+pushed 3: 0 created, 0 updated, 3 unchanged, 0 failed
+```
+
+Nothing written. Add a post to the folder or a field to the schema, run it again, and only that goes in.
+
+## Use it everywhere
+
+- **After a reset.** `docker compose down -v && docker compose up -d --wait`, wait for `/api/setup` to answer, then `./seed.sh`. [Develop locally](/guides/local-development#start-it-and-start-over) has the reset.
+- **In CI.** Start the same compose file in the job, seed, then run your site's tests or build against a database that's the same every time.
+- **Against a shared server.** Push needs only HTTP and a key, so the content half works anywhere. `schema apply` needs to reach the database, so on a server you don't run in compose, apply the schema where the database is, or ask whoever runs it to.
+
+:::caution[Seed data on a real server]
+Push sets the fields a file names and leaves the rest, but where a file and an editor disagree, the file wins. Seeding a server that people edit puts your files' values over theirs. Keep seeding to databases you can throw away.
+:::
+
+## Next
+
+- [Content as files](/content-files): everything push and pull can do, and every message they print.
+- [Schema files](/schema-files): exporting, comparing and applying schemas, renames included.
+- [Push content from CI](/guides/content-from-ci): the same folder, published from a workflow.

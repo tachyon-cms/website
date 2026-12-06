@@ -1,0 +1,133 @@
+---
+title: Menus and site settings with globals
+description: Keep a site's menu, footer and settings in one TachyonCMS global, link menu items to pages so they follow renames, and read it all in one request.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+Every page on your site shows the same header and footer. Hard-code them and every new page, renamed page or changed phone number is a deploy. Put them in a **global** instead, a collection with exactly one document, and an editor changes the menu the way they change a post. Your site reads it in one request and renders it on every page.
+
+## Follow along
+
+The examples run, in order, against a fresh server. This makes a `pages` collection whose documents live at `/{slug}`, and three pages:
+
+```sh run
+curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
+export TOKEN
+api() { curl -s -X "$1" "localhost:3000/api/$2" -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d "$3"; }
+api POST admin/collections '{"slug": "pages", "url": "/{slug}", "fields": [
+  {"name": "title", "type": "text", "required": true}, {"name": "slug", "type": "slug", "from": "title"}]}' > /dev/null
+ABOUT=$(api POST pages '{"title": "About us"}' | jq -r .id)
+VISIT=$(api POST pages '{"title": "Visit"}' | jq -r .id)
+export ABOUT VISIT
+export TACHYON_SERVER=http://localhost:3000
+```
+
+## Describe the global
+
+One global, `site`, for everything there's only one of. The menu is an `array` of items, each linking a page or, for somewhere off the site, a plain `url`. The footer is a `group`, so its fields travel together:
+
+```sh run
+curl -s -X POST localhost:3000/api/admin/collections \
+  -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"slug": "site", "kind": "global", "fields": [
+        {"name": "siteName", "type": "text", "required": true},
+        {"name": "menu", "type": "array", "maxRows": 8, "fields": [
+          {"name": "label", "type": "text", "required": true},
+          {"name": "page", "type": "relationship", "relationTo": "pages"},
+          {"name": "url", "type": "url"}
+        ]},
+        {"name": "footer", "type": "group", "fields": [
+          {"name": "note", "type": "text"},
+          {"name": "phone", "type": "text"}
+        ]}
+      ]}' | jq '{slug: .schema.slug, kind: .schema.kind}'
+```
+
+```json
+{
+  "slug": "site",
+  "kind": "global"
+}
+```
+
+Why link pages rather than type their paths? Change the About page's slug from `about-us` to `our-story` and every menu that links the page follows on the next read. A typed `/about-us` would quietly 404. (A slug is made from the title when the page is created, and stays put when the title changes, so renaming a page doesn't move it.) A linked page also can't be deleted while the menu points at it. The delete gets `409 1 other document links to this one; remove that link first`, so nobody breaks the menu by accident.
+
+`maxRows` keeps the menu to what the design has room for. A ninth item is refused with a `422`, `must have at most 8 rows` at `menu`, before it ever reaches your header.
+
+## Fill it in
+
+A global has no create. Its one document exists from the start, and you change it with `PATCH /api/globals/site`:
+
+```sh run
+curl -s -X PATCH localhost:3000/api/globals/site \
+  -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d "{\"siteName\": \"Harbour Café\",
+       \"menu\": [
+         {\"label\": \"About\", \"page\": \"$ABOUT\"},
+         {\"label\": \"Visit\", \"page\": \"$VISIT\"},
+         {\"label\": \"Book a table\", \"url\": \"https://bookings.example.com/harbour\"}
+       ],
+       \"footer\": {\"note\": \"Open every day but Monday.\", \"phone\": \"01632 960 123\"}}" > /dev/null
+```
+
+Like any `PATCH`, it changes the fields you send and leaves the rest, so one editor fixing the phone number doesn't touch the menu. An array is sent whole, though: send `menu` and the new list replaces the old one.
+
+## Read it on your site
+
+One request, with `populate` trimming each linked page to the slug your links need:
+
+<Snippet name="guides/globals-for-navigation/read" />
+
+```json
+{
+  "createdAt": "2026-12-06T00:12:33.385158Z",
+  "footer": { "note": "Open every day but Monday.", "phone": "01632 960 123" },
+  "id": "01a248b1-face-722d-860f-c28c3f29cd52",
+  "menu": [
+    { "label": "About", "page": { "id": "01a248b1-faac-75f0-8112-4d8016867f10", "slug": "about-us" } },
+    { "label": "Visit", "page": { "id": "01a248b1-fab9-725a-bad7-be6841850f1a", "slug": "visit" } },
+    { "label": "Book a table", "url": "https://bookings.example.com/harbour" }
+  ],
+  "siteName": "Harbour Café",
+  "status": "published",
+  "updatedAt": "2026-12-06T00:12:33.385158Z"
+}
+```
+
+The default `depth=1` filled in each `page`. Turn that into links, using the page's slug where there is one and the `url` where there isn't:
+
+<Snippet name="guides/globals-for-navigation/menu" />
+
+```json
+{
+  "menu": [
+    { "label": "About", "href": "/about-us" },
+    { "label": "Visit", "href": "/visit" },
+    { "label": "Book a table", "href": "https://bookings.example.com/harbour" }
+  ]
+}
+```
+
+Check for the bare ID. A linked page the reader can't see, one that's a draft in a collection with [drafts](/drafts), say, comes back as its ID string rather than an object, so the code above skips that item rather than render a link to nowhere.
+
+Your site reads the global on every page, so read it once per request or build, not once per component, and cache it the way you cache everything else. [Fetch content for your site](/guides/fetch-content#caching) covers the headers. With a key, the global needs a scope of its own, by its slug: `site:read`, plus `pages:read` for the pages it links.
+
+## Change it safely
+
+A menu change goes live the moment it's saved, on every page at once. Two settings make that less nerve-racking:
+
+- **Drafts.** Add `"versions": {"drafts": true}` to the global and edits go to a draft. `GET /api/globals/site?draft=true` shows it to people who may read drafts, and `POST /api/globals/site/publish` puts it live. Until its first publish, the global reads `{}`, so publish before your site depends on it. See [Drafts and publishing](/drafts).
+- **History.** With `versions` on, `"versions": true` or with drafts, saves keep versions, and `POST /api/globals/site/versions/{id}/restore` puts an old one back. Without it there's no history: `` `site` keeps no versions ``. See [Version history](/versions).
+
+A global's one document can't be deleted, only changed, so the footer can't vanish from under your site.
+
+## Next
+
+- [Content types](/content-types#globals): globals and how they differ from collections.
+- [Relationships](/relationships): how linked documents are filled in, and how to trim them.
+- [SEO fields and a sitemap](/guides/seo-and-sitemap): site-wide defaults are a good fit for the same global.

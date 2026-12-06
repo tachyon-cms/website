@@ -1,0 +1,15 @@
+flowchart TB
+  edit(["An editor publishes"]) --> when{"When does your
+  site read it?"}
+  when -- "on every request" --> ssr["`**Render on request**
+  live at once; the CMS
+  must be reachable`"]
+  when -- "after a timer runs out" --> isr["`**Timed revalidation**
+  live within the timer;
+  needs a server`"]
+  when -- "at the next build" --> build["`**Scheduled rebuild**
+  a cron job checks for
+  changes, then builds`"]
+  when -- "when content is pushed" --> ci["`**Rebuild from CI**
+  content push, then
+  build, in one job`"]

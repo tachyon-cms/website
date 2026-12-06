@@ -1,0 +1,114 @@
+---
+title: Develop locally
+description: Run TachyonCMS and Postgres in Docker beside your front end's dev server, with a dev proxy for browser calls, live preview, and a reset that takes seconds.
+---
+
+The setup most front-end developers want: TachyonCMS and Postgres in containers you never think about, your framework's dev server running as usual beside them, and one command that throws the database away and fills it again when you've made a mess of it. This guide puts those pieces together. Each one has its own page if you want the detail.
+
+## The compose file
+
+Save this as `compose.yaml` in your site's repository, or in a folder beside it:
+
+```yaml
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tachyon
+      POSTGRES_PASSWORD: not-real
+      POSTGRES_DB: tachyon
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tachyon"]
+      interval: 1s
+
+  cms:
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0
+    environment:
+      TACHYON_DATABASE_URL: postgres://tachyon:not-real@db:5432/tachyon
+      TACHYON_PUBLIC_URL: http://localhost:3000
+      # Your dev server, where preview and share links open.
+      TACHYON_LIVE_PREVIEW__SITE_URL: http://localhost:5173
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - home:/home/nonroot
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  home:
+```
+
+It's the one from [Get started](/get-started), with two additions:
+
+- **`home`** keeps uploaded files, which live in `/home/nonroot/uploads` inside the container, across restarts.
+- **`TACHYON_LIVE_PREVIEW__SITE_URL`** points [preview and share links](/guides/preview-drafts) at your dev server. Use your framework's port: 5173 for Vite, 3000 for Next.js (then move TachyonCMS to another port, below), 4321 for Astro.
+
+`TACHYON_PUBLIC_URL` must be the address your browser uses for TachyonCMS. File URLs are built from it, so an image URL in an answer only loads if it's right. To run TachyonCMS on port 4000 instead, change both the port mapping, `"127.0.0.1:4000:3000"`, and the URL, `http://localhost:4000`.
+
+The port is published on `127.0.0.1` only, so nobody on your network can reach your local CMS.
+
+## Start it, and start over
+
+```sh run
+docker compose down -v
+docker compose up -d --wait
+until curl -sf localhost:3000/api/setup > /dev/null; do sleep 1; done
+curl -s localhost:3000/api/setup
+```
+
+```json
+{ "needed": true }
+```
+
+`down -v` deletes the volumes, so this is also how you start over: the database, the uploads, the Admin and every key go with them. `up --wait` returns once Postgres is healthy and the CMS has started, and the loop waits for the CMS to answer. `needed: true` means a new database waiting for its first Admin.
+
+Then fill it: an Admin, your collections, and your content. Kept as files, that's a few commands you can put in a script, so a reset is `./reset.sh` and ten seconds. [Seed a database](/guides/seed-content) writes that script.
+
+## Point your site at it
+
+Your site's server reads the address, and a key if it needs one, from its environment. In `.env`, which your framework loads in development and which stays out of Git:
+
+```text
+TACHYON_SERVER=http://localhost:3000
+TACHYON_API_KEY=tcy_…
+```
+
+Leave out the key if your content is public: see [Decide whether you need a key](/guides/fetch-content#decide-whether-you-need-a-key). A reset deletes keys along with everything else, so a seed script that makes one should write it to `.env` for you.
+
+If your site runs in a container in the same compose file, it reaches TachyonCMS at `http://cms:3000` instead, by the service's name. `TACHYON_PUBLIC_URL` stays `http://localhost:3000`, because that's for your browser.
+
+## Calls from the browser
+
+Code that runs in the browser, a search box say, can't call `localhost:3000` from your dev server's origin: TachyonCMS answers no CORS. Let the dev server forward `/api` instead, so the browser only ever talks to one origin. With Vite, in `vite.config.js`:
+
+```js
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  server: {
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
+});
+```
+
+Then fetch `/api/posts` from the browser. [Call the API from a browser](/guides/call-from-the-browser) has the same idea for production, and for Caddy, Netlify, Vercel and Cloudflare.
+
+## When something's off
+
+- **`docker compose logs cms`** shows what the server did, one JSON line per event, each request with its `requestId`. An error answer's `requestId` finds its line.
+- **Port 3000 taken?** Next.js wants it too. Move TachyonCMS, as above, and change `TACHYON_SERVER` to match.
+- **An upgrade.** Change the image tag and `docker compose up -d`. Migrations run when the server starts. An older version won't start on a database a newer one has migrated, so to go back, reset instead.
+- **Messages you don't recognise:** [Troubleshooting](/troubleshooting).
+
+## Next
+
+- [Seed a database](/guides/seed-content): fill a fresh database with the same content every time.
+- [Fetch content for your site](/guides/fetch-content): reading content from your site's server.
+- [Deploy with Docker](/deploy/docker): this compose file, ready for a server.

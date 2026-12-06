@@ -19,10 +19,11 @@
 // --fail-with-body there, so an error status fails the step rather than passing on exit 0.
 // Node and Python steps see the variables earlier shell steps exported, such as $TOKEN.
 //
-// TACHYON_PORT moves the CMS off port 3000; every localhost:3000 in what runs moves with it.
+// TACHYON_PORT moves the CMS off port 3000; every localhost:3000 in what runs moves with it,
+// and moves back in answers before they're compared.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -159,7 +160,8 @@ export function runPage(file, dir, snippetsDir = join(root, "docs/snippets")) {
       }
       let actual;
       try {
-        actual = JSON.parse(res.stdout);
+        // URLs in answers, such as a file's, name the port the stack ran on: back to the page's.
+        actual = JSON.parse(res.stdout.replaceAll(`localhost:${port}`, "localhost:3000"));
       } catch {
         failures.push(`${where}: output isn't JSON:\n${res.stdout}`);
         continue;
@@ -172,15 +174,27 @@ export function runPage(file, dir, snippetsDir = join(root, "docs/snippets")) {
   return failures;
 }
 
+/**
+ * A fresh folder for one page's steps to run in, holding a copy of what
+ * docs/tests/fixtures/<page>/ has, such as an image a page uploads. `fixtures` is for tests.
+ */
+export function pageDir(page, fixtures = join(root, "docs/tests/fixtures")) {
+  const dir = mkdtempSync(join(tmpdir(), "run-page-"));
+  const own = join(fixtures, relative(docsDir, page).replace(/\.mdx?$/, ""));
+  if (existsSync(own)) cpSync(own, dir, { recursive: true });
+  return dir;
+}
+
 async function main(args) {
   const pages = args.length ? args.map((a) => join(process.cwd(), a)) : runnablePages();
-  const dir = mkdtempSync(join(tmpdir(), "run-page-"));
+  // So a page's own `docker compose run cms ...` reaches this stack, as it would the reader's.
+  process.env.COMPOSE_FILE = compose;
   let failed = 0;
   try {
     for (const page of pages) {
       console.log(relative(root, page));
       await freshStack();
-      for (const f of runPage(page, dir)) {
+      for (const f of runPage(page, pageDir(page))) {
         failed++;
         console.error(`  FAIL ${f}`);
       }

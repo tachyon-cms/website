@@ -145,6 +145,23 @@ export default defineConfig({
               { label: 'Media', items: ['uploads', 'storage'] },
               { label: 'Users and access', items: ['sign-in', 'roles', 'api-keys', 'access-rules'] },
               {
+                label: 'Guides',
+                items: [
+                  { label: 'Overview', slug: 'guides' },
+                  'guides/fetch-content',
+                  'guides/call-from-the-browser',
+                  'guides/render-rich-text',
+                  'guides/responsive-images',
+                  'guides/preview-drafts',
+                  'guides/globals-for-navigation',
+                  'guides/seo-and-sitemap',
+                  'guides/static-site-updates',
+                  'guides/content-from-ci',
+                  'guides/local-development',
+                  'guides/seed-content',
+                ],
+              },
+              {
                 label: 'Running it',
                 items: ['configuration', 'deploy/docker', 'deploy/binary', 'security-model'],
               },

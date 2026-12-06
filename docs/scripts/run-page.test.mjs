@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { missing, normalise, runPage, runnablePages, steps } from "./run-page.mjs";
+import { fileURLToPath } from "node:url";
+import { missing, normalise, pageDir, runPage, runnablePages, steps } from "./run-page.mjs";
 
 const page = [
   "```sh run",
@@ -106,4 +107,15 @@ test("a shell step with an answer is judged by the answer, not curl's exit code"
 test("the examples stack's public URL follows TACHYON_PORT, like its published port", () => {
   const compose = readFileSync(new URL("../tests/compose.yml", import.meta.url), "utf8");
   assert.match(compose, /TACHYON_PUBLIC_URL: http:\/\/localhost:\$\{TACHYON_PORT:-3000\}/);
+});
+
+test("a page's steps start in a fresh folder holding its own fixtures", () => {
+  const fixtures = mkdtempSync(join(tmpdir(), "run-page-fixtures-"));
+  mkdirSync(join(fixtures, "guides/photo"), { recursive: true });
+  writeFileSync(join(fixtures, "guides/photo/harbour.jpg"), "bytes");
+  const page = (p) => fileURLToPath(new URL(`../src/content/docs/${p}`, import.meta.url));
+  const dir = pageDir(page("guides/photo.mdx"), fixtures);
+  assert.equal(readFileSync(join(dir, "harbour.jpg"), "utf8"), "bytes");
+  assert.notEqual(pageDir(page("guides/photo.mdx"), fixtures), dir);
+  assert.throws(() => readFileSync(join(pageDir(page("guides/other.md"), fixtures), "harbour.jpg")));
 });

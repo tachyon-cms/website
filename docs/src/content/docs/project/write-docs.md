@@ -57,7 +57,9 @@ node docs/scripts/run-page.mjs docs/src/content/docs/sign-in.mdx   # one page
 TACHYON_PORT=3091 npm -w docs run examples                     # if port 3000 is taken
 ```
 
-The Python examples need `requests` (`pip install requests`). CI runs every page in the `docs-examples` job on each pull request.
+Each page's steps start in an empty folder of their own. A page that needs files there, a photo to upload say, keeps them in `docs/tests/fixtures/<page>/`, such as `docs/tests/fixtures/guides/responsive-images/harbour.jpg`, and the folder starts with a copy. Steps can also run `tachyon`, for pages about `tachyon content`, and `docker compose`, which reaches the examples stack the way a reader's reaches theirs.
+
+The Python examples need `requests` (`pip install requests`), and the `tachyon` steps need the release binary on your `PATH` ([Install](/install)). CI runs every page in the `docs-examples` job on each pull request, with both.
 
 ## Draw a diagram
 

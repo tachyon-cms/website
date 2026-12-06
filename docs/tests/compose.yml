@@ -19,6 +19,8 @@ services:
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:tachyon@db:5432/tachyon
       TACHYON_PUBLIC_URL: http://localhost:${TACHYON_PORT:-3000}
+      # Where preview and share links open, so the pages about them can mint some.
+      TACHYON_LIVE_PREVIEW__SITE_URL: http://localhost:4321
     ports:
       - "127.0.0.1:${TACHYON_PORT:-3000}:3000"
     depends_on:
