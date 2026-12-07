@@ -428,6 +428,34 @@ Ann reads her own drafts and history, so both are conditional, and as an Author 
 
 Under `tips`, where only Editors read drafts, Ann's `readDrafts` is `false`, and so are `update` and `delete`, since [every write goes through the draft](#writes-go-through-the-draft).
 
+### One document's answer
+
+New in v0.5.0. `"conditional"` says it depends on the document. When you're about to show one document, ask about that one, and every `"conditional"` comes back settled as `true` or `false`. Say Ann wrote a note in the `notes` collection above, and Ed published it. Here's Ben, another Author, asking about it, trimmed with `jq` to leave out `fields`:
+
+```sh
+curl -s localhost:3000/api/notes/$NOTE/access -H "authorization: Bearer $BEN_TOKEN" | jq 'del(.fields)'
+```
+
+```json
+{
+  "create": true,
+  "delete": false,
+  "publish": false,
+  "read": true,
+  "readDrafts": false,
+  "readVersions": false,
+  "update": false
+}
+```
+
+Ann asking about the same note gets `true` for `update`, `delete`, `readDrafts` and `readVersions`. The answer has the same shape as the collection's entry in `/api/access`, `fields` included, and judges each right as the matching request would: an update or delete by its owner and filter rules, a publish by the publish rules.
+
+- `GET /api/{collection}/{id}/access` answers for a document, `GET /api/globals/{slug}/access` for a global, and `GET /api/users/{id}/access` for an account.
+- A document you can't read is a `404`, as reading it would be. That includes someone else's draft you may not see.
+- A global nobody has saved yet answers too.
+
+The [admin](/admin/roles-in-the-admin#how-the-admin-knows) asks this whenever it opens a document, so an Author sees straight away that a post isn't theirs to change.
+
 ## Rules are checked when you save
 
 Both the API and [`tachyon schema apply`](/schema-files) refuse a rule that can't work, and name it:

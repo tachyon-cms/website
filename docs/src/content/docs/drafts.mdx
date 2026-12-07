@@ -354,7 +354,7 @@ New in v0.4.0. Publishing copies the whole draft, including edits someone else m
 
 | Key | Means |
 |---|---|
-| `updatedAt` | The draft's `updatedAt` when you read it. If the draft has changed since, nothing is published: `409 the draft changed since you read it`. |
+| `updatedAt` | The draft's `updatedAt` when you read it. If the draft has changed since, nothing is published: `409 the draft changed since you read it`, which from v0.5.0 reads `This document changed since you read it.` |
 | `onlyFields` | The fields you mean to publish, up to 1,000. If the draft differs from what's live in any other field, nothing is published. Inside a group, name a subfield by its path, `seo.title`, to publish it without the rest of the group. |
 | `skipUnchanged` | `true`: if the draft is the same as what's live, publish nothing and answer `200` with the live copy, its `publishedAt` unchanged. |
 
@@ -504,6 +504,40 @@ curl -s -X POST localhost:3000/api/posts/$NOTES/unpublish \
 ```
 
 Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. In v0.4.0, unpublishing by hand cancels nothing [scheduled](/scheduling#publishing-or-unpublishing-by-hand): a scheduled publish still puts the document back up when its time comes, so `DELETE /api/{collection}/{id}/schedule` as well. From v0.5.0, unpublishing by hand cancels both sides.
+
+## Save only what you read
+
+New in v0.5.0. Two people open the same post. Ed saves first; Ann saves a minute later and, without meaning to, writes her copy of the title over his. A `PATCH` can stop that. Send the `updatedAt` you read in a `Tachyon-If-Updated-At` header, and the server writes only if the document still has that `updatedAt`, to the millisecond:
+
+```sh
+curl -X PATCH localhost:3000/api/posts/$NOTES \
+  -H "authorization: Bearer $ANN_TOKEN" \
+  -H 'content-type: application/json' \
+  -H 'tachyon-if-updated-at: 2026-11-06T03:14:54.202298Z' \
+  -d '{"title": "What is new this month"}'
+```
+
+If someone saved in between, nothing is written, and you get a `409` with a `code` to match on:
+
+```json
+{
+  "code": "stale",
+  "detail": "This document changed since you read it.",
+  "status": 409,
+  "title": "Conflict",
+  "type": "about:blank"
+}
+```
+
+Read the document again, decide what to keep, and send it with the new `updatedAt`. The [admin](/admin/writing-and-publishing#when-someone-else-saved-first) does exactly this on every save, and asks you when your changes and theirs differ.
+
+- It works on every collection, with drafts or without, on globals, with `?autosave=true`, and on `PATCH /api/users/{id}`. With drafts on, it's the draft's `updatedAt` that counts.
+- A user's `updatedAt` now also moves when only their role, email or password changes, so the header catches those too.
+- Publishing, unpublishing and a scheduled publish change `updatedAt` as well. Take the new one from each answer, or the next save looks stale.
+- A value that isn't an RFC 3339 date-time is a `400`: `` `Tachyon-If-Updated-At` must be an RFC 3339 date-time ``.
+- Without the header, saves work as before: the last one wins.
+
+It's a header, not a key in the body, because a `PATCH` body drops `updatedAt` on purpose, so a client can send back a document it read without tripping over it.
 
 ## Who may do what
 

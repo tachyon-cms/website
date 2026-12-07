@@ -298,6 +298,18 @@ Taking a collection out of `relationTo`, say `pages` from the `body` above, is g
 
 What you send is judged in full, though. Send `body` back with the old link in it, even unchanged, and you get a `422` naming the link: ``can't link to `pages`; expected one of: articles``. Take the node out to save the text. Restoring a version keeps an old link only where the restored text matches the current text at that path, or sits at a path you can't read. A Markdown save puts the old links you can't see back, as it does any other hidden node.
 
+## Edited in the admin
+
+New in v0.5.0. The [admin's editor](/admin/writing-and-publishing#write-rich-text) reads the stored JSON as it is, and opening a document never writes it back, so text you wrote through the API, as Markdown or with `tachyon content push` stays byte for byte as you sent it. That holds for autosave too: an untouched field is never saved.
+
+The first time someone changes a field in the admin and saves, the editor writes the whole value in its own tidier form. Reads in HTML, Markdown and text come out the same; only the JSON differs:
+
+- Text nodes next to each other with the same marks become one. `{"text": "two "}` and `{"text": "words"}`, both bold, become `{"text": "two words"}`.
+- Attributes holding their default are left out: `start: 1` on a numbered list, `checked: false` on a task item, `colspan: 1` and `rowspan: 1` on a table cell, `newTab: false` on a link. So are `colwidth` and `language` when they're `null`.
+- Keys can come in a different order.
+
+A script that compares stored JSON byte for byte will see that first save as a change. One that compares the parsed values with defaults filled in, or compares the HTML, won't.
+
 ## Read it as HTML, Markdown or text
 
 Add `format` to any read of a collection or a global, single or list, and every rich text field comes back as a string, in populated and joined documents too:
