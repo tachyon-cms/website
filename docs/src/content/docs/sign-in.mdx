@@ -135,6 +135,36 @@ Browsers attach cookies to requests that other sites start. So a request that ch
 
 Bearer tokens and API keys aren't sent automatically, so they don't need the check.
 
+From v0.5.0, this `403` also carries `"code": "origin"`, so a client can tell it apart from other refusals without reading `detail`. And `GET /api/setup` answers with the origin of your `public_url` beside `needed`, before anyone signs in, so a client can say where it expected to be:
+
+```json
+{"needed": false, "publicUrl": "https://cms.example.com"}
+```
+
+## Signing in to the admin
+
+From v0.5.0, the [admin](/admin) signs you in with the same session cookie, and that cookie only works on a secure address. Its name starts with `__Host-`, which makes browsers keep it only when it's `Secure`, and a `Secure` cookie only survives over `https`, or over plain `http` on `localhost`. So open the admin at `https://` your `public_url`, or at `http://localhost:3000` on the machine running it.
+
+Anywhere else, say `http://192.168.1.20:3000` from another computer on your network, the sign-in screen and the setup wizard say so before you type anything:
+
+```text
+Signing in needs https or localhost. Your browser won't keep the sign-in cookie on http://192.168.1.20:3000. Open the admin at https://… (set `public_url` and put TLS in front), or at http://localhost:3000 on this machine.
+```
+
+`Try anyway` shows the form regardless. If the browser then drops the cookie, the admin notices and says so, rather than sending you round in a loop:
+
+```text
+You signed in, but your browser didn't keep the sign-in cookie. This happens over plain http on an address other than localhost.
+```
+
+The other thing that goes wrong is the address. A browser that signed in at one address and saves from another is refused with the cross-site `403` above. You can sign in at `https://127.0.0.1` when `public_url` says `https://localhost`, but the first save, upload or sign-out fails. The admin names both addresses, using the `publicUrl` from `GET /api/setup`:
+
+```text
+The server expects to be used at https://localhost, but this page is at https://127.0.0.1. Open the admin there, or add this address to `public_url` or `[auth] allowed_origins`.
+```
+
+Open the admin at the address it names, or, if people really do reach the server at both, add the second one to [`allowed_origins`](/configuration#auth).
+
 ## Who am I?
 
 `GET /api/auth/me` returns the signed-in user. Here Ann, an Author, is asking:
