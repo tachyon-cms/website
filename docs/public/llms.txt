@@ -11,6 +11,16 @@
 - [Troubleshooting](https://docs.tachyoncms.com/troubleshooting): the messages TachyonCMS prints or answers with, and what to change for each.
 - [Status and roadmap](https://docs.tachyoncms.com/status): what v0.4.0 does, which release added each part, and what it can't do yet.
 
+## The admin
+
+New in v0.5.0; v0.4.0 has none.
+
+- [The admin](https://docs.tachyoncms.com/admin): the editing screens at /admin/, served by the same binary.
+- [Setup wizard](https://docs.tachyoncms.com/admin/setup-wizard): the first Admin in the browser, and the Blog starter.
+- [Writing and publishing](https://docs.tachyoncms.com/admin/writing-and-publishing): lists, the edit screen, rich text, drafts, autosave, scheduling, bulk actions and the trash.
+- [Media library](https://docs.tachyoncms.com/admin/media-library): uploads, folders, replacing files, crop and focal point.
+- [Roles in the admin](https://docs.tachyoncms.com/admin/roles-in-the-admin): what each role sees, and how the admin asks the server.
+
 ## Content
 
 - [Content types](https://docs.tachyoncms.com/content-types)

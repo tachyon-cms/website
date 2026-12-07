@@ -98,6 +98,10 @@ Whichever way you started it, TachyonCMS runs its database migrations, then logs
 
 The API is at `http://localhost:3000`, and until someone creates the first Admin, nothing on it can be changed. If it stopped instead, [Troubleshooting](/troubleshooting#the-server-wont-start) has the messages a failed start prints.
 
+:::note[From v0.5.0]
+The second line points at the [admin](/admin) instead: `setup needed: open http://localhost:3000/admin/ to create the first Admin`. Open that address and the [setup wizard](/admin/setup-wizard) creates the first Admin in your browser, then signs you in. The `curl` below still works, and is what a script would use.
+:::
+
 ## Create the first Admin
 
 Ask whether setup is still needed:
@@ -236,5 +240,6 @@ curl -s localhost:3000/api/posts
 ## Next steps
 
 - [Concepts](/concepts) explains collections, documents, fields and who can do what.
+- [The admin](/admin) is where you'll write, from v0.5.0, at `http://localhost:3000/admin/`.
 - [Content types](/content-types) covers changing `posts` later without losing data.
 - [Deploy with Docker](/deploy/docker) keeps the database across restarts, checks the image signature, and puts HTTPS in front.

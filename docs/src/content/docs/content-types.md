@@ -55,7 +55,7 @@ The schema is checked before it's saved. A misspelt option such as `maxLenght` i
 
 ## List and read content types
 
-`GET /api/admin/collections` lists every collection and global with its schema, and `GET /api/admin/collections/{slug}` returns one. Any signed-in user can read them. Only a caller with the `schemas` ability (and, for a key, the `admin` scope) sees every schema whole. Anyone else signed in, or a key without the `admin` scope, sees only the collections and globals they can read, and the shared blocks those reach. Each is pruned to the fields they can read, without access rules, `defaultPopulate`, `url`, or a join's `where` and `defaultSort`. Links and joins into what they can't read are left out. A collection they can't read is a `404`. Trimmed to the first two:
+`GET /api/admin/collections` lists every collection and global with its schema, and `GET /api/admin/collections/{slug}` returns one. Any signed-in user can read them. Only a caller with the `schemas` ability (and, for a key, the `admin` scope) sees every schema whole. Anyone else signed in, or a key without the `admin` scope, sees only the collections and globals they can read, and the shared blocks those reach. Each is pruned to the fields they can read, without access rules, `defaultPopulate`, `url`, or a join's `where` and `defaultSort`. From v0.5.0, `url` stays when they can read every field it names, so the admin can show a permalink; one naming a field they can't read is still left out, so the name doesn't leak. Links and joins into what they can't read are left out. A collection they can't read is a `404`. Trimmed to the first two:
 
 ```sh
 curl localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN"
@@ -103,6 +103,8 @@ curl localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN"
   ]
 }
 ```
+
+From v0.5.0, each entry also says `"builtin": true` for the server's own `users` and `folders`, and `false` for the rest, and lists `dataOnly`: the fields a document carries that aren't in `fields`, such as an upload's `filename`, `url` and `sizes`, or `folder`. Each of those has `"builtin": true`, and the ones the server fills in on every read, like `url` and `thumbnailURL`, also have `"computed": true`. They sit beside `schema`, not in it, so they're never exported, and a schema read and sent back never carries them.
 
 ### The users collection
 
@@ -152,6 +154,59 @@ curl -X PATCH localhost:3000/api/globals/site \
 ```
 
 Anyone can read a global unless an access rule says otherwise. Changing one needs a role whose `content` ability is `all` (Editor and Admin by default). Globals can't have join fields or a `defaultPopulate`, since nothing links to a global.
+
+## Labels and list settings
+
+New in v0.5.0. A collection or global can say how the [admin](/admin) should name it and list it. `labels` names it, and `admin` holds the rest. The API stores them, exports them with the schema and checks them, and otherwise ignores them:
+
+```json
+{
+  "slug": "posts",
+  "labels": {"singular": "Post", "plural": "Posts"},
+  "admin": {
+    "useAsTitle": "title",
+    "defaultColumns": ["title", "status", "updatedAt"],
+    "listSearchableFields": ["title", "excerpt"],
+    "group": "Blog",
+    "description": "Articles for the blog.",
+    "pagination": {"defaultLimit": 20, "limits": [20, 50, 100]}
+  },
+  "versions": {"drafts": true},
+  "fields": [
+    {"name": "title", "type": "text", "required": true},
+    {"name": "excerpt", "type": "textarea"}
+  ]
+}
+```
+
+| Key | Does |
+|---|---|
+| `labels` | `singular` and `plural`, both needed: "Edit post", the "Posts" menu item. Without them, the admin turns the slug into words. |
+| `admin.useAsTitle` | The field that names a document in lists, links and headings. A top-level `text`, `textarea`, `email`, `slug`, `number`, `date` or `select` field, or a virtual field, holding one value. |
+| `admin.defaultColumns` | The list's columns, in order: top-level fields, or `id`, `createdAt`, `updatedAt` and `status`. |
+| `admin.listSearchableFields` | The fields the list's search box looks in: stored top-level `text`, `textarea`, `email`, `url`, `code` or `slug` fields. |
+| `admin.group` | The sidebar heading it's listed under. |
+| `admin.description` | A line under its name on the list. |
+| `admin.hidden` | `true` leaves it out of the sidebar. A link to it still works. |
+| `admin.hideAPIURL` | `true` drops the link to a document's JSON from its edit screen. |
+| `admin.pagination` | `defaultLimit` and `limits`, each from 1 to 100, for the list's page sizes. When both are set, `defaultLimit` must be one of `limits`. |
+
+Each name is checked when you save, and a bad one is a `422` that says which, at its path:
+
+```json
+{
+  "errors": [
+    {
+      "message": "`bogus` must be a top-level field, id, createdAt, updatedAt or status",
+      "path": "admin.defaultColumns.1"
+    }
+  ],
+  "status": 422,
+  "title": "Validation failed"
+}
+```
+
+[Renaming a field](#rename-a-field) renames it in these settings too. Removing a field they still name is refused, so change the settings in the same save. A reader who can't read a field doesn't see its name in them either: `GET /api/admin/collections` leaves it out of `useAsTitle`, `defaultColumns` and `listSearchableFields`.
 
 ## Change a content type
 

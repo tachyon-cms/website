@@ -288,6 +288,27 @@ Everything else on this page works the same on drafts: `where`, `sort`, paging a
 
 `draft` takes `true` or `false`. It's a `400` on a collection without drafts, and a `403` (signed out, a `401`) without the right to read drafts. A site can also read one draft with a [preview token](/live-preview#let-your-site-read-the-draft) or a [share link](/live-preview#share-links), or every draft with a [`read:drafts` key](/api-keys#read-drafts-keys). In a collection with drafts, `select[publishedAt]=true` returns when each document went live; `publishedAt` can't be filtered or sorted on.
 
+### Filter by state
+
+New in v0.5.0. `_status` filters on where each document stands: `draft` (never published, or unpublished), `published` or `scheduled`. A published document whose draft has moved on is still `published`. Here are the posts that aren't live, counted:
+
+```sh
+curl -g 'localhost:3000/api/posts?draft=true&where[_status][in]=draft,scheduled&count=true&select[title]=true' \
+  -H "authorization: Bearer $ED_TOKEN"
+```
+
+It takes `equals`, `not_equals` and `in`, and works inside `and` and `or` like any other condition. Without `draft=true` you only read what's published, so `where[_status][equals]=draft` finds nothing there. The admin's `All`, `Published`, `Drafts` and `Scheduled` tabs are this filter.
+
+It's `_status`, with the underscore, because `status` can be one of your own fields in a schema saved before the name was reserved, and then `where[status]` filters on that field. Reads still give the state as `status`. Anything else is a `400` naming what's allowed:
+
+- Another operator: ``where[_status][like]: `_status` takes equals, not_equals or in``.
+- Another value: ``where[_status][equals]: `_status` is draft, published or scheduled``.
+- A collection without drafts: `` `_status`: `users` has no drafts ``.
+- Sorting: ``sort: `_status` can't be sorted``.
+- An [access rule](/access-rules): `` `_status` can't be used in an access rule``.
+
+Turning drafts off on a collection is refused while a join or a `filterOptions` elsewhere filters it on `_status`, naming each one, so those filters don't quietly stop matching.
+
 ## Filters and access
 
 Filters never reveal what you can't read. A document an [access rule](/access-rules) hides from you isn't matched, even through a relationship, and filtering or sorting on a field you can't read is the `400` for an unknown field, as are `select` and `populate` on it (before v0.3.0, filtering or sorting on it was a `403`), and a filter into a collection you can't read is the `400` for one that doesn't exist.

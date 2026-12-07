@@ -127,6 +127,16 @@ export default defineConfig({
                 items: [{ label: 'Overview', slug: 'index' }, 'get-started', 'install', 'concepts', 'troubleshooting', 'status'],
               },
               {
+                label: 'The admin',
+                items: [
+                  { label: 'Overview', slug: 'admin' },
+                  'admin/setup-wizard',
+                  'admin/writing-and-publishing',
+                  'admin/media-library',
+                  'admin/roles-in-the-admin',
+                ],
+              },
+              {
                 label: 'Content',
                 items: [
                   'content-types',

@@ -640,7 +640,7 @@ Every option the collection's `upload` takes:
 | `skipSafeFetch` | `false` | `true`, or a list of URL patterns the private-address check skips. Development only. |
 | `allowRestrictedFileTypes` | `false` | Takes executables and scripts. |
 | `modifyResponseHeaders` | none | Headers added to every file response. |
-| `bulkUpload`, `displayPreview`, `hideFileInputOnCreate`, `hideRemoveFile`, `cacheTags` | `false` | For the admin screens. Stored and returned; the API doesn't act on them. |
+| `bulkUpload`, `displayPreview`, `hideFileInputOnCreate`, `hideRemoveFile`, `cacheTags` | `false` | For the admin screens. Stored and returned; the API doesn't act on them. From v0.5.0, the [media library](/admin/media-library) follows all but `cacheTags`. |
 
 `position` takes sharp's names: `centre` (or `center`), `top`, `right top`, `right`, `right bottom`, `bottom`, `left bottom`, `left` and `left top`, or the compass names `north`, `northeast` and so on. Left unset on a cropping size, the crop keeps the focal point in view.
 
