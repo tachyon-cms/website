@@ -32,7 +32,7 @@ Choose one and press `Finish setup`. `Nothing` takes you to the dashboard, which
 
 The wizard only asks someone who may change content types, on an install with no collections or globals of its own. The built-in `users` and `folders` don't count, and neither do shared blocks. Applied a schema before opening the admin? Then the wizard skips this step and takes you to the dashboard.
 
-Changed your mind after choosing `Nothing`? While the install still has nothing of its own, the dashboard says `Nothing here yet. Create a collection with tachyon schema apply, or start from the Blog starter.` and has a `Start from the Blog starter` button for anyone who may change content types, which out of the box means an Admin.
+Changed your mind after choosing `Nothing`? While the install still has nothing of its own, anyone who may change content types, which out of the box means an Admin, sees `Nothing here yet. Create a collection with tachyon schema apply, or start from the Blog starter.` on the dashboard, with a `Start from the Blog starter` button. Everyone else sees `Nothing here yet. Create a collection with tachyon schema apply.` and no button.
 
 ## What the Blog starter makes
 

@@ -13,7 +13,7 @@ With the built-in roles and no access rules of your own:
 
 | | Viewer | Author | Editor | Admin |
 |---|---|---|---|---|
-| Sidebar and lists | Everything | Everything, but see below for drafts | Everything | Everything |
+| Sidebar and lists | Everything | Everything, but only their own documents where there are drafts | Everything | Everything |
 | `Add new` and `Upload` | No | Yes | Yes | Yes |
 | Change a document | No | Their own | Any | Any |
 | Status tabs and drafts | No | Their own drafts | All | All |
@@ -26,13 +26,13 @@ With the built-in roles and no access rules of your own:
 
 ### Viewer
 
-A Viewer reads. Lists have no `Add new`, no checkboxes and no `Trash` links. Opening a document shows its fields read-only, and where the publish box would be it says `You can view this post but not change it.` A global says `You can view Site but not change it.`
+Reading is all a Viewer does. Lists have no `Add new`, no checkboxes and no `Trash` links. Opening a document shows its fields read-only, and where the publish box would be it says `You can view this post but not change it.` A global says `You can view Site but not change it.`
 
 ### Author
 
 An Author writes. They create documents, change and trash their own, and in a collection with drafts their button is `Save draft`: publishing is an Editor's job. Once an Editor has published an Author's post, the Author can go on saving drafts of it, and it waits for the next publish.
 
-In a collection with drafts, an Author's lists hold their own documents only. The admin reads those lists with drafts included, so that an Author sees their working titles, and the server answers that read with the documents whose drafts the reader may see. Other people's posts are on the site, just not in the Author's list. In a collection without drafts, the list has everyone's.
+In a collection with drafts, an Author's lists show only their own documents for now, so other people's published posts are on the site but not in the list. In a collection without drafts, the list has everyone's.
 
 When an Author does open someone else's post, from a link say, it opens read-only, with the same `You can view this post but not change it.` They find out before they type, rather than when they save.
 
@@ -40,7 +40,7 @@ An Author's checkboxes are there for trashing their own posts. Tick someone else
 
 ### Editor
 
-An Editor does everything with content: creates, changes, publishes, unpublishes and schedules any document, changes globals, and trashes anything. What they can't do is change content types or manage users, which the admin doesn't have screens for yet anyway.
+Everything to do with content is an Editor's: creates, changes, publishes, unpublishes and schedules any document, changes globals, and trashes anything. They can't change content types or manage users, which the admin doesn't have screens for yet anyway.
 
 ### Admin
 

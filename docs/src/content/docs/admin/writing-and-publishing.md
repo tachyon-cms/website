@@ -15,11 +15,11 @@ The columns come from the collection's `admin.defaultColumns`. Without it, you g
 
 Hover over a row, or Tab into it, and `Edit` and `Trash` appear under the title. On a narrow screen they're always there.
 
-- **Search.** The box searches `admin.listSearchableFields`, or the title when there's none and the title is text. Without either, there's no box. A search matches any part of a value, ignoring case.
-- **Status.** In a collection with drafts, tabs above the list read `All`, `Published`, `Drafts` and `Scheduled`, each with a count of the whole collection. You see them if you may read drafts. They use the [`_status` filter](/querying#filter-by-state).
-- **Filter.** `Filter` opens a builder. Each row picks a field, a condition and a value: `is`, `is not`, `contains`, `is one of`, `is before`, `is after`, `is set`, `is not set` and so on, depending on the field. `Apply filters` adds them, and every one has to match. A list takes up to 20. Each shows as a chip you can remove.
-- **Sort.** Click a column heading to sort by it, again to reverse. Top-level fields that hold one value can be sorted, and so can the dates.
-- **Pages.** Pick how many per page under the list. The choices are 10, 20, 50 and 100, unless `admin.pagination` sets others.
+- Search: the box searches `admin.listSearchableFields`, or the title when there's none and the title is text. Without either, there's no box. A search matches any part of a value, ignoring case.
+- Status: in a collection with drafts, tabs above the list read `All`, `Published`, `Drafts` and `Scheduled`, each with a count of the whole collection. You see them if you may read drafts. They use the [`_status` filter](/querying#filter-by-state).
+- Filter: `Filter` opens a builder. Each row picks a field, a condition and a value: `is`, `is not`, `contains`, `is one of`, `is before`, `is after`, `is set`, `is not set` and so on, depending on the field. `Apply filters` adds them, and every one has to match. A list takes up to 20. Each shows as a chip you can remove.
+- Sort: click a column heading to sort by it, again to reverse. Top-level fields that hold one value can be sorted, and so can the dates.
+- Pages: pick how many per page under the list. The choices are 10, 20, 50 and 100, unless `admin.pagination` sets others.
 
 Everything you pick lands in the address bar. So a filtered, sorted list can be bookmarked or sent to someone, and the browser's Back button goes back through what you did.
 
@@ -33,10 +33,10 @@ Fields appear in the order the schema gives them, with their label, `(required)`
 
 Some fields work a little differently from a plain box:
 
-- **Relationships** search as you type, by the linked collection's title field. Pick with the arrow keys and Enter, or the mouse. `Add new Category` opens a new tab to create one, then you pick it here. A field that links to `users` is read-only unless you [manage users](/roles#abilities), and a field that defaults to the person saving shows `You (set on save)`.
-- **Arrays and blocks** add rows with `Add row` or `Add block`. Each row has `Move up`, `Move down`, `Duplicate` and `Remove`, and a handle to drag it. Past three rows, `Collapse all` and `Expand all` appear. `Remove` doesn't ask first, but in a collection without autosave a row removed by mistake comes back if you leave without saving.
-- **Slugs** made from another field say `Made from Title when you first save`, and the server fills them in.
-- **Uploads** open the [media library](/admin/media-library#pick-a-file-for-a-field) to choose a file, or upload one.
+- Relationships search as you type, by the linked collection's title field. Pick with the arrow keys and Enter, or the mouse. `Add new Category` opens a new tab to create one, then you pick it here. A field that links to `users` is read-only unless you [manage users](/roles#abilities), and a field that defaults to the person saving shows `You (set on save)`.
+- Arrays and blocks add rows with `Add row` or `Add block`. Each row has move up, move down, duplicate and remove buttons, named for screen readers as, say, "Remove Row 2", and a handle to drag it. Past three rows, `Collapse all` and `Expand all` appear. Removing a row doesn't ask first, but in a collection without autosave a row removed by mistake comes back if you leave without saving.
+- Slugs made from another field say `Made from Title when you first save`, and the server fills them in.
+- Uploads open the [media library](/admin/media-library#pick-a-file-for-a-field) to choose a file, or upload one.
 
 When a collection has a `url`, the line under the title shows where the document will live: `Permalink: /blog/hello-world`. Its `Edit` button takes you to the slug field. Below the publish box sit the document's `ID`, with a `Copy` button, and an `API URL` link to its JSON, unless `admin.hideAPIURL` is set.
 

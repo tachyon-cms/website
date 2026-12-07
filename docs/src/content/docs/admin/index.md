@@ -38,7 +38,7 @@ To sign out, open the menu with your name and role at the top right, `Ann Lee (E
 The sidebar lists what you can read, in this order:
 
 1. Collections with no `admin.group`, in the order the server lists them.
-2. Upload collections, under `Media`.
+2. Upload collections with no group, under `Media`.
 3. Each `admin.group`, A to Z, with its collections and globals A to Z.
 4. Globals with no group, under `Settings`.
 
@@ -66,10 +66,10 @@ The [roadmap](https://tachyoncms.com/roadmap) says what's planned.
 
 ## Use it by keyboard
 
-The admin is made to be used from the keyboard as much as with a mouse. Tab moves through the screen in reading order, and these save you some of it:
+These work from the keyboard:
 
 - Ctrl+S, or Cmd+S on a Mac, saves the document you're editing: a draft in a collection with drafts, the document otherwise.
 - A rich text toolbar is one Tab stop; the arrow keys move along it. Each button names its shortcut, such as Ctrl+B for bold.
-- Rows in an array or blocks field move with their `Move up` and `Move down` buttons, which say where the row ended up.
+- Rows in an array or blocks field move with their move up and move down buttons, named for screen readers as, say, "Move Row 2 up". A screen reader then hears where the row landed.
 - The focal point and each crop handle move with the arrow keys, 1% at a time, or 10% with Shift.
 - A relationship field is a search box: type, then pick with the arrow keys and Enter.

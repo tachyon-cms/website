@@ -302,13 +302,14 @@ What you send is judged in full, though. Send `body` back with the old link in i
 
 New in v0.5.0. The [admin's editor](/admin/writing-and-publishing#write-rich-text) reads the stored JSON as it is, and opening a document never writes it back, so text you wrote through the API, as Markdown or with `tachyon content push` stays byte for byte as you sent it. That holds for autosave too: an untouched field is never saved.
 
-The first time someone changes a field in the admin and saves, the editor writes the whole value in its own tidier form. Reads in HTML, Markdown and text come out the same; only the JSON differs:
+The first time someone changes a field in the admin and saves, the editor writes the whole value in its own form. What a reader sees doesn't change, and Markdown and text reads stay the same, but the JSON is different:
 
 - Text nodes next to each other with the same marks become one. `{"text": "two "}` and `{"text": "words"}`, both bold, become `{"text": "two words"}`.
-- Attributes holding their default are left out: `start: 1` on a numbered list, `checked: false` on a task item, `colspan: 1` and `rowspan: 1` on a table cell, `newTab: false` on a link. So are `colwidth` and `language` when they're `null`.
-- Keys can come in a different order.
+- Attributes the editor always writes now appear where they were missing: `start: 1` on a numbered list, `checked: false` on a task item, `colspan: 1` and `rowspan: 1` on a table cell.
+- Attributes that are `null`, such as `colwidth` on a table cell or `language` on a code block, are left out.
+- The marks on a piece of text, and the keys of each object, can come in a different order.
 
-A script that compares stored JSON byte for byte will see that first save as a change. One that compares the parsed values with defaults filled in, or compares the HTML, won't.
+The HTML read can differ slightly too: those two bold runs, `<strong>two </strong><strong>words</strong>` before, read `<strong>two words</strong>` after. A script that compares the stored JSON or the HTML string byte for byte will see that first save as a change. One that compares the Markdown or text reads, or the values with defaults filled in, won't.
 
 ## Read it as HTML, Markdown or text
 
