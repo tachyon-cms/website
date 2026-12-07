@@ -1,0 +1,59 @@
+---
+title: Setup wizard
+description: "Create the first Admin in the browser, then start empty or from the Blog starter: posts, pages, categories, media and site settings. New in v0.5.0."
+---
+
+A new install has no accounts, and nothing can change until the first Admin exists. The setup wizard does that in your browser, then offers you a blog to write in straight away, so your first five minutes are spent writing rather than designing a content model.
+
+The setup wizard arrives in v0.5.0 with the [admin](/admin). In v0.4.0, you [create the first Admin with `curl`](/install#create-the-first-admin).
+
+:::caution[Whoever gets there first becomes the Admin]
+Until setup is done, anyone who can reach the server can finish it, just as anyone can send `POST /api/setup`. Run setup before you open the server to anyone else. The server's log line, `setup needed: open http://localhost:3000/admin/ to create the first Admin`, names the address to use.
+:::
+
+## Create your account
+
+Open `/admin/`. While setup is needed, every admin address brings you here, to `Your account`. It asks for a `Name`, an `Email` and a `Password`, then `Create account`.
+
+The password rules are the server's own, and so are its words when it refuses one: at least 12 characters, not known from a data breach, not one character repeated and not your email. [Password rules](/sign-in#password-rules) lists them. Each problem shows under its field and in a list at the top, and each line in the list takes you to the field.
+
+If someone finished setup while you were typing, you get `Setup has already been done.` with a `Sign in instead.` link.
+
+Once the account exists, the wizard signs you in with the same email and password, so there's no second form to fill in. That needs a secure address: on anything other than `https` or `localhost`, the browser drops the sign-in cookie, and the wizard warns you before you start. [Signing in to the admin](/sign-in#signing-in-to-the-admin) explains.
+
+## Choose what to start with
+
+Next comes `Start with`, with two choices:
+
+- `Blog`: posts, pages, categories, media and site settings, ready to write in.
+- `Nothing`: you'll add your own content model with `tachyon schema apply`.
+
+Choose one and press `Finish setup`. `Nothing` takes you to the dashboard, which is empty until you [define your own content types](/schema-files).
+
+The wizard only asks someone who may change content types, on an install with no collections or globals of its own. The built-in `users` and `folders` don't count, and neither do shared blocks. Applied a schema before opening the admin? Then the wizard skips this step and takes you to the dashboard.
+
+Changed your mind after choosing `Nothing`? While the install still has nothing of its own, anyone who may change content types, which out of the box means an Admin, sees `Nothing here yet. Create a collection with tachyon schema apply, or start from the Blog starter.` on the dashboard, with a `Start from the Blog starter` button. Everyone else sees `Nothing here yet. Create a collection with tachyon schema apply.` and no button.
+
+## What the Blog starter makes
+
+The starter makes five content types, one at a time, in this order, so that each exists before anything links to it:
+
+| Slug | Sidebar | What it holds |
+|---|---|---|
+| `media` | `Media` | Images only, each with a required `Alt text`, a focal point and a 300 × 300 thumbnail |
+| `categories` | `Blog`, as `Categories` | A title, and a slug made from it |
+| `pages` | `Pages` | A title, a slug, and rich text content that can link to pages and hold images from `media`. Drafts on |
+| `posts` | `Posts` | A title, a slug, an excerpt, rich text content that can link to pages and posts and hold images, and, in the edit screen's sidebar, a featured image and any number of categories. Drafts on, autosaved two seconds after you stop typing |
+| `site` | `Settings`, as `Site` | A global with the site's title and tagline |
+
+They're ordinary collections and a global, with [labels and list settings](/content-types#labels-and-list-settings) for the admin, so change them as you would anything you made yourself: export them with [`tachyon schema export`](/cli/tachyon-schema-export), edit the file, apply it again.
+
+While it works, the wizard shows each one's progress: `Waiting`, `Adding…`, then `Added`. When all five are in, it says `Your blog is ready to write in.` and offers `Go to the dashboard`.
+
+### When something's in the way
+
+The starter never changes what's already there. A slug that's taken, say a `media` collection someone made a moment ago, is marked `Already there, skipped`, and the wizard carries on with the rest. At the end it tells you which ones it left alone, as in `Media already existed, so it was left as it was.` Check that the existing one has what the starter's `posts` and `pages` expect: their image fields point at `media`.
+
+Any other refusal stops the starter at that content type, marked `Couldn't be added`, with the server's reason beside it. The ones after it are `Not added`. What was made stays made. Fix the cause and press `Try again`: whatever was added the first time is now skipped as already there, and the rest is made.
+
+A large install can queue a schema change as a [job](/content-types#large-changes-run-as-a-job). The wizard waits for it, checking once a second for up to a minute. If it's still going after that, it tells you the job's ID and asks you to reload in a minute and try again.

@@ -124,6 +124,8 @@ It must be a full `http` or `https` address:
 Error: public_url must be a full web address, like https://cms.example.com
 ```
 
+From v0.5.0, the [admin](/admin) is at `/admin/` on this address's origin, `https://cms.example.com/admin/` for the one above, and the startup log names it while setup is needed. The admin only signs in on `https` or `localhost`, and saves only from this address or one in `allowed_origins`; [Signing in to the admin](/sign-in#signing-in-to-the-admin) shows what it says otherwise.
+
 ### `trusted_proxies`
 
 New in v0.3.0. The reverse proxies, load balancers or CDN in front of TachyonCMS, as a list of addresses or CIDR ranges. v0.2.0 has no `trusted_proxies`, and stops on it as an unknown key.
@@ -213,6 +215,13 @@ A duration can be at most `3650d`, in any unit. A longer one stops the server: `
 Turn `breach_check` off on a server with no internet access. Otherwise, if the service can't be reached within 2 seconds, the password is accepted and a warning is logged.
 
 `allowed_origins` is for a front end on another origin that signs people in with the session cookie, such as `https://www.example.com` talking to `https://cms.example.com`. Front ends that send bearer tokens or API keys don't need it.
+
+Working on the admin itself, from v0.5.0? `npm --prefix admin run dev` serves it with live reload at `http://localhost:5173/admin/` and passes `/api` through to the server on port 3000. Saves from there come from Vite's origin, so allow it on your development server:
+
+```toml
+[auth]
+allowed_origins = ["http://localhost:5173"]
+```
 
 `tachyon serve` also stops at startup, naming the setting, on three mistakes that would otherwise only show up later:
 
