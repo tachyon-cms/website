@@ -1,7 +1,7 @@
 ---
 name: Strapi
-summary: "Strapi's Community edition and TachyonCMS are both open-source headless CMSs under MIT. Strapi has an admin panel, media, drafts and translations today. TachyonCMS has a REST API, access rules, blocks and rich text, drafts and uploads, and no admin or translations yet."
-description: "Strapi and TachyonCMS are both MIT headless CMSs. Strapi has an admin, media, drafts and translations today; TachyonCMS has no admin or translations yet."
+summary: "Strapi's Community edition and TachyonCMS are both open-source headless CMSs under MIT. Strapi has a full admin panel, media, drafts and translations today. TachyonCMS has a REST API, access rules, blocks and rich text, drafts, uploads and a first admin, and no translations yet."
+description: "Strapi and TachyonCMS are both MIT headless CMSs. Strapi has a full admin, media, drafts and translations; TachyonCMS has a first admin and no translations yet."
 checked: 2026-10-28
 rows:
   - topic: Built with
@@ -25,7 +25,7 @@ rows:
     them: Draft & Publish, free, switched on per content type.
     source: https://docs.strapi.io/cms/features/draft-and-publish
   - topic: Content history
-    tachyon: Not yet.
+    tachyon: A version for every save, which you can diff and restore over the API. The admin has no history screen yet.
     them: On the Growth plan (14 days kept) and Enterprise (you choose).
     source: https://strapi.io/pricing-cms
   - topic: Translations
@@ -53,7 +53,7 @@ rows:
     them: Strapi Cloud, from $35 a project a month.
     source: https://strapi.io/pricing-cloud
 notYet:
-  - There's no admin panel. Content types, users and documents are managed over HTTP or with the `tachyon` command.
+  - The admin is a first one. Documents and media have screens; content types, users and history are still managed over HTTP or with the `tachyon` command.
   - No translations.
   - No GraphQL. It's planned, with OpenAPI, and has no date.
   - No plugins and no marketplace.
@@ -65,6 +65,6 @@ notYet:
 
 **Pick Strapi** if you want an open-source headless CMS with an admin panel your editors can use this week. Media, drafts, translations and a plugin marketplace come free, and Strapi Cloud will host it if you'd rather not. If your team already lives in Node.js, it'll feel like home.
 
-**Pick TachyonCMS** if what you care about most is one Rust binary on Postgres and access rules down to a single field that land in the database query itself. Today, that's a developer's tool. Pick it if you can build against an API now and wait for the admin.
+**Pick TachyonCMS** if what you care about most is one Rust binary on Postgres and access rules down to a single field that land in the database query itself. Today, that's a developer's tool. Pick it if you can build against an API now, and your editors can start in a first admin that covers writing and publishing.
 
 Plenty of people will try both. That's fine by us.

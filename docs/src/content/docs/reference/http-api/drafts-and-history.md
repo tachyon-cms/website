@@ -34,14 +34,14 @@ A document you can't reach is a `404`. Where you can read what's published but n
 
 ### `POST /api/{collection}/{id}/publish`
 
-Copies the draft over what's live, after full validation. From v0.5.0 it also cancels the document's pending [scheduled publish](/scheduling#publishing-or-unpublishing-by-hand), even when `skipUnchanged` finds nothing to publish. A scheduled unpublish stays.
+Copies the draft over what's live, after full validation. It also cancels the document's pending [scheduled publish](/scheduling#publishing-or-unpublishing-by-hand), even when `skipUnchanged` finds nothing to publish. A scheduled unpublish stays.
 
 | | |
 |---|---|
 | Who | `publish` and `readDrafts` on the document |
 | Body | None, or optionally `{"updatedAt", "onlyFields", "skipUnchanged"}`: see [Publish only what you checked](/drafts#publish-only-what-you-checked). |
 | Returns | `200` and the published document, links filled in to depth 1. A `:publish` key gets `{"id"}`. |
-| Errors | `400` the collection has no drafts, or a body that doesn't read; `401`; `403`; `404`; `409 the draft changed since you read it` (`code` `stale`) or `409 the draft has changes outside onlyFields` (`code` `outside`); `422` a `required` field is missing, a link points at a document that isn't published or that you can't read (`code` `missing-link` when that's every error), or a `unique` value is taken by another published document. See [the codes](/drafts#publish-only-what-you-checked). |
+| Errors | `400` the collection has no drafts, or a body that doesn't read; `401`; `403`; `404`; `409 This document changed since you read it.` (`code` `stale`; before v0.5.0, `the draft changed since you read it`) or `409 the draft has changes outside onlyFields` (`code` `outside`); `422` a `required` field is missing, a link points at a document that isn't published or that you can't read (`code` `missing-link` when that's every error), or a `unique` value is taken by another published document. See [the codes](/drafts#publish-only-what-you-checked). |
 
 ```sh
 curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/publish \
@@ -52,7 +52,7 @@ The response carries `publishedAt` and `"status": "published"`. See [Publish](/d
 
 ### `POST /api/{collection}/{id}/unpublish`
 
-Takes the published copy down and leaves the draft as it was. From v0.5.0 it also cancels both sides of the document's [schedule](/scheduling#publishing-or-unpublishing-by-hand).
+Takes the published copy down and leaves the draft as it was. It also cancels both sides of the document's [schedule](/scheduling#publishing-or-unpublishing-by-hand).
 
 | | |
 |---|---|
@@ -62,7 +62,7 @@ Takes the published copy down and leaves the draft as it was. From v0.5.0 it als
 
 ### `POST /api/globals/{slug}/publish`
 
-Publishes a global's draft. As for a document, with a `403` rather than a `404` when you may not, and from v0.5.0 it cancels the global's pending scheduled publish the same way.
+Publishes a global's draft. As for a document, with a `403` rather than a `404` when you may not, and it cancels the global's pending scheduled publish the same way.
 
 | | |
 |---|---|
@@ -73,7 +73,7 @@ Publishes a global's draft. As for a document, with a `403` rather than a `404` 
 
 ### `POST /api/globals/{slug}/unpublish`
 
-Takes a global down. Until it's published again, `GET /api/globals/{slug}` reads `{}`. From v0.5.0 it also cancels both sides of the global's [schedule](/scheduling#publishing-or-unpublishing-by-hand).
+Takes a global down. Until it's published again, `GET /api/globals/{slug}` reads `{}`. It also cancels both sides of the global's [schedule](/scheduling#publishing-or-unpublishing-by-hand).
 
 | | |
 |---|---|
@@ -105,7 +105,7 @@ Sets either side of the schedule, or both. A publish ships the draft as it is no
 | Who | `publish` and `readDrafts` on the document |
 | Body | `publishAt`, `unpublishAt` or both: an RFC 3339 time in the future and within 10 years, or `null` to cancel that side. A side left out stays as it was. |
 | Returns | `200` and `{"publishAt", "unpublishAt"}`, each a time or `null`. A caller who can't read the draft, such as a `:publish` key, gets `{"id"}`. |
-| Errors | `400` not an object, or a key other than those two; `401`; `403`; `404`; `409 the schedule changed at the same time; try again`; `422` a time that has passed, is more than 10 years away or isn't RFC 3339, or a draft that wouldn't publish. From v0.5.0, also an unpublish at or before the publish, with a side left out read from what's scheduled: `publishAt: must be before unpublishAt` when you sent only `publishAt`, otherwise `unpublishAt: must be after publishAt`. |
+| Errors | `400` not an object, or a key other than those two; `401`; `403`; `404`; `409 the schedule changed at the same time; try again`; `422` a time that has passed, is more than 10 years away or isn't RFC 3339, or a draft that wouldn't publish. New in v0.5.0, also an unpublish at or before the publish, with a side left out read from what's scheduled: `publishAt: must be before unpublishAt` when you sent only `publishAt`, otherwise `unpublishAt: must be after publishAt`. |
 
 ```sh
 curl -X PUT localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/schedule \

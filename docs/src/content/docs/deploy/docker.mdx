@@ -1,6 +1,6 @@
 ---
 title: Deploy with Docker
-description: Run the signed TachyonCMS v0.4.0 container image with Postgres and Caddy for HTTPS, keep its data and uploads, and verify the image.
+description: Run the signed TachyonCMS v0.5.0 container image with Postgres and Caddy for HTTPS, keep its data and uploads, and verify the image.
 ---
 
 import Video from '../../../components/Video.astro';
@@ -8,7 +8,7 @@ import Video from '../../../components/Video.astro';
 Each release publishes a container image at `ghcr.io/tachyon-cms/tachyoncms`, for `linux/amd64` and `linux/arm64`. This page takes it from a quick local run to a Compose file with HTTPS in front, a database that survives restarts, and uploads that do too.
 
 :::caution[Pre-alpha]
-v0.4.0 isn't ready for a public network. These steps suit a private server, a staging setup or a local machine.
+v0.5.0 isn't ready for a public network. These steps suit a private server, a staging setup or a local machine.
 :::
 
 ## The image
@@ -18,22 +18,23 @@ v0.4.0 isn't ready for a public network. These steps suit a private server, a st
 - Listens on `0.0.0.0:3000` (`TACHYON_LISTEN`) and exposes port 3000.
 - Runs `tachyon serve` by default. Pass another command, such as `migrate` or `schema export`, as the container's arguments.
 - Needs `TACHYON_DATABASE_URL`, and `TACHYON_PUBLIC_URL` because it listens beyond loopback. See [Configuration](/configuration).
-- Keeps uploaded files in `/home/nonroot/uploads` unless you set up [other storage](/storage). That's inside the container, so give it a volume, as below.
+- Keeps uploaded files in `/home/nonroot/uploads`, owned by the server's user, unless you set up [other storage](/storage). That's inside the container, so give it a volume, as below.
+- Serves the [admin](/admin) at `/admin/`. It's built into the binary, so there's nothing else to run.
 
-Pin the version tag, `v0.4.0`, rather than a moving tag.
+Pin the version tag, `v0.5.0`, rather than a moving tag.
 
 ## Verify the image
 
 The image is signed with [cosign](https://docs.sigstore.dev/cosign/) by the release workflow. Check it before you run it:
 
 ```sh
-cosign verify ghcr.io/tachyon-cms/tachyoncms:v0.4.0 \
+cosign verify ghcr.io/tachyon-cms/tachyoncms:v0.5.0 \
   --certificate-identity 'https://github.com/tachyon-cms/tachyoncms/.github/workflows/release.yml@refs/heads/main' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ```text
-Verification for ghcr.io/tachyon-cms/tachyoncms:v0.4.0 --
+Verification for ghcr.io/tachyon-cms/tachyoncms:v0.5.0 --
 The following checks were performed on each of these signatures:
   - The cosign claims were validated
   - Existence of the claims in the transparency log was verified offline
@@ -62,14 +63,14 @@ services:
     restart: unless-stopped
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.5.0
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:change-me@db:5432/tachyon
       TACHYON_PUBLIC_URL: http://localhost:3000
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      - home:/home/nonroot
+      - uploads:/home/nonroot/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -77,7 +78,7 @@ services:
 
 volumes:
   pgdata:
-  home:
+  uploads:
 ```
 
 ```sh
@@ -85,9 +86,13 @@ docker compose up -d --wait
 docker compose logs cms
 ```
 
-Then create the first Admin as in [Install](/install#create-the-first-admin).
+Then open `http://localhost:3000/admin/` and the [setup wizard](/admin/setup-wizard) creates the first Admin, or do it with `curl` as in [Install](/install#create-the-first-admin).
 
-The `home` volume holds the uploads. It's mounted on the whole of `/home/nonroot`, not on `uploads` below it, for a reason: Docker creates a volume on a path the image doesn't have as owned by root, and the server, which isn't root, can't write to it. Every upload then fails with a `500`. Mounted where the image already has a folder, the volume takes that folder's owner, and uploads work. That's true of a named volume like this one. A bind mount of a host folder keeps the host folder's owner, so on Linux run `sudo chown 65532:65532` on the folder first. Upload files to a bucket instead and you don't need it; see [Storage](/storage).
+The `uploads` volume holds the uploaded files. The image ships `/home/nonroot/uploads` owned by the server's user, and a new named volume takes that folder's owner, so uploads work. A bind mount of a host folder keeps the host folder's owner, so on Linux run `sudo chown 65532:65532` on the folder first. Upload files to a bucket instead and you don't need a volume at all; see [Storage](/storage).
+
+:::note[Upgrading from v0.4.0]
+These docs used to mount a `home` volume on the whole of `/home/nonroot`, because v0.4.0's image had no `uploads` folder and a volume mounted there came up owned by root, so every upload was a `500`. If you already mount `home:/home/nonroot`, keep it: your files are in that volume under `uploads/`, and a new `uploads` volume would start empty. Move to `uploads` only after copying them across. A volume v0.4.0 made on `/home/nonroot/uploads` was owned by root but empty, and v0.5.0 fixes its owner the first time it mounts it.
+:::
 
 Here's that run from start to finish: a compose file, `up`, the logs asking for setup, and the first Admin. It uses port 4000, because something else had 3000 on the machine it was recorded on.
 
@@ -97,7 +102,7 @@ Here's that run from start to finish: a compose file, `up`, the logs asking for 
 
 Browsers only send the session cookie over HTTPS, `localhost` aside, so anything beyond your own machine needs a TLS-terminating proxy in front. Caddy gets and renews certificates by itself, which makes it the shortest way there:
 
-![Browsers, your site and scripts reach caddy over HTTPS on port 443. Caddy holds the certificates and tells the CMS who the visitor is, then passes requests over plain HTTP on the compose network to the cms container, tachyoncms v0.4.0 on port 3000. The cms talks to the db container, postgres 17, on port 5432. The db keeps content, schemas and users in the pgdata volume; caddy keeps its certificates in the caddy volume.](../../../assets/diagrams/docker-compose.svg)
+![Browsers, your site and scripts reach caddy over HTTPS on port 443. Caddy holds the certificates and tells the CMS who the visitor is, then passes requests over plain HTTP on the compose network to the cms container, tachyoncms v0.5.0 on port 3000. The cms talks to the db container, postgres 17, on port 5432. The db keeps content, schemas and users in the pgdata volume; caddy keeps its certificates in the caddy volume.](../../../assets/diagrams/docker-compose.svg)
 
 *Three containers: only Caddy is published, and only the CMS talks to Postgres.*
 
@@ -125,14 +130,14 @@ services:
     restart: unless-stopped
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.5.0
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:${DB_PASSWORD}@db:5432/tachyon
       TACHYON_PUBLIC_URL: https://${CMS_HOST:?set CMS_HOST in .env}
       # Caddy's address below: only it may say who the visitor is.
       TACHYON_TRUSTED_PROXIES: '["172.30.0.10"]'
     volumes:
-      - home:/home/nonroot
+      - uploads:/home/nonroot/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -161,7 +166,7 @@ networks:
 
 volumes:
   pgdata:
-  home:
+  uploads:
   caddy:
 ```
 
@@ -207,6 +212,6 @@ Back up first. The new release's migrations change the database, and `tachyon` h
 Two things hold your data:
 
 - **Postgres:** content, schemas, users, sessions and key hashes. Back it up with your usual Postgres tools, such as `pg_dump`.
-- **The `home` volume:** uploaded files, if they're on local disk. A document whose file is missing is served as a `404`, so back the two up together.
+- **The `uploads` volume:** uploaded files, if they're on local disk. A document whose file is missing is served as a `404`, so back the two up together.
 
 [`tachyon content pull`](/content-files) also writes everything out as Markdown and JSON, and with `--files` the uploads too, which makes a readable second copy, though not a replacement for a database backup.

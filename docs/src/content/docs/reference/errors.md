@@ -77,6 +77,8 @@ A `422` lists every problem at once. `path` is a dotted path to the field, with 
 
 A document's `422` lists at most 1,000 problems. When there are more, a last entry with an empty `path` says `and more errors, not listed`. Fix what you see and send it again. A 10 MB body of bad rows could otherwise answer with millions of errors. Only problems on fields you can read count towards the 1,000. Problems on fields you can't read become one entry with an empty `path`, ``a field you can't see needs fixing; ask someone who can see it``, however many there are.
 
+A [schedule](/scheduling) whose unpublish is due at or before its publish is a `422` too, new in v0.5.0: `unpublishAt` with `must be after publishAt`, or `publishAt` with `must be before unpublishAt` when you sent only `publishAt`.
+
 The messages for each field type are in [Field types](/reference/field-types#validation-messages). In rich text, `path` names the node, such as `body.content.1.content.0.marks.0.attrs.href`. Rich text sent as Markdown adds the line to the message, `line 3: …`. See [When Markdown is refused](/markdown-input#when-markdown-is-refused).
 
 ## Common messages
@@ -131,7 +133,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `An access rule doesn't let you change this document.` | An update or delete rule that the document doesn't match. |
 | ``You don't have permission to write `author`.`` | A field rule refuses a field in the body. |
 | `where[…]: you can't filter or sort by a field you can't read` | Before v0.3.0, a filter or sort on a field a rule hides. Since v0.3.0, that's the `400` for an unknown field instead. |
-| `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. |
+| `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. New in v0.5.0, it carries `"code": "origin"`, which no other `403` does. |
 | `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types, except reading content types, where a key without the scope gets the pruned list instead. |
 | `Only a role that can manage users can make a key with the admin scope.` | Making a key with the `admin` scope without the `users` ability. New wording in v0.4.0; v0.3.0 said `Only an Admin can make a key with the admin scope.` for the same check. |
 | `Manage API keys from a signed-in session, not with another key.` | Any `/api/auth/keys` route called with a key. |
@@ -161,6 +163,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `3 documents have unpublished drafts; publish or delete them first` | Turning drafts off while drafts differ from what's published. No `confirm` overrides it. New in v0.3.0. |
 | `Another change to the same documents got in the way; try again.` | A write that met another in the database, a deadlock or serialization failure. Nothing was saved; retry. New in v0.3.0. |
 | `the schedule changed at the same time; try again` | Two schedule changes to one document at once. New in v0.3.0. |
+| `This document changed since you read it.` | A publish whose `updatedAt` no longer matches the draft, or a `PATCH` whose [`Tachyon-If-Updated-At`](/drafts#save-only-what-you-read) no longer matches what's stored. Its `code` is `stale`. New wording in v0.5.0; a publish said `the draft changed since you read it` before. Match on `code`, not the text. |
 | `Set [live_preview] site_url to preview.` | A preview, live preview or share link minted on a server without [`site_url`](/reference/config#live_preview). New in v0.4.0. |
 | `You have 200 live share links; revoke some first.` | A 201st live [share link](/live-preview#who-can-share). New in v0.4.0. |
 | `a document with this value already exists` | A unique value that's taken, where no single field can be named. Usually this comes as a `422` on the field instead. |

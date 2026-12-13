@@ -55,7 +55,7 @@ The schema is checked before it's saved. A misspelt option such as `maxLenght` i
 
 ## List and read content types
 
-`GET /api/admin/collections` lists every collection and global with its schema, and `GET /api/admin/collections/{slug}` returns one. Any signed-in user can read them. Only a caller with the `schemas` ability (and, for a key, the `admin` scope) sees every schema whole. Anyone else signed in, or a key without the `admin` scope, sees only the collections and globals they can read, and the shared blocks those reach. Each is pruned to the fields they can read, without access rules, `defaultPopulate`, `url`, or a join's `where` and `defaultSort`. From v0.5.0, `url` stays when they can read every field it names, so the admin can show a permalink; one naming a field they can't read is still left out, so the name doesn't leak. Links and joins into what they can't read are left out. A collection they can't read is a `404`. Trimmed to the first two:
+`GET /api/admin/collections` lists every collection and global with its schema, and `GET /api/admin/collections/{slug}` returns one. Any signed-in user can read them. Only a caller with the `schemas` ability (and, for a key, the `admin` scope) sees every schema whole. Anyone else signed in, or a key without the `admin` scope, sees only the collections and globals they can read, and the shared blocks those reach. Each is pruned to the fields they can read, without access rules, `defaultPopulate`, `url`, or a join's `where` and `defaultSort`. New in v0.5.0, `url` stays when they can read every field it names, so the admin can show a permalink; one naming a field they can't read is still left out, so the name doesn't leak. Links and joins into what they can't read are left out. A collection they can't read is a `404`. Trimmed to the first two:
 
 ```sh
 curl localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN"
@@ -104,7 +104,7 @@ curl localhost:3000/api/admin/collections -H "authorization: Bearer $TOKEN"
 }
 ```
 
-From v0.5.0, each entry also says `"builtin": true` for the server's own `users` and `folders`, and `false` for the rest, and lists `dataOnly`: the fields a document carries that aren't in `fields`, such as an upload's `filename`, `url` and `sizes`, or `folder`. Each of those has `"builtin": true`, and the ones the server fills in on every read, like `url` and `thumbnailURL`, also have `"computed": true`. They sit beside `schema`, not in it, so they're never exported, and a schema read and sent back never carries them.
+New in v0.5.0, each entry also says `"builtin": true` for the server's own `users` and `folders`, and `false` for the rest, and lists `dataOnly`: the fields a document carries that aren't in `fields`, such as an upload's `filename`, `url` and `sizes`, or `folder`. Each of those has `"builtin": true`, and the ones the server fills in on every read, like `url` and `thumbnailURL`, also have `"computed": true`. They sit beside `schema`, not in it, so they're never exported, and a schema read and sent back never carries them.
 
 ### The users collection
 

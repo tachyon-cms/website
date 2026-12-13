@@ -3,12 +3,20 @@ import FeaturePage from '../components/FeaturePage.astro';
 import SignupForm from '../components/SignupForm.astro';
 ---
 
-<FeaturePage id="editors" name="For editors" path="/editors">
+<FeaturePage
+  id="editors"
+  name="For editors"
+  path="/editors"
+  docs={[
+    ['admin', 'The admin'],
+    ['admin/writing-and-publishing', 'Writing and publishing'],
+  ]}
+>
   <div slot="after" class="follow">
     <SignupForm source="editors" />
     <p>
       Or <a href="https://github.com/tachyon-cms/tachyoncms">watch the repo on GitHub</a>, and read{' '}
-      <a href="/product/admin">what the admin is being built on</a>.
+      <a href="/product/admin">what the admin does today</a>.
     </p>
   </div>
 </FeaturePage>

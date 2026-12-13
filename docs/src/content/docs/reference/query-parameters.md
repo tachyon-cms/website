@@ -1,6 +1,6 @@
 ---
 title: Query parameters
-description: Every query parameter the TachyonCMS v0.4.0 API takes, on which routes, with its default, its limits and the error a bad value gets.
+description: Every query parameter the TachyonCMS v0.5.0 API takes, on which routes, with its default, its limits and the error a bad value gets.
 ---
 
 Every parameter a route takes, with its default, its limits and what a bad value gets back. [Querying](/querying) explains filtering and paging with worked examples; this page is for looking things up.
@@ -150,7 +150,7 @@ curl -sg 'localhost:3000/api/posts?limit=2&page=3&count=true&select[title]=true'
 | 3 relationships in one path | `` `{path}` reaches through too many relationships (3 at most) `` |
 | 3 nested lists in one path | `` `{path}` reaches into too many nested lists (3 at most) `` |
 
-`id`, `createdAt` and `updatedAt` can be filtered on as well as your fields. `status` can't, in v0.4.0. A field the caller can't read is reported as unknown, the same as one that doesn't exist.
+`id`, `createdAt` and `updatedAt` can be filtered on as well as your fields. `status` can't. New in v0.5.0, `_status` can, on a collection with drafts: `draft`, `published` or `scheduled`, with `equals`, `not_equals` and `in`. See [Filter by state](/querying#filter-by-state). A field the caller can't read is reported as unknown, the same as one that doesn't exist.
 
 ```sh run
 curl -sg 'localhost:3000/api/posts?where[price][gte]=15&where[author.name][equals]=Ann&sort=price&select[title]=true&select[price]=true'
@@ -381,4 +381,4 @@ curl -sg 'localhost:3000/api/posts?search=tea'
 }
 ```
 
-There's no full-text search in v0.4.0. `where[title][like]=tea` finds `tea` anywhere in a title, in any case.
+There's no full-text search in v0.5.0. `where[title][like]=tea` finds `tea` anywhere in a title, in any case.

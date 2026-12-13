@@ -5,7 +5,7 @@ description: Find documents in the admin's lists, edit them, write rich text, sa
 
 Click a collection in the sidebar and you get its list. Click a title and you're in the edit screen, with the publish box on the right. That's most of the admin, and this page walks through both, from a quick search to publishing forty posts in one go.
 
-The admin arrives in v0.5.0. In v0.4.0, all of this happens over the API: see [Querying](/querying), [Drafts and publishing](/drafts) and [Scheduled publishing](/scheduling).
+New in v0.5.0. All of this also works over the API: see [Querying](/querying), [Drafts and publishing](/drafts) and [Scheduled publishing](/scheduling).
 
 ## Find what you're after
 

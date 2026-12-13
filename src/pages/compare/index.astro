@@ -16,7 +16,7 @@ const entries = (await getCollection('compare')).sort((a, b) => order.indexOf(a.
   <PageHero
     eyebrow="Compare"
     title="How TachyonCMS stacks up, honestly"
-    lede="You're probably weighing TachyonCMS against something you already know. Each page below puts v0.4.0 beside it, row by row, with a link for every claim about the other product. And each one ends by saying who should pick which, even when the answer isn't us."
+    lede="You're probably weighing TachyonCMS against something you already know. Each page below puts v0.5.0 beside it, row by row, with a link for every claim about the other product. And each one ends by saying who should pick which, even when the answer isn't us."
   />
 
   <ul class="list">
@@ -35,8 +35,9 @@ const entries = (await getCollection('compare')).sort((a, b) => order.indexOf(a.
   </ul>
 
   <p class="note">
-    The short version: TachyonCMS is pre-alpha, and there's no admin screen yet. If someone who doesn't write code needs
-    to publish next week, every product here will serve them better today. The pages say exactly where.
+    The short version: TachyonCMS is pre-alpha, and its admin is a first one. Your editors can write, schedule and
+    publish in it, but users, history and the trash still go through the API. If someone who doesn't write code needs
+    to run a site next week, every product here will serve them better today. The pages say exactly where.
   </p>
 </Base>
 

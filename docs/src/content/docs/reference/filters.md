@@ -1,6 +1,6 @@
 ---
 title: Filters and sorting
-description: Every filter operator in TachyonCMS v0.4.0, which fields each one works on, how values are read, and the limits.
+description: Every filter operator in TachyonCMS v0.5.0, which fields each one works on, how values are read, and the limits.
 ---
 
 This page lists every operator, path and limit for `where` and `sort`. For a guided introduction with examples, see [Querying](/querying).
@@ -50,6 +50,7 @@ Each field compares as one of these kinds, and each kind takes only some operato
 | ID | `id` | `equals`, `not_equals`, `in`, `not_in` |
 | Timestamp | `createdAt`, `updatedAt` | `equals`, `not_equals`, `in`, `not_in`, `gt`, `gte`, `lt`, `lte` |
 | Has a value | `richText` | `exists` |
+| State | `_status`, new in v0.5.0, on a collection with [drafts](/drafts) | `equals`, `not_equals`, `in` |
 
 `json` and `join` fields can't be filtered. A `group`, `array` or `blocks` field can't be filtered as a whole, only through a path to a field inside it. Nothing inside rich text can be named in a filter.
 
@@ -65,6 +66,7 @@ Every value arrives as text and is read according to the field:
 | `date` | A date-time like `2026-10-12T09:30:00Z`. |
 | `select`, `radio` | One of the field's option values. |
 | `relationship`, `id` | A document ID. |
+| `_status` | `draft`, `published` or `scheduled`. See [Filter by state](/querying#filter-by-state). |
 | A polymorphic link's `relationTo` | One of the field's `relationTo` collections. |
 | Anything else | Text. |
 

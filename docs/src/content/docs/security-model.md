@@ -1,12 +1,12 @@
 ---
 title: Security model
-description: What TachyonCMS v0.4.0 protects, how it does it, and what it leaves to you.
+description: What TachyonCMS v0.5.0 protects, how it does it, and what it leaves to you.
 ---
 
-This page describes how v0.4.0 handles credentials, access and untrusted input, and what it leaves to the way you deploy it. To report a vulnerability, see [Reporting a security issue](/get-involved#report-a-security-issue).
+This page describes how v0.5.0 handles credentials, access and untrusted input, and what it leaves to the way you deploy it. To report a vulnerability, see [Reporting a security issue](/get-involved#report-a-security-issue).
 
 :::caution[Pre-alpha]
-v0.4.0 hasn't had an outside security review. Keep it off public networks for now.
+v0.5.0 hasn't had an outside security review. Keep it off public networks for now.
 :::
 
 ## Passwords
@@ -44,6 +44,22 @@ A browser attaches cookies to requests that other sites start. So a change signe
 Sign-in itself takes JSON. A cross-site form can't send JSON, and a cross-site script can't send it without a CORS preflight, which TachyonCMS never answers. It sends no CORS headers at all.
 
 There's one exception. The two [live preview](/live-preview#calling-from-the-browser) routes answer CORS for the origin of `[live_preview] site_url` alone, and never with `Access-Control-Allow-Credentials`, so a cookie never rides along. Every other route, sign-in included, still sends none.
+
+## The admin's headers
+
+New in v0.5.0. Every response under `/admin/`, and the redirects from `/` and `/admin`, carries a Content-Security-Policy with a fresh nonce, so only the admin's own scripts run:
+
+```text
+default-src 'none'; script-src 'self' 'nonce-…'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
+```
+
+`img-src` and `media-src` also list the origin of each [storage](/storage) you've configured, its `public_url` and the host its signed links point at, so the media library can show files kept in a bucket. A storage origin that can't go in a header stops the server at startup, so no admin page goes out without its policy.
+
+A binary built from source without the admin is the exception: its `503` page at `/admin/` keeps a stricter policy of its own, `default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'`.
+
+Every admin response also carries `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Cross-Origin-Resource-Policy: same-origin` and `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`. API responses don't change.
+
+If your proxy adds a Content-Security-Policy of its own, keep it off `/admin/`. Browsers apply both, and a second policy without the nonce blocks the admin's scripts.
 
 ## API keys
 

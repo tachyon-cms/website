@@ -69,7 +69,7 @@ describe('release notes', () => {
 
   it('demotes headings under the release title and links bare URLs', () => {
     const html = renderNotes('## Get it\n\nFull changes: https://github.com/tachyon-cms/tachyoncms/commits/v0.1.0');
-    expect(html).toContain('<h3>Get it</h3>');
+    expect(html).toContain('<h3 id="notes-get-it">Get it</h3>');
     expect(html).toContain('<a href="https://github.com/tachyon-cms/tachyoncms/commits/v0.1.0">');
   });
 
@@ -89,6 +89,16 @@ describe('release notes', () => {
     expect(a).toMatch(/<h3[^>]*>Footnotes<\/h3>/);
     const ids = (html: string) => [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids(a).filter((id) => ids(b).includes(id))).toEqual([]);
+  });
+
+  it("gives headings GitHub's ids, with the prefix, and points the notes' own links at them", () => {
+    const md = "See [what isn't there](#what-isnt-there-yet).\n\n## What isn't there yet\n\n### `/` and `/admin`\n\n## Fixed\n\n## Fixed";
+    const html = renderNotes(md, 'v0.5.0-');
+    expect(html).toContain('<a href="#v0.5.0-what-isnt-there-yet">');
+    expect(html).toContain('<h3 id="v0.5.0-what-isnt-there-yet">');
+    expect(html).toContain('<h4 id="v0.5.0--and-admin">');
+    expect(html).toContain('<h3 id="v0.5.0-fixed">');
+    expect(html).toContain('<h3 id="v0.5.0-fixed-1">');
   });
 
   it('escapes the footnote id prefix', () => {

@@ -1,6 +1,6 @@
 ---
 title: Users and roles API
-description: "The user and role endpoints in TachyonCMS v0.4.0: list, create, read, update and delete users, and create, replace and delete the roles they hold."
+description: "The user and role endpoints in TachyonCMS v0.5.0: list, create, read, update and delete users, and create, replace and delete the roles they hold."
 sidebar:
   label: Users and roles
 ---
@@ -111,8 +111,9 @@ Changes a user's profile fields and account. Profile fields merge like a documen
 | | |
 |---|---|
 | Who | Signed in as that user, or `users` ability |
+| Headers | `Tachyon-If-Updated-At`, new in v0.5.0: the user's `updatedAt` you last read. If the account changed since, nothing is written. A user's `updatedAt` also moves when only their role, email or password changes. See [Save only what you read](/drafts#save-only-what-you-read). |
 | Returns | `200` and the user |
-| Errors | `401`; `403` another user's account, a role or password change without the `users` ability, an email change without `currentPassword`, or a field rule; an account or role [out of the caller's reach](/roles#what-a-user-manager-cant-do), a change to the caller's own role, or a profile field an access rule reads set to a value the caller doesn't hold; `404`; `409` the email can't be used, or the last Admin would lose the role; `422` |
+| Errors | `400` a `Tachyon-If-Updated-At` that isn't RFC 3339; `401`; `403` another user's account, a role or password change without the `users` ability, an email change without `currentPassword`, or a field rule; an account or role [out of the caller's reach](/roles#what-a-user-manager-cant-do), a change to the caller's own role, or a profile field an access rule reads set to a value the caller doesn't hold; `404`; `409` the email can't be used, the last Admin would lose the role, or `This document changed since you read it.` (`code` `stale`); `422` |
 
 | Field | Type | Default | Description |
 |---|---|---|---|

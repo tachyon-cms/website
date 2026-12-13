@@ -52,8 +52,8 @@ Times that don't fit are a `422`. Each error sits on the side it's about; the or
 | A time that has passed | `must be in the future` |
 | More than 10 years ahead | `must be at most 10 years from now` |
 | Anything but an RFC 3339 time or `null`, such as `"monday"` | `must be an RFC 3339 date and time, or null` |
-| An unpublish at or before the publish, from v0.5.0 | `must be after publishAt` |
-| Only `publishAt`, at or after the unpublish already scheduled, from v0.5.0 | `must be before unpublishAt` |
+| An unpublish at or before the publish, new in v0.5.0 | `must be after publishAt` |
+| Only `publishAt`, at or after the unpublish already scheduled, new in v0.5.0 | `must be before unpublishAt` |
 
 The unpublish has to come after the publish. A side you leave out counts as whatever is already scheduled, so sending one side at a time won't get round it. The error sits on `unpublishAt`, unless `publishAt` is all you sent; then it's on `publishAt`. Why refuse? An unpublish that ran first would find nothing live, and the publish after it would stay up with nothing left to take it down.
 
@@ -95,7 +95,7 @@ When a job runs, it checks the snapshot again: every link has to reach a publish
 
 ## Publishing or unpublishing by hand
 
-From v0.5.0, what you do by hand wins over what's scheduled. Publish a document yourself, on its own, in a [batch](/drafts#drafts-that-link-each-other) or as a global, and its pending scheduled publish is cancelled in the same step. That's true even when `skipUnchanged` finds nothing to publish. Left alone, the job would ship its older snapshot over the copy you just put live, and before v0.5.0 that's what happened. A scheduled unpublish stays, because it's when your live copy expires.
+What you do by hand wins over what's scheduled. Publish a document yourself, on its own, in a [batch](/drafts#drafts-that-link-each-other) or as a global, and its pending scheduled publish is cancelled in the same step. That's true even when `skipUnchanged` finds nothing to publish. Left alone, the job would ship its older snapshot over the copy you just put live, and before v0.5.0 that's what happened. A scheduled unpublish stays, because it's when your live copy expires.
 
 Unpublishing by hand cancels both sides. The scheduled publish would put the document back up, and the scheduled unpublish would have nothing left to take down.
 

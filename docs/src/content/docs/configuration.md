@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: "Every TachyonCMS v0.4.0 setting, in tachyon.toml or as TACHYON_ environment variables, including the [jobs], [uploads], [storage] and [live_preview] sections."
+description: "Every TachyonCMS v0.5.0 setting, in tachyon.toml or as TACHYON_ environment variables, including the [jobs], [uploads], [storage] and [live_preview] sections."
 ---
 
 TachyonCMS reads its settings from three places, each overriding the one before:
@@ -124,7 +124,7 @@ It must be a full `http` or `https` address:
 Error: public_url must be a full web address, like https://cms.example.com
 ```
 
-From v0.5.0, the [admin](/admin) is at `/admin/` on this address's origin, `https://cms.example.com/admin/` for the one above, and the startup log names it while setup is needed. The admin only signs in on `https` or `localhost`, and saves only from this address or one in `allowed_origins`; [Signing in to the admin](/sign-in#signing-in-to-the-admin) shows what it says otherwise.
+The [admin](/admin) is at `/admin/` on this address's origin, `https://cms.example.com/admin/` for the one above, and the startup log names it while setup is needed. The admin only signs in on `https` or `localhost`, and saves only from this address or one in `allowed_origins`; [Signing in to the admin](/sign-in#signing-in-to-the-admin) shows what it says otherwise.
 
 ### `trusted_proxies`
 
@@ -216,7 +216,7 @@ Turn `breach_check` off on a server with no internet access. Otherwise, if the s
 
 `allowed_origins` is for a front end on another origin that signs people in with the session cookie, such as `https://www.example.com` talking to `https://cms.example.com`. Front ends that send bearer tokens or API keys don't need it.
 
-Working on the admin itself, from v0.5.0? `npm --prefix admin run dev` serves it with live reload at `http://localhost:5173/admin/` and passes `/api` through to the server on port 3000. Saves from there come from Vite's origin, so allow it on your development server:
+Working on the admin itself? `npm --prefix admin run dev` serves it with live reload at `http://localhost:5173/admin/` and passes `/api` through to the server on port 3000. Saves from there come from Vite's origin, so allow it on your development server:
 
 ```toml
 [auth]

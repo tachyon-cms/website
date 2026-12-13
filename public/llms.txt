@@ -1,6 +1,6 @@
 # TachyonCMS
 
-> An open-source headless CMS written in Rust: one binary and one Postgres database, with a REST API that comes from the content types you define. MIT licensed. The current release, v0.4.0, is pre-alpha and has no admin screen yet.
+> An open-source headless CMS written in Rust: one binary and one Postgres database, with a REST API that comes from the content types you define. MIT licensed. The current release, v0.5.0, is pre-alpha, and its first admin is for writing and publishing.
 
 ## The project
 
@@ -17,7 +17,7 @@
 - [Querying](https://tachyoncms.com/product/querying): filters, sorting, joins, select and populate.
 - [Sign-in](https://tachyoncms.com/product/sign-in): sessions, bearer tokens and scoped API keys.
 - [Access control](https://tachyoncms.com/product/access-control): roles and access rules down to a single field.
-- [Admin](https://tachyoncms.com/product/admin): not built yet; what it will be held to.
+- [Admin](https://tachyoncms.com/product/admin): the editing screens at /admin/, what they do today and what they can't do yet.
 
 ## Compare
 

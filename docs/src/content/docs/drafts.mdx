@@ -337,8 +337,8 @@ curl -s -X POST localhost:3000/api/posts/$NOTES/publish -H "authorization: Beare
 }
 ```
 
-:::caution[A scheduled publish still runs after you publish by hand]
-In v0.4.0, publishing by hand leaves a [scheduled publish](/scheduling#publishing-or-unpublishing-by-hand) waiting, and when its time comes it puts the snapshot it was scheduled with back over what you just published. Cancel it first with `PUT /api/{collection}/{id}/schedule` and `{"publishAt": null}`, which keeps any scheduled unpublish. From v0.5.0, publishing by hand, on its own, in a batch or as a global, cancels the scheduled publish for you; a scheduled unpublish stays.
+:::note[Publishing by hand cancels a scheduled publish]
+Publishing by hand, on its own, in a batch or as a global, cancels the document's pending [scheduled publish](/scheduling#publishing-or-unpublishing-by-hand); a scheduled unpublish stays. Before v0.5.0, the scheduled publish stayed waiting, and when its time came it put the snapshot it was scheduled with back over what you'd just published.
 :::
 
 Two more checks wait for publishing:
@@ -354,7 +354,7 @@ New in v0.4.0. Publishing copies the whole draft, including edits someone else m
 
 | Key | Means |
 |---|---|
-| `updatedAt` | The draft's `updatedAt` when you read it. If the draft has changed since, nothing is published: `409 the draft changed since you read it`, which from v0.5.0 reads `This document changed since you read it.` |
+| `updatedAt` | The draft's `updatedAt` when you read it. If the draft has changed since, nothing is published: `409 This document changed since you read it.`, with `code` `stale`. Before v0.5.0 it read `the draft changed since you read it`. |
 | `onlyFields` | The fields you mean to publish, up to 1,000. If the draft differs from what's live in any other field, nothing is published. Inside a group, name a subfield by its path, `seo.title`, to publish it without the rest of the group. |
 | `skipUnchanged` | `true`: if the draft is the same as what's live, publish nothing and answer `200` with the live copy, its `publishedAt` unchanged. |
 
@@ -473,7 +473,7 @@ curl -s -X POST localhost:3000/api/publish-batch \
 }
 ```
 
-It's all of them or none. If one entry is refused, nothing is published, and the answer is the one that entry would get on its own, with `documents` saying which entries it's about. A link out of the batch to a draft is still refused, as `documents.1.body`, say. Each entry can carry `updatedAt` and `onlyFields`, as above. A batch leaves scheduled publishes waiting too, so [cancel them first](#publish) in v0.4.0. From v0.5.0, each document's scheduled publish is cancelled as it goes live.
+It's all of them or none. If one entry is refused, nothing is published, and the answer is the one that entry would get on its own, with `documents` saying which entries it's about. A link out of the batch to a draft is still refused, as `documents.1.body`, say. Each entry can carry `updatedAt` and `onlyFields`, as above. Each document's scheduled publish is cancelled as it goes live. Before v0.5.0, a batch left them waiting.
 
 ## Unpublish
 
@@ -503,7 +503,7 @@ curl -s -X POST localhost:3000/api/posts/$NOTES/unpublish \
 }
 ```
 
-Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. In v0.4.0, unpublishing by hand cancels nothing [scheduled](/scheduling#publishing-or-unpublishing-by-hand): a scheduled publish still puts the document back up when its time comes, so `DELETE /api/{collection}/{id}/schedule` as well. From v0.5.0, unpublishing by hand cancels both sides.
+Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. Unpublishing by hand cancels both sides of the document's [schedule](/scheduling#publishing-or-unpublishing-by-hand). Before v0.5.0 it cancelled neither, and a scheduled publish put the document back up when its time came.
 
 ## Save only what you read
 

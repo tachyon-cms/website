@@ -2,7 +2,7 @@
 title: Get started
 description: Five minutes from nothing to a post you wrote in Markdown, read back from your own CMS as HTML. Docker, curl and five requests.
 time: about 5 minutes
-tested: { version: 0.4.0, date: 2026-12-05, by: ci }
+tested: { version: 0.5.0, date: 2026-12-13, by: ci }
 ---
 
 import Video from '../../components/Video.astro';
@@ -32,7 +32,7 @@ services:
       interval: 1s
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.5.0
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:not-real@db:5432/tachyon
       TACHYON_PUBLIC_URL: http://localhost:3000
@@ -47,7 +47,7 @@ volumes:
   pgdata:
 ```
 
-Two containers. Postgres holds your content, your schemas and your users; the other is the signed TachyonCMS v0.4.0 image. The port is published on `127.0.0.1` only, so nothing outside your machine can reach it. Start both:
+Two containers. Postgres holds your content, your schemas and your users; the other is the signed TachyonCMS v0.5.0 image. The port is published on `127.0.0.1` only, so nothing outside your machine can reach it. Start both:
 
 ```sh
 docker compose up -d --wait
@@ -57,11 +57,13 @@ docker compose logs cms
 Compose waits for Postgres to report healthy before it starts the CMS. The CMS runs its migrations, then logs one JSON line per event:
 
 ```json
-{"timestamp":"2026-12-05T21:18:32.276872Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
-{"timestamp":"2026-12-05T21:18:32.282176Z","level":"WARN","fields":{"message":"setup needed: create the first Admin with POST /api/setup (see the README's First run)"},"target":"tachyon"}
+{"timestamp":"2026-12-09T02:58:15.653097Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
+{"timestamp":"2026-12-09T02:58:15.656946Z","level":"WARN","fields":{"message":"setup needed: open http://localhost:3000/admin/ to create the first Admin"},"target":"tachyon"}
 ```
 
 It's listening, and it's telling you what it needs. Until somebody creates the first Admin, nothing on this server can be changed.
+
+That address is the [admin](/admin), where the [setup wizard](/admin/setup-wizard) would make the Admin for you in a browser. This page does it with `curl` instead, so you see every request the admin would send.
 
 <Video slug="start-here-compose" title="From the Start here video: the compose file, starting it, and the first Admin (1 minute 14 seconds, captions on). It was recorded on port 4000, because something else had 3000." youtube="https://www.youtube.com/watch?v=456ED-JQUus" />
 

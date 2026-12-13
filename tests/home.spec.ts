@@ -89,10 +89,10 @@ test('the contributor invite links good first issues and CONTRIBUTING.md', async
   await expect(page.locator('a[href="https://github.com/tachyon-cms/tachyoncms/blob/main/CONTRIBUTING.md"]')).toHaveCount(1);
 });
 
-test('the editors section is told as direction and has the signup form', async ({ page }) => {
+test('the editors section says what shipped and has the signup form', async ({ page }) => {
   await page.goto('/');
   const editors = page.locator('#editors');
-  await expect(editors).toContainText('On the roadmap');
+  await expect(editors).toContainText('New in v0.5.0');
   await expect(editors.locator('form.signup')).toHaveCount(1);
   await expect(page.locator('script[src="/signup.js"]')).toHaveCount(1);
 });
@@ -136,8 +136,8 @@ test.describe('the hero', () => {
     const hero = page.locator('.hero');
     await expect(hero.locator('h1')).toHaveText('Content at the speed of your code.');
     await expect(hero.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
-    await expect(hero).toContainText('v0.4.0 is pre-alpha.');
-    await expect(hero).toContainText('docker pull ghcr.io/tachyon-cms/tachyoncms:v0.4.0');
+    await expect(hero).toContainText('v0.5.0 is pre-alpha.');
+    await expect(hero).toContainText('docker pull ghcr.io/tachyon-cms/tachyoncms:v0.5.0');
   });
 
   test.describe('with reduced motion', () => {

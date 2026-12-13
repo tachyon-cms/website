@@ -93,15 +93,28 @@ export const fetchContributors = (fetcher: typeof fetch = fetch, token = process
  * safe under the CSP. Three changes on top:
  * - headings move down a level to sit under the release's own <h2>, the footnotes one too;
  * - images become links to the image, because the CSP loads images only from this site;
- * - footnote ids take `prefix`, so several releases on one page don't share ids.
+ * - footnote ids take `prefix`, so several releases on one page don't share ids;
+ * - headings get GitHub's ids, with `prefix`, and the notes' own `#` links follow them.
  */
 export function renderNotes(markdown: string, rawPrefix = 'notes-'): string {
   // micromark puts clobberPrefix into attributes as it is.
   const prefix = rawPrefix.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const img = /<img src="([^"]*)" alt="([^"]*)"(?: title="[^"]*")? \/>/;
+  // GitHub's heading ids: the text, lowercased, without punctuation, spaces as dashes,
+  // and -1, -2 on repeats.
+  const seen = new Map<string, number>();
+  const slug = (html: string) => {
+    const base = html.replace(/<[^>]*>|&#?\w+;/g, '').toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-');
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return n ? `${base}-${n}` : base;
+  };
   return micromark(markdown, { extensions: [gfm()], htmlExtensions: [gfmHtml({ clobberPrefix: prefix })] })
     .replace(/<(\/?)h([1-5])((?:\s[^>]*)?)>/g, (_, slash: string, level: string, attrs: string) => `<${slash}h${Number(level) + 1}${attrs}>`)
     .replaceAll('footnote-label', `${prefix}footnote-label`)
+    .replace(/<(h[2-6])>([\s\S]*?)<\/\1>/g, (_, tag: string, inner: string) => `<${tag} id="${prefix}${slug(inner)}">${inner}</${tag}>`)
+    // Footnote links already carry the prefix; a link to a heading in the notes gets it here.
+    .replace(/href="#([^"]*)"/g, (link: string, id: string) => (id.startsWith(prefix) ? link : `href="#${prefix}${id}"`))
     // A wide table scrolls inside its own box instead of widening a phone's page.
     .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-scroll"><table>$1</table></div>')
     .replace(new RegExp(`(<a [^>]*>)${img.source}</a>`, 'g'), (_, open: string, src: string, alt: string) => `${open}${alt || src}</a>`)

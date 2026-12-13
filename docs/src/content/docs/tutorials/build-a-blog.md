@@ -1,11 +1,11 @@
 ---
 title: Build a blog
-description: Build a blog API with TachyonCMS v0.4.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
+description: Build a blog API with TachyonCMS v0.5.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
 time: about 30 minutes
-tested: { version: 0.4.0, date: 2026-12-06, by: ci }
+tested: { version: 0.5.0, date: 2026-12-13, by: ci }
 ---
 
-In this tutorial you build the back end of a small blog with TachyonCMS v0.4.0. By the end you'll have:
+In this tutorial you build the back end of a small blog with TachyonCMS v0.5.0. By the end you'll have:
 
 - two authors, Ann and Ben, who sign in and write posts;
 - a `posts` collection with a title, slug, body, date, author and a `published` flag;
@@ -38,7 +38,7 @@ docker run -d --name tachyon-db --network tachyon \
 docker run -d --name tachyon --network tachyon -p 127.0.0.1:3000:3000 \
   -e TACHYON_DATABASE_URL=postgres://tachyon:tachyon@tachyon-db:5432/tachyon \
   -e TACHYON_PUBLIC_URL=http://localhost:3000 \
-  ghcr.io/tachyon-cms/tachyoncms:v0.4.0
+  ghcr.io/tachyon-cms/tachyoncms:v0.5.0
 ```
 
 Check that it's up:
@@ -454,7 +454,7 @@ curl -s -X PATCH localhost:3000/api/posts/$HELLO_ID \
 
 ```json
 {
-  "detail": "An access rule doesn't let you change this document.",
+  "detail": "You can only change documents you created.",
   "requestId": "01a247a0-9247-7055-9a83-8d9897aae734",
   "status": 403,
   "title": "Forbidden",
@@ -462,7 +462,7 @@ curl -s -X PATCH localhost:3000/api/posts/$HELLO_ID \
 }
 ```
 
-The message is a general one. Once a collection has a read rule, TachyonCMS checks that rule and who created the post together, so it doesn't say which one failed. Here it's the second.
+The message says why: an Author changes only the posts they created.
 
 Ann can change her own post, but not its byline. Here she tries to hand it to Ben:
 

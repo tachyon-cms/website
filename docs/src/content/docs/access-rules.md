@@ -168,13 +168,13 @@ curl -s -X PATCH localhost:3000/api/posts/$SHIPPING \
 
 ```json
 {
-  "detail": "An access rule doesn't let you change this document.",
+  "detail": "You can only change documents you created.",
   "status": 403,
   "title": "Forbidden"
 }
 ```
 
-The message is a general one. With a read rule on the collection, TachyonCMS checks that rule and who created the document together, so it doesn't say which one failed. Here it's the second: an Author changes only what they created.
+The message names the reason: an Author changes only what they created. Before v0.5.0, with a read rule on the collection, this was the general `An access rule doesn't let you change this document.`, which didn't say whether the rule or the creator check had failed.
 
 `create`, `update` and `delete` have no rule here, so the [role table](/roles#built-in-roles) still decides them. That's deliberate. An Author's "own" means the user who created the document, which TachyonCMS records itself. `author` is whatever the client sends, and a create rule can't compare it with the caller, so any post can name any user as its author. A rule like `"update": {"author": "$user.id"}` would replace the creator check with that field, and hand edit rights to whoever a post names. To stop a byline being reassigned after the fact, give `author` a field rule such as `"access": {"update": {"role": "admin"}}`, as the [Build a blog](/tutorials/build-a-blog) tutorial does. From v0.4.0, the server can [fill `author` from the caller](#fill-author-from-the-caller) and close the gap at create time too.
 

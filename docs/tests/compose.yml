@@ -15,7 +15,7 @@ services:
       retries: 60
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.4.0@sha256:4b6b1eb2bbbf78ecdde385870eb57dec0224c219b35f84be1db9cded6f38f942
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.5.0@sha256:1cf4207bb72bb8509dbf7f130b2d96ef4708f7790f554624a5db51acab5e7333
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:tachyon@db:5432/tachyon
       TACHYON_PUBLIC_URL: http://localhost:${TACHYON_PORT:-3000}

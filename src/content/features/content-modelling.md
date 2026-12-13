@@ -20,7 +20,7 @@ Text, as one value or a list. Longer text in a textarea. Numbers, again one or a
 
 Then come the fields that give content its shape. A relationship links to a document in one collection, or in any of several. A group gathers fields under one name, so you get `seo.title` and `seo.description`. An array is a list of rows with fields of their own, which is how a page carries as many links as it needs.
 
-Rows, collapsible sections and tabs are different again. They arrange the editing screen and change nothing about your data. The admin that uses them [isn't built yet](/product/admin), but the layout you give it is saved with your schema today.
+Rows, collapsible sections and tabs are different again. They arrange the editing screen and change nothing about your data. The [admin](/product/admin) lays out its edit screen from them, so the layout you give it is saved with your schema and shows up the moment you apply it.
 
 ## Pages and posts with a body
 

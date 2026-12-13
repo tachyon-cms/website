@@ -29,9 +29,9 @@ It's Rust on Axum and Tokio, one binary with Postgres beside it, and published c
 
 There's no `unsafe` code; the compiler is told to refuse it. Fixed queries are checked at compile time, filters and sorts are built from a validated tree, and every value a request sends travels as a bound parameter. Access rules go into the SQL itself, so a hidden document never leaves the database. [Security](/security) has the rest, including how to check a release before you run it.
 
-## Easy for editors, which is where it's headed
+## Easy for editors, and the first admin is here
 
-The admin isn't built yet. The bar it has to clear is that someone who has only used WordPress picks it up without training. [For editors](/editors) tells that story from the editor's chair: what's planned, and what's already underneath.
+The bar is that someone who has only used WordPress picks it up without training. v0.5.0 is the first admin held to it: writing, drafts, scheduling and a media library, at `/admin/` on your own server. Users, history and the trash still go through the API. [For editors](/editors) tells that story from the editor's chair.
 
 ## What you can run today
 
@@ -40,9 +40,10 @@ The admin isn't built yet. The bar it has to clear is that someone who has only 
 - [Access rules](/product/access-control) down to a single field, compiled into the query.
 - [Sessions, scoped API keys](/product/sign-in) and passwords checked against known breaches.
 - A [schema file](/product/schema-as-code) you can diff in a pull request, where renames keep their data.
+- [An admin](/product/admin) where your editors write, schedule and publish, built into the same binary.
 
 Linux and macOS binaries and a Docker image come with every release, signed.
 
 ## Early, and open about it
 
-TachyonCMS is pre-alpha and MIT licensed. The content API, sign-in, access rules, drafts and uploads work; the admin and GraphQL don't exist yet, so keep it off public networks for now. If that's the stage you like to join a project at, the door's open.
+TachyonCMS is pre-alpha and MIT licensed. The content API, sign-in, access rules, drafts, uploads and a first admin work; GraphQL doesn't exist yet, so keep it off public networks for now. If that's the stage you like to join a project at, the door's open.

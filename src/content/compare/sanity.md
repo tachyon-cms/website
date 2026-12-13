@@ -1,7 +1,7 @@
 ---
 name: Sanity
-summary: "Sanity pairs an editor you shape in code with its Content Lake, where your content is stored. TachyonCMS keeps everything in your own Postgres, and doesn't have an editor yet."
-description: "Sanity pairs an editor you shape in code with its hosted Content Lake. TachyonCMS keeps everything in your own Postgres, and has no editor yet."
+summary: "Sanity pairs an editor you shape in code with its Content Lake, where your content is stored. TachyonCMS keeps everything in your own Postgres, and its admin is a first one."
+description: "Sanity pairs an editor you shape in code with its hosted Content Lake. TachyonCMS keeps everything in your own Postgres, with a first admin."
 checked: 2026-10-28
 rows:
   - topic: Where content lives
@@ -9,7 +9,7 @@ rows:
     them: In Sanity's Content Lake, which stores it as structured JSON documents.
     source: https://www.sanity.io/docs/content-lake
   - topic: Editing
-    tachyon: No admin screen yet. You work over HTTP or with the `tachyon` command. Pages built from blocks, and rich text written as JSON or Markdown, are in the API.
+    tachyon: A first admin at `/admin/` for writing and publishing, with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Content types, users and history still go through the API.
     them: Sanity Studio, an open-source, real-time collaborative editor you configure in JavaScript or TypeScript and extend with React. You can deploy it yourself or on Sanity's hosting.
     source: https://www.sanity.io/docs/studio
   - topic: Querying
@@ -37,7 +37,7 @@ rows:
     them: Free for up to 20 seats, 2 public datasets and 10k documents. Growth is $15 a seat a month; Enterprise is quoted.
     source: https://www.sanity.io/pricing
 notYet:
-  - There's no editor of any kind, let alone a real-time collaborative one.
+  - The admin is a first one, and nothing in it is real-time or collaborative. When someone else saved first, it tells you what changed before you overwrite it.
   - No translations.
   - No GraphQL and no query language beyond REST parameters.
   - No hosted service. Running the server and its database is your job.
@@ -48,6 +48,6 @@ notYet:
 
 **Pick Sanity** if a team of editors needs to work in the same documents at once, in an editor you can bend to fit your content, and you're happy for that content to live in Sanity's Content Lake. The free plan goes a long way for a small team, and none of that collaboration exists in TachyonCMS.
 
-**Pick TachyonCMS** if the content has to sit in a database you run, every line of the stack has to be MIT, or you want custom roles and field-level rules on a free install. You'll be building against an API for now, because the admin is still on its way.
+**Pick TachyonCMS** if the content has to sit in a database you run, every line of the stack has to be MIT, or you want custom roles and field-level rules on a free install. Your editors get a first admin, and you'll still build against the API for the rest.
 
 Not sure which matters more to you? Ask yourself who'll be editing next month. If the answer is "people who don't write code", that's Sanity, today.
