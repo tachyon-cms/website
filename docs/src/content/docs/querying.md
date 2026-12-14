@@ -290,7 +290,7 @@ Everything else on this page works the same on drafts: `where`, `sort`, paging a
 
 ### Filter by state
 
-New in v0.5.0. `_status` filters on where each document stands: `draft` (never published, or unpublished), `published` or `scheduled`. A published document whose draft has moved on is still `published`. Here are the posts that aren't live, counted:
+New in v0.5.0. `_status` filters on where each document stands: `draft` (never published, or unpublished), `published` or `scheduled`. A published document whose draft has moved on is still `published`, and so is one with an update scheduled: only a draft with a publish scheduled is `scheduled`. Trashing a document cancels its schedule, so in the trash it reads as `draft`. Before v0.6.0, scheduling never made a document `scheduled`, so the filter and the admin's Scheduled tab found nothing ([#547](https://github.com/tachyon-cms/tachyoncms/issues/547)). Here are the posts that aren't live, counted:
 
 ```sh
 curl -g 'localhost:3000/api/posts?draft=true&where[_status][in]=draft,scheduled&count=true&select[title]=true' \
