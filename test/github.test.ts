@@ -73,6 +73,25 @@ describe('release notes', () => {
     expect(html).toContain('<a href="https://github.com/tachyon-cms/tachyoncms/commits/v0.1.0">');
   });
 
+  it("gives headings GitHub's ids, prefixed per release, and points the notes' own links at them", () => {
+    const md = "See [what's missing](#what-isnt-there-yet) and [setup](#setup-1).\n\n## Setup\n\n## Setup\n\n### What isn't there yet\n\n[elsewhere](#nowhere)";
+    const a = renderNotes(md, 'v0.5.0-');
+    expect(a).toContain('<h3 id="v0.5.0-setup">Setup</h3>');
+    expect(a).toContain('<h3 id="v0.5.0-setup-1">Setup</h3>');
+    expect(a).toContain(`<h4 id="v0.5.0-what-isnt-there-yet">What isn't there yet</h4>`);
+    expect(a).toContain('href="#v0.5.0-what-isnt-there-yet"');
+    expect(a).toContain('href="#v0.5.0-setup-1"');
+    // A link to no heading is left alone rather than pointed somewhere new.
+    expect(a).toContain('href="#nowhere"');
+    const ids = (html: string) => [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids(a).filter((id) => ids(renderNotes(md, 'v0.6.0-')).includes(id))).toEqual([]);
+  });
+
+  it('keeps a heading id safe whatever the heading says', () => {
+    const html = renderNotes('## <b>x</b> "q" & `code` <script>');
+    expect(html).toMatch(/<h3 id="notes-[a-z0-9_-]*">/);
+  });
+
   it('turns images into links, since the CSP only loads images from this site', () => {
     const html = renderNotes('![The admin](https://example.com/a.png)\n\n[![Badge](https://example.com/b.svg)](https://example.com/ci)');
     expect(html).not.toContain('<img');

@@ -88,33 +88,46 @@ export const fetchContributors = (fetcher: typeof fetch = fetch, token = process
   orSnapshot('contributors', () => getContributors(fetcher, token), contributorsSnapshot as Contributor[]);
 
 /**
+ * Gives each plain heading the id GitHub would (lowercase, punctuation dropped, spaces as
+ * hyphens, `-1` on a repeat), behind `prefix`, and points the notes' own `#slug` links at
+ * it. Links to no heading are left as they are.
+ */
+function withHeadingIds(html: string, prefix: string): string {
+  const seen = new Map<string, number>();
+  const slugs = new Set<string>();
+  const out = html.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (_, level: string, inner: string) => {
+    const base = inner
+      .replace(/<[^>]*>|&[^;\s]*;/g, '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+      // Not trimmed: GitHub keeps the space a dropped character leaves, so "`/` and `/admin`"
+      // is -and-admin.
+      .replace(/\s/g, '-');
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    const slug = n ? `${base}-${n}` : base;
+    slugs.add(slug);
+    return `<h${level} id="${prefix}${slug}">${inner}</h${level}>`;
+  });
+  return out.replace(/href="#([^"]*)"/g, (all, target: string) => (slugs.has(target) ? `href="#${prefix}${target}"` : all));
+}
+
+/**
  * Release notes to HTML. micromark escapes raw HTML and drops javascript: and other
  * unsafe link targets by default, and emits no style="" attributes, so the output is
- * safe under the CSP. Three changes on top:
+ * safe under the CSP. Four changes on top:
  * - headings move down a level to sit under the release's own <h2>, the footnotes one too;
+ * - headings get GitHub's ids behind `prefix`, so the notes' own `#heading` links work;
  * - images become links to the image, because the CSP loads images only from this site;
- * - footnote ids take `prefix`, so several releases on one page don't share ids;
- * - headings get GitHub's ids, with `prefix`, and the notes' own `#` links follow them.
+ * - footnote ids take `prefix`, so several releases on one page don't share ids.
  */
 export function renderNotes(markdown: string, rawPrefix = 'notes-'): string {
   // micromark puts clobberPrefix into attributes as it is.
   const prefix = rawPrefix.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const img = /<img src="([^"]*)" alt="([^"]*)"(?: title="[^"]*")? \/>/;
-  // GitHub's heading ids: the text, lowercased, without punctuation, spaces as dashes,
-  // and -1, -2 on repeats.
-  const seen = new Map<string, number>();
-  const slug = (html: string) => {
-    const base = html.replace(/<[^>]*>|&#?\w+;/g, '').toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-');
-    const n = seen.get(base) ?? 0;
-    seen.set(base, n + 1);
-    return n ? `${base}-${n}` : base;
-  };
-  return micromark(markdown, { extensions: [gfm()], htmlExtensions: [gfmHtml({ clobberPrefix: prefix })] })
+  return withHeadingIds(micromark(markdown, { extensions: [gfm()], htmlExtensions: [gfmHtml({ clobberPrefix: prefix })] }), prefix)
     .replace(/<(\/?)h([1-5])((?:\s[^>]*)?)>/g, (_, slash: string, level: string, attrs: string) => `<${slash}h${Number(level) + 1}${attrs}>`)
     .replaceAll('footnote-label', `${prefix}footnote-label`)
-    .replace(/<(h[2-6])>([\s\S]*?)<\/\1>/g, (_, tag: string, inner: string) => `<${tag} id="${prefix}${slug(inner)}">${inner}</${tag}>`)
-    // Footnote links already carry the prefix; a link to a heading in the notes gets it here.
-    .replace(/href="#([^"]*)"/g, (link: string, id: string) => (id.startsWith(prefix) ? link : `href="#${prefix}${id}"`))
     // A wide table scrolls inside its own box instead of widening a phone's page.
     .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-scroll"><table>$1</table></div>')
     .replace(new RegExp(`(<a [^>]*>)${img.source}</a>`, 'g'), (_, open: string, src: string, alt: string) => `${open}${alt || src}</a>`)
