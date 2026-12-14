@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>v0.6.0: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  .eyebrow span { text-transform: none; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1100px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  h2 { margin-bottom: 24px; }
+  .get { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .get .box { padding: 32px 36px; }
+  .get h3 { font-size: 30px; margin-bottom: 14px; }
+  .get p { font-size: 24px; line-height: 1.45; color: var(--muted); }
+  .get code { color: var(--blue-soft); font-size: 21px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .grid .box { padding: 30px 32px; }
+  .grid h3 { font-size: 28px; line-height: 1.2; margin-bottom: 12px; }
+  .grid p { font-size: 22px; line-height: 1.45; color: var(--muted); }
+  .grid code { color: var(--blue-soft); font-size: 19px; }
+  .chain { display: flex; flex-wrap: wrap; gap: 14px; padding: 0; list-style: none; }
+  .chain li { padding: 14px 22px; border: 2px solid var(--line-2); border-radius: 999px; font: 400 22px/1 var(--mono); color: var(--text); }
+  .note { padding: 28px 36px; border-left: 6px solid var(--blue); background: var(--panel); border-radius: 0 18px 18px 0; font-size: 26px; line-height: 1.45; }
+  .note b { color: var(--blue); }
+  .up { padding: 32px 36px; }
+  .up h3 { font-size: 30px; margin-bottom: 16px; }
+  .up ul { display: grid; gap: 12px; padding-left: 28px; font-size: 24px; line-height: 1.45; color: var(--muted); }
+  .up code { color: var(--blue-soft); font-size: 21px; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Release · <span>v0.6.0</span></span></div>
+  <header>
+    <h1>v0.6.0 <span class="accent">at a glance</span></h1>
+    <p class="lede">Build collections, globals and blocks in the admin, field by field, and see what a change does to what's already written before you save.</p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">Get it</h2>
+    <div class="get">
+      <div class="box"><h3>A binary</h3><p>Linux x86_64 and arm64, both static. macOS on Intel and Apple silicon. The admin is built in.</p></div>
+      <div class="box"><h3>A Docker image</h3><p><code>ghcr.io/tachyon-cms/tachyoncms:v0.6.0</code><br>Set <code>TACHYON_DATABASE_URL</code> and <code>TACHYON_PUBLIC_URL</code>; it serves on port 3000, the admin at <code>/admin/</code>.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">What's in it</h2>
+    <div class="grid">
+      <div class="box"><h3>The field list</h3><p>Add, drag or move from the keyboard, and nest fields in groups, repeaters, tabs and blocks.</p></div>
+      <div class="box"><h3>Plain words</h3><p>"Paragraph text", "Link to other content", "Flexible content (blocks)", with settings for every type.</p></div>
+      <div class="box"><h3>The editor view</h3><p>The screen your writers will get, drawn from unsaved changes. Type into it; nothing is sent.</p></div>
+      <div class="box"><h3>Review and save</h3><p>Every effect in sentences, with counts, before anything is applied. Big changes run in the background.</p></div>
+      <div class="box"><h3>Delete safely</h3><p>A typed confirm, the counts first, and a JSON download of what you can read.</p></div>
+      <div class="box"><h3>Starters</h3><p>Business and Docs beside Blog, in the setup wizard and under Start from a template.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Upgrading from v0.5.0</h2>
+    <div class="box up">
+      <h3>Back up first, then check four things.</h3>
+      <ul>
+        <li>One migration briefly blocks writes to <code>collections</code>. It changes no rows.</li>
+        <li>Schema files exported earlier lost <code>displayPreview: false</code>. Put it back.</li>
+        <li>Add <code>[jobs] schema_inline_rows</code> only after every server is upgraded.</li>
+        <li>A required field its condition hides isn't required any more.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Not there yet</h2>
+    <ul class="chain">
+      <li>renaming a slug</li>
+      <li>edit as JSON</li>
+      <li>undo and history</li>
+      <li>users and roles</li>
+      <li>trash view</li>
+      <li>version history</li>
+      <li>preview pane</li>
+    </ul>
+  </section>
+
+  <p class="note"><b>Pre-alpha.</b> Keep it off public networks for now.</p>
+</div>
+</body>
+</html>
