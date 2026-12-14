@@ -150,7 +150,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | Detail | Cause |
 |---|---|
 | `Setup has already been done. Sign in instead.` | `POST /api/setup` after the first account exists. |
-| ``collection `posts` already exists``, ``role `reviewer` already exists`` | Creating something under a slug that's taken. |
+| ``collection `posts` already exists``, ``role `reviewer` already exists`` | Creating something under a slug that's taken. From v0.6.0 a content type's carries `"code": "taken"`. |
 | `1 other document links to this one; remove that link first` | Deleting a document that others link to. Callers other than an unscoped Admin get the count left out. |
 | `This is the last Admin. Make someone else an Admin first.` | Deleting the last Admin, or giving them another role. |
 | ``Some users have the role `reviewer`. Give them another role first.`` | Deleting a role that's in use. |
@@ -158,9 +158,13 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `` `editor` is a built-in role and can't be changed or removed. `` | Changing or deleting a built-in role. |
 | `This collection's fields just changed. Reload and try again.` | A write that raced a schema change. |
 | ``pages uses the shared block `cta`; remove it there first`` | Deleting a [shared block](/blocks#delete-a-shared-block) a schema names. New in v0.2.0. |
-| `` `pages` isn't a shared block; collections and globals can't be deleted yet `` | `DELETE /api/admin/collections/{slug}` on a collection or global. |
+| `` `pages` isn't a shared block; collections and globals can't be deleted yet `` | `DELETE /api/admin/collections/{slug}` on a collection or global, before v0.6.0. |
+| `posts can't be deleted while other schemas depend on it: pages.featured links here. Change those first.` | Deleting a collection or global that another schema links to, joins, reads or filters on. Its `code` is `referenced`, and `referrers` lists them. New in v0.6.0. |
+| `Deleting notes removes 2 documents, 2 versions and 0 files. Send it again with confirm=true to go ahead.` | Deleting a collection or global that holds anything, without `confirm=true`. Its `code` is `confirm`. New in v0.6.0. |
+| `users is built in and can't be deleted.` | Deleting, or asking to delete, `users` or `folders`. New in v0.6.0. |
+| `Posts changed since you opened it. Reload it and try again.` | A schema change, preview or delete sent with a `schemaVersion` that's no longer stored. Its `code` is `stale`. New in v0.6.0. |
 | `` `01a1aeda-…` isn't published `` | Unpublishing a document or global that isn't published. New in v0.3.0. |
-| `3 documents have unpublished drafts; publish or delete them first` | Turning drafts off while drafts differ from what's published. No `confirm` overrides it. New in v0.3.0. |
+| `3 documents have unpublished drafts; publish or delete them first` | Turning drafts off while drafts differ from what's published. No `confirm` overrides it. New in v0.3.0. From v0.6.0 its `code` is `drafts`. |
 | `Another change to the same documents got in the way; try again.` | A write that met another in the database, a deadlock or serialization failure. Nothing was saved; retry. New in v0.3.0. |
 | `the schedule changed at the same time; try again` | Two schedule changes to one document at once. New in v0.3.0. |
 | `This document changed since you read it.` | A publish whose `updatedAt` no longer matches the draft, or a `PATCH` whose [`Tachyon-If-Updated-At`](/drafts#save-only-what-you-read) no longer matches what's stored. Its `code` is `stale`. New wording in v0.5.0; a publish said `the draft changed since you read it` before. Match on `code`, not the text. |

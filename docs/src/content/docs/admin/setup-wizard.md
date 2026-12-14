@@ -1,6 +1,6 @@
 ---
 title: Setup wizard
-description: "Create the first Admin in the browser, then start empty or from the Blog starter: posts, pages, categories, media and site settings. New in v0.5.0."
+description: "Create the first Admin in the browser, then start empty or from a starter: Blog, or from v0.6.0 Business or Docs. New in v0.5.0."
 ---
 
 A new install has no accounts, and nothing can change until the first Admin exists. The setup wizard does that in your browser, then offers you a blog to write in straight away, so your first five minutes are spent writing rather than designing a content model.
@@ -23,16 +23,20 @@ Once the account exists, the wizard signs you in with the same email and passwor
 
 ## Choose what to start with
 
-Next comes `Start with`, with two choices:
+Next comes `Start with`. v0.5.0 offers `Blog` and `Nothing`; v0.6.0 adds `Business` and `Docs`:
 
 - `Blog`: posts, pages, categories, media and site settings, ready to write in.
+- `Business`: services, team, testimonials, pages built from blocks, media and site settings.
+- `Docs`: docs in sections, media, site settings and a docs menu, ready to write in.
 - `Nothing`: you'll add your own content model with `tachyon schema apply`.
 
-Choose one and press `Finish setup`. `Nothing` takes you to the dashboard, which is empty until you [define your own content types](/schema-files).
+Choose one and press `Finish setup`. `Nothing` takes you to the dashboard, which is empty until you make your own content types, [in the admin](/admin/content-types) from v0.6.0 or [from a schema file](/schema-files).
 
 The wizard only asks someone who may change content types, on an install with no collections or globals of its own. The built-in `users` and `folders` don't count, and neither do shared blocks. Applied a schema before opening the admin? Then the wizard skips this step and takes you to the dashboard.
 
-Changed your mind after choosing `Nothing`? While the install still has nothing of its own, anyone who may change content types, which out of the box means an Admin, sees `Nothing here yet. Create a collection with tachyon schema apply, or start from the Blog starter.` on the dashboard, with a `Start from the Blog starter` button. Everyone else sees `Nothing here yet. Create a collection with tachyon schema apply.` and no button.
+Changed your mind after choosing `Nothing`? Until the install has a collection of its own, anyone who may change content types, which out of the box means an Admin, sees `Nothing here yet. Create a content type or start from a template.` on the dashboard in v0.6.0, each part a link: one to [make a content type](/admin/content-types#create-a-content-type), the other to [the templates](/admin/content-types#start-from-a-template). Everyone else sees `Nothing here yet. Create a collection with tachyon schema apply.`
+
+The Business and Docs starters behave as the Blog one does below. [Start from a template](/admin/content-types#start-from-a-template) lists what each makes, and offers all three again later.
 
 ## What the Blog starter makes
 

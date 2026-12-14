@@ -32,7 +32,7 @@ Reading is all a Viewer does. Lists have no `Add new`, no checkboxes and no `Tra
 
 An Author writes. They create documents, change and trash their own, and in a collection with drafts their button is `Save draft`: publishing is an Editor's job. Once an Editor has published an Author's post, the Author can go on saving drafts of it, and it waits for the next publish.
 
-In a collection with drafts, an Author's lists show only their own documents for now, so other people's published posts are on the site but not in the list. In a collection without drafts, the list has everyone's.
+An Author's lists have everyone's documents they can read. In a collection with drafts, that's their own drafts and other people's published copies; before v0.6.0 the list left out other people's published posts.
 
 When an Author does open someone else's post, from a link say, it opens read-only, with the same `You can view this post but not change it.` They find out before they type, rather than when they save.
 
@@ -40,11 +40,11 @@ An Author's checkboxes are there for trashing their own posts. Tick someone else
 
 ### Editor
 
-Everything to do with content is an Editor's: creates, changes, publishes, unpublishes and schedules any document, changes globals, and trashes anything. They can't change content types or manage users, which the admin doesn't have screens for yet anyway.
+Everything to do with content is an Editor's: creates, changes, publishes, unpublishes and schedules any document, changes globals, and trashes anything. They can't change content types or manage users.
 
 ### Admin
 
-An Admin can do all of that, and is the only built-in role offered the [Blog starter](/admin/setup-wizard#what-the-blog-starter-makes) on an empty install. Content types, users, roles and API keys are still managed through the API in v0.5.0; see [What it doesn't do yet](/admin#what-it-doesnt-do-yet).
+An Admin can do all of that, and is the only built-in role offered the [starters](/admin/setup-wizard#choose-what-to-start-with) on an empty install. From v0.6.0 an Admin also gets [Content types](/admin/content-types), where they make and change collections, globals and shared blocks. Users, roles and API keys are still managed through the API; see [What it doesn't do yet](/admin#what-it-doesnt-do-yet).
 
 ## How the admin knows
 

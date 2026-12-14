@@ -26,6 +26,7 @@ Each row came in the release named, and is still there in v0.5.0.
 | v0.4.0 | Live preview on your own site, share links for people without an account, and three npm packages for your front end | [Live preview](/live-preview) |
 | v0.4.0 | A folder of Markdown and JSON pushed to a server, and pulled back out, with `tachyon content` | [Content as files](/content-files) |
 | v0.5.0 | The admin at `/admin/`: a setup wizard with a Blog starter, lists, an edit screen for every field type, drafts, scheduling and autosave, rich text and the media library | [The admin](/admin) |
+| v0.6.0 | Content types made, changed and deleted in the admin, with every effect on stored content counted before it's saved, and Business and Docs starters | [Content types in the admin](/admin/content-types) |
 
 It runs as one static binary for Linux (x86_64 and arm64) and macOS (Intel and Apple silicon), or as a signed container image for `linux/amd64` and `linux/arm64`. CI tests every change against Postgres 16, 17, 18 and 19. See [Install](/install).
 
@@ -33,14 +34,13 @@ It runs as one static binary for Linux (x86_64 and arm64) and macOS (Intel and A
 
 So you don't find out halfway through a build:
 
-- **Not every job has an admin screen.** Users and roles, your own password, sessions and API keys, defining content types, the trash, version history and the live preview pane still happen over the HTTP API or with the `tachyon` command. [What the admin doesn't do yet](/admin#what-it-doesnt-do-yet) has the full list.
+- **Not every job has an admin screen.** Users and roles, your own password, sessions and API keys, the trash, version history and the live preview pane still happen over the HTTP API or with the `tachyon` command. [What the admin doesn't do yet](/admin#what-it-doesnt-do-yet) has the full list.
 - **No CORS on reads.** A browser on another origin can't call `/api/posts` directly. Fetch on your site's server or at build time. Only the two live-preview routes answer CORS.
 - **No webhooks.** Nothing tells a static site that content changed. Render on request, revalidate on a timer, or rebuild on a schedule.
 - **No GraphQL, OpenAPI, localisation or full-text search.** `like` does a case-insensitive substring match, and that's all the text search there is.
 - **No passkeys, two-factor or single sign-on.** Email and password only.
 - **No importer.** Not from WordPress, not from a spreadsheet. `tachyon content push` takes Markdown and JSON files you've written or generated.
 - **No plugins.**
-- **Collections and globals can't be deleted.**
 
 ## Next
 

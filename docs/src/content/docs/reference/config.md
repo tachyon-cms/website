@@ -58,6 +58,7 @@ New in v0.3.0.
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
 | `workers` | `TACHYON_JOBS__WORKERS` | integer, 0 to 16 | `2` | Workers in `tachyon serve` that run [scheduled publishing](/scheduling), [large schema changes](/content-types#large-changes-run-as-a-job) and [image sizes](/uploads#sizes). `0` runs none, leaving jobs to other servers on the same database. Needs `3 × workers + 1` of the database pool's connections, so at most 3 with the default `database_pool` of 10. |
+| `schema_inline_rows` | `TACHYON_JOBS__SCHEMA_INLINE_ROWS` | integer, at least 1 | `2000` | New in v0.6.0. The most rows (documents, trashed ones and versions) a schema change, preview or delete goes through inside its request. A bigger one [runs as a job](/content-types#large-changes-run-as-a-job), so it needs a worker somewhere. There's no upper limit, but a very large value keeps every change inside its request, holding it open for as long as the change takes. v0.5.0 and earlier stop on it as an unknown key. |
 
 An unknown key under `[jobs]` stops every command, as under `[auth]`.
 
