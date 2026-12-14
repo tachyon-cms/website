@@ -77,8 +77,10 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`GET /api/admin/collections/{slug}`](/reference/http-api/collections#get-apiadmincollectionsslug) | Reads a content type. | Signed in |
 | [`PUT /api/admin/collections/{slug}`](/reference/http-api/collections#put-apiadmincollectionsslug) | Changes a content type. | `schemas` ability |
 | [`POST /api/admin/collections/{slug}/preview`](/reference/http-api/collections#post-apiadmincollectionsslugpreview) | Previews a change. | `schemas` ability |
-| [`GET /api/admin/jobs/{id}`](/reference/http-api/collections#get-apiadminjobsid) | New in v0.3.0. A large schema create, change or preview running as a job. | `schemas` ability |
-| [`DELETE /api/admin/collections/{slug}`](/reference/http-api/collections#delete-apiadmincollectionsslug) | Deletes a shared block. | `schemas` ability |
+| [`GET /api/admin/jobs/{id}`](/reference/http-api/collections#get-apiadminjobsid) | New in v0.3.0. A large schema create, change, preview or delete running as a job. | `schemas` ability |
+| [`POST /api/admin/collections/{slug}/delete-preview`](/reference/http-api/collections#post-apiadmincollectionsslugdelete-preview) | New in v0.6.0. What deleting a collection or global would remove, and what depends on it. | `schemas` ability |
+| [`DELETE /api/admin/collections/{slug}`](/reference/http-api/collections#delete-apiadmincollectionsslug) | Deletes a content type. Collections and globals from v0.6.0. | `schemas` ability |
+| [`GET /api/admin/uploads`](/reference/http-api/collections#get-apiadminuploads) | New in v0.6.0. The storage names and upload limits a schema can use. | `schemas` ability |
 | [`GET /api/access`](/reference/http-api/documents#get-apiaccess) | Says what you may do. | Anyone |
 | [`GET /api/{collection}/{id}/access`](/reference/http-api/documents#get-apicollectionidaccess) | Says what you may do with one document. New in v0.5.0. | Anyone who can read it |
 | [`GET /api/globals/{slug}/access`](/reference/http-api/documents#get-apiglobalsslugaccess) | Says what you may do with one global. New in v0.5.0. | Anyone |

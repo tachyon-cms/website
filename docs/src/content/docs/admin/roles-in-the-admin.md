@@ -40,11 +40,11 @@ An Author's checkboxes are there for trashing their own posts. Tick someone else
 
 ### Editor
 
-Everything to do with content is an Editor's: creates, changes, publishes, unpublishes and schedules any document, changes globals, and trashes anything. They can't change content types or manage users, which the admin doesn't have screens for yet anyway.
+Everything to do with content is an Editor's: creates, changes, publishes, unpublishes and schedules any document, changes globals, and trashes anything. They can't change content types or manage users.
 
 ### Admin
 
-An Admin can do all of that, and is the only built-in role offered the [Blog starter](/admin/setup-wizard#what-the-blog-starter-makes) on an empty install. Content types, users, roles and API keys are still managed through the API in v0.5.0; see [What it doesn't do yet](/admin#what-it-doesnt-do-yet).
+An Admin can do all of that, and is the only built-in role offered the [starters](/admin/setup-wizard#choose-what-to-start-with) on an empty install. From v0.6.0 an Admin also gets [Content types](/admin/content-types), where they make and change collections, globals and shared blocks. Users, roles and API keys are still managed through the API; see [What it doesn't do yet](/admin#what-it-doesnt-do-yet).
 
 ## How the admin knows
 

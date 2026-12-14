@@ -52,12 +52,13 @@ The dashboard has two panels. `At a glance` counts each collection in the sideba
 - [Writing and publishing](/admin/writing-and-publishing): lists, the edit screen, rich text, drafts, autosave, scheduling, bulk actions and the trash.
 - [Media library](/admin/media-library): uploads, folders, crop and focal point.
 - [Roles in the admin](/admin/roles-in-the-admin): what an Admin, Editor, Author and Viewer each see.
+- [Content types](/admin/content-types): make and change collections, globals and shared blocks, new in v0.6.0. [Field settings](/admin/field-settings) lists every field type's settings.
 
 ## What it doesn't do yet
 
-The admin edits content. Some jobs still happen elsewhere in v0.5.0:
+Some jobs still happen elsewhere:
 
-- **Content types.** There's no builder yet. Define collections with [`tachyon schema apply`](/schema-files) or [`/api/admin/collections`](/content-types).
+- **Parts of a content type.** The builder doesn't edit access rules or preview addresses yet; [what it doesn't do yet](/admin/content-types#what-it-doesnt-do-yet) has the rest.
 - **Users, roles and API keys.** Use [`/api/users`](/roles#manage-users) and [`/api/auth/keys`](/api-keys).
 - **Versions, the trash and schedules across documents.** The admin saves versions and sets schedules, but you read history with the [versions routes](/versions) and restore from the trash with the [trash routes](/trash), apart from the `Undo` the admin offers right after a delete.
 - **Live preview.** Your site's preview still works through the [preview routes](/live-preview); the admin has no preview pane.
