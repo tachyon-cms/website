@@ -135,7 +135,7 @@ Browsers attach cookies to requests that other sites start. So a request that ch
 
 Bearer tokens and API keys aren't sent automatically, so they don't need the check.
 
-From v0.5.0, this `403` also carries `"code": "origin"`, so a client can tell it apart from other refusals without reading `detail`. And `GET /api/setup` answers with the origin of your `public_url` beside `needed`, before anyone signs in, so a client can say where it expected to be:
+New in v0.5.0, this `403` also carries `"code": "origin"`, so a client can tell it apart from other refusals without reading `detail`. And `GET /api/setup` answers with the origin of your `public_url` beside `needed`, before anyone signs in, so a client can say where it expected to be:
 
 ```json
 {"needed": false, "publicUrl": "https://cms.example.com"}
@@ -143,7 +143,7 @@ From v0.5.0, this `403` also carries `"code": "origin"`, so a client can tell it
 
 ## Signing in to the admin
 
-From v0.5.0, the [admin](/admin) signs you in with the same session cookie, and that cookie only works on a secure address. Its name starts with `__Host-`, which makes browsers keep it only when it's `Secure`, and a `Secure` cookie only survives over `https`, or over plain `http` on `localhost`. So open the admin at `https://` your `public_url`, or at `http://localhost:3000` on the machine running it.
+The [admin](/admin) signs you in with the same session cookie, and that cookie only works on a secure address. Its name starts with `__Host-`, which makes browsers keep it only when it's `Secure`, and a `Secure` cookie only survives over `https`, or over plain `http` on `localhost`. So open the admin at `https://` your `public_url`, or at `http://localhost:3000` on the machine running it.
 
 Anywhere else, say `http://192.168.1.20:3000` from another computer on your network, the sign-in screen and the setup wizard say so before you type anything:
 

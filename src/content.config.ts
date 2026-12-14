@@ -2,9 +2,9 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// A source is a path in the tachyoncms repo at v0.4.0, with an optional #anchor
+// A source is a path in the tachyoncms repo at v0.5.0, with an optional #anchor
 // (README.md#access-rules), or the https:// page that holds a fact the repo can't.
-const source = z.string().regex(/^(https:\/\/\S+|[\w.][\w./-]*(#[\w-]+)?)$/, 'a repo path at v0.4.0, or an https:// URL');
+const source = z.string().regex(/^(https:\/\/\S+|[\w.][\w./-]*(#[\w-]+)?)$/, 'a repo path at v0.5.0, or an https:// URL');
 
 export const collections = {
   // Posts. One dated later than today waits for its day (src/lib/published.js).
@@ -30,7 +30,7 @@ export const collections = {
       summary: z.string(),
       // The meta description, when the summary runs past the 160 characters a search result shows.
       description: z.string().max(160).optional(),
-      // today: ships in v0.4.0. headed: where TachyonCMS is going, told as direction.
+      // today: ships in v0.5.0. headed: where TachyonCMS is going, told as direction.
       status: z.enum(['today', 'headed']),
       sources: z.array(source).min(1),
     }),

@@ -110,6 +110,16 @@ describe('release notes', () => {
     expect(ids(a).filter((id) => ids(b).includes(id))).toEqual([]);
   });
 
+  it("gives headings GitHub's ids, with the prefix, and points the notes' own links at them", () => {
+    const md = "See [what isn't there](#what-isnt-there-yet).\n\n## What isn't there yet\n\n### `/` and `/admin`\n\n## Fixed\n\n## Fixed";
+    const html = renderNotes(md, 'v0.5.0-');
+    expect(html).toContain('<a href="#v0.5.0-what-isnt-there-yet">');
+    expect(html).toContain('<h3 id="v0.5.0-what-isnt-there-yet">');
+    expect(html).toContain('<h4 id="v0.5.0--and-admin">');
+    expect(html).toContain('<h3 id="v0.5.0-fixed">');
+    expect(html).toContain('<h3 id="v0.5.0-fixed-1">');
+  });
+
   it('escapes the footnote id prefix', () => {
     const html = renderNotes('Hi[^1]\n\n[^1]: Note.', 'v1"><b>-');
     expect(html).not.toContain('<b>');

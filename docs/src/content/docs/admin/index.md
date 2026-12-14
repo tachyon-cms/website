@@ -5,7 +5,7 @@ description: "TachyonCMS's editing screens at /admin/, served by the same binary
 
 Open `/admin/` on your server and you get a place to write. A menu of your collections down the left, a table of documents for each, and an edit screen with a publish box on the right. If you've used WordPress, you already know where everything is.
 
-The admin arrives in v0.5.0. v0.4.0, the current release, has none, and everything there happens over the [HTTP API](/reference/http-api) or the [`tachyon` command](/cli).
+New in v0.5.0. Everything it does also works over the [HTTP API](/reference/http-api) and with the [`tachyon` command](/cli), as it did before.
 
 ## Open it
 
@@ -61,6 +61,18 @@ The admin edits content. Some jobs still happen elsewhere in v0.5.0:
 - **Users, roles and API keys.** Use [`/api/users`](/roles#manage-users) and [`/api/auth/keys`](/api-keys).
 - **Versions, the trash and schedules across documents.** The admin saves versions and sets schedules, but you read history with the [versions routes](/versions) and restore from the trash with the [trash routes](/trash), apart from the `Undo` the admin offers right after a delete.
 - **Live preview.** Your site's preview still works through the [preview routes](/live-preview); the admin has no preview pane.
+
+Within what it does, v0.5.0 has some known gaps, each tracked in [milestone 5](https://github.com/tachyon-cms/tachyoncms/milestone/5) or its own issue:
+
+- An Author's list in a collection with drafts leaves out other people's published posts ([#499](https://github.com/tachyon-cms/tachyoncms/issues/499)).
+- A required field that a condition hides still blocks the save; the error summary names it ([#454](https://github.com/tachyon-cms/tachyoncms/issues/454)).
+- Publishing a post that links an unpublished draft fails until you publish the draft first ([#491](https://github.com/tachyon-cms/tachyoncms/issues/491)), and you can't make the linked document without leaving the screen ([#490](https://github.com/tachyon-cms/tachyoncms/issues/490)).
+- An Editor's relationship search can offer a document that the field's filter then refuses on save ([#466](https://github.com/tachyon-cms/tachyoncms/issues/466)).
+- There's no bulk edit of one field across many documents ([#489](https://github.com/tachyon-cms/tachyoncms/issues/489)), and no dark mode ([#90](https://github.com/tachyon-cms/tachyoncms/issues/90)).
+- Code fields are plain text ([#492](https://github.com/tachyon-cms/tachyoncms/issues/492)), and a point field has no map ([#493](https://github.com/tachyon-cms/tachyoncms/issues/493)).
+- Uploads go through the server even when a bucket could take them directly ([#494](https://github.com/tachyon-cms/tachyoncms/issues/494)).
+- `useAsThumbnail` and `defaultDocumentLayout` aren't followed ([#495](https://github.com/tachyon-cms/tachyoncms/issues/495)), and the dashboard shows only its own panels ([#496](https://github.com/tachyon-cms/tachyoncms/issues/496)).
+- Tables in rich text go in at 3×3, with no row or column controls yet. Cutting and pasting an embed or a document link inside the editor loses it; Undo brings it back.
 
 The [roadmap](https://tachyoncms.com/roadmap) says what's planned.
 

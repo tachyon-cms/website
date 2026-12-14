@@ -7,7 +7,7 @@ A blog needs cover images. A product page needs a PDF price list. A team page ne
 
 Uploads arrived in v0.3.0. Before that, there were no uploads, and `media` was a reserved slug.
 
-You can have as many upload collections as you like (`media`, `downloads`, `avatars`), each with its own fields, [access rules](/access-rules), storage and options. Where the files go is set in `tachyon.toml`; see [Storage](/storage). There's no admin screen for uploads yet, so everything on this page goes through the API.
+You can have as many upload collections as you like (`media`, `downloads`, `avatars`), each with its own fields, [access rules](/access-rules), storage and options. Where the files go is set in `tachyon.toml`; see [Storage](/storage). Everything on this page goes through the API. In the admin, each upload collection is a [media library](/admin/media-library).
 
 ## Make an upload collection
 
@@ -640,7 +640,7 @@ Every option the collection's `upload` takes:
 | `skipSafeFetch` | `false` | `true`, or a list of URL patterns the private-address check skips. Development only. |
 | `allowRestrictedFileTypes` | `false` | Takes executables and scripts. |
 | `modifyResponseHeaders` | none | Headers added to every file response. |
-| `bulkUpload`, `displayPreview`, `hideFileInputOnCreate`, `hideRemoveFile`, `cacheTags` | `false` | For the admin screens. Stored and returned; the API doesn't act on them. From v0.5.0, the [media library](/admin/media-library) follows all but `cacheTags`. |
+| `bulkUpload`, `displayPreview`, `hideFileInputOnCreate`, `hideRemoveFile`, `cacheTags` | `false` | For the admin screens. Stored and returned; the API doesn't act on them. The [media library](/admin/media-library) follows all but `cacheTags`, new in v0.5.0. |
 
 `position` takes sharp's names: `centre` (or `center`), `top`, `right top`, `right`, `right bottom`, `bottom`, `left bottom`, `left` and `left top`, or the compass names `north`, `northeast` and so on. Left unset on a cropping size, the crop keeps the focal point in view.
 

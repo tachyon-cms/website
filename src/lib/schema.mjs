@@ -27,7 +27,7 @@ export const website = {
   publisher: { '@id': id('organization') },
 };
 
-/** The product itself, at the release the site describes (such as "v0.4.0"). */
+/** The product itself, at the release the site describes (such as "v0.5.0"). */
 export const softwareApplication = (version) => ({
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',

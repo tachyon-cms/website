@@ -5,7 +5,7 @@ description: What an Admin, Editor, Author and Viewer each see in the admin, how
 
 The admin shows each person the buttons they can use, and no others. It doesn't keep its own idea of who may do what: it asks the server, so the [roles](/roles) and [access rules](/access-rules) you set over the API are exactly what the screens follow.
 
-The admin arrives in v0.5.0. In v0.4.0, roles and rules apply to the API alone.
+New in v0.5.0, with the [admin](/admin). Before v0.5.0, roles and rules applied to the API alone.
 
 ## Who sees what
 

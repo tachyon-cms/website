@@ -1,9 +1,9 @@
 ---
 title: Troubleshooting
-description: "What TachyonCMS v0.4.0's common messages mean and what to change: startup refusals, sign-in, CORS, 401 and 403, 409, 413, 422, uploads and content push."
+description: "What TachyonCMS v0.5.0's common messages mean and what to change: startup refusals, sign-in, CORS, 401 and 403, 409, 413, 422, uploads and content push."
 ---
 
-Find the message you got, then the fix. Each one is the text TachyonCMS v0.4.0 prints or sends back, so searching this page for a few words of your error works. Errors from the API come as `application/problem+json`, with the message in `detail` (or in `errors` for a `422`) and a `requestId` you can find in the server's logs.
+Find the message you got, then the fix. Each one is the text TachyonCMS v0.5.0 prints or sends back, so searching this page for a few words of your error works. Errors from the API come as `application/problem+json`, with the message in `detail` (or in `errors` for a `422`) and a `requestId` you can find in the server's logs.
 
 ## The server won't start
 
@@ -82,6 +82,18 @@ One network sent 100 wrong passwords across any accounts. The `Retry-After` head
 **Sign-in returns 200, then the next request says `Sign in first.`**
 
 The session cookie is `Secure` with a `__Host-` prefix, so browsers only keep it over HTTPS, `localhost` aside. Over plain `http://` on any other host, the browser drops it without a word. Serve TachyonCMS over HTTPS, or, from a script, sign in with `"bearer": true` and send the token yourself. See [Sign-in](/sign-in).
+
+**`Signing in needs https or localhost.`** (the admin's sign-in screen or setup wizard)
+
+The admin signs in with a `Secure` session cookie, and the browser won't keep it on plain `http` anywhere but `localhost`. Open the admin at `https://` your `public_url`, or at `http://localhost:3000` on the machine running it. If you chose `Try anyway`, the admin says `You signed in, but your browser didn't keep the sign-in cookie.` instead. See [Signing in to the admin](/sign-in#signing-in-to-the-admin).
+
+**`The server expects to be used at https://localhost, but this page is at https://127.0.0.1.`** (the admin)
+
+You opened the admin at an address that isn't the server's `public_url`, so every save, upload or sign-out from it would be refused as cross-site. Open the admin at the address it names, or add the one you use to `public_url` or [`[auth] allowed_origins`](/configuration#auth).
+
+**`The admin isn't in this build.`** (`503` at `/admin/`)
+
+The binary was built from source without building the admin first. Run `npm --prefix admin ci && npm --prefix admin run build`, then build `tachyon` again. `tachyon --version` says `admin: not built` on its second line until you do. Release binaries and the Docker image always carry it.
 
 ## 401 or 403
 

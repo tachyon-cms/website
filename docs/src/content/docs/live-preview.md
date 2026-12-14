@@ -210,8 +210,8 @@ You don't have to write the browser half yourself. Three packages wait for the a
 | [`@tachyoncms/live-preview-react`](/reference/packages/live-preview-react) | React 18 or later: the `useLivePreview` hook and `RefreshRouteOnSave`. |
 | [`@tachyoncms/live-preview-vue`](/reference/packages/live-preview-vue) | Vue 3.3 or later: the `useLivePreview` composable. |
 
-:::note[The admin comes later]
-The packages are on npm, version 0.1.0. The admin's preview pane, which sends the messages they listen for, isn't built yet. Until it does, a page using them renders what you gave it and nothing more.
+:::note[The admin's preview pane comes later]
+The packages are on npm, version 0.1.0. The [admin](/admin) shipped in v0.5.0 without the preview pane that sends the messages they listen for ([#285](https://github.com/tachyon-cms/tachyoncms/issues/285)). Until it does, a page using them renders what you gave it and nothing more.
 :::
 
 ```sh

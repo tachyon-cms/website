@@ -100,7 +100,8 @@ function withHeadingIds(html: string, prefix: string): string {
       .replace(/<[^>]*>|&[^;\s]*;/g, '')
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-      .trim()
+      // Not trimmed: GitHub keeps the space a dropped character leaves, so "`/` and `/admin`"
+      // is -and-admin.
       .replace(/\s/g, '-');
     const n = seen.get(base) ?? 0;
     seen.set(base, n + 1);

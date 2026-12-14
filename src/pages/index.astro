@@ -16,7 +16,7 @@ import { publishedPosts } from '../lib/posts';
 import { softwareApplication } from '../lib/schema.mjs';
 
 // The release the structured data describes: the one the announcement bar names.
-const latest = announced(await releases())?.tag ?? 'v0.4.0';
+const latest = announced(await releases())?.tag ?? 'v0.5.0';
 
 // The newest published posts. With none, the section stays out of the page.
 const latestPosts: PostLink[] = (await publishedPosts()).slice(0, 3).map((p) => ({

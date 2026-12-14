@@ -74,6 +74,46 @@ A caller who may create in some collection also gets `allowIDOnCreate`: whether 
 }
 ```
 
+### `GET /api/{collection}/{id}/access`
+
+New in v0.5.0. Says what the caller may do with one document: the collection's entry in [`GET /api/access`](#get-apiaccess), `fields` included, with every `"conditional"` settled as `true` or `false` for this document. Each right is judged as its request would be: an update or delete by the document's owner and filter rules, a publish by the publish rules. `GET /api/users/{id}/access` answers for an account the same way.
+
+| | |
+|---|---|
+| Who | Anyone who can read the document, in its draft or its published copy. |
+| Returns | `200` and the same keys as the collection's entry in `/api/access` |
+| Errors | `401`; `404` no such collection or document, or one the caller can't read |
+
+Ben, an Author, asking about a note Ann wrote, trimmed with `jq` to leave out `fields`:
+
+```sh
+curl -s localhost:3000/api/notes/$NOTE/access -H "authorization: Bearer $BEN_TOKEN" | jq 'del(.fields)'
+```
+
+```json
+{
+  "create": true,
+  "delete": false,
+  "publish": false,
+  "read": true,
+  "readDrafts": false,
+  "readVersions": false,
+  "update": false
+}
+```
+
+See [One document's answer](/access-rules#one-documents-answer).
+
+### `GET /api/globals/{slug}/access`
+
+New in v0.5.0. The same for a global: its entry in `/api/access`, with every `"conditional"` settled against what's stored. A global nobody has saved yet answers too.
+
+| | |
+|---|---|
+| Who | Anyone `/api/access` lists the global for. |
+| Returns | `200` and the same keys as the global's entry in `/api/access` |
+| Errors | `401`; `404` no such global, or one `/api/access` leaves out for the caller |
+
 ## Globals
 
 ### `GET /api/globals/{slug}`
@@ -129,8 +169,9 @@ Changes a global, saving it the first time. Fields merge as for a [document `PAT
 | Who | Content: a role whose `content` is `all` (Editor and Admin), or the global's update rule. A key needs `slug:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 | Query | `autosave=true`, as for a [document `PATCH`](#patch-apicollectionid). `skipUnchanged=true` too, as there. |
+| Headers | `Tachyon-If-Updated-At`, new in v0.5.0: the `updatedAt` you last read, as RFC 3339. If what you're saving changed since, to the millisecond, nothing is written. See [Save only what you read](/drafts#save-only-what-you-read). |
 | Returns | `200` and the global |
-| Errors | `401`; `403` the role, a rule, a field rule or a key scope refuses; `404`; `422` |
+| Errors | `400` a `Tachyon-If-Updated-At` that isn't RFC 3339; `401`; `403` the role, a rule, a field rule or a key scope refuses; `404`; `409 This document changed since you read it.` (`code` `stale`); `422` |
 
 ```sh
 curl -X PATCH localhost:3000/api/globals/site \
@@ -321,8 +362,9 @@ Changes a document. What you send is merged into what's stored: a field inside a
 | Who | Content: a role whose `content` is `all`, or `own` for documents you created, subject to the update rule. A key needs `collection:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 | Query | `autosave=true`, in a collection that [autosaves](/versions#autosave): save the draft without recording a version. `wait=true`, in an upload collection: wait for the [image sizes](/uploads#wait-for-the-sizes). `skipUnchanged=true`: see [Writing only what changed](#writing-only-what-changed). Any other parameter is a `400`; v0.2.0 ignored them. |
+| Headers | `Tachyon-If-Updated-At`, new in v0.5.0: the `updatedAt` you last read, as RFC 3339. If what you're saving changed since, to the millisecond, nothing is written. See [Save only what you read](/drafts#save-only-what-you-read). |
 | Returns | `200` and the document, with links filled in to depth 1, or at depth 0 when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule now hides it from you, only `{"id"}`. With drafts on, it's the draft. |
-| Errors | `400` a query parameter; `401`; `403 You can only change documents you created.`, `403 An access rule doesn't let you change this document.`, or a field rule or key scope refuses; `404`; `409` the collection's fields changed during the request, or a write that collided with another (`Another change to the same documents got in the way; try again.`); `422` |
+| Errors | `400` a query parameter, or a `Tachyon-If-Updated-At` that isn't RFC 3339; `401`; `403 You can only change documents you created.`, `403 An access rule doesn't let you change this document.`, or a field rule or key scope refuses; `404`; `409` the collection's fields changed during the request, a write that collided with another (`Another change to the same documents got in the way; try again.`), or `This document changed since you read it.` (`code` `stale`); `422` |
 
 In a collection with drafts, a `PATCH` also needs `readDrafts`. Where you can read what's published but not the draft, it's a `403`; where you can read neither, a `404`. See [Changing a document needs its draft](/drafts#changing-a-document-needs-its-draft).
 

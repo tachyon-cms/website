@@ -5,7 +5,7 @@ description: "Create the first Admin in the browser, then start empty or from th
 
 A new install has no accounts, and nothing can change until the first Admin exists. The setup wizard does that in your browser, then offers you a blog to write in straight away, so your first five minutes are spent writing rather than designing a content model.
 
-The setup wizard arrives in v0.5.0 with the [admin](/admin). In v0.4.0, you [create the first Admin with `curl`](/install#create-the-first-admin).
+New in v0.5.0, with the [admin](/admin). A script can still [create the first Admin with `curl`](/install#create-the-first-admin), the only way before v0.5.0.
 
 :::caution[Whoever gets there first becomes the Admin]
 Until setup is done, anyone who can reach the server can finish it, just as anyone can send `POST /api/setup`. Run setup before you open the server to anyone else. The server's log line, `setup needed: open http://localhost:3000/admin/ to create the first Admin`, names the address to use.

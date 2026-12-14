@@ -1,6 +1,6 @@
 ---
 name: WordPress
-summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.4.0 is an API with no admin screen yet. Here's where each one really stands."
+summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.5.0 is an API with a first admin for writing and publishing. Here's where each stands."
 checked: 2026-10-28
 rows:
   - topic: Built with
@@ -12,7 +12,7 @@ rows:
     them: MySQL 8.0 or newer, or MariaDB 10.11 or newer.
     source: https://wordpress.org/about/requirements/
   - topic: Editing
-    tachyon: No admin screen yet. You work over HTTP or with the `tachyon` command. Pages built from blocks, and rich text written as JSON or Markdown, are in the API.
+    tachyon: A first admin at `/admin/`, laid out the way WordPress taught you, with a rich text editor and blocks you add, move and remove. Rich text written as JSON or Markdown works over the API too.
     them: The block editor. Paragraphs, images, galleries and the rest are blocks you arrange, then view before you publish.
     source: https://wordpress.org/documentation/article/wordpress-block-editor/
   - topic: API
@@ -28,7 +28,7 @@ rows:
     them: Every saved draft or update is a revision you can compare and restore, and autosave keeps a backup while you write.
     source: https://wordpress.org/documentation/article/revisions/
   - topic: Media
-    tachyon: Any collection can hold uploads, with image sizes in WebP and AVIF cropped around a focal point. Over the API only, for now.
+    tachyon: Any collection can hold uploads, with image sizes in WebP and AVIF cropped around a focal point, and the admin shows each one as a media library where you crop and set that point.
     them: A Media Library for images, video, audio and files, with crop, rotate and scale for images.
     source: https://wordpress.org/documentation/article/media-library-screen/
   - topic: Roles
@@ -48,17 +48,17 @@ rows:
     them: Host it yourself, or on WordPress.com, which has a free plan and paid plans from US$4 a month billed yearly.
     source: https://wordpress.com/pricing/
 notYet:
-  - There's no admin screen. If you can't send an HTTP request, you can't publish with TachyonCMS yet.
+  - The admin is a first one. Users, roles, version history and the trash have no screen yet, and content types are defined over the API.
   - No themes and no front end. TachyonCMS serves JSON, and the site that shows it is yours to build.
   - No plugins and no translations.
-  - No WordPress importer. Bulk import is on the roadmap, after the admin.
+  - No WordPress importer. Bulk import is on the roadmap, after the rest of the admin.
   - It's pre-alpha, so keep it off the public internet for now.
 ---
 
 ## Who should pick which
 
-**Pick WordPress** if the person publishing needs to log in tomorrow and get on with it. Revisions and a media library are there today with a screen to use them, and themes and plugins aren't in TachyonCMS at all yet. That's most people with a website to run, and I'd tell a friend the same thing.
+**Pick WordPress** if the person publishing needs to log in tomorrow and get on with it. Revisions have a screen there today, and themes and plugins aren't in TachyonCMS at all yet. That's most people with a website to run, and I'd tell a friend the same thing.
 
-**Pick TachyonCMS** if you're a developer building your own front end and you want the content model, the roles and the rules about who reads what as JSON in version control. You'll also need to be happy on pre-alpha software, and to wait for the admin.
+**Pick TachyonCMS** if you're a developer building your own front end and you want the content model, the roles and the rules about who reads what as JSON in version control. You'll also need to be happy on pre-alpha software, with an admin that handles writing and publishing but not yet users or history.
 
-Somewhere in between? A WordPress site you'd like to move one day can stay where it is while the admin and the importer get built. [Watch the repo](https://github.com/tachyon-cms/tachyoncms) and decide when there's something to move to.
+Somewhere in between? A WordPress site you'd like to move one day can stay where it is while the rest of the admin and the importer get built. [Watch the repo](https://github.com/tachyon-cms/tachyoncms) and decide when there's something to move to.

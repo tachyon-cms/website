@@ -4,7 +4,7 @@ import { overflowing } from './fit';
 
 const docs = 'https://docs.tachyoncms.com';
 
-// Features that ship in v0.4.0, each with the docs page it hands over to.
+// Features that ship in v0.5.0, each with the docs page it hands over to.
 const today = [
   { path: '/product/content-modelling', docs: 'content-types' },
   { path: '/product/querying', docs: 'querying' },
@@ -12,9 +12,12 @@ const today = [
   { path: '/product/sign-in', docs: 'sign-in' },
   { path: '/product/schema-as-code', docs: 'schema-files' },
 ];
-// Pages about what isn't built yet. They have to say so where you can see it.
-const headed = ['/editors', '/product/admin'];
-const all = [...today.map((p) => p.path), ...headed, '/why', '/security'];
+// The admin's pages: shipped in v0.5.0, told in words rather than code.
+const admin = [
+  { path: '/product/admin', docs: 'admin' },
+  { path: '/editors', docs: 'admin' },
+];
+const all = [...today.map((p) => p.path), ...admin.map((p) => p.path), '/why', '/security'];
 // Pages that are only their header: the signup steps and the 404 (any path that isn't a page).
 const short = ['/confirmed', '/check-your-inbox', '/link-expired', '/signup-problem', '/no-such-page'];
 // Every other inner page: the project pages, the blog, the comparisons, the signup
@@ -41,11 +44,11 @@ const inner = [...all, ...rest];
 const withCode = ['/why', '/security'];
 
 for (const path of all) {
-  test(`${path} has one h1, a title and lists its v0.4.0 sources`, async ({ page }) => {
+  test(`${path} has one h1, a title and lists its v0.5.0 sources`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
     expect(await page.title()).not.toBe('');
-    const sources = page.locator('.sources a[href^="https://github.com/tachyon-cms/tachyoncms/blob/v0.4.0/"]');
+    const sources = page.locator('.sources a[href^="https://github.com/tachyon-cms/tachyoncms/blob/v0.5.0/"]');
     expect(await sources.count()).toBeGreaterThan(0);
   });
 }
@@ -57,10 +60,11 @@ for (const path of withCode) {
   });
 }
 
-for (const path of headed) {
-  test(`${path} says it's on the roadmap`, async ({ page }) => {
+for (const { path, docs: slug } of admin) {
+  test(`${path} links into the admin docs and isn't told as roadmap`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.locator('.page-hero').getByText('On the roadmap', { exact: true })).toBeVisible();
+    await expect(page.locator(`main a[href="${docs}/${slug}"]`).first()).toBeVisible();
+    await expect(page.getByText('On the roadmap', { exact: true })).toHaveCount(0);
   });
 }
 
@@ -100,7 +104,7 @@ test('the security page covers the supply chain and how to report', async ({ pag
 test('the editors page offers the admin signup', async ({ page }) => {
   await page.goto('/editors');
   await expect(page.locator('form.signup')).toHaveCount(1);
-  await expect(page.locator('form.signup label').first()).toHaveText('Tell me when the admin is ready');
+  await expect(page.locator('form.signup label').first()).toHaveText("Tell me what's new in the admin");
 });
 
 test('every signup form promises the same list', async ({ page }) => {

@@ -22,7 +22,7 @@ const repo = 'https://github.com/tachyon-cms/tachyoncms';
       <h2 id="production">Is it production ready?</h2>
       <p>
         No. TachyonCMS is pre-alpha. The content API, sign-in, access rules, blocks and rich text, drafts and versions,
-        uploads, live preview and pushing and pulling content as files work today. The admin screen doesn't exist yet, so keep it off public networks for now, and expect the occasional breaking change
+        uploads, live preview, pushing and pulling content as files, and a first admin work today. Nobody outside has reviewed its security yet, so keep it off public networks for now, and expect the occasional breaking change
         between 0.x releases.
       </p>
 
@@ -52,11 +52,12 @@ const repo = 'https://github.com/tachyon-cms/tachyoncms';
 
       <h2 id="admin">Where's the admin?</h2>
       <p>
-        It isn't built yet. Today you work with TachyonCMS through its HTTP API and the <code>tachyon</code> command line.
-        The admin comes next, with bulk import after it, and the bar for it is that anyone who has used WordPress can
-        pick it up without training.{' '}
-        <a href="/roadmap">The roadmap</a> has the order, and <a href="/editors">the editors page</a> will email you when it's
-        ready.
+        At <code>/admin/</code> on your server, since v0.5.0. It's a first admin: writing, drafts, scheduling and a media
+        library are there, and users, version history and the trash still go through the HTTP API and the
+        <code>tachyon</code> command line. The rest of the admin comes next, with bulk import after it, and the bar for
+        all of it is that anyone who has used WordPress can pick it up without training.{' '}
+        <a href="/roadmap">The roadmap</a> has the order, and <a href="/product/admin">the admin page</a> says what's in it
+        today.
       </p>
 
       <h2 id="runs-on">What does it run on?</h2>

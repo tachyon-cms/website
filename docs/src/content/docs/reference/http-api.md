@@ -1,18 +1,19 @@
 ---
 title: HTTP API
-description: How requests to the TachyonCMS v0.4.0 HTTP API work, and a table of every endpoint.
+description: How requests to the TachyonCMS v0.5.0 HTTP API work, and a table of every endpoint.
 ---
 
-Every endpoint TachyonCMS v0.4.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, and the preview and share link endpoints in v0.4.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
+Every endpoint TachyonCMS v0.5.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, the preview and share link endpoints in v0.4.0, and one document's access in v0.5.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
 
 The guides explain the ideas behind them: [Sign-in](/sign-in), [API keys](/api-keys), [Roles](/roles), [Content types](/content-types), [Querying](/querying) and [Access rules](/access-rules).
 
 ## Requests and responses
 
-- Every path starts with `/api`. The examples call `localhost:3000` and send `$TOKEN`, the Admin's bearer token from [`POST /api/auth/login`](/reference/http-api/auth#post-apiauthlogin), or `$AUTHOR_TOKEN`, an Author's.
+- Every API path starts with `/api`. New in v0.5.0, the server also serves the [admin](/admin) under `/admin/`, and `GET /` and `GET /admin` answer `307` to `/admin/`. A file missing under `/admin/_app/` is a `404`, and any other path under `/admin/` gets the admin's page. Admin pages carry their own security headers; see [Security model](/security-model#the-admins-headers). The examples call `localhost:3000` and send `$TOKEN`, the Admin's bearer token from [`POST /api/auth/login`](/reference/http-api/auth#post-apiauthlogin), or `$AUTHOR_TOKEN`, an Author's.
 - Request bodies are JSON with `content-type: application/json`, up to 10 MB. An [upload](/reference/http-api/uploads) can be `multipart/form-data` instead, up to its collection's file size limit.
 - Responses are JSON. Errors are `application/problem+json`; see [Errors](/reference/errors).
 - Every response carries an `x-request-id` header.
+- New in v0.5.0, a `PATCH` to a document, a global or `/api/users/{id}` takes `Tachyon-If-Updated-At`: the `updatedAt` you last read. If what you're saving changed since, nothing is written and you get `409` with `code` `stale`. See [Save only what you read](/drafts#save-only-what-you-read).
 - A request that runs for more than 30 seconds is stopped with a `503`. A request carrying a file gets `[uploads] timeout`, 10 minutes by default.
 - Documents come back with `id`, `createdAt`, `updatedAt` and `status` besides their fields. `status` is `"published"`, except in a collection with [drafts](/drafts), where it can also say `"draft"` and published documents carry `publishedAt`. Keys are in alphabetical order.
 
@@ -79,6 +80,8 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`GET /api/admin/jobs/{id}`](/reference/http-api/collections#get-apiadminjobsid) | New in v0.3.0. A large schema create, change or preview running as a job. | `schemas` ability |
 | [`DELETE /api/admin/collections/{slug}`](/reference/http-api/collections#delete-apiadmincollectionsslug) | Deletes a shared block. | `schemas` ability |
 | [`GET /api/access`](/reference/http-api/documents#get-apiaccess) | Says what you may do. | Anyone |
+| [`GET /api/{collection}/{id}/access`](/reference/http-api/documents#get-apicollectionidaccess) | Says what you may do with one document. New in v0.5.0. | Anyone who can read it |
+| [`GET /api/globals/{slug}/access`](/reference/http-api/documents#get-apiglobalsslugaccess) | Says what you may do with one global. New in v0.5.0. | Anyone |
 | [`GET /api/globals/{slug}`](/reference/http-api/documents#get-apiglobalsslug) | Reads a global. | Content |
 | [`PATCH /api/globals/{slug}`](/reference/http-api/documents#patch-apiglobalsslug) | Changes a global. | Content |
 | [`GET /api/{collection}`](/reference/http-api/documents#get-apicollection) | Lists documents. | Content |

@@ -9,7 +9,7 @@ const { source } = Astro.props;
 const id = `signup-email-${source}`;
 // The label fits where the form sits. There's one list behind every form, so the
 // promise in the fine print is the same everywhere, and matches server/signup.ts.
-const label = { news: 'Get release news', editors: 'Tell me when the admin is ready' }[source];
+const label = { news: 'Get release news', editors: "Tell me what's new in the admin" }[source];
 // One script tag per page, however many forms: it binds every form.signup.
 const firstForm = !Astro.locals.signupScript;
 Astro.locals.signupScript = true;

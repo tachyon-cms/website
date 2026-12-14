@@ -1,7 +1,7 @@
 ---
 name: Directus
-summary: "Directus puts an API and a web app on top of a SQL database, and it's ready for editors now. TachyonCMS is Postgres-only, MIT, and still an API without an admin."
-description: "Directus puts an API and a web app on a SQL database, ready for editors now. TachyonCMS is Postgres-only, MIT, and still an API without an admin."
+summary: "Directus puts an API and a web app on top of a SQL database, and it's ready for editors now. TachyonCMS is Postgres-only, MIT, and its admin is a first one."
+description: "Directus puts an API and a web app on a SQL database, ready for editors now. TachyonCMS is Postgres-only, MIT, and its admin is a first one."
 checked: 2026-10-28
 rows:
   - topic: Database
@@ -13,7 +13,7 @@ rows:
     them: REST and GraphQL from your database, plus an SDK and realtime.
     source: https://directus.com/docs/getting-started/overview
   - topic: Editing
-    tachyon: No admin screen yet. You work over HTTP or with the `tachyon` command. Pages built from blocks, and rich text written as JSON or Markdown, are in the API.
+    tachyon: A first admin at `/admin/` for writing and publishing, with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Content types, users and history still go through the API.
     them: The Data Studio, a web app for your team's content, files, users and dashboards.
     source: https://directus.com/docs/getting-started/overview
   - topic: Drafts and versions
@@ -45,7 +45,7 @@ rows:
     them: Free for organisations under $5M in annual revenue with fewer than 50 employees. Paid plans start at $89 a month billed yearly, and Directus Cloud adds $89 a month billed yearly on top.
     source: https://directus.com/pricing
 notYet:
-  - There's no admin screen, so nobody who doesn't write code can edit content yet.
+  - The admin is a first one. Someone who doesn't write code can write and publish, but not add a content type, manage users or restore an old version.
   - No translations or GraphQL.
   - It won't sit on a database you already have. TachyonCMS wants its own Postgres.
   - No extensions, and no hosted service.
@@ -56,6 +56,6 @@ notYet:
 
 **Pick Directus** if you already have a SQL database and want an API and an editing app on top of it this afternoon. It takes six databases, the Data Studio is ready for editors, and versions, translations and extensions are all there. If your organisation fits under its free threshold, it costs nothing to self-host.
 
-**Pick TachyonCMS** if you want a plain MIT licence that's the same for every organisation, and you're starting fresh on Postgres. You'll be calling an API, because the admin isn't built yet.
+**Pick TachyonCMS** if you want a plain MIT licence that's the same for every organisation, and you're starting fresh on Postgres. Your editors get a first admin, and you'll still call the API for content types, users and history.
 
 Moving an existing database? Directus is built for that. TachyonCMS isn't.

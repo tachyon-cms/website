@@ -2,7 +2,7 @@
 title: Add a blog to it
 description: Add posts, authors, categories and an RSS feed to the Astro café site from part one, with drafts that stay off the site until you publish them.
 time: about 40 minutes
-tested: { version: 0.4.0, date: 2026-12-06, by: ci }
+tested: { version: 0.5.0, date: 2026-12-13, by: ci }
 ---
 
 [Part one](/tutorials/info-website) built Harbour Café's website from pages and blocks. Now the café wants to post news: winter hours, a new roast, the day crab sandwiches come back. By the end of this part the site has a blog with pages of posts, a page for each post and each category, and an RSS feed. Posts start as drafts, which stay off the site until they're published, and a preview build shows them to you first.

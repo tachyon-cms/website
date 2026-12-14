@@ -1,6 +1,6 @@
 ---
 title: Sign-in and keys API
-description: The setup, sign-in, session, password and API key endpoints in TachyonCMS v0.4.0.
+description: The setup, sign-in, session, password and API key endpoints in TachyonCMS v0.5.0.
 sidebar:
   label: Sign-in and keys
 ---
@@ -16,7 +16,7 @@ Says whether the server is waiting for its first Admin.
 | | |
 |---|---|
 | Who | Anyone |
-| Returns | `200` and `{"needed": true}` until the first account exists, then `false`. |
+| Returns | `200` and `{"needed", "publicUrl"}`. `needed` is `true` until the first account exists, then `false`. `publicUrl`, new in v0.5.0, is the origin of [`public_url`](/reference/config#top-level-keys), so a client can say which address the server expects before anyone signs in. |
 
 ```sh
 curl localhost:3000/api/setup
@@ -24,7 +24,8 @@ curl localhost:3000/api/setup
 
 ```json
 {
-  "needed": true
+  "needed": true,
+  "publicUrl": "http://localhost:3000"
 }
 ```
 

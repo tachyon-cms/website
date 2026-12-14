@@ -5,7 +5,7 @@ description: Upload files in the admin, singly, in bulk or from an address; sort
 
 Every [upload collection](/uploads) opens in the admin as a media library: a grid of thumbnails you can drop files onto. It's where pictures go in, get their alt text, and get cropped, and it's what opens when a post needs a featured image.
 
-The media library arrives in v0.5.0 with the [admin](/admin). In v0.4.0, files go in over the API: see [Uploads](/uploads).
+New in v0.5.0, with the [admin](/admin). Files can still go in over the API: see [Uploads](/uploads).
 
 ## Browse the library
 
