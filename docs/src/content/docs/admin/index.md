@@ -63,10 +63,8 @@ Some jobs still happen elsewhere:
 - **Versions, the trash and schedules across documents.** The admin saves versions and sets schedules, but you read history with the [versions routes](/versions) and restore from the trash with the [trash routes](/trash), apart from the `Undo` the admin offers right after a delete.
 - **Live preview.** Your site's preview still works through the [preview routes](/live-preview); the admin has no preview pane.
 
-Within what it does, v0.5.0 has some known gaps, each tracked in [milestone 5](https://github.com/tachyon-cms/tachyoncms/milestone/5) or its own issue:
+Within what it does, there are some known gaps, each tracked in [milestone 5](https://github.com/tachyon-cms/tachyoncms/milestone/5) or its own issue:
 
-- An Author's list in a collection with drafts leaves out other people's published posts ([#499](https://github.com/tachyon-cms/tachyoncms/issues/499)).
-- A required field that a condition hides still blocks the save; the error summary names it ([#454](https://github.com/tachyon-cms/tachyoncms/issues/454)).
 - Publishing a post that links an unpublished draft fails until you publish the draft first ([#491](https://github.com/tachyon-cms/tachyoncms/issues/491)), and you can't make the linked document without leaving the screen ([#490](https://github.com/tachyon-cms/tachyoncms/issues/490)).
 - An Editor's relationship search can offer a document that the field's filter then refuses on save ([#466](https://github.com/tachyon-cms/tachyoncms/issues/466)).
 - There's no bulk edit of one field across many documents ([#489](https://github.com/tachyon-cms/tachyoncms/issues/489)), and no dark mode ([#90](https://github.com/tachyon-cms/tachyoncms/issues/90)).
