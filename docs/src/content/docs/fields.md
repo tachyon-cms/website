@@ -288,4 +288,4 @@ A tab with a `name` is the exception: it nests its fields under that name, like 
 | `readOnly` | `true` to show the field without letting people edit it. |
 | `position` | `main` (the default) or `sidebar`. |
 | `width` | A width such as `50%` or `240px`. |
-| `condition` | Show the field only when another field matches: `{"field": "kind", "equals": "note"}`. The test is one of `equals`, `notEquals`, `in` or `exists`. |
+| `condition` | Show the field only when another field matches: `{"field": "kind", "equals": "note"}`. The test is one of `equals`, `notEquals`, `in` or `exists`. From v0.6.0 a `required` field whose condition doesn't hold isn't required; its value still gets every other check. |

@@ -32,7 +32,7 @@ Reading is all a Viewer does. Lists have no `Add new`, no checkboxes and no `Tra
 
 An Author writes. They create documents, change and trash their own, and in a collection with drafts their button is `Save draft`: publishing is an Editor's job. Once an Editor has published an Author's post, the Author can go on saving drafts of it, and it waits for the next publish.
 
-In a collection with drafts, an Author's lists show only their own documents for now, so other people's published posts are on the site but not in the list. In a collection without drafts, the list has everyone's.
+An Author's lists have everyone's documents they can read. In a collection with drafts, that's their own drafts and other people's published copies; before v0.6.0 the list left out other people's published posts.
 
 When an Author does open someone else's post, from a link say, it opens read-only, with the same `You can view this post but not change it.` They find out before they type, rather than when they save.
 
