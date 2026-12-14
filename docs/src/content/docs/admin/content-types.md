@@ -25,7 +25,7 @@ Anyone else who opens `/admin/content-types/` gets `You don't have permission to
 | `Block (used in 2)` | A [shared block](/blocks#shared-blocks), and how many content types use it |
 | `Built in` | `users`, whose profile fields you can add to |
 
-Collections and globals come first, in sidebar order, then shared blocks A to Z, then `users`. The built-in `folders` collection isn't listed, since the folder screens depend on it. `Items` counts each collection's documents; globals and blocks show a dash.
+Collections and globals come first, in sidebar order, then any hidden from the sidebar, A to Z, then shared blocks A to Z, then `users`. The built-in `folders` collection isn't listed, since the folder screens depend on it. `Items` counts each collection's documents; globals, blocks and `users` show a dash.
 
 While a change to a content type is running in the background, its row says `Changing…` with the time it started, and the list reloads when it's done.
 
@@ -39,7 +39,7 @@ While a change to a content type is running in the background, its row says `Cha
 
 The `Slug` fills in from the name as you type: `Site settings` becomes `site_settings`. It's the content type's name in the API and in web addresses, and as the form says, `You can't change it once it's created.` Edit it before you go on if you want something else. A slug that's taken is caught here: `There's already a content type called products.`
 
-`Create and add fields` opens the builder. Nothing is on the server yet. A new collection starts with one field, a required `Title` that names its documents in lists, which you can remove; a global and a block start empty. When you're done, `Review and save` shows `Creates Products with 4 fields.` and `Create Products` makes it. The sidebar has it straight away.
+`Create and add fields` opens the builder. Nothing is on the server yet. A new collection starts with one field, a required `Title` that names its documents in lists, which you can remove; a global and a block start empty. When you're done, `Review and save` shows `Creates Products with 4 fields.` and `Create Products` makes it. A new collection or global is in the sidebar straight away; a shared block never is.
 
 ## The builder
 
@@ -58,7 +58,7 @@ Groups, repeaters, rows, collapsible sections, tabs and blocks show their own fi
 
 To reorder, drag a row by its handle, or use its move up and move down buttons. The keyboard way announces where the field landed: `Moved Meta title to position 1 of 2 in SEO.` The `⋯` menu on each row has `Edit`, `Duplicate`, `Move to…` and `Delete`.
 
-Moving a field between rows, collapsible sections and unnamed tabs only changes the layout, so its content stays put. Moving it into a group, a repeater or a named tab is different: content is stored by where the field sits, so what's in it doesn't follow. Dragging won't do that. `Move to…` lists those places under `These start the field empty` and asks first: `Subtitle will start empty in SEO. What's in it now is removed when you save.`, with `Move anyway`.
+Moving a field between rows, collapsible sections and unnamed tabs only changes the layout, so its content stays put. Moving it into or out of a group, a repeater, a block or a named tab is different: content is stored by where the field sits, so what's in it doesn't follow. Dragging won't do that. `Move to…` lists those places under `These start the field empty` and asks first: `Subtitle will start empty in SEO. What's in it now is removed when you save.`, with `Move anyway`.
 
 A deleted field moves to `Removed when you save:` under the list, with an undo for each. It's only gone once you confirm the review.
 
@@ -94,16 +94,16 @@ The Settings tab holds what belongs to the content type rather than to one field
 |---|---|
 | Names | Plural and singular. The slug shows as `Slug: posts (fixed)` |
 | Editing | `Drafts: save work before it's published`, autosave, and how many old versions each document keeps |
-| List screen | Title field, columns, what search looks in, page sizes, sidebar heading, description, hiding from the sidebar |
+| List screen | Title field, columns, what search looks in, page sizes, sidebar heading, description, `Hide from the sidebar`, `Hide the API link on edit screens`. A settings page has no list, so it gets only the sidebar heading, description and the two hide options |
 | Permalink | Where a document lives on your site, such as `/blog/{slug}`. Collections only |
 | When linked | `Other content that links here gets:` the fields a populated link carries. Collections only |
-| Files | Whether the collection holds files, and everything about them: types, largest file, image sizes, crop, focal point, storage |
-| Folders | `Let writers file posts in folders` |
+| Files | Whether the collection holds files, and everything about them: types, largest file, image sizes, crop, focal point, storage. Collections only |
+| Folders | `Let writers file posts in folders`. Collections only |
 | Access | Custom rules, shown as they are, not edited here yet |
 | Preview | Shown as stored, not edited here yet |
 | Danger zone | Deleting the content type |
 
-Turning `Files` on asks first: `Hold files? Each post gets a file upload, and the media library shows it.` `Largest file (MB)` and `Decode limit (pixels)` stop at the server's own [`[uploads]`](/reference/config#uploads) limits, and `Storage` offers the storages the server has. Three upload options, `skipSafeFetch`, `allowRestrictedFileTypes` and `modifyResponseHeaders`, are for the schema file only and show read-only when set.
+Turning `Files` on asks first: `Hold files? Each post gets a file upload, and the media library shows it.` `Largest file (MB)` and `Decode limit (pixels)` show an error past the server's own [`[uploads]`](/reference/config#uploads) limits, `Up to 25 MB, this server's limit`, and `Storage` offers the storages the server has. Three upload options, `skipSafeFetch`, `allowRestrictedFileTypes` and `modifyResponseHeaders`, are for the schema file only and show read-only when set.
 
 `users` gets only Names, read-only, and List screen. A shared block gets Names, the places it's `Used in:`, and its delete button.
 
@@ -120,7 +120,7 @@ Review changes to Posts
 These changes touch content that's already written:
   Excerpt is removed. 3 of 12 posts have one; it's deleted from them.
   The API name of Subtitle changes from subtitle to strapline. What's in it moves with it.
-  Price becomes Number. 2 posts have a value that doesn't fit; they save again once it's fixed.
+  Summary becomes Paragraph text. Every post still fits.
 These don't touch content:
   Adds Rating (Number).
   Moves fields around the edit screen.
@@ -130,7 +130,7 @@ These don't touch content:
 
 The button names the costliest thing the change does. When nothing is lost, it's `Save changes`. `Back to editing` keeps everything as it was in the builder.
 
-Once saved, the builder says `Saved. Posts now has 7 fields.`, and other admin tabs open on the same install offer to reload.
+Once saved, the builder says `Saved. Posts now has 7 fields.`, and other admin tabs open in the same browser offer to reload.
 
 ### What each line means
 
@@ -139,26 +139,26 @@ Once saved, the builder says `Saved. Posts now has 7 fields.`, and other admin t
 | `Excerpt is removed. 3 of 12 posts have one; it's deleted from them.` | The values go, from those 3 posts |
 | `Excerpt is removed. None of the 12 posts use it.` | Nothing stored is lost |
 | `Subtitle is renamed to Strapline. What's in it moves with it.` | Values move to the new name |
-| `Price becomes Number. 2 posts have a value that doesn't fit; they save again once it's fixed.` | The type changes. Those 2 posts keep their values but won't save until someone fixes them |
-| `Tags changes shape (one value to a list).` | The stored shape changes, so every stored value stops fitting, and the line counts them |
-| `Title's rules change. 2 posts don't meet them:` | Those posts won't save until fixed; each is linked |
+| `Summary becomes Paragraph text. Every post still fits.` | The type changes and what's stored is kept |
+| `Tags changes shape (one value to a list).` | Rare: only for a schema written outside the builder, which reads these switches as fixed once saved. Every stored value stops fitting, and the line counts them |
+| `Title's rules change. 2 posts don't meet them:` | Those posts won't save until fixed; up to five of them are linked |
 | `Title: label change. No stored values change.` | Nothing stored changes |
 | `The Hero block is removed from Layout. 4 pages use it; they won't save until those blocks are taken out.` | Pages keep the blocks until edited |
 | `Category now links to Topics.` and `5 posts lose a link that no longer fits.` | Those links are cleared |
 | `Related can now link to Pages.` and `Existing links are kept.` | Nothing is lost |
 | `Gallery now holds one link, to Media.` and `3 posts lose links; only the first that still fits is kept.` | Extra links are cleared |
-| `Stops holding files.` and `31 media files lose their file.` | Their files are deleted |
+| `Stops holding files.` and `31 media lose their file.` | Their files are deleted |
 | `Deletes 120 old versions.` | Versions past the new limit go |
 | `Makes every image's sizes again (31 files), in the background.` | Each image's sizes are remade |
 | `Makes Price faster to filter and sort.` | An index is built |
 
 A change to a shared block is reviewed in each content type that uses it, under `In Pages:`, `In Posts:` and so on.
 
-Some changes are refused whatever you confirm, and the review says why instead of offering to save:
+Some changes are refused whatever you confirm:
 
-- `Title can't be unique yet: some posts share a value. Change them first.`, with a link to the list sorted by that field.
-- `Drafts can't be turned off while posts have unpublished changes. Publish or discard them first.`
-- A change that would break another content type, such as a field another one reads through a link.
+- `Title can't be unique yet: some posts share a value. Change them first.`, with a link to the list sorted by that field. The review lists it, and the save is refused until the values differ.
+- `Drafts can't be turned off while posts have unpublished changes. Publish or discard them first.` This one comes when you press save: the dialog shows it in place of the review, with `Review again`.
+- A change that would break another content type, such as a field another one reads through a link. The review is refused with the server's reason.
 
 ### Rename a field, or replace it
 
@@ -174,13 +174,13 @@ The same goes for the switches that change how a value is stored: `Holds a list 
 
 ### Big changes run in the background
 
-A change that has to go through more than 2,000 rows (documents, trashed ones and old versions) runs as a [job](/content-types#large-changes-run-as-a-job) instead, so your browser isn't left waiting. Both the review and the save can. The dialog says `This is a big change (4800 posts), so it runs in the background. You can leave this page; it carries on.` with a line that reads `Waiting to start`, then `Running`. The server's [`schema_inline_rows`](/reference/config#jobs) setting moves the 2,000.
+A change that has to go through more than 2,000 rows (documents, trashed ones and old versions) runs as a [job](/content-types#large-changes-run-as-a-job) instead, so your browser isn't left waiting. Both the review and the save can. The dialog says `This is a big change, so it runs in the background. You can leave this page; it carries on.`, and on a save, where the count is known, `This is a big change (4800 posts), so it runs…`, with a line that reads `Waiting to start`, then `Running`. The server's [`schema_inline_rows`](/reference/config#jobs) setting moves the 2,000.
 
-Come back while it's running and the builder opens read-only: `A change to Posts is running (started 10:42). You can edit once it's done.` It reloads when the change finishes.
+Come back while it's running and the builder opens read-only: `A change to Posts is running (started 10:42 AM). You can edit once it's done.` It reloads when the change finishes.
 
 ### When someone else saved first
 
-Two Admins can open the same content type. If someone saves it while you're editing, your save is stopped before it overwrites theirs: `Someone changed Posts since you opened it: added Rating.` `Reload their version` drops your changes and opens theirs. `Review mine against theirs` keeps your changes and reviews them against what's now stored.
+Two Admins can open the same content type. If someone saves it while you're editing, your save is stopped before it overwrites theirs: `Someone changed Posts since you opened it: added Rating.` `Reload their version` asks first, then drops your changes and opens theirs. `Review mine against theirs` keeps your changes and reviews them against what's now stored.
 
 ## Delete a content type
 
@@ -217,7 +217,7 @@ A shared block deletes from its Settings with `Delete this block`. While anythin
 | Business | Media; hero and call-to-action blocks; services, team and testimonials, grouped under Company; pages built from blocks, with an SEO tab; site settings with contact details, opening hours and social links; and a navigation global with header and footer menus |
 | Docs | Media; sections; docs with rich text, a callout block, a section, a parent and an order; site settings; and `docs_nav`, a docs menu |
 
-A template is for a fresh site, or one without those content types. If any of its slugs already exist, it isn't added at all, and the dialog says which: `Business can't be added: this site already has media, pages and site. Templates are for a fresh site, or one without those content types.` Nothing is half-applied.
+A template is for a fresh site, or one without those content types. If any of its slugs already exist, it isn't added at all, and the dialog says which: `Business can't be added: this site already has media, pages and site. Templates are for a fresh site, or one without those content types.` That check comes before anything is made. If the server refuses one part-way through, the ones before it stay made, and `Try again` finishes the rest.
 
 The templates are ordinary content types once they're in. Change them in the builder like anything you made yourself.
 

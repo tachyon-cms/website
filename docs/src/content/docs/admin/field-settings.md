@@ -1,6 +1,6 @@
 ---
 title: Field settings
-description: Every field type the admin's builder offers, in the words it uses, with each setting and the schema option it writes. New in v0.6.0.
+description: Every field type the admin's builder offers, in the words it uses, with each setting and the schema key it writes. New in v0.6.0.
 ---
 
 Open a field in the [builder](/admin/content-types#the-builder) and its settings unfold under the row. This page lists them for every type, by the names the builder uses, with the schema option each one writes, so you can move between the admin and a [schema file](/schema-files) without guessing. [Field types](/reference/field-types) is the same ground from the schema's side.
@@ -13,7 +13,7 @@ Settings come in the same sections, in the same order, for every type. A section
 
 | Section | Settings | Writes |
 |---|---|---|
-| Basics | `Label`; `Name in the API`, with `Change` to [rename](/admin/content-types#rename-a-field-or-replace-it); `Required`; `Help text`; `Placeholder` for Text, Paragraph text, Number, Email, Web address and Dropdown; `Change type` where a type can change without losing what's stored | `label`, `name`, `required`, `admin.description`, `admin.placeholder`, `type` |
+| Basics | `Label`; `Name in the API`, with `Change` to [rename](/admin/content-types#rename-a-field-or-replace-it); `Required` for fields that hold a value; `Help text`; `Placeholder` for Text, Paragraph text, Number, Email, Web address and Dropdown; `Change type` where a type can change without losing what's stored | `label`, `name`, `required`, `admin.description`, `admin.placeholder`, `type` |
 | Rules | The type's limits, below. `No two items may share this value` and `Fast filtering and sorting`, at the top level, for types that can have them | `unique`, `filterable` |
 | Default value | The value a new document starts with, set with the same control writers use | `default` |
 | Display | `Width` (a size like 50% or 240px), `Show in the sidebar` (top level only), `Hidden`, `Read-only`, `Show only when…` | `admin.width`, `admin.position`, `admin.hidden`, `admin.readOnly`, `admin.condition` |
@@ -25,32 +25,32 @@ A field can wait for another one. Pick a field, then `is`, `is not`, `is one of`
 
 ### Value from linked content
 
-Instead of storing a value, a field can show one through a link: the author's name on a post, say. Pick the `Link field here`, then the `Field to show` in the content type it links to. The field takes that field's type and choices, and stops being required, unique or filterable. It shows read-only to writers. Turn it off and the field stores its own value again, starting empty. It isn't offered on a slug field or inside a repeater. [Joins and virtual fields](/joins-and-virtual-fields#virtual-fields) has the server's rules.
+Instead of storing a value, a field can show one through a link: the author's name on a post, say. Pick the `Link field here`, then the `Field to show` in the content type it links to. The field takes that field's type and choices, and stops being required, unique or filterable. It shows read-only to writers. Turn it off and the field stores its own value again, starting empty. It's offered only on fields holding one value of a kind a link can show (not a slug, list or link field), outside repeaters and blocks. Turning it on for a saved field deletes what the field stores, and the review counts it. [Joins and virtual fields](/joins-and-virtual-fields#virtual-fields) has the server's rules.
 
 ### The person who creates it
 
-A top-level link to Users holding one user can default to `The person who creates it`. Pick who may change it afterwards: `Only Admins can change it afterwards` or `Admins and Editors can change it`. That writes `default: "$user.id"` and the field's access rules for you.
+On a collection, a top-level link to Users holding one user, with no filter, can default to `The person who creates it`. Pick who may change it afterwards: `Only Admins can change it afterwards` or `Admins and Editors can change it`. That writes `default: "$user.id"` and the field's access rules for you.
 
 ## Basic
 
 | Type | Rules and other settings | Schema `type` |
 |---|---|---|
-| Text | `Min length`, `Max length`. `Holds a list of values`, with `Min items` and `Max items` | `text`, with `hasMany` |
-| Paragraph text | `Min length`, `Max length` | `textarea` |
-| Number | `Minimum`, `Maximum`, `Whole numbers only`. `Holds a list`, with `Min items` and `Max items` | `number`, with `integer` and `hasMany` |
+| Text | `Min length`, `Max length`. `Holds a list of values`, with `Min items` and `Max items` | `text`, with `minLength`, `maxLength`, `hasMany`, `minRows`, `maxRows` |
+| Paragraph text | `Min length`, `Max length` | `textarea`, with `minLength`, `maxLength` |
+| Number | `Minimum`, `Maximum`, `Whole numbers only`. `Holds a list`, with `Min items` and `Max items` | `number`, with `min`, `max`, `integer`, `hasMany`, `minRows`, `maxRows` |
 | Yes / No | None | `boolean` (a stored `checkbox` shows here too) |
 | Date | `Date only, no time` | `date`, with `dateOnly` |
 | Email | None | `email` |
 | Web address | None | `url` |
-| Slug (part of the URL) | `Made from`: a text field beside it | `slug`, with `from` |
+| Slug (part of the URL) | `Made from`: a top-level text field | `slug`, with `from` |
 
-`Holds a list of values`, `Holds a list` and `Date only, no time` change how values are stored, so they're set when you add a field and read-only after it's saved. [Rename a field, or replace it](/admin/content-types#rename-a-field-or-replace-it) explains why. `Min items` and `Max items` stay editable.
+`Holds a list of values`, `Holds a list` and `Date only, no time` change how values are stored, so you set them before the field's first save; after it, they're read-only. [Rename a field, or replace it](/admin/content-types#rename-a-field-or-replace-it) explains why. `Min items` and `Max items` stay editable.
 
 ## Choices
 
 | Type | Settings | Schema `type` |
 |---|---|---|
-| Dropdown | `Choices`; `Allow more than one`, set when you add the field | `select`, with `options` and `multiple` |
+| Dropdown | `Choices`; `Allow more than one`, set before the field's first save | `select`, with `options` and `multiple` |
 | Radio buttons | `Choices` | `radio`, with `options` |
 
 Each choice has a `Label` and a `Stored value`, which follows the label until you edit it. The stored value is what the API returns, so change it with care once documents hold it. When every label matches its value, the schema stores plain values; otherwise it stores `{label, value}` pairs.
@@ -60,7 +60,7 @@ Each choice has a `Label` and a `Stored value`, which follows the label until yo
 | Type | Settings | Schema `type` |
 |---|---|---|
 | Rich text | `Tools`, or `All tools`; `Links and embeds may point at`; `Blocks in the text`; `Images and files in the text`, each with fields of its own | `richText`, with `features`, `relationTo`, `blocks`, `upload` |
-| Image or file | `Files from`; `Holds several links`, with `Min items` and `Max items`; `Populate at most N levels deep`; `Show a preview`; `Only offer items that match…` | `upload`, with `relationTo`, `hasMany`, `maxDepth`, `displayPreview`, `filterOptions` |
+| Image or file | `Files from`; `Holds several links`, with `Min items` and `Max items`; `Populate at most N levels deep`; `Show a preview`; `Only offer items that match…` | `upload`, with `relationTo`, `hasMany`, `minRows`, `maxRows`, `maxDepth`, `displayPreview`, `filterOptions` |
 | Link to other content | `Links to`; `Holds several links`, with `Min items` and `Max items`; `Populate at most N levels deep`; `Only offer items that match…` | `relationship`, with the same options |
 | Group | Its own fields, as a list under the row | `group` |
 | Repeater | `Min rows`, `Max rows`; its own fields | `array`, with `minRows`, `maxRows` |
@@ -82,7 +82,7 @@ A field needs at least one block type: `Keep at least one block type`.
 
 ## Layout
 
-Layout fields arrange the edit screen. They store nothing themselves, so moving a field into or out of one, or between them, never touches content.
+Layout fields arrange the edit screen. They store nothing themselves, so moving a field into or out of one, or between them, never touches content. The exception is a tab stored under a name, which holds its fields as a group does.
 
 | Type | Settings | Schema `type` |
 |---|---|---|
