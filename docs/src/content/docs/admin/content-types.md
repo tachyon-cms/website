@@ -156,7 +156,7 @@ A change to a shared block is reviewed in each content type that uses it, under 
 
 Some changes are refused whatever you confirm:
 
-- `Title can't be unique yet: some posts share a value. Change them first.`, with a link to the list sorted by that field. The review lists it, and the save is refused until the values differ.
+- `Title can't be unique yet: some posts share a value. Change them first.`, with a link to the list sorted by that field. The review shows it in place of the save button, with only `Back to editing`, until the values differ. Files that would share a name are handled the same way.
 - `Drafts can't be turned off while posts have unpublished changes. Publish or discard them first.` This one comes when you press save: the dialog shows it in place of the review, with `Review again`.
 - A change that would break another content type, such as a field another one reads through a link. The review is refused with the server's reason.
 
