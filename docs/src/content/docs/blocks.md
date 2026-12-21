@@ -46,7 +46,7 @@ A block type takes:
 |---|---|
 | `slug` | Its name, which rows give as `blockType`. A lowercase letter, then lowercase letters, digits and underscores, 64 characters at most. Unique within the field. |
 | `fields` | Its fields, any type a group can hold, more `blocks` fields included. |
-| `labels` | Optional. What an editor calls one row and several: `{"singular": "Hero", "plural": "Heroes"}`. Leave them out and the server makes them from the slug, so `hero` reads "Hero" and "Heroes" anyway. Labels that match those aren't stored. |
+| `labels` | Optional. What an editor calls one row and several: `{"singular": "Hero", "plural": "Heroes"}`. Leave them out and the server makes them from the slug: the slug as words for one row, and that made plural for several, so `hero` reads "Hero" and "Heroes", and `features` stays "Features". Labels that match those aren't stored. |
 
 Inside a block type, no field may be called `id` or `blockType`. `unique`, `filterable` and `slug` fields stay at the top level of a collection, and join fields can't sit inside a list, so none of those can go in a block either.
 
