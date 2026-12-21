@@ -36,7 +36,7 @@ An Author's lists have everyone's documents they can read. In a collection with 
 
 In their lists, a row an Author can't change offers `View` rather than `Edit`, with no `Trash` where they can't trash it. Opening it shows the post read-only, with the same `You can view this post but not change it.`, and the trail above the title reads `View` rather than `Edit`. They find out before they type, rather than when they save.
 
-In a collection with drafts, someone else's draft is hidden from an Author, so what opens is the published copy, as it stands on the site. A line above the fields says so: `You're reading the published copy, as it stands on the site. The draft behind it is hidden from you.` Before v0.6.0, that post opened on `Not found`. Someone else's draft that was never published still does, since there's nothing the Author may read.
+In a collection with drafts, someone else's draft is hidden from an Author, so what opens is the published copy, as it stands on the site. A line above the fields says so: `You're reading the published copy, as it stands on the site. The draft behind it is hidden from you.` Before v0.6.0, that post opened on `Not found`. Someone else's draft that was never published still does, since there's nothing the Author may read. A global with drafts opens on its published copy for an Author too, read-only with `You can view Site but not change it.`, but without that line: an Author may read no global's drafts, so the admin never asks for one.
 
 On the dashboard's `Recently edited`, and on a file in the [media library](/admin/media-library) grid, a document the Author can't change says `View only`. A file tile like that also has no checkbox, and no `Trash` where they can't delete it.
 

@@ -461,7 +461,7 @@ curl -s "localhost:3000/api/notes/access?ids=$MINE,$NOTE" -H "authorization: Bea
   | jq 'map_values(del(.fields))'
 ```
 
-His own note comes back with `true` for everything but `publish`, and Ann's with the answer above. A document you can't read in either copy is left out, as is an id that doesn't exist, so the answer can't tell you which it was. More than 100 different ids, or none, is a `400`. Accounts have their own route, `GET /api/users/access?ids=`. See [`GET /api/{collection}/access`](/reference/http-api/documents#get-apicollectionaccess).
+His own note comes back with `true` for everything but `publish`, and Ann's with the answer above. A document you can't read in either copy is left out, as is an id that doesn't exist, so the answer can't tell you which it was. More than 100 different ids, or no `ids` parameter, is a `400`. Accounts have their own route, `GET /api/users/access?ids=`. See [`GET /api/{collection}/access`](/reference/http-api/documents#get-apicollectionaccess).
 
 The [admin](/admin/roles-in-the-admin#how-the-admin-knows) asks about one document whenever it opens one, so an Author sees straight away that a post isn't theirs to change, and about a whole page of rows where a list's answer is `"conditional"`.
 

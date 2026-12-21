@@ -110,10 +110,10 @@ New in v0.6.0. [`GET /api/{collection}/{id}/access`](#get-apicollectionidaccess)
 
 | | |
 |---|---|
-| Who | Anyone `/api/access` lists the collection for. |
-| Query | `ids`: document ids, comma-separated. Malformed ids are dropped and repeats are answered once, then at most 100 may remain. |
+| Who | Anyone `/api/access` lists the collection for, signed out included where the collection is public. |
+| Query | `ids`: document ids, comma-separated. Malformed ids are dropped and repeats are answered once, then at most 100 may remain. An empty `ids=` answers `{}`. |
 | Returns | `200` and an object keyed by id, each value the same keys as the collection's entry in `/api/access` |
-| Errors | `400` no `ids`, or more than 100 different ones; `401`; `404` no such collection, or one `/api/access` leaves out for the caller; `405` any method but `GET` |
+| Errors | `400` no `ids` parameter, or more than 100 different ids; `401`; `404` no such collection, or one `/api/access` leaves out for the caller; `405` any method but `GET` |
 
 An id you can't read in either copy is left out of the answer, and so is one that doesn't exist or isn't an id. A document hidden from you looks the same as a missing one. Ben, an Author, asking about his own note and the one Ann wrote, with `fields` left out:
 
@@ -145,7 +145,7 @@ curl -s "localhost:3000/api/notes/access?ids=$MINE,$NOTE" -H "authorization: Bea
 }
 ```
 
-Too many ids:
+More than 100 different ids:
 
 ```json
 {
@@ -156,6 +156,8 @@ Too many ids:
   "type": "about:blank"
 }
 ```
+
+Without the `ids` parameter, the `detail` is ``ids: list the document ids, comma-separated``.
 
 The [admin](/admin/roles-in-the-admin#how-the-admin-knows) asks this for each page of a list where a right is `"conditional"`, so it sends one request for the page rather than one per row.
 

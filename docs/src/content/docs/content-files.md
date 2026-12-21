@@ -508,18 +508,25 @@ New in v0.6.0. Some keys read drafts only where a rule lets them: an Author's ke
 
 ```text
 ! notes: 2 skipped; their drafts are hidden from this key
-+ notes/fresh.json
 + notes/live.json
++ notes/fresh.json
 ? notes/edited.json: its draft is hidden from this key; left as it is
 pulled 4: 2 written, 0 failed, 2 skipped
 ```
 
 With one, the line is `! notes: 1 skipped; its draft is hidden from this key`. Skipping isn't a failure, so the exit code stays `0`. A key that reads every draft pulls as it always did. Pull tells which documents to skip from the [`_draftHidden`](/drafts#read-drafts-with-drafttrue) mark on the list it reads, so it costs no extra requests.
 
-`notes/edited.json` came from an earlier pull, and pull leaves it as it is. It never writes, overwrites or removes a skipped document's file: any file holding the document's `id`, under any name and in any subfolder, and whatever sits at the name the document has now. Another document can't take those names either. One that wants a taken name is written by its id instead, `! notes/<id>.json: another document already took a`. If its id's name is taken too, it isn't written, and that counts as a failure:
+`notes/edited.json` came from an earlier pull, and pull leaves it as it is. It never writes, overwrites or removes a skipped document's file: any file holding the document's `id`, under any name and in any subfolder, and whatever sits at the name the document has now. Another document can't take those names either. Say a skipped note is live as `same`, and a note the key can read now has the slug `same` too. The readable one is written by its id instead:
 
 ```text
-✗ notes/<id>.json: another document already took a, and this name too; not written
+! notes/01a29693-6fd9-73fb-a9e1-350dff0d8753.json: another document already took same
++ notes/01a29693-6fd9-73fb-a9e1-350dff0d8753.json
+```
+
+If a file at its id's name holds the skipped note's `id` too, it isn't written at all, and that counts as a failure, with exit code `1`:
+
+```text
+✗ notes/01a29693-6fd9-73fb-a9e1-350dff0d8753.json: another document already took same, and this name too; not written
 ```
 
 A file pull can't tie to the document, such as one under another name with its `id` removed, is treated like any other file pull didn't write.
@@ -527,7 +534,8 @@ A file pull can't tie to the document, such as one under another name with its `
 To find those files, pull reads the collection's whole folder first. If it can't, it can't tell which files belong to the skipped documents, so it writes nothing of that collection, carries on with the rest and exits `1`:
 
 ```text
-✗ notes: couldn't look for the files of the documents it skips, so none was written: can't read notes/locked: …
+✗ notes: couldn't look for the files of the documents it skips, so none was written: can't read notes/locked: Permission denied (os error 13)
+pulled 0: 0 written, 0 failed, 1 collection failed
 ```
 
 Before v0.6.0, a draft list left these documents out altogether, so pull passed over them without a word and listed their files as `not on the server (or not readable with this key)`.
