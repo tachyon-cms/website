@@ -236,16 +236,16 @@ curl -g 'localhost:3000/api/posts?sort=-publishedOn&limit=2&count=true&select[ti
   ],
   "hasNextPage": true,
   "limit": 2,
-  "nextCursor": "5b22323032362d31302d3235222c2230316131383436302d326533362d373137662d623761362d313130346338626430376330225d",
+  "nextCursor": "5b22323032362d31302d3235222c2230316131383436302d326533362d373137662d623761362d313130346338626430376330222c222d7075626c69736865644f6e225d",
   "page": 1,
   "totalDocs": 5
 }
 ```
 
-**By cursor.** Pass `nextCursor` back as `after`, with the same `sort`, to get the documents after the last one you saw. Cursors stay correct when documents are added between requests, which page numbers can't promise:
+**By cursor.** Pass `nextCursor` back as `after`, with the same `sort`, to get the documents after the last one you saw. A cursor belongs to the sort it came from: send it with a different field, the other direction, or no `sort` at all, and you get a `400` ("after doesn't match this sort; start again without it"). Cursors stay correct when documents are added between requests, which page numbers can't promise:
 
 ```sh
-curl -g 'localhost:3000/api/posts?sort=-publishedOn&limit=2&after=5b22323032362d31302d3235222c2230316131383436302d326533362d373137662d623761362d313130346338626430376330225d&select[title]=true&select[publishedOn]=true'
+curl -g 'localhost:3000/api/posts?sort=-publishedOn&limit=2&after=5b22323032362d31302d3235222c2230316131383436302d326533362d373137662d623761362d313130346338626430376330222c222d7075626c69736865644f6e225d&select[title]=true&select[publishedOn]=true'
 ```
 
 ```json
@@ -264,11 +264,11 @@ curl -g 'localhost:3000/api/posts?sort=-publishedOn&limit=2&after=5b22323032362d
   ],
   "hasNextPage": true,
   "limit": 2,
-  "nextCursor": "5b22323032362d31302d3230222c2230316131383436302d326531332d373439382d623031622d636163633064363838306565225d"
+  "nextCursor": "5b22323032362d31302d3230222c2230316131383436302d326531332d373439382d623031622d636163633064363838306565222c222d7075626c69736865644f6e225d"
 }
 ```
 
-Treat a cursor as opaque, and use it only with the sort it came from. `page` and `after` can't be combined.
+Treat a cursor as opaque. `page` and `after` can't be combined.
 
 ## Choose the fields with `select`
 

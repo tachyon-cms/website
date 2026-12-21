@@ -294,7 +294,7 @@ curl -g 'localhost:3000/api/posts?select[title]=true&select[slug]=true&limit=1&c
   ],
   "hasNextPage": true,
   "limit": 1,
-  "nextCursor": "5b6e756c6c2c2230316131383439312d303136662d373236622d613133312d376666656539313839326337225d",
+  "nextCursor": "5b6e756c6c2c2230316131383439312d303136662d373236622d613133312d376666656539313839326337222c22225d",
   "page": 1,
   "totalDocs": 2
 }
