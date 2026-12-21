@@ -157,6 +157,19 @@ curl -X DELETE localhost:3000/api/users/01a18491-0224-77b7-b789-10e9e8eb6fd8 \
   -H "authorization: Bearer $TOKEN"
 ```
 
+### `GET /api/users/access`
+
+New in v0.6.0. [`GET /api/{collection}/access`](/reference/http-api/documents#get-apicollectionaccess) for accounts: what the caller may do with each of up to 100 accounts, judged as `GET /api/users/{id}/access` judges one. It has a route of its own so `access` isn't read as an account id.
+
+| | |
+|---|---|
+| Who | Anyone `/api/access` lists `users` for. |
+| Query | `ids`: account ids, comma-separated. Malformed ids are dropped and repeats are answered once, then at most 100 may remain. |
+| Returns | `200` and an object keyed by id, each value the same keys as the `users` entry in `/api/access` |
+| Errors | `400` no `ids`, or more than 100 different ones; `401`; `404` `/api/access` leaves out `users` for the caller; `405` any method but `GET` |
+
+Someone else's account is left out for a caller who can't read it, as is an id that doesn't exist.
+
 ## Roles
 
 A role is a slug, a name and three abilities. See [Roles](/roles).

@@ -104,6 +104,61 @@ curl -s localhost:3000/api/notes/$NOTE/access -H "authorization: Bearer $BEN_TOK
 
 See [One document's answer](/access-rules#one-documents-answer).
 
+### `GET /api/{collection}/access`
+
+New in v0.6.0. [`GET /api/{collection}/{id}/access`](#get-apicollectionidaccess) for many documents in one request. Each answer is exactly what the one-document route gives for that id. Accounts have their own route, [`GET /api/users/access`](/reference/http-api/users-and-roles#get-apiusersaccess).
+
+| | |
+|---|---|
+| Who | Anyone `/api/access` lists the collection for. |
+| Query | `ids`: document ids, comma-separated. Malformed ids are dropped and repeats are answered once, then at most 100 may remain. |
+| Returns | `200` and an object keyed by id, each value the same keys as the collection's entry in `/api/access` |
+| Errors | `400` no `ids`, or more than 100 different ones; `401`; `404` no such collection, or one `/api/access` leaves out for the caller; `405` any method but `GET` |
+
+An id you can't read in either copy is left out of the answer, and so is one that doesn't exist or isn't an id. A document hidden from you looks the same as a missing one. Ben, an Author, asking about his own note and the one Ann wrote, with `fields` left out:
+
+```sh
+curl -s "localhost:3000/api/notes/access?ids=$MINE,$NOTE" -H "authorization: Bearer $BEN_TOKEN" \
+  | jq 'map_values(del(.fields))'
+```
+
+```json
+{
+  "01a1aeda-6a10-7c2e-9d4b-1f0e3c5a7b21": {
+    "create": true,
+    "delete": true,
+    "publish": false,
+    "read": true,
+    "readDrafts": true,
+    "readVersions": true,
+    "update": true
+  },
+  "01a1aeda-7b42-7d18-8e6f-2a9c4d1b0e35": {
+    "create": true,
+    "delete": false,
+    "publish": false,
+    "read": true,
+    "readDrafts": false,
+    "readVersions": false,
+    "update": false
+  }
+}
+```
+
+Too many ids:
+
+```json
+{
+  "detail": "ids: at most 100 different ones at once",
+  "requestId": "01a1aeda-8c55-7f03-a1d2-3b7e5f9c0d46",
+  "status": 400,
+  "title": "Bad request",
+  "type": "about:blank"
+}
+```
+
+The [admin](/admin/roles-in-the-admin#how-the-admin-knows) asks this for each page of a list where a right is `"conditional"`, so it sends one request for the page rather than one per row.
+
 ### `GET /api/globals/{slug}/access`
 
 New in v0.5.0. The same for a global: its entry in `/api/access`, with every `"conditional"` settled against what's stored. A global nobody has saved yet answers too.
@@ -209,7 +264,7 @@ Lists the documents you may read, a page at a time.
 | `populate` | object | none | `populate[collection][field]=true`: the fields of populated documents from that collection. |
 | `joins` | `false` or object | on | `joins=false`, or `joins[field][option]=value` with `limit`, `page`, `sort`, `where` or `count`. See [Join options per request](/joins-and-virtual-fields#join-options-per-request). |
 | `format` | `json`, `html`, `markdown` or `text` | `json` | New in v0.2.0. How every [rich text](/rich-text#read-it-as-html-markdown-or-text) field comes back, populated and joined documents included. Anything but `json` gives a string. |
-| `draft` | `true` or `false` | `false` | New in v0.3.0. Read drafts instead of what's published, in a collection with drafts. Links read as drafts where you may read those. `400` without drafts; `401` or `403` without `readDrafts`. See [Read drafts](/drafts#read-drafts-with-drafttrue). |
+| `draft` | `true` or `false` | `false` | New in v0.3.0. Read drafts instead of what's published, in a collection with drafts. Links read as drafts where you may read those. From v0.6.0, a document whose draft you can't read comes back as its published copy, if you may read that, marked `"_draftHidden": true`. `400` without drafts; `401` or `403` without `readDrafts`. See [Read drafts](/drafts#read-drafts-with-drafttrue). |
 
 Any other parameter is a `400`.
 

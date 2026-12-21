@@ -284,6 +284,8 @@ A collection with [drafts](/drafts) keeps a draft beside each published document
 curl -g 'localhost:3000/api/posts?draft=true&select[title]=true' -H "authorization: Bearer $ED_TOKEN"
 ```
 
+Each document comes back as its draft where you may read the draft. New in v0.6.0, one whose draft you can't read comes back as its published copy, if you may read that, marked `"_draftHidden": true`; [Read drafts](/drafts#read-drafts-with-drafttrue) has an example. `where` and `sort` judge each row by the copy it came back as.
+
 Everything else on this page works the same on drafts: `where`, `sort`, paging and `select`. Links inside a draft read as drafts where you may read them, and as what's published where you may not; [How links read inside a draft](/drafts#how-links-read-inside-a-draft) shows it.
 
 `draft` takes `true` or `false`. It's a `400` on a collection without drafts, and a `403` (signed out, a `401`) without the right to read drafts. A site can also read one draft with a [preview token](/live-preview#let-your-site-read-the-draft) or a [share link](/live-preview#share-links), or every draft with a [`read:drafts` key](/api-keys#read-drafts-keys). In a collection with drafts, `select[publishedAt]=true` returns when each document went live; `publishedAt` can't be filtered or sorted on.

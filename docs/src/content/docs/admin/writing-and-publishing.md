@@ -97,7 +97,7 @@ There's no trash screen in v0.5.0. To bring something back later, use the [trash
 
 ## Act on many at once
 
-Where you may do something to more than one document, each row has a checkbox. The one in the heading picks the whole page. Once it has, `Select all 42 items` picks everything the list matches: every page, with the current search, filters, tab and folder. That works up to 1,000 documents; past that, the admin asks you to `Narrow the list to 1000 items or fewer`.
+Where you may do something to more than one document, each row has a checkbox. The one in the heading picks the whole page. Once it has, `Select all 42 items` picks everything the list matches: every page, with the current search, filters, tab and folder. That works up to 1,000 documents; past that, the admin asks you to `Narrow the list to 1000 items or fewer`. Where what you may do depends on the document, as it does for an [Author](/admin/roles-in-the-admin#author), only the rows you could act on have a checkbox, and `Select all 42 items` isn't offered.
 
 Then pick an action:
 

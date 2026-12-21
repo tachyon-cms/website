@@ -389,7 +389,7 @@ It's all or none for each loop. If one member can't go live, because it also lin
 
 ## Pull
 
-`tachyon content pull <folder>` writes what's on the server to a folder that push reads back. The key needs read access; to get drafts it needs to read drafts too, which `posts:write` does.
+`tachyon content pull <folder>` writes what's on the server to a folder that push reads back. The key needs read access; to get drafts it needs to read drafts too, which `posts:write` does. A key that reads only some drafts [skips the documents whose draft it can't read](#drafts-the-key-cant-read).
 
 Say the editor has started on the lighthouse post again, so its draft now differs from what's live:
 
@@ -501,6 +501,36 @@ When a document moves between the two, pull removes the old file, as long as it 
 ```
 
 Any other file is left alone. After a run, pull lists the files in the folders it pulled that it didn't write, with `?`. A file you wrote yourself, with no `id`, gets `? posts/stray.md: not written by this pull; left as it is`. Other files in a post folder, images mostly, are listed too: what pull writes points at upload folders or ids, never at them. Pull a site into the folder you pushed it from, and each original gets `? posts/img/boat.png: nothing this pull wrote points at it; left as it is`, so you can see what to clean up.
+
+### Drafts the key can't read
+
+New in v0.6.0. Some keys read drafts only where a rule lets them: an Author's key reads the drafts of their own documents, and a key under `"readDrafts": {"title": {"equals": "open"}}` reads only matching ones. Such a key can still read the published copy of a document whose draft is hidden from it. Pull skips that document rather than write the published copy as if it were the working copy, since someone may have a newer draft behind it. Here a key like that pulls `notes`:
+
+```text
+! notes: 2 skipped; their drafts are hidden from this key
++ notes/fresh.json
++ notes/live.json
+? notes/edited.json: its draft is hidden from this key; left as it is
+pulled 4: 2 written, 0 failed, 2 skipped
+```
+
+With one, the line is `! notes: 1 skipped; its draft is hidden from this key`. Skipping isn't a failure, so the exit code stays `0`. A key that reads every draft pulls as it always did. Pull tells which documents to skip from the [`_draftHidden`](/drafts#read-drafts-with-drafttrue) mark on the list it reads, so it costs no extra requests.
+
+`notes/edited.json` came from an earlier pull, and pull leaves it as it is. It never writes, overwrites or removes a skipped document's file: any file holding the document's `id`, under any name and in any subfolder, and whatever sits at the name the document has now. Another document can't take those names either. One that wants a taken name is written by its id instead, `! notes/<id>.json: another document already took a`. If its id's name is taken too, it isn't written, and that counts as a failure:
+
+```text
+✗ notes/<id>.json: another document already took a, and this name too; not written
+```
+
+A file pull can't tie to the document, such as one under another name with its `id` removed, is treated like any other file pull didn't write.
+
+To find those files, pull reads the collection's whole folder first. If it can't, it can't tell which files belong to the skipped documents, so it writes nothing of that collection, carries on with the rest and exits `1`:
+
+```text
+✗ notes: couldn't look for the files of the documents it skips, so none was written: can't read notes/locked: …
+```
+
+Before v0.6.0, a draft list left these documents out altogether, so pull passed over them without a word and listed their files as `not on the server (or not readable with this key)`.
 
 ### What pull leaves out
 
