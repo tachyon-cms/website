@@ -216,7 +216,7 @@ A collection or global with [drafts](/drafts) or [versions](/versions) takes thr
 | `readVersions` | Who sees a document's [history](/versions). | `versions` |
 | `publish` | Who publishes, unpublishes and [schedules](/scheduling). | `versions.drafts` |
 
-They take everything `read` takes, filters and `$user` included. `publish` is a write rule, though, so like `update` it [lets visitors in](#let-visitors-write) only when it names `{"signedIn": false}`. Without one, the [role default](/roles#drafts-versions-and-publishing) decides: every document for Admins and Editors, their own for Authors (no `publish`), nothing for Viewers and signed-out callers.
+They take everything `read` takes, filters and `$user` included. `publish` is a write rule, though, so like `update` it [lets visitors in](#let-visitors-write) only when it names `{"signedIn": false}`. Without one, the [role default](/roles#drafts-versions-and-publishing) decides: every document for Admins and Editors; for Authors, the drafts and versions of their own documents, and no publishing at all; nothing for Viewers and signed-out callers.
 
 This `tips` collection lets only Editors read drafts, so an Author's own drafts are out of reach too:
 
