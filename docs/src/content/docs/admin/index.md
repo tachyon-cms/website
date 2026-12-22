@@ -42,7 +42,7 @@ The sidebar lists what you can read, in this order:
 3. Each `admin.group`, A to Z, with its collections and globals A to Z.
 4. Globals with no group, under `Settings`.
 
-Collections and globals with `admin.hidden` are left out, though their pages still open from a link. So are the built-in `users` and `folders` collections, and anything [your role](/admin/roles-in-the-admin) can't read. A collection is named by its `labels.plural` and a global by its `labels.singular`; with no labels, the slug is turned into words, so `blog-posts` reads `Blog posts`. [Content types](/content-types#labels-and-list-settings) covers every setting the admin reads. On a narrow screen, the sidebar folds away behind a `Menu` button.
+Collections and globals with `admin.hidden` are left out, though their pages still open from a link. So are the built-in `users` and `folders` collections, and anything [your role](/admin/roles-in-the-admin) can't read. A collection is named by its `labels.plural` and a global by its `labels.singular`; with no labels, the server makes them from the slug, so `blog_posts` reads `Blog posts` in the menu and `Edit blog post` on its edit screen. [Content types](/content-types#labels-and-list-settings) covers every setting the admin reads. On a narrow screen, the sidebar folds away behind a `Menu` button.
 
 The dashboard has two panels. `At a glance` counts each collection in the sidebar, with `Add new`, or `Upload` for media, where you may create. `Recently edited` lists the ten documents changed most recently across them. Both look at the first eight collections in the sidebar, so a big install doesn't fire off dozens of requests every time you open it.
 

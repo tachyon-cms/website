@@ -183,7 +183,7 @@ New in v0.5.0. A collection or global can say how the [admin](/admin) should nam
 
 | Key | Does |
 |---|---|
-| `labels` | `singular` and `plural`, both needed: "Edit post", the "Posts" menu item. Without them, the admin turns the slug into words. |
+| `labels` | `singular` and `plural`, both needed: "Edit post", the "Posts" menu item. Leave them out and the server makes them from the slug, with only its last word made singular: a collection called `notes` reads "Note" and "Notes", `blog_posts` reads "Blog post" and "Blog posts", and `site_news` stays "Site news". A global keeps its slug as words for both, and a shared block is named like any [block type](/blocks). Every schema the API returns has them filled in. Labels that match the ones the slug makes aren't stored, so sending a schema back as you read it changes nothing; it also means labels you typed the same as the made ones follow any later change to how they're made. Write labels that differ if you want them fixed. |
 | `admin.useAsTitle` | The field that names a document in lists, links and headings. A top-level `text`, `textarea`, `email`, `slug`, `number`, `date` or `select` field, or a virtual field, holding one value. |
 | `admin.defaultColumns` | The list's columns, in order: top-level fields, or `id`, `createdAt`, `updatedAt` and `status`. |
 | `admin.listSearchableFields` | The fields the list's search box looks in: stored top-level `text`, `textarea`, `email`, `url`, `code` or `slug` fields. |
