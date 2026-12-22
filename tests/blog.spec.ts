@@ -3,6 +3,7 @@ import { overflowing } from './fit';
 
 // Each post with the moment it was published.
 const dated: [string, string][] = [
+  ['/blog/v0-6-0', '2026-12-22T14:00:00.000Z'],
   ['/blog/v0-4-0', '2026-12-05T05:07:17.000Z'],
   ['/blog/v0-3-0', '2026-12-01T13:57:11.000Z'],
   ['/blog/v0-2-0', '2026-11-05T09:22:51.000Z'],
