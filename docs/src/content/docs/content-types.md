@@ -1,9 +1,11 @@
 ---
 title: Content types
-description: Create collections and globals over the API, and change them later without losing documents.
+description: Create collections and globals over the API, change them later without losing documents, and delete them when they're done.
 ---
 
 A content type is a schema: a `slug` and a list of fields. TachyonCMS has two kinds, **collections** with any number of documents, and **globals** with exactly one. From v0.2.0 a schema can also be a [shared block](/blocks#shared-blocks), with `"kind": "block"`: a block type that `blocks` and `richText` fields name, with no documents of its own. Changing content types needs the Admin role, or another role with the `schemas` ability.
+
+This page works over the API. From v0.6.0 the admin does all of it on screen too: see [Content types in the admin](/admin/content-types).
 
 The examples send `$TOKEN`, an Admin's bearer token from [Install](/install#sign-in-and-keep-a-token).
 
@@ -298,6 +300,7 @@ The preview tells you what you're agreeing to:
 | `invalid`, `examples` | How many documents won't validate against the new fields, with up to five examples. |
 | `duplicates` | `unique` fields whose values aren't unique across the documents. |
 | `cleared` | Documents that lose a link because the relationship no longer allows its collection. |
+| `holding` | New in v0.6.0. Per changed path, the documents that lose something: a value at a removed field, a value a retyped field refuses, a link a retarget clears. |
 | `indexes` | Indexes the change creates and drops. |
 | `needsConfirmation` | Whether the change needs `"confirm": true`. |
 
@@ -329,6 +332,32 @@ curl -g 'localhost:3000/api/posts?select[headline]=true'
 
 `POST /api/admin/collections/{slug}/preview` takes the same body as `PUT` and returns only the preview. Nothing is saved.
 
+### Don't overwrite someone else's change
+
+New in v0.6.0. Two people can read a schema, change it and send it back. Without anything more, the second save wins and the first person's change is gone. Send the `schemaVersion` you read alongside the change, and the server refuses yours if the schema has moved on since:
+
+```json
+{
+  "schema": {"slug": "posts", "fields": [{"name": "title", "type": "text", "required": true}]},
+  "schemaVersion": 3
+}
+```
+
+```json
+{
+  "code": "stale",
+  "detail": "Posts changed since you opened it. Reload it and try again.",
+  "status": 409,
+  "title": "Conflict"
+}
+```
+
+Read the schema again, apply your change to it, and send it with the new version. The preview and the delete take `schemaVersion` too; [`schemaVersion`](/reference/http-api/collections#schemaversion) has where each one goes.
+
+### Match refusals by `code`
+
+New in v0.6.0. Refusals a client acts on, such as `confirm`, `queued`, `stale` and `referenced`, carry a `code` beside the `detail`. Match on the code: the detail is written for people and may change. [Refusal codes](/reference/http-api/collections#refusal-codes) lists them all.
+
 ### When the server is busy
 
 Each server runs one schema create or change at a time by default, so a burst of them can't take the database connections that requests need. A save that can't start within 5 seconds is a `409`, ``another schema change or index build is running; try again in a moment``. Nothing was saved, so send it again shortly. Raising `database_pool` above its default of 10 connections lets more run at once.
@@ -337,7 +366,7 @@ The same `409` comes after up to 20 seconds when the save needs a unique index o
 
 ### Large changes run as a job
 
-New in v0.3.0. A request gets 30 seconds, and carrying tens of thousands of documents across a change can take longer. So past 2,000 rows (documents, trashed ones too, and their versions) a change or a preview goes to a [job worker](/scheduling#the-workers) instead.
+New in v0.3.0. A request gets 30 seconds, and carrying tens of thousands of documents across a change can take longer. So past 2,000 rows (documents, trashed ones too, and their versions) a change or a preview goes to a [job worker](/scheduling#the-workers) instead. From v0.6.0, [`[jobs] schema_inline_rows`](/reference/config#jobs) sets that number.
 
 Building an index counts too. A change that makes a field `unique` or `filterable` reads every document in the database, however small the collection it's for, so once the database holds more than 100,000 documents across all collections, that change goes to a worker whatever its own row count. So does creating a collection with a `unique` or `filterable` field: its job's `kind` is `schema_create`, and on `done` its `result` is the `201` body. A preview builds nothing, so only its 2,000 rows count.
 
@@ -381,11 +410,13 @@ Nothing is taken on trust from when you asked. The job checks everything again, 
 }
 ```
 
-One change per schema waits at a time. Send another while one is queued, large or small, and you get a `409` naming the job ahead of it:
+One change per schema waits at a time. Send another while one is queued, large or small, and you get a `409` naming the job ahead of it. From v0.6.0 it has `"code": "queued"` and the job's ID as `job`, and reading the schema shows the job as `pendingJob`:
 
 ```json
 {
-  "detail": "a change to `posts` is already queued; wait for job 01a1be49-e220-733a-9878-bb827c8a47e3",
+  "code": "queued",
+  "detail": "a change to `posts` is already queued; wait for job 01a274c3-b821-7147-86e1-64b6bc3c45d1",
+  "job": "01a274c3-b821-7147-86e1-64b6bc3c45d1",
   "status": 409,
   "title": "Conflict"
 }
@@ -395,7 +426,55 @@ While a change runs, writes to that collection's documents wait for it to finish
 
 ### Changes that are refused
 
-Some changes are refused whatever you confirm, with a `422` that says why. For example, a change that would break another collection's [join or virtual field](/joins-and-virtual-fields), or remove a profile field an [access rule](/access-rules) reads. So is renaming or dropping a field that an upload field's `filterOptions` in another collection names, and a [relationship's](/relationships#limit-what-a-link-may-point-at) too. Collections and globals can't be deleted yet. A [shared block](/blocks#delete-a-shared-block) can be, once no schema names it.
+Some changes are refused whatever you confirm, with a `422` that says why. For example, a change that would break another collection's [join or virtual field](/joins-and-virtual-fields), or remove a profile field an [access rule](/access-rules) reads. So is renaming or dropping a field that an upload field's `filterOptions` in another collection names, and a [relationship's](/relationships#limit-what-a-link-may-point-at) too. From v0.6.0 these carry `"code": "referenced"`.
+
+## Delete a collection or global
+
+New in v0.6.0. Deleting a collection or global takes everything in it: documents, the ones in the trash, their versions, and its files. There's no undo, so ask first what it would take:
+
+```sh
+curl -X POST localhost:3000/api/admin/collections/notes/delete-preview \
+  -H "authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "documents": 2,
+  "files": 0,
+  "foldersWidened": [],
+  "foldersWidenedInTrash": [],
+  "referrers": [],
+  "trashed": 0,
+  "versions": 2
+}
+```
+
+:::caution[Export what you might need first]
+A deleted collection's documents and files are gone for good. If you may want them back, export the schema with [`tachyon schema export`](/cli/tachyon-schema-export) and the content with [`tachyon content pull`](/cli/tachyon-content-pull) before you delete.
+:::
+
+Then delete it. While it holds anything, the server wants `confirm=true`, and without it answers `409` with `"code": "confirm"` and the same counts. Send the `schemaVersion` you read, so you don't delete a schema someone has just changed:
+
+```sh
+curl -X DELETE 'localhost:3000/api/admin/collections/notes?schemaVersion=1&confirm=true' \
+  -H "authorization: Bearer $TOKEN"
+```
+
+That's a `204`. A delete past [`schema_inline_rows`](/reference/config#jobs) rows or files runs as a job, like a large change.
+
+A collection that other schemas depend on can't be deleted, `confirm` or not. A relationship pointing at it, a join, a virtual field or an access rule that reads it all count. `referrers` in the preview lists them, and the delete's `409` names them:
+
+```json
+{
+  "code": "referenced",
+  "detail": "posts can't be deleted while other schemas depend on it: pages.featured links here. Change those first.",
+  "referrers": [{"path": "featured", "slug": "pages"}],
+  "status": 409,
+  "title": "Conflict"
+}
+```
+
+The built-in `users` and `folders` can't be deleted. A [shared block](/blocks#delete-a-shared-block) is deleted the same way, once no schema names it.
 
 ## Keep content types in files
 

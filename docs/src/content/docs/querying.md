@@ -236,16 +236,16 @@ curl -g 'localhost:3000/api/posts?sort=-publishedOn&limit=2&count=true&select[ti
   ],
   "hasNextPage": true,
   "limit": 2,
-  "nextCursor": "5b22323032362d31302d3235222c2230316131383436302d326533362d373137662d623761362d313130346338626430376330225d",
+  "nextCursor": "5b22323032362d31302d3235222c2230316131383436302d326533362d373137662d623761362d313130346338626430376330222c222d7075626c69736865644f6e225d",
   "page": 1,
   "totalDocs": 5
 }
 ```
 
-**By cursor.** Pass `nextCursor` back as `after`, with the same `sort`, to get the documents after the last one you saw. Cursors stay correct when documents are added between requests, which page numbers can't promise:
+**By cursor.** Pass `nextCursor` back as `after`, with the same `sort`, to get the documents after the last one you saw. A cursor belongs to the sort it came from: send it with a different field, the other direction, or no `sort` at all, and you get a `400` ("after doesn't match this sort; start again without it"). Cursors stay correct when documents are added between requests, which page numbers can't promise:
 
 ```sh
-curl -g 'localhost:3000/api/posts?sort=-publishedOn&limit=2&after=5b22323032362d31302d3235222c2230316131383436302d326533362d373137662d623761362d313130346338626430376330225d&select[title]=true&select[publishedOn]=true'
+curl -g 'localhost:3000/api/posts?sort=-publishedOn&limit=2&after=5b22323032362d31302d3235222c2230316131383436302d326533362d373137662d623761362d313130346338626430376330222c222d7075626c69736865644f6e225d&select[title]=true&select[publishedOn]=true'
 ```
 
 ```json
@@ -264,11 +264,11 @@ curl -g 'localhost:3000/api/posts?sort=-publishedOn&limit=2&after=5b22323032362d
   ],
   "hasNextPage": true,
   "limit": 2,
-  "nextCursor": "5b22323032362d31302d3230222c2230316131383436302d326531332d373439382d623031622d636163633064363838306565225d"
+  "nextCursor": "5b22323032362d31302d3230222c2230316131383436302d326531332d373439382d623031622d636163633064363838306565222c222d7075626c69736865644f6e225d"
 }
 ```
 
-Treat a cursor as opaque, and use it only with the sort it came from. `page` and `after` can't be combined.
+Treat a cursor as opaque. `page` and `after` can't be combined.
 
 ## Choose the fields with `select`
 
@@ -284,13 +284,15 @@ A collection with [drafts](/drafts) keeps a draft beside each published document
 curl -g 'localhost:3000/api/posts?draft=true&select[title]=true' -H "authorization: Bearer $ED_TOKEN"
 ```
 
+Each document comes back as its draft where you may read the draft. New in v0.6.0, one whose draft you can't read comes back as its published copy, if you may read that, marked `"_draftHidden": true`; [Read drafts](/drafts#read-drafts-with-drafttrue) has an example. A `select` drops the mark, and `select[_draftHidden]=true` is a `400`, so leave `select` out when you need it. `where` and `sort` judge each row by the copy it came back as.
+
 Everything else on this page works the same on drafts: `where`, `sort`, paging and `select`. Links inside a draft read as drafts where you may read them, and as what's published where you may not; [How links read inside a draft](/drafts#how-links-read-inside-a-draft) shows it.
 
 `draft` takes `true` or `false`. It's a `400` on a collection without drafts, and a `403` (signed out, a `401`) without the right to read drafts. A site can also read one draft with a [preview token](/live-preview#let-your-site-read-the-draft) or a [share link](/live-preview#share-links), or every draft with a [`read:drafts` key](/api-keys#read-drafts-keys). In a collection with drafts, `select[publishedAt]=true` returns when each document went live; `publishedAt` can't be filtered or sorted on.
 
 ### Filter by state
 
-New in v0.5.0. `_status` filters on where each document stands: `draft` (never published, or unpublished), `published` or `scheduled`. A published document whose draft has moved on is still `published`. Here are the posts that aren't live, counted:
+New in v0.5.0. `_status` filters on where each document stands: `draft` (never published, or unpublished), `published` or `scheduled`. A published document whose draft has moved on is still `published`, and so is one with an update scheduled: only a draft with a publish scheduled is `scheduled`. Trashing a document cancels its schedule, so in the trash it reads as `draft`. Before v0.6.0, scheduling never made a document `scheduled`, so the filter and the admin's Scheduled tab found nothing ([#547](https://github.com/tachyon-cms/tachyoncms/issues/547)). Here are the posts that aren't live, counted:
 
 ```sh
 curl -g 'localhost:3000/api/posts?draft=true&where[_status][in]=draft,scheduled&count=true&select[title]=true' \

@@ -454,7 +454,16 @@ Ann asking about the same note gets `true` for `update`, `delete`, `readDrafts` 
 - A document you can't read is a `404`, as reading it would be. That includes someone else's draft you may not see.
 - A global nobody has saved yet answers too.
 
-The [admin](/admin/roles-in-the-admin#how-the-admin-knows) asks this whenever it opens a document, so an Author sees straight away that a post isn't theirs to change.
+New in v0.6.0, `GET /api/{collection}/access?ids=a,b,c` answers for up to 100 documents at once, keyed by id, each exactly as the one-document route would. Ben asking about his own note and Ann's:
+
+```sh
+curl -s "localhost:3000/api/notes/access?ids=$MINE,$NOTE" -H "authorization: Bearer $BEN_TOKEN" \
+  | jq 'map_values(del(.fields))'
+```
+
+His own note comes back with `true` for everything but `publish`, and Ann's with the answer above. A document you can't read in either copy is left out, as is an id that doesn't exist, so the answer can't tell you which it was. More than 100 different ids, or no `ids` parameter, is a `400`. Accounts have their own route, `GET /api/users/access?ids=`. See [`GET /api/{collection}/access`](/reference/http-api/documents#get-apicollectionaccess).
+
+The [admin](/admin/roles-in-the-admin#how-the-admin-knows) asks about one document whenever it opens one, so an Author sees straight away that a post isn't theirs to change, and about a whole page of rows where a list's answer is `"conditional"`.
 
 ## Rules are checked when you save
 

@@ -134,6 +134,8 @@ export default defineConfig({
                   'admin/writing-and-publishing',
                   'admin/media-library',
                   'admin/roles-in-the-admin',
+                  'admin/content-types',
+                  'admin/field-settings',
                 ],
               },
               {

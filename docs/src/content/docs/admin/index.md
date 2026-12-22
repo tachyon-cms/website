@@ -52,20 +52,19 @@ The dashboard has two panels. `At a glance` counts each collection in the sideba
 - [Writing and publishing](/admin/writing-and-publishing): lists, the edit screen, rich text, drafts, autosave, scheduling, bulk actions and the trash.
 - [Media library](/admin/media-library): uploads, folders, crop and focal point.
 - [Roles in the admin](/admin/roles-in-the-admin): what an Admin, Editor, Author and Viewer each see.
+- [Content types](/admin/content-types): make and change collections, globals and shared blocks, new in v0.6.0. [Field settings](/admin/field-settings) lists every field type's settings.
 
 ## What it doesn't do yet
 
-The admin edits content. Some jobs still happen elsewhere in v0.5.0:
+Some jobs still happen elsewhere:
 
-- **Content types.** There's no builder yet. Define collections with [`tachyon schema apply`](/schema-files) or [`/api/admin/collections`](/content-types).
+- **Parts of a content type.** The builder doesn't edit access rules or preview addresses yet; [what it doesn't do yet](/admin/content-types#what-it-doesnt-do-yet) has the rest.
 - **Users, roles and API keys.** Use [`/api/users`](/roles#manage-users) and [`/api/auth/keys`](/api-keys).
 - **Versions, the trash and schedules across documents.** The admin saves versions and sets schedules, but you read history with the [versions routes](/versions) and restore from the trash with the [trash routes](/trash), apart from the `Undo` the admin offers right after a delete.
 - **Live preview.** Your site's preview still works through the [preview routes](/live-preview); the admin has no preview pane.
 
-Within what it does, v0.5.0 has some known gaps, each tracked in [milestone 5](https://github.com/tachyon-cms/tachyoncms/milestone/5) or its own issue:
+Within what it does, there are some known gaps, each tracked in [milestone 5](https://github.com/tachyon-cms/tachyoncms/milestone/5) or its own issue:
 
-- An Author's list in a collection with drafts leaves out other people's published posts ([#499](https://github.com/tachyon-cms/tachyoncms/issues/499)).
-- A required field that a condition hides still blocks the save; the error summary names it ([#454](https://github.com/tachyon-cms/tachyoncms/issues/454)).
 - Publishing a post that links an unpublished draft fails until you publish the draft first ([#491](https://github.com/tachyon-cms/tachyoncms/issues/491)), and you can't make the linked document without leaving the screen ([#490](https://github.com/tachyon-cms/tachyoncms/issues/490)).
 - An Editor's relationship search can offer a document that the field's filter then refuses on save ([#466](https://github.com/tachyon-cms/tachyoncms/issues/466)).
 - There's no bulk edit of one field across many documents ([#489](https://github.com/tachyon-cms/tachyoncms/issues/489)), and no dark mode ([#90](https://github.com/tachyon-cms/tachyoncms/issues/90)).
