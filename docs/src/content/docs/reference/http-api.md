@@ -3,7 +3,7 @@ title: HTTP API
 description: How requests to the TachyonCMS v0.5.0 HTTP API work, and a table of every endpoint.
 ---
 
-Every endpoint TachyonCMS v0.5.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, the preview and share link endpoints in v0.4.0, and one document's access in v0.5.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
+Every endpoint TachyonCMS v0.6.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, the preview and share link endpoints in v0.4.0, one document's access in v0.5.0, and the delete preview, upload limits and many documents' access in v0.6.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
 
 The guides explain the ideas behind them: [Sign-in](/sign-in), [API keys](/api-keys), [Roles](/roles), [Content types](/content-types), [Querying](/querying) and [Access rules](/access-rules).
 
@@ -68,6 +68,7 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`GET /api/users/{id}`](/reference/http-api/users-and-roles#get-apiusersid) | Reads a user. | Yourself, or `users` ability |
 | [`PATCH /api/users/{id}`](/reference/http-api/users-and-roles#patch-apiusersid) | Changes a user. | Yourself, or `users` ability |
 | [`DELETE /api/users/{id}`](/reference/http-api/users-and-roles#delete-apiusersid) | Deletes a user. | `users` ability |
+| [`GET /api/users/access`](/reference/http-api/users-and-roles#get-apiusersaccess) | Says what you may do with up to 100 accounts at once. New in v0.6.0. | Anyone `/api/access` lists `users` for |
 | [`GET /api/admin/roles`](/reference/http-api/users-and-roles#get-apiadminroles) | Lists roles. | Signed in |
 | [`POST /api/admin/roles`](/reference/http-api/users-and-roles#post-apiadminroles) | Adds a role. | `users` ability |
 | [`PUT /api/admin/roles/{slug}`](/reference/http-api/users-and-roles#put-apiadminrolesslug) | Changes a custom role. | `users` ability |
@@ -77,11 +78,14 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`GET /api/admin/collections/{slug}`](/reference/http-api/collections#get-apiadmincollectionsslug) | Reads a content type. | Signed in |
 | [`PUT /api/admin/collections/{slug}`](/reference/http-api/collections#put-apiadmincollectionsslug) | Changes a content type. | `schemas` ability |
 | [`POST /api/admin/collections/{slug}/preview`](/reference/http-api/collections#post-apiadmincollectionsslugpreview) | Previews a change. | `schemas` ability |
-| [`GET /api/admin/jobs/{id}`](/reference/http-api/collections#get-apiadminjobsid) | New in v0.3.0. A large schema create, change or preview running as a job. | `schemas` ability |
-| [`DELETE /api/admin/collections/{slug}`](/reference/http-api/collections#delete-apiadmincollectionsslug) | Deletes a shared block. | `schemas` ability |
+| [`GET /api/admin/jobs/{id}`](/reference/http-api/collections#get-apiadminjobsid) | New in v0.3.0. A large schema create, change, preview or delete running as a job. | `schemas` ability |
+| [`POST /api/admin/collections/{slug}/delete-preview`](/reference/http-api/collections#post-apiadmincollectionsslugdelete-preview) | New in v0.6.0. What deleting a collection or global would remove, and what depends on it. | `schemas` ability |
+| [`DELETE /api/admin/collections/{slug}`](/reference/http-api/collections#delete-apiadmincollectionsslug) | Deletes a content type. Collections and globals from v0.6.0. | `schemas` ability |
+| [`GET /api/admin/uploads`](/reference/http-api/collections#get-apiadminuploads) | New in v0.6.0. The storage names and upload limits a schema can use. | `schemas` ability |
 | [`GET /api/access`](/reference/http-api/documents#get-apiaccess) | Says what you may do. | Anyone |
 | [`GET /api/{collection}/{id}/access`](/reference/http-api/documents#get-apicollectionidaccess) | Says what you may do with one document. New in v0.5.0. | Anyone who can read it |
 | [`GET /api/globals/{slug}/access`](/reference/http-api/documents#get-apiglobalsslugaccess) | Says what you may do with one global. New in v0.5.0. | Anyone |
+| [`GET /api/{collection}/access`](/reference/http-api/documents#get-apicollectionaccess) | Says what you may do with up to 100 documents at once. New in v0.6.0. | Anyone `/api/access` lists the collection for |
 | [`GET /api/globals/{slug}`](/reference/http-api/documents#get-apiglobalsslug) | Reads a global. | Content |
 | [`PATCH /api/globals/{slug}`](/reference/http-api/documents#patch-apiglobalsslug) | Changes a global. | Content |
 | [`GET /api/{collection}`](/reference/http-api/documents#get-apicollection) | Lists documents. | Content |
