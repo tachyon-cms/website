@@ -4,7 +4,7 @@ import { overflowing } from './fit';
 
 const docs = 'https://docs.tachyoncms.com';
 
-// Features that ship in v0.5.0, each with the docs page it hands over to.
+// Features that ship in v0.6.0, each with the docs page it hands over to.
 const today = [
   { path: '/product/content-modelling', docs: 'content-types' },
   { path: '/product/querying', docs: 'querying' },
@@ -12,7 +12,7 @@ const today = [
   { path: '/product/sign-in', docs: 'sign-in' },
   { path: '/product/schema-as-code', docs: 'schema-files' },
 ];
-// The admin's pages: shipped in v0.5.0, told in words rather than code.
+// The admin's pages: shipped in v0.6.0, told in words rather than code.
 const admin = [
   { path: '/product/admin', docs: 'admin' },
   { path: '/editors', docs: 'admin' },
@@ -44,11 +44,11 @@ const inner = [...all, ...rest];
 const withCode = ['/why', '/security'];
 
 for (const path of all) {
-  test(`${path} has one h1, a title and lists its v0.5.0 sources`, async ({ page }) => {
+  test(`${path} has one h1, a title and lists its v0.6.0 sources`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
     expect(await page.title()).not.toBe('');
-    const sources = page.locator('.sources a[href^="https://github.com/tachyon-cms/tachyoncms/blob/v0.5.0/"]');
+    const sources = page.locator('.sources a[href^="https://github.com/tachyon-cms/tachyoncms/blob/v0.6.0/"]');
     expect(await sources.count()).toBeGreaterThan(0);
   });
 }

@@ -1,9 +1,9 @@
 ---
 title: Tutorials
-description: Step-by-step walkthroughs that build something with TachyonCMS v0.5.0, from an empty database to a working result, with the real responses at every step.
+description: Step-by-step walkthroughs that build something with TachyonCMS v0.6.0, from an empty database to a working result, with the real responses at every step.
 ---
 
-Each tutorial builds one thing with TachyonCMS v0.5.0, from an empty database to a working result. You run every command yourself, each step shows the answer you should get back, and each one ends by removing what it made. Under each title you'll find how long it takes and when it was last tested.
+Each tutorial builds one thing with TachyonCMS v0.6.0, from an empty database to a working result. You run every command yourself, each step shows the answer you should get back, and each one ends by removing what it made. Under each title you'll find how long it takes and when it was last tested.
 
 | | Tutorial | Time | You need | Cost |
 |---|---|---|---|---|

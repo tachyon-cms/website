@@ -2,7 +2,7 @@
 title: Get started
 description: Five minutes from nothing to a post you wrote in Markdown, read back from your own CMS as HTML. Docker, curl and five requests.
 time: about 5 minutes
-tested: { version: 0.5.0, date: 2026-12-13, by: ci }
+tested: { version: 0.6.0, date: 2026-12-22, by: ci }
 ---
 
 import Video from '../../components/Video.astro';
@@ -32,7 +32,7 @@ services:
       interval: 1s
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.5.0
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.6.0
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:not-real@db:5432/tachyon
       TACHYON_PUBLIC_URL: http://localhost:3000
@@ -47,7 +47,7 @@ volumes:
   pgdata:
 ```
 
-Two containers. Postgres holds your content, your schemas and your users; the other is the signed TachyonCMS v0.5.0 image. The port is published on `127.0.0.1` only, so nothing outside your machine can reach it. Start both:
+Two containers. Postgres holds your content, your schemas and your users; the other is the signed TachyonCMS v0.6.0 image. The port is published on `127.0.0.1` only, so nothing outside your machine can reach it. Start both:
 
 ```sh
 docker compose up -d --wait

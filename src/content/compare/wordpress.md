@@ -1,6 +1,6 @@
 ---
 name: WordPress
-summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.5.0 is an API with a first admin for writing and publishing. Here's where each stands."
+summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.6.0 is an API with a first admin for writing and publishing. Here's where each stands."
 checked: 2026-10-28
 rows:
   - topic: Built with
@@ -48,7 +48,7 @@ rows:
     them: Host it yourself, or on WordPress.com, which has a free plan and paid plans from US$4 a month billed yearly.
     source: https://wordpress.com/pricing/
 notYet:
-  - The admin is a first one. Users, roles, version history and the trash have no screen yet, and content types are defined over the API.
+  - The admin is a first one. Users, roles, version history and the trash have no screen yet.
   - No themes and no front end. TachyonCMS serves JSON, and the site that shows it is yours to build.
   - No plugins and no translations.
   - No WordPress importer. Bulk import is on the roadmap, after the rest of the admin.

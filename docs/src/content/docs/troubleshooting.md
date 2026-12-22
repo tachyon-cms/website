@@ -1,9 +1,9 @@
 ---
 title: Troubleshooting
-description: "What TachyonCMS v0.5.0's common messages mean and what to change: startup refusals, sign-in, CORS, 401 and 403, 409, 413, 422, uploads and content push."
+description: "What TachyonCMS v0.6.0's common messages mean and what to change: startup refusals, sign-in, CORS, 401 and 403, 409, 413, 422, uploads and content push."
 ---
 
-Find the message you got, then the fix. Each one is the text TachyonCMS v0.5.0 prints or sends back, so searching this page for a few words of your error works. Errors from the API come as `application/problem+json`, with the message in `detail` (or in `errors` for a `422`) and a `requestId` you can find in the server's logs.
+Find the message you got, then the fix. Each one is the text TachyonCMS v0.6.0 prints or sends back, so searching this page for a few words of your error works. Errors from the API come as `application/problem+json`, with the message in `detail` (or in `errors` for a `422`) and a `requestId` you can find in the server's logs.
 
 ## The server won't start
 

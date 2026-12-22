@@ -482,7 +482,7 @@ curl -s -X PUT localhost:3000/api/admin/collections/notes \
   "errors": [
     {
       "message": "access.update: there's no role `boss`",
-      "path": ""
+      "path": "access.update"
     }
   ],
   "requestId": "01a18461-c5f4-70da-89bb-6815212568fb",

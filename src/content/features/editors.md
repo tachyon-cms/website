@@ -23,7 +23,7 @@ Since v0.5.0, TachyonCMS has an admin. Write the posts, plan the newsletter or k
 
 ## What still needs your developer
 
-Adding a new kind of content, deciding who has an account, getting back a post deleted last week and reading an older version all go through the API for now. So does previewing a draft in your own site's design. Those screens are next on the [roadmap](/roadmap); an importer and translations come later.
+Deciding who has an account, getting back a post deleted last week and reading an older version all go through the API for now. So does previewing a draft in your own site's design. Those screens are next on the [roadmap](/roadmap); an importer and translations come later.
 
 ## What's already settled
 

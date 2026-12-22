@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: "Every TachyonCMS v0.5.0 setting, in tachyon.toml or as TACHYON_ environment variables, including the [jobs], [uploads], [storage] and [live_preview] sections."
+description: "Every TachyonCMS v0.6.0 setting, in tachyon.toml or as TACHYON_ environment variables, including the [jobs], [uploads], [storage] and [live_preview] sections."
 ---
 
 TachyonCMS reads its settings from three places, each overriding the one before:

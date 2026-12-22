@@ -16,7 +16,7 @@ import Exchange from '../components/diagrams/Exchange.astro';
   <Exchange
     id="first-run"
     loop={8500}
-    caption="The v0.5.0 Docker image beside a Postgres container. The database address is cut short and the log lines are trimmed to their messages."
+    caption="The v0.6.0 Docker image beside a Postgres container. The database address is cut short and the log lines are trimmed to their messages."
     panes={[
       {
         head: 'Start it',
@@ -24,7 +24,7 @@ import Exchange from '../components/diagrams/Exchange.astro';
           { text: '$ docker run -p 3000:3000 \\', at: 0 },
           { text: '    -e TACHYON_DATABASE_URL=postgres://… \\', at: 0 },
           { text: '    -e TACHYON_PUBLIC_URL=http://localhost:3000 \\', at: 0 },
-          { text: '    ghcr.io/tachyon-cms/tachyoncms:v0.5.0', at: 0 },
+          { text: '    ghcr.io/tachyon-cms/tachyoncms:v0.6.0', at: 0 },
           { text: 'listening addr=0.0.0.0:3000', at: 1000, class: 'ok' },
           { text: 'setup needed: open http://localhost:3000/admin/', at: 1600, class: 'warn' },
           { text: '  to create the first Admin', at: 1600, class: 'warn' },

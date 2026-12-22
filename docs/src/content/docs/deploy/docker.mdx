@@ -1,6 +1,6 @@
 ---
 title: Deploy with Docker
-description: Run the signed TachyonCMS v0.5.0 container image with Postgres and Caddy for HTTPS, keep its data and uploads, and verify the image.
+description: Run the signed TachyonCMS v0.6.0 container image with Postgres and Caddy for HTTPS, keep its data and uploads, and verify the image.
 ---
 
 import Video from '../../../components/Video.astro';
@@ -8,7 +8,7 @@ import Video from '../../../components/Video.astro';
 Each release publishes a container image at `ghcr.io/tachyon-cms/tachyoncms`, for `linux/amd64` and `linux/arm64`. This page takes it from a quick local run to a Compose file with HTTPS in front, a database that survives restarts, and uploads that do too.
 
 :::caution[Pre-alpha]
-v0.5.0 isn't ready for a public network. These steps suit a private server, a staging setup or a local machine.
+v0.6.0 isn't ready for a public network. These steps suit a private server, a staging setup or a local machine.
 :::
 
 ## The image
@@ -21,20 +21,20 @@ v0.5.0 isn't ready for a public network. These steps suit a private server, a st
 - Keeps uploaded files in `/home/nonroot/uploads`, owned by the server's user, unless you set up [other storage](/storage). That's inside the container, so give it a volume, as below.
 - Serves the [admin](/admin) at `/admin/`. It's built into the binary, so there's nothing else to run.
 
-Pin the version tag, `v0.5.0`, rather than a moving tag.
+Pin the version tag, `v0.6.0`, rather than a moving tag.
 
 ## Verify the image
 
 The image is signed with [cosign](https://docs.sigstore.dev/cosign/) by the release workflow. Check it before you run it:
 
 ```sh
-cosign verify ghcr.io/tachyon-cms/tachyoncms:v0.5.0 \
+cosign verify ghcr.io/tachyon-cms/tachyoncms:v0.6.0 \
   --certificate-identity 'https://github.com/tachyon-cms/tachyoncms/.github/workflows/release.yml@refs/heads/main' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ```text
-Verification for ghcr.io/tachyon-cms/tachyoncms:v0.5.0 --
+Verification for ghcr.io/tachyon-cms/tachyoncms:v0.6.0 --
 The following checks were performed on each of these signatures:
   - The cosign claims were validated
   - Existence of the claims in the transparency log was verified offline
@@ -63,7 +63,7 @@ services:
     restart: unless-stopped
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.5.0
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.6.0
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:change-me@db:5432/tachyon
       TACHYON_PUBLIC_URL: http://localhost:3000
@@ -102,7 +102,7 @@ Here's that run from start to finish: a compose file, `up`, the logs asking for 
 
 Browsers only send the session cookie over HTTPS, `localhost` aside, so anything beyond your own machine needs a TLS-terminating proxy in front. Caddy gets and renews certificates by itself, which makes it the shortest way there:
 
-![Browsers, your site and scripts reach caddy over HTTPS on port 443. Caddy holds the certificates and tells the CMS who the visitor is, then passes requests over plain HTTP on the compose network to the cms container, tachyoncms v0.5.0 on port 3000. The cms talks to the db container, postgres 17, on port 5432. The db keeps content, schemas and users in the pgdata volume; caddy keeps its certificates in the caddy volume.](../../../assets/diagrams/docker-compose.svg)
+![Browsers, your site and scripts reach caddy over HTTPS on port 443. Caddy holds the certificates and tells the CMS who the visitor is, then passes requests over plain HTTP on the compose network to the cms container, tachyoncms v0.6.0 on port 3000. The cms talks to the db container, postgres 17, on port 5432. The db keeps content, schemas and users in the pgdata volume; caddy keeps its certificates in the caddy volume.](../../../assets/diagrams/docker-compose.svg)
 
 *Three containers: only Caddy is published, and only the CMS talks to Postgres.*
 
@@ -130,7 +130,7 @@ services:
     restart: unless-stopped
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.5.0
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.6.0
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:${DB_PASSWORD}@db:5432/tachyon
       TACHYON_PUBLIC_URL: https://${CMS_HOST:?set CMS_HOST in .env}

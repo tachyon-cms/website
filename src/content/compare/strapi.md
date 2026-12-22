@@ -53,7 +53,7 @@ rows:
     them: Strapi Cloud, from $35 a project a month.
     source: https://strapi.io/pricing-cloud
 notYet:
-  - The admin is a first one. Documents and media have screens; content types, users and history are still managed over HTTP or with the `tachyon` command.
+  - The admin is a first one. Documents, media and content types have screens; users and history are still managed over HTTP or with the `tachyon` command.
   - No translations.
   - No GraphQL. It's planned, with OpenAPI, and has no date.
   - No plugins and no marketplace.
