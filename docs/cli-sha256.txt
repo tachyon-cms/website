@@ -1,4 +1,4 @@
-87abaabc4441b307a6f3f9f2ff6cf0c42b0f66a9a4ed3b7a69f982d49fd08dd1  tachyon_0.5.0_aarch64-apple-darwin.tar.gz
-8873a950b1392ccd309d2b20dbc8a28bb8677e341e2fb3257c7b3d8e661dd8aa  tachyon_0.5.0_aarch64-unknown-linux-musl.tar.gz
-3439cd40f2d1a59226b7f40c33fc5983be2b9c0a1360e83f19dd201b2401756d  tachyon_0.5.0_x86_64-apple-darwin.tar.gz
-846d2a94e9d35e527a9e744ae8b0d10e49bbee8d7e2018b816b5e94da646d3f2  tachyon_0.5.0_x86_64-unknown-linux-musl.tar.gz
+4f44eebe7c8d80721f7e538cd271e5e3208779c03bb109d167569bf79f09fa98  tachyon_0.6.0_aarch64-apple-darwin.tar.gz
+2623cba9c607fc4c3a5ed15a648526dab2f89292577f8c1253888fadca1f96f4  tachyon_0.6.0_aarch64-unknown-linux-musl.tar.gz
+a0d7b9ba692dde885b9571aa19d782a539581d71868ccc1679aba79d0748fab1  tachyon_0.6.0_x86_64-apple-darwin.tar.gz
+b3d760e504d6de6a2eebf28bae80866297e73b71439dbf259a01da1050e604e3  tachyon_0.6.0_x86_64-unknown-linux-musl.tar.gz

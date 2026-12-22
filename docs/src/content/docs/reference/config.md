@@ -1,6 +1,6 @@
 ---
 title: Configuration keys
-description: Every TachyonCMS v0.5.0 setting and environment variable, with its type and default, including the [jobs], [uploads], [storage] and [live_preview] sections.
+description: Every TachyonCMS v0.6.0 setting and environment variable, with its type and default, including the [jobs], [uploads], [storage] and [live_preview] sections.
 ---
 
 Every setting, in one table per section. For how settings are loaded and what each one is for, see [Configuration](/configuration).

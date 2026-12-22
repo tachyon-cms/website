@@ -1,6 +1,6 @@
 ---
 title: HTTP API
-description: How requests to the TachyonCMS v0.5.0 HTTP API work, and a table of every endpoint.
+description: How requests to the TachyonCMS v0.6.0 HTTP API work, and a table of every endpoint.
 ---
 
 Every endpoint TachyonCMS v0.6.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, the preview and share link endpoints in v0.4.0, one document's access in v0.5.0, and the delete preview, upload limits and many documents' access in v0.6.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).

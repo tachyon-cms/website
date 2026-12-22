@@ -1,6 +1,6 @@
 ---
 title: Query parameters
-description: Every query parameter the TachyonCMS v0.5.0 API takes, on which routes, with its default, its limits and the error a bad value gets.
+description: Every query parameter the TachyonCMS v0.6.0 API takes, on which routes, with its default, its limits and the error a bad value gets.
 ---
 
 Every parameter a route takes, with its default, its limits and what a bad value gets back. [Querying](/querying) explains filtering and paging with worked examples; this page is for looking things up.
@@ -381,4 +381,4 @@ curl -sg 'localhost:3000/api/posts?search=tea'
 }
 ```
 
-There's no full-text search in v0.5.0. `where[title][like]=tea` finds `tea` anywhere in a title, in any case.
+There's no full-text search in v0.6.0. `where[title][like]=tea` finds `tea` anywhere in a title, in any case.

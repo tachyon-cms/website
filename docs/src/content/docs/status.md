@@ -1,19 +1,19 @@
 ---
 title: Status and roadmap
-description: What TachyonCMS v0.5.0 can do today, which release added each part, what's being built next, and what's planned after that.
+description: What TachyonCMS v0.6.0 can do today, which release added each part, what's being built next, and what's planned after that.
 ---
 
-TachyonCMS is pre-alpha. Everything under [What works today](#what-works-today) is in v0.5.0, tested in CI and documented on these pages. What pre-alpha means is that the admin is a first one with screens still to come, the API can still change between releases, and you should keep it off public networks for now.
+TachyonCMS is pre-alpha. Everything under [What works today](#what-works-today) is in v0.6.0, tested in CI and documented on these pages. What pre-alpha means is that the admin is a first one with screens still to come, the API can still change between releases, and you should keep it off public networks for now.
 
 The [roadmap on tachyoncms.com](https://tachyoncms.com/roadmap) is where the plan lives, and the [releases page](https://tachyoncms.com/releases) is the record of what shipped. This page is the short version, with a link to the docs for each part.
 
 ## What works today
 
-Each row came in the release named, and is still there in v0.5.0.
+Each row came in the release named, and is still there in v0.6.0.
 
 | Since | What | Docs |
 |---|---|---|
-| v0.1.0 | Collections and globals defined over the API, with field types from text to map points, validation and admin hints (23 types by v0.5.0) | [Content types](/content-types), [Fields](/fields) |
+| v0.1.0 | Collections and globals defined over the API, with field types from text to map points, validation and admin hints (23 types by v0.6.0) | [Content types](/content-types), [Fields](/fields) |
 | v0.1.0 | Create, read, update and delete, with soft delete and UUIDv7 IDs | [Concepts](/concepts) |
 | v0.1.0 | Filters, including through relationships and into lists; sorting; page numbers and cursors | [Querying](/querying), [Query parameters](/reference/query-parameters) |
 | v0.1.0 | Relationships populated to a `depth`, `select` and `populate` to trim answers, joins and virtual fields | [Relationships](/relationships), [Joins and virtual fields](/joins-and-virtual-fields) |

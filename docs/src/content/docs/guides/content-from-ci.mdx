@@ -161,10 +161,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install tachyon 0.5.0
+      - name: Install tachyon 0.6.0
         run: |
-          name=tachyon_0.5.0_x86_64-unknown-linux-musl
-          curl -fsSLO "https://github.com/tachyon-cms/tachyoncms/releases/download/v0.5.0/$name.tar.gz"
+          name=tachyon_0.6.0_x86_64-unknown-linux-musl
+          curl -fsSLO "https://github.com/tachyon-cms/tachyoncms/releases/download/v0.6.0/$name.tar.gz"
           echo "846d2a94e9d35e527a9e744ae8b0d10e49bbee8d7e2018b816b5e94da646d3f2  $name.tar.gz" | sha256sum -c -
           tar xzf "$name.tar.gz"
           echo "$PWD/$name" >> "$GITHUB_PATH"
@@ -185,10 +185,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install tachyon 0.5.0
+      - name: Install tachyon 0.6.0
         run: |
-          name=tachyon_0.5.0_x86_64-unknown-linux-musl
-          curl -fsSLO "https://github.com/tachyon-cms/tachyoncms/releases/download/v0.5.0/$name.tar.gz"
+          name=tachyon_0.6.0_x86_64-unknown-linux-musl
+          curl -fsSLO "https://github.com/tachyon-cms/tachyoncms/releases/download/v0.6.0/$name.tar.gz"
           echo "846d2a94e9d35e527a9e744ae8b0d10e49bbee8d7e2018b816b5e94da646d3f2  $name.tar.gz" | sha256sum -c -
           tar xzf "$name.tar.gz"
           echo "$PWD/$name" >> "$GITHUB_PATH"
