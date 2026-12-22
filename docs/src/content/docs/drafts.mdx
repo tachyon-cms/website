@@ -180,7 +180,18 @@ curl -s 'localhost:3000/api/posts?draft=true' -H "authorization: Bearer $ANN_TOK
 }
 ```
 
-That list holds the documents whose drafts you may read, which for an Author means the ones they created. A list with `draft=true` skips documents whose draft you can't read; it doesn't fall back to what's published.
+That list holds each document's draft where you may read it, which for an Author means the ones they created. Since v0.6.0, a document whose draft you can't read comes back as its published copy, if you may read that, and carries `"_draftHidden": true`. Say Ed, an Editor, had published a post of his own with a newer draft behind it. Ann's list would show it as it's live, trimmed here to its title:
+
+```json
+{
+  "_draftHidden": true,
+  "id": "01a1aeda-5e21-7a4c-b6d8-0c3f7e9a1b52",
+  "status": "published",
+  "title": "Release day"
+}
+```
+
+No other row has the key, and a list without `draft=true`, or a draft list from someone who reads every draft, has none at all. The mark says only that the draft is hidden from you, which `GET /api/posts/{id}?draft=true` would already tell you with a `404`. It doesn't say what the draft holds or whether it differs from what's live. A draft you can't read that was never published isn't listed. Before v0.6.0, a list with `draft=true` skipped every document whose draft you couldn't read.
 
 The parameter takes `true` or `false`, and anything else is a `400`. So is asking where there are no drafts: `` `draft`: `users` has no drafts ``. Asking without the right is a `403`, or a `401` if you aren't signed in. Here an API key that may only read posts asks:
 

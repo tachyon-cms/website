@@ -26,8 +26,8 @@ It works from the keyboard, from setup to a published post, and holds up on a 32
 
 ## What it can't do yet
 
-It's a first admin, not a finished one. There's no screen yet for users and roles, for your own password and API keys, for defining content types, or for the trash and version history, and there's no live preview pane. Those still go through the API, or you start from the Blog. The [roadmap](/roadmap) has them next.
+It's a first admin, not a finished one. There's no screen yet for users and roles, for your own password and API keys, or for the trash and version history, and there's no live preview pane. Those still go through the API. The [roadmap](/roadmap) has them next.
 
 ## The test it has to pass
 
-Someone who has only ever used WordPress should be able to sit down and run a site with it, without training: adding a content type, writing a post, scheduling it. Writing and scheduling pass today. Adding a content type is still a job for the API, so the test isn't passed yet, and we'll say when it is.
+Someone who has only ever used WordPress should be able to sit down and run a site with it, without training: adding a content type, writing a post, scheduling it. As of v0.6.0 all three happen in the admin, and a test builds a Products type by keyboard alone in three browsers. We haven't sat a real WordPress user down with it yet, so we're not calling the test passed until we have.

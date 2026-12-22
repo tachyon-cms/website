@@ -660,7 +660,7 @@ If you've used another headless CMS's uploads, most of this will look familiar, 
 - `media` is an ordinary slug now, free for your own collection. `upload-instructions` is reserved, for [client uploads](/storage#client-uploads).
 - Changing `filenameCompoundIndex`, by adding, changing or removing it, works out every file's scope again. If two documents would then share a file name, the change is a `409`, ``upload.filenameCompoundIndex: with this change, documents would share the file names `harbour.jpg`; replace or delete the files that share each name first``, and its preview lists up to 10 of them under `nameClashes`. `confirm` doesn't override it.
 - Removing `upload` from a collection that has documents is a `409`, `1 document holds files; they'll be removed`, and goes through when you send it again with `"confirm": true`. Their files are then deleted. While an `upload` field or a rich text field still points at the collection, it's a `409` naming those fields, `confirm` or not.
-- Collections can't be deleted yet, so there's no cleanup story for that: when they can be, their files will go with them.
+- From v0.6.0, [deleting a collection](/content-types#delete-a-collection-or-global) that holds files deletes its files with it.
 
 ## Next
 

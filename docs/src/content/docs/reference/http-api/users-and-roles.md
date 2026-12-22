@@ -157,6 +157,41 @@ curl -X DELETE localhost:3000/api/users/01a18491-0224-77b7-b789-10e9e8eb6fd8 \
   -H "authorization: Bearer $TOKEN"
 ```
 
+### `GET /api/users/access`
+
+New in v0.6.0. [`GET /api/{collection}/access`](/reference/http-api/documents#get-apicollectionaccess) for accounts: what the caller may do with each of up to 100 accounts, judged as `GET /api/users/{id}/access` judges one. It has a route of its own so `access` isn't read as an account id.
+
+| | |
+|---|---|
+| Who | Anyone `/api/access` lists `users` for, signed out included. |
+| Query | `ids`: account ids, comma-separated. Malformed ids are dropped and repeats are answered once, then at most 100 may remain. An empty `ids=` answers `{}`. |
+| Returns | `200` and an object keyed by id, each value the same keys as the `users` entry in `/api/access` |
+| Errors | `400` no `ids` parameter, or more than 100 different ids; `401`; `404` `/api/access` leaves out `users` for the caller, as it does for a key whose scopes don't reach `users`, such as `notes:read`; `405` any method but `GET` |
+
+An account is in the answer only where the caller can read it, as [`GET /api/users/{id}`](#get-apiusersid) judges:
+
+- An Admin, or an Admin's key with the `admin` scope, gets every account asked about.
+- An Editor, Author or Viewer gets their own account alone, with `read` and `update` `true` and `create` and `delete` `false`.
+- Signed out, or with a key without the `admin` scope, the answer is `{}`.
+
+An id that doesn't exist is left out too. Ann, an Author, asking about herself and Ed, trimmed with `jq` to leave out `fields`:
+
+```sh
+curl -s "localhost:3000/api/users/access?ids=$ANN,$ED" -H "authorization: Bearer $ANN_TOKEN" \
+  | jq 'map_values(del(.fields))'
+```
+
+```json
+{
+  "01a29692-c3bc-7335-82c5-fa4f5a3f11dd": {
+    "create": false,
+    "delete": false,
+    "read": true,
+    "update": true
+  }
+}
+```
+
 ## Roles
 
 A role is a slug, a name and three abilities. See [Roles](/roles).

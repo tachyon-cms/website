@@ -16,7 +16,7 @@ The columns come from the collection's `admin.defaultColumns`. Without it, you g
 Hover over a row, or Tab into it, and `Edit` and `Trash` appear under the title. On a narrow screen they're always there.
 
 - Search: the box searches `admin.listSearchableFields`, or the title when there's none and the title is text. Without either, there's no box. A search matches any part of a value, ignoring case.
-- Status: in a collection with drafts, tabs above the list read `All`, `Published`, `Drafts` and `Scheduled`, each with a count of the whole collection. You see them if you may read drafts. They use the [`_status` filter](/querying#filter-by-state).
+- Status: in a collection with drafts, tabs above the list read `All`, `Published`, `Drafts` and `Scheduled`, each with a count of the whole collection. You see them if you may read drafts. They use the [`_status` filter](/querying#filter-by-state). `Scheduled` counts posts that aren't live yet and have a publish time; a live post with an update scheduled stays under `Published`.
 - Filter: `Filter` opens a builder. Each row picks a field, a condition and a value: `is`, `is not`, `contains`, `is one of`, `is before`, `is after`, `is set`, `is not set` and so on, depending on the field. `Apply filters` adds them, and every one has to match. A list takes up to 20. Each shows as a chip you can remove.
 - Sort: click a column heading to sort by it, again to reverse. Top-level fields that hold one value can be sorted, and so can the dates.
 - Pages: pick how many per page under the list. The choices are 10, 20, 50 and 100, unless `admin.pagination` sets others.
@@ -59,7 +59,7 @@ In a collection with drafts, the buttons follow the document's state:
 | New, or never published | `Draft` | `Save draft`, `Publish` |
 | Published, draft the same | `Published` | `Save draft`, `Unpublish`, `Update` |
 | Published, draft changed since | `Published, with unpublished changes` | `Save draft`, `Unpublish`, `Publish changes` |
-| Scheduled | `Scheduled` | `Save draft`, `Unpublish` if a copy is live, `Publish now` |
+| Scheduled | `Scheduled`, or the live state if a copy is already live; `Scheduled for …` beneath | `Save draft`, `Unpublish` if a copy is live, `Publish now` |
 
 `Save draft` saves without touching what's live. The publish buttons save your changes first, then publish the draft. `Unpublish` asks before it takes anything down: `Unpublish “Hello, world”? It will no longer be on the site.`
 
@@ -97,7 +97,7 @@ There's no trash screen in v0.5.0. To bring something back later, use the [trash
 
 ## Act on many at once
 
-Where you may do something to more than one document, each row has a checkbox. The one in the heading picks the whole page. Once it has, `Select all 42 items` picks everything the list matches: every page, with the current search, filters, tab and folder. That works up to 1,000 documents; past that, the admin asks you to `Narrow the list to 1000 items or fewer`.
+Where you may do something to more than one document, each row has a checkbox. The one in the heading picks the whole page. Once it has, `Select all 42 items` picks everything the list matches: every page, with the current search, filters, tab and folder. That works up to 1,000 documents; past that, the admin asks you to `Narrow the list to 1000 items or fewer`. Where what you may do depends on the document, as it does for an [Author](/admin/roles-in-the-admin#author), only the rows you could act on have a checkbox, and `Select all 42 items` isn't offered.
 
 Then pick an action:
 

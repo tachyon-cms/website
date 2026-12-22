@@ -7,7 +7,7 @@ TachyonCMS has a small set of ideas. Once you have them, every route follows, an
 
 ## Collections and documents
 
-A **collection** is a content type: `posts`, `categories`, `places`. Its **schema** names the collection with a `slug` and lists its **fields**. You create collections over the API, or from a file with `tachyon schema apply`.
+A **collection** is a content type: `posts`, `categories`, `places`. Its **schema** names the collection with a `slug` and lists its **fields**. You create collections in the [admin](/admin/content-types), over the API, or from a file with `tachyon schema apply`.
 
 A **document** is one entry in a collection, stored as JSON in Postgres. Every document carries four keys the server adds, five with drafts on, so your own top-level fields can't use these names:
 
