@@ -1,11 +1,11 @@
 ---
 title: Build a blog
-description: Build a blog API with TachyonCMS v0.5.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
+description: Build a blog API with TachyonCMS v0.6.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
 time: about 30 minutes
-tested: { version: 0.5.0, date: 2026-12-13, by: ci }
+tested: { version: 0.6.0, date: 2026-12-22, by: ci }
 ---
 
-In this tutorial you build the back end of a small blog with TachyonCMS v0.5.0. By the end you'll have:
+In this tutorial you build the back end of a small blog with TachyonCMS v0.6.0. By the end you'll have:
 
 - two authors, Ann and Ben, who sign in and write posts;
 - a `posts` collection with a title, slug, body, date, author and a `published` flag;
@@ -38,7 +38,7 @@ docker run -d --name tachyon-db --network tachyon \
 docker run -d --name tachyon --network tachyon -p 127.0.0.1:3000:3000 \
   -e TACHYON_DATABASE_URL=postgres://tachyon:tachyon@tachyon-db:5432/tachyon \
   -e TACHYON_PUBLIC_URL=http://localhost:3000 \
-  ghcr.io/tachyon-cms/tachyoncms:v0.5.0
+  ghcr.io/tachyon-cms/tachyoncms:v0.6.0
 ```
 
 Check that it's up:

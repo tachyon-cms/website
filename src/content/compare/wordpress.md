@@ -1,6 +1,6 @@
 ---
 name: WordPress
-summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.5.0 is an API with a first admin for writing and publishing. Here's where each stands."
+summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.6.0 is an API and a first admin for writing, publishing and building content types."
 checked: 2026-10-28
 rows:
   - topic: Built with
@@ -48,7 +48,7 @@ rows:
     them: Host it yourself, or on WordPress.com, which has a free plan and paid plans from US$4 a month billed yearly.
     source: https://wordpress.com/pricing/
 notYet:
-  - The admin is a first one. Users, roles, version history and the trash have no screen yet, and content types are defined over the API.
+  - The admin is a first one. Users, roles, version history and the trash have no screen yet.
   - No themes and no front end. TachyonCMS serves JSON, and the site that shows it is yours to build.
   - No plugins and no translations.
   - No WordPress importer. Bulk import is on the roadmap, after the rest of the admin.
@@ -59,6 +59,6 @@ notYet:
 
 **Pick WordPress** if the person publishing needs to log in tomorrow and get on with it. Revisions have a screen there today, and themes and plugins aren't in TachyonCMS at all yet. That's most people with a website to run, and I'd tell a friend the same thing.
 
-**Pick TachyonCMS** if you're a developer building your own front end and you want the content model, the roles and the rules about who reads what as JSON in version control. You'll also need to be happy on pre-alpha software, with an admin that handles writing and publishing but not yet users or history.
+**Pick TachyonCMS** if you're a developer building your own front end and you want the content model, the roles and the rules about who reads what as JSON in version control. You'll also need to be happy on pre-alpha software, with an admin that handles writing, publishing and your content types, but not yet users or history.
 
 Somewhere in between? A WordPress site you'd like to move one day can stay where it is while the rest of the admin and the importer get built. [Watch the repo](https://github.com/tachyon-cms/tachyoncms) and decide when there's something to move to.

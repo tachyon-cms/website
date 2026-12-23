@@ -31,7 +31,7 @@ There's no `unsafe` code; the compiler is told to refuse it. Fixed queries are c
 
 ## Easy for editors, and the first admin is here
 
-The bar is that someone who has only used WordPress picks it up without training. v0.5.0 is the first admin held to it: writing, drafts, scheduling and a media library, at `/admin/` on your own server. Users, history and the trash still go through the API. [For editors](/editors) tells that story from the editor's chair.
+The bar is that someone who has only used WordPress picks it up without training. v0.5.0 is the first admin held to it: writing, drafts, scheduling and a media library, at `/admin/` on your own server, and since v0.6.0 the content types get built there too. Users, history and the trash still go through the API. [For editors](/editors) tells that story from the editor's chair.
 
 ## What you can run today
 

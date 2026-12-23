@@ -1,6 +1,6 @@
 # TachyonCMS docs
 
-> Documentation for TachyonCMS v0.5.0 (pre-alpha), an open-source headless CMS written in Rust that runs as one binary beside a Postgres database. Editors write and publish in the admin at /admin/; everything else happens over the HTTP API or with the `tachyon` command.
+> Documentation for TachyonCMS v0.6.0 (pre-alpha), an open-source headless CMS written in Rust that runs as one binary beside a Postgres database. Editors write and publish, and Admins build content types, in the admin at /admin/; everything else happens over the HTTP API or with the `tachyon` command.
 
 ## Start here
 
@@ -9,14 +9,14 @@
 - [Install](https://docs.tachyoncms.com/install): with Docker, a signed release binary, or from source.
 - [Concepts](https://docs.tachyoncms.com/concepts): collections, globals, documents, drafts, roles and access rules, and how a request is checked.
 - [Troubleshooting](https://docs.tachyoncms.com/troubleshooting): the messages TachyonCMS prints or answers with, and what to change for each.
-- [Status and roadmap](https://docs.tachyoncms.com/status): what v0.5.0 does, which release added each part, and what it can't do yet.
+- [Status and roadmap](https://docs.tachyoncms.com/status): what v0.6.0 does, which release added each part, and what it can't do yet.
 
 ## The admin
 
 New in v0.5.0.
 
 - [The admin](https://docs.tachyoncms.com/admin): the editing screens at /admin/, served by the same binary.
-- [Setup wizard](https://docs.tachyoncms.com/admin/setup-wizard): the first Admin in the browser, and the Blog starter.
+- [Setup wizard](https://docs.tachyoncms.com/admin/setup-wizard): the first Admin in the browser, and the Blog, Business and Docs starters.
 - [Writing and publishing](https://docs.tachyoncms.com/admin/writing-and-publishing): lists, the edit screen, rich text, drafts, autosave, scheduling, bulk actions and the trash.
 - [Media library](https://docs.tachyoncms.com/admin/media-library): uploads, folders, replacing files, crop and focal point.
 - [Roles in the admin](https://docs.tachyoncms.com/admin/roles-in-the-admin): what each role sees, and how the admin asks the server.

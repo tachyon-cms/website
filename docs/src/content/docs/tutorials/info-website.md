@@ -2,7 +2,7 @@
 title: Build an information website
 description: Build a small café website from blocks, a menu global and one photo in TachyonCMS, then turn it into static HTML with Astro. Every step runs on your machine.
 time: about 40 minutes
-tested: { version: 0.5.0, date: 2026-12-13, by: ci }
+tested: { version: 0.6.0, date: 2026-12-22, by: ci }
 ---
 
 By the end of this tutorial you'll have the website of a small café, Harbour Café: three pages built from blocks, a menu and footer an editor can change without a deploy, and a photo served in AVIF, WebP and JPEG at two widths. The content lives in TachyonCMS. The pages are plain HTML that [Astro](https://astro.build) builds from it, and a change to the content is one push and one build away from the site.
@@ -36,7 +36,7 @@ services:
       interval: 1s
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.5.0
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.6.0
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:not-real@db:5432/tachyon
       TACHYON_PUBLIC_URL: http://localhost:3000

@@ -16,7 +16,7 @@ const { name, summary, description, checked, rows, notYet } = entry.data;
 const { Content } = await render(entry);
 const path = `/compare/${entry.id}`;
 // The release the TachyonCMS column describes. tests/pages.spec.ts holds it to docs/cli-version.txt.
-const version = 'v0.5.0';
+const version = 'v0.6.0';
 const readme = `https://github.com/tachyon-cms/tachyoncms/blob/${version}/README.md`;
 const day = checked.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 // Cells are plain strings; `backticks` mark code, as in Markdown.
@@ -32,6 +32,7 @@ const withCode = (text: string) =>
   title={`TachyonCMS and ${name} compared · TachyonCMS`}
   description={description ?? summary}
   path={path}
+  markdown
   schema={[
     breadcrumbs([
       ['TachyonCMS', 'https://tachyoncms.com/'],

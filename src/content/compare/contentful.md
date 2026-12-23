@@ -1,6 +1,6 @@
 ---
 name: Contentful
-summary: "Contentful is a hosted content platform with editors, previews and a CDN ready to go. TachyonCMS is software you run yourself, with a first admin for writing and publishing."
+summary: "Contentful is a hosted content platform with editors, previews and a CDN ready to go. TachyonCMS is software you run yourself, with a first admin where you write, publish and build your content types."
 description: "Contentful is a hosted platform with editors, previews and a CDN ready to go. TachyonCMS is software you run yourself, with a first admin."
 checked: 2026-10-28
 rows:
@@ -21,7 +21,7 @@ rows:
     them: A Content Preview API for unpublished content, and an Images API that resizes, crops and converts.
     source: https://www.contentful.com/developers/docs/references/api-basics/
   - topic: Editing
-    tachyon: A first admin at `/admin/` for writing and publishing, with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Content types, users and history still go through the API.
+    tachyon: A first admin at `/admin/` with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Admins build the content types there too. Users and history still go through the API.
     them: A web app with a rich text editor, scheduled publishing, content versioning, comments and live preview, depending on your plan.
     source: https://www.contentful.com/pricing/
   - topic: Roles
@@ -41,7 +41,7 @@ rows:
     them: Free for learning and exploring, Lite at $300 a month, and Enterprise quoted.
     source: https://www.contentful.com/pricing/
 notYet:
-  - The admin is a first one, with no comments, no version history screen, and no screens for users or content types.
+  - The admin is a first one, with no comments, no version history screen, and no screen for users.
   - No locales, and no preview pane in the admin yet.
   - No GraphQL. It's planned, with no date.
   - No CDN or hosted service. You run it and keep it up.

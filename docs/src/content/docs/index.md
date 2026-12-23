@@ -5,10 +5,10 @@ description: Install, run and configure TachyonCMS, a headless CMS in one Rust b
 
 TachyonCMS is a headless CMS written in Rust. You run one binary next to one Postgres database, define your content types, and get a JSON API for them: documents you can create, read, update, delete, filter and link together, with sign-in, roles, API keys and access rules down to a single field.
 
-These pages describe **v0.5.0**, the current release. For why it exists, what's on the roadmap and how it compares, see [tachyoncms.com](https://tachyoncms.com).
+These pages describe **v0.6.0**, the current release. For why it exists, what's on the roadmap and how it compares, see [tachyoncms.com](https://tachyoncms.com).
 
 :::caution[Pre-alpha]
-v0.5.0 has the content API, sign-in, access rules, blocks, rich text, drafts, versions, scheduled publishing, the trash, uploads, live preview, content kept as files with `tachyon content`, and a first [admin](/admin) for writing and publishing. It has no GraphQL yet. Keep it off public networks for now.
+v0.6.0 has the content API, sign-in, access rules, blocks, rich text, drafts, versions, scheduled publishing, the trash, uploads, live preview, content kept as files with `tachyon content`, and an [admin](/admin) for writing, publishing and building content types. It has no GraphQL yet. Keep it off public networks for now.
 :::
 
 ## Start here
@@ -52,6 +52,6 @@ Pick the line that sounds like you.
 
 ## About the examples
 
-Every request on these pages was run against a real TachyonCMS server, and every response shown is the one it returned. Most were run by hand on the release that added what they describe. A growing number of pages, [Get started](/get-started) among them, also run their examples against the v0.5.0 image on every change to the docs, so an answer that stops matching fails the build. Responses are pretty-printed, and long ones are trimmed where the page says so. IDs and timestamps will differ on your machine, and session tokens and API keys are cut short to `tcs_…` and `tcy_…`.
+Every request on these pages was run against a real TachyonCMS server, and every response shown is the one it returned. Most were run by hand on the release that added what they describe. A growing number of pages, [Get started](/get-started) among them, also run their examples against the v0.6.0 image on every change to the docs, so an answer that stops matching fails the build. Responses are pretty-printed, and long ones are trimmed where the page says so. IDs and timestamps will differ on your machine, and session tokens and API keys are cut short to `tcs_…` and `tcy_…`.
 
 The examples use `curl -g` wherever a URL has square brackets, which stops curl reading `where[title][equals]` as a pattern.

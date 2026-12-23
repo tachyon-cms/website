@@ -20,6 +20,8 @@ interface Props {
   noindex?: boolean;
   /** The page's own structured data (src/lib/schema.mjs). */
   schema?: object[];
+  /** The page has a Markdown copy at its path plus .md. */
+  markdown?: boolean;
 }
 const {
   title,
@@ -30,6 +32,7 @@ const {
   published,
   noindex,
   schema,
+  markdown,
 } = Astro.props;
 ---
 
@@ -47,7 +50,7 @@ const {
     </script>
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0c0d0d" />
-    <Seo title={title} description={description} path={path} image={image} imageAlt={imageAlt} published={published} noindex={noindex} schema={schema} />
+    <Seo title={title} description={description} path={path} image={image} imageAlt={imageAlt} published={published} noindex={noindex} schema={schema} markdown={markdown} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
