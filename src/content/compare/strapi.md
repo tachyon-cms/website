@@ -13,7 +13,7 @@ rows:
     them: PostgreSQL, MySQL, MariaDB or SQLite.
     source: https://docs.strapi.io/cms/installation/cli
   - topic: Content types
-    tachyon: Defined over the API, or as JSON files you export, diff and apply with the `tachyon` command.
+    tachyon: Built in the admin field by field, and you see what a change does to stored content before it saves. Or define them over the API, or as JSON files you export, diff and apply with the `tachyon` command.
     them: Built in the admin panel's Content-type Builder, which runs in development only.
     source: https://docs.strapi.io/cms/features/content-type-builder
   - topic: APIs
@@ -65,6 +65,6 @@ notYet:
 
 **Pick Strapi** if you want an open-source headless CMS with an admin panel your editors can use this week. Media, drafts, translations and a plugin marketplace come free, and Strapi Cloud will host it if you'd rather not. If your team already lives in Node.js, it'll feel like home.
 
-**Pick TachyonCMS** if what you care about most is one Rust binary on Postgres and access rules down to a single field that land in the database query itself. Today, that's a developer's tool. Pick it if you can build against an API now, and your editors can start in a first admin that covers writing and publishing.
+**Pick TachyonCMS** if what you care about most is one Rust binary on Postgres and access rules down to a single field that land in the database query itself. Today, that's a developer's tool. Pick it if you can build against an API now, and your team can start in a first admin that covers writing, publishing and the content types themselves.
 
 Plenty of people will try both. That's fine by us.

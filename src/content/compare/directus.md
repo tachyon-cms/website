@@ -13,7 +13,7 @@ rows:
     them: REST and GraphQL from your database, plus an SDK and realtime.
     source: https://directus.com/docs/getting-started/overview
   - topic: Editing
-    tachyon: A first admin at `/admin/` for writing and publishing, with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Users and history still go through the API.
+    tachyon: A first admin at `/admin/` with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Admins build the content types there too. Users and history still go through the API.
     them: The Data Studio, a web app for your team's content, files, users and dashboards.
     source: https://directus.com/docs/getting-started/overview
   - topic: Drafts and versions

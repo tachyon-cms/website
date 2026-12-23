@@ -9,7 +9,7 @@ rows:
     them: In Sanity's Content Lake, which stores it as structured JSON documents.
     source: https://www.sanity.io/docs/content-lake
   - topic: Editing
-    tachyon: A first admin at `/admin/` for writing and publishing, with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Users and history still go through the API.
+    tachyon: A first admin at `/admin/` with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Admins build the content types there too. Users and history still go through the API.
     them: Sanity Studio, an open-source, real-time collaborative editor you configure in JavaScript or TypeScript and extend with React. You can deploy it yourself or on Sanity's hosting.
     source: https://www.sanity.io/docs/studio
   - topic: Querying
