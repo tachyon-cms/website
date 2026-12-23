@@ -44,6 +44,7 @@ const inProduct = product.some(([href]) => href === path);
   title={`${name} · TachyonCMS`}
   description={description ?? summary}
   path={path}
+  markdown
   schema={[breadcrumbs([['TachyonCMS', 'https://tachyoncms.com/'], [name, `https://tachyoncms.com${path}`]])]}
 >
   {

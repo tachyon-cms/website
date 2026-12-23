@@ -14,10 +14,12 @@ interface Props {
   noindex?: boolean;
   /** The page's own structured data, such as a BlogPosting or a BreadcrumbList. */
   schema?: object[];
+  /** The page has a Markdown copy at its path plus .md (src/pages/[...page].md.ts). */
+  markdown?: boolean;
 }
 // A page without a card of its own unfurls with the brand's social card. Every card
 // is 1200x630: the brand's is drawn at that size, and so is each post's (render.mjs).
-const { title, description, path, image, imageAlt, published, noindex = false, schema = [] } = Astro.props;
+const { title, description, path, image, imageAlt, published, noindex = false, schema = [], markdown = false } = Astro.props;
 const card = image ? { image, alt: imageAlt } : { image: socialCard.url, alt: socialCard.alt };
 const canonical = new URL(path, Astro.site);
 const imageUrl = new URL(card.image, Astro.site);
@@ -45,5 +47,6 @@ const jsonLd = [organization, website, ...schema];
 <meta name="twitter:image" content={imageUrl} />
 {card.alt && <meta name="twitter:image:alt" content={card.alt} />}
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="TachyonCMS for language models" />
+{markdown && <link rel="alternate" type="text/markdown" href={`${path}.md`} title="This page as Markdown" />}
 <link rel="sitemap" href="/sitemap-index.xml" />
 <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll("<", "\\u003c")} />
