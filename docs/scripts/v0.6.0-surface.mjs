@@ -21,3 +21,21 @@ export const routes = [
 
 // `JobsSettings::schema_inline_rows` in crates/tachyon/src/config.rs.
 export const configKeys = [...v050.configKeys, 'jobs.schema_inline_rows'];
+
+// What the live preview packages export at runtime, by package: each name's
+// `export function` or `export class` in packages/*/src/index.ts. Types are left out; the
+// guide describes their fields under Options.
+export const livePreview = {
+  '@tachyoncms/live-preview': [
+    'LivePreviewError',
+    'isDocumentEvent',
+    'isLivePreviewEvent',
+    'mergeData',
+    'originOf',
+    'ready',
+    'subscribe',
+    'unsubscribe',
+  ],
+  '@tachyoncms/live-preview-react': ['RefreshRouteOnSave', 'useLivePreview'],
+  '@tachyoncms/live-preview-vue': ['useLivePreview'],
+};

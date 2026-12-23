@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { configKeys, errors, fieldOptions, fieldTypes, operators, routes, storageKeys } from './v0.6.0-surface.mjs';
+import { configKeys, errors, fieldOptions, fieldTypes, livePreview, operators, routes, storageKeys } from './v0.6.0-surface.mjs';
 
 const page = (name) =>
   readFileSync(new URL(`../src/content/docs/reference/${name}.md`, import.meta.url), 'utf8');
@@ -84,4 +84,14 @@ test('config lists every storage key, each with its own variable', () => {
 test('errors lists exactly the statuses and titles', () => {
   const rows = [...page('errors').matchAll(/^\| `(\d{3})` \| ([^|]+?) \|/gm)].map((m) => `${m[1]} ${m[2]}`);
   assert.deepEqual(sorted(rows), sorted(errors.map(([status, title]) => `${status} ${title}`)));
+});
+
+test('the live preview guide names every package and everything each exports', () => {
+  const guide = readFileSync(new URL('../src/content/docs/live-preview.md', import.meta.url), 'utf8');
+  for (const [pkg, names] of Object.entries(livePreview)) {
+    assert.ok(guide.includes(`"${pkg}"`), `the guide never imports ${pkg}`);
+    for (const name of names) {
+      assert.ok(guide.includes(`\`${name}\``) || guide.includes(`${name}(`), `${pkg}: \`${name}\` is not in the guide`);
+    }
+  }
 });
