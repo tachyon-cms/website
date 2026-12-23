@@ -7,6 +7,8 @@ Open `/admin/` on your server and you get a place to write. A menu of your colle
 
 New in v0.5.0. Everything it does also works over the [HTTP API](/reference/http-api) and with the [`tachyon` command](/cli), as it did before.
 
+Rather watch first? [TachyonCMS gets an admin](https://www.youtube.com/watch?v=CTrZJ0NiUQ4) goes from a fresh install to a written, published and scheduled post without touching curl, with captions.
+
 ## Open it
 
 The admin is built into the `tachyon` binary and served by the same server as the API, so there's nothing else to install or run. On your own machine that's `http://localhost:3000/admin/`. `/` and `/admin` both send you there.
