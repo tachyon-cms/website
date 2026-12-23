@@ -7,6 +7,8 @@ A content type is the shape of your content: Posts with a title, a slug and a bo
 
 New in v0.6.0. Everything here still works over the [HTTP API](/content-types) and with [`tachyon schema apply`](/schema-files), and what you build in the admin exports with [`tachyon schema export`](/cli/tachyon-schema-export) like anything else.
 
+Rather watch first? [Build content types in the admin](https://www.youtube.com/watch?v=E45Y1dKqLbU) builds one, changes it, and shows what the change deletes before it's saved, with captions.
+
 ## Who can use it
 
 Content types need the `schemas` ability, which among the built-in roles only an Admin has. For anyone with it, the sidebar ends with `Content types`, and each collection's list and each global's edit screen gets an `Edit fields` link to its builder.

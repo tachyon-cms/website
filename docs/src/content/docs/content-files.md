@@ -9,6 +9,8 @@ Some content belongs next to the code. Docs, changelog entries, a blog that thre
 The `tachyon content` commands arrived in v0.4.0. v0.3.0 has neither.
 :::
 
+Rather watch first? [Your posts as Markdown in Git](https://www.youtube.com/watch?v=sGIyjDEV-n4) pushes a folder, pushes it again to write nothing, publishes, and pulls it all back out, on v0.4.0, with captions.
+
 Both commands talk to a running server over HTTP with an [API key](/api-keys), the way your site does. They never open the database and never read `tachyon.toml`, so they work from a laptop or a CI job against a server anywhere. Every write goes through the same [access rules](/access-rules) and validation as any other write through the API.
 
 ## Lay out a folder
