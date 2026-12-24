@@ -117,7 +117,7 @@ curl -X POST localhost:3000/api/auth/logout -H "authorization: Bearer $TOKEN"
 
 ### `GET /api/auth/me`
 
-Returns your own account: your profile, email and role, and, new in v0.7.0, `abilities`: what your role can do, as `content`, `schemas` and `users`. Only this route has `abilities`; other reads of a user don't. Compare it with an earlier answer to notice when an Admin changes your role or what it can do.
+Returns your own account: your profile, email and role, and, new in v0.7.0, `abilities`: what your role can do, as `content`, `schemas` and `users`. Only this route has `abilities`; other reads of a user don't. Asked with an API key, it's still the role's: a key's scopes don't narrow it, so a key with only `pages:read` still sees `"users": true` on an Admin's account. Compare it with an earlier answer to notice when an Admin changes your role or what it can do.
 
 | | |
 |---|---|
