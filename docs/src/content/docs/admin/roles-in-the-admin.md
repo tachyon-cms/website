@@ -110,7 +110,7 @@ A role an access rule names can't be deleted either. If your role can change con
 
 ### When your own role changes
 
-If someone changes your role, or what your role can do, while you're signed in, the admin notices the next time you come back to the tab or a request is refused. It reloads what you can do and says so: `Your role is now Editor. The admin shows what you can do now.`, or, when only what your role can do changed, `What your role can do has changed. The admin shows what you can do now.` A screen you can no longer use shows the permission message in place of its old contents.
+If someone changes your role, or what your role can do, while you're signed in, the admin notices the next time you come back to the tab or a request is refused. It reloads what you can do and says so: `Your role is now Editor. The admin shows what you can do now.`, or, when only what your role can do changed, `What your role can do has changed. The admin shows what you can do now.` The banner names your role as the Roles screen does, and stays until you press `Dismiss`. A screen you can no longer use shows the permission message in place of its old contents.
 
 ## Custom roles and rules
 

@@ -25,7 +25,7 @@ If your role can't read the `users` content type, there's no form. You see your 
 
 Type the new address, and a `Current password` field appears under it. Enter your password, then `Save`. The box warns you first: when you save, your other sessions end and your share links stop working. This browser stays signed in.
 
-Asking for your password stops someone who finds your laptop open from taking the account over by moving it to their own address. A wrong password, or one tried too often, says `That password isn't right, or there have been too many tries. Wait a few minutes and try again.` Wrong tries count towards the same [lockout](/sign-in#wrong-passwords-and-lockout) as signing in.
+Asking for your password stops someone who finds your laptop open from taking the account over by moving it to their own address. A wrong password, or one tried too often, says `That password isn't right, or there have been too many tries. After too many, you're locked out for 15 minutes, or however long this server is set to.` Wrong tries count towards the same [lockout](/sign-in#wrong-passwords-and-lockout) as signing in.
 
 If your role manages users, you're not asked for your password, since you could change any account's email anyway.
 
