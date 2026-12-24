@@ -112,7 +112,16 @@ html {
 }
 
 /* Tabs wrap onto a second row rather than scroll: a scrolled tab strip gives no sign on a
- * phone that more tabs sit off to the right. */
+ * phone that more tabs sit off to the right. Each row then needs its own baseline: the
+ * strip's border would sit under the last row only. So the baseline is a 2px line at the
+ * foot of every row, drawn as a background one row tall, and each tab's underline sits
+ * inside the tab, on that line. One row looks as it did. */
 starlight-tabs [role='tablist'] {
+  --tab-row: calc(var(--sl-line-height-headings) * 1em + 0.55rem);
   flex-wrap: wrap;
+  border-bottom: 0;
+  background: linear-gradient(to top, var(--sl-color-gray-5) 2px, transparent 2px) 0 0 / 100% var(--tab-row) repeat-y;
+}
+starlight-tabs [role='tablist'] [role='tab'] {
+  box-shadow: inset 0 -2px 0 var(--sl-tab-color-border);
 }
