@@ -124,6 +124,8 @@ A rich text field is an editor with a toolbar above it. The toolbar shows only w
 
 The usual shortcuts work, each named on its button: Ctrl+B for bold, Ctrl+Shift+8 for a bullet list, Ctrl+Alt+2 for a heading, and so on, with Cmd on a Mac. A feature the field doesn't allow has no shortcut either.
 
+`Table` inserts a 3×3 table. With the cursor in a table, it opens a menu instead, new in v0.7.0: `Add row above`, `Add row below`, `Add column left`, `Add column right`, `Delete row`, `Delete column`, `Header row`, which turns the first row into header cells and shows as pressed when it is, and `Delete table`. Tab at the last cell adds a row. A row or column that would take the table past what the server stores is greyed out rather than refused when you save. Cells can't be merged or split.
+
 `Link` opens a dialog with two tabs. `Web address` takes an address starting with `http://`, `https://`, `mailto:`, `tel:`, `/` or `#`. `Link to a document` searches the collections the field's `relationTo` names. Either can tick `Open in a new tab`. In the editor a link doesn't navigate when you click it; the bar that appears under it has `Open` for a web address.
 
 Linked documents, files and blocks sit in the text as cards. A file card has the node's own fields under it, such as a caption, and a block card has the block's fields, laid out like any other form.

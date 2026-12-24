@@ -56,7 +56,7 @@ Creates a user. The body mixes account keys with the profile's fields.
 |---|---|
 | Who | `users` ability |
 | Returns | `201` and the user |
-| Errors | `401`; `403` (including a field rule refusing a profile field, a role [out of the caller's reach](/roles#what-a-user-manager-cant-do), or a profile field an access rule reads set to a value the caller doesn't hold); `409` the email is taken, or an `id` that's taken; `422` a bad email, password, role or profile field |
+| Errors | `401`; `403` (including a field rule refusing a profile field, a role [out of the caller's reach](/roles#what-a-user-manager-cant-do), or a profile field an access rule reads set to a value the caller doesn't hold); `409` the email is taken (`code` `email_taken`, new in v0.7.0), or an `id` that's taken; `422` a bad email, password, role or profile field |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -113,12 +113,12 @@ Changes a user's profile fields and account. Profile fields merge like a documen
 | Who | Signed in as that user, or `users` ability |
 | Headers | `Tachyon-If-Updated-At`, new in v0.5.0: the user's `updatedAt` you last read. If the account changed since, nothing is written. A user's `updatedAt` also moves when only their role, email or password changes. See [Save only what you read](/drafts#save-only-what-you-read). |
 | Returns | `200` and the user |
-| Errors | `400` a `Tachyon-If-Updated-At` that isn't RFC 3339; `401`; `403` another user's account, a role or password change without the `users` ability, an email change without `currentPassword`, or a field rule; an account or role [out of the caller's reach](/roles#what-a-user-manager-cant-do), a change to the caller's own role, or a profile field an access rule reads set to a value the caller doesn't hold; `404`; `409` the email can't be used, the last Admin would lose the role, or `This document changed since you read it.` (`code` `stale`); `422` |
+| Errors | `400` a `Tachyon-If-Updated-At` that isn't RFC 3339; `401`; `403` another user's account, a role or password change without the `users` ability, an email change with a missing or wrong `currentPassword` (`code` `current_password`, new in v0.7.0), or a field rule; an account or role [out of the caller's reach](/roles#what-a-user-manager-cant-do), a change to the caller's own role, or a profile field an access rule reads set to a value the caller doesn't hold; `404`; `409` the email can't be used (`code` `email_taken`, new in v0.7.0), the last Admin would lose the role, or `This document changed since you read it.` (`code` `stale`); `422` |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `email` | string | unchanged | A new email. Changing your own also needs `currentPassword`. A new email ends the user's sessions, except the one making the change, and a wrong `currentPassword` counts towards the [lockout](/sign-in#wrong-passwords-and-lockout), so an address with too many wrong passwords gets a `429`. The same characters are refused as for [`POST /api/users`](#post-apiusers). |
-| `currentPassword` | string | none | Your password, to confirm an email change. |
+| `currentPassword` | string | none | Your password, to confirm an email change. Not checked for a caller with the `users` ability. While the account is locked out, even the right password is refused with the same `403`. |
 | `role` | string | unchanged | A role slug. Needs the `users` ability. |
 | `password` | string | unchanged | A new password. Needs the `users` ability, and ends the user's other sessions. It also revokes all of their API keys. Change your own with [`POST /api/auth/password`](/reference/http-api/auth#post-apiauthpassword). |
 | Profile fields | | unchanged | Fields of the `users` collection. `null` clears one. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
@@ -144,13 +144,17 @@ curl -X PATCH localhost:3000/api/users/01a18491-0224-77b7-b789-10e9e8eb6fd8 \
 
 ### `DELETE /api/users/{id}`
 
-Deletes a user and ends their sessions and API keys.
+Deletes a user and ends their sessions, API keys, preview tokens and share links.
+
+From v0.7.0 it also wipes their login: the email and the password hash are replaced, so nobody can sign in as them again and the address is free for a new account straight away. Nothing of the old login is kept, so a deletion can't be undone. Before v0.7.0 a deleted user's address stayed taken for good; upgrading wipes the logins of users deleted before it.
 
 | | |
 |---|---|
 | Who | `users` ability |
 | Returns | `204` |
-| Errors | `401`; `403`, including an account [out of the caller's reach](/roles#what-a-user-manager-cant-do); `404`; `409` the last Admin, or other documents link to the user |
+| Errors | `401`; `403`, including an account [out of the caller's reach](/roles#what-a-user-manager-cant-do); `404`; `409` the last Admin, or other documents link to the user (`code` `linked`, new in v0.7.0) |
+
+Only an Admin whose credential isn't narrowed by key scopes is told how many documents link to the user: `2 other documents link to this one; remove those links first`. Anyone else gets `Other documents link to this one; remove those links first`, since they may not be able to read them all.
 
 ```sh
 curl -X DELETE localhost:3000/api/users/01a18491-0224-77b7-b789-10e9e8eb6fd8 \
@@ -209,7 +213,7 @@ Lists the built-in and custom roles.
 | | |
 |---|---|
 | Who | Signed in |
-| Returns | `200` and `{"docs": [...]}`, each with `slug`, `name`, `builtin` and `abilities` |
+| Returns | `200` and `{"docs": [...]}`, each with `slug`, `name`, `builtin` and `abilities`, and, for a caller with the `users` ability, `holders` |
 | Errors | `401`; `403` a key without the `admin` scope |
 
 ```sh
@@ -228,6 +232,7 @@ Trimmed to the first role of four:
         "users": true
       },
       "builtin": true,
+      "holders": 1,
       "name": "Admin",
       "slug": "admin"
     }
@@ -235,15 +240,17 @@ Trimmed to the first role of four:
 }
 ```
 
+`holders`, new in v0.7.0, is how many people hold the role, not counting deleted users. Only a caller with the `users` ability gets it; anyone else's answer has no `holders` key.
+
 ### `POST /api/admin/roles`
 
-Adds a custom role.
+Adds a custom role. It never replaces one: a slug that's taken, even by a role added a moment earlier by someone else, is a `409`.
 
 | | |
 |---|---|
 | Who | `users` ability |
 | Returns | `201` and the role |
-| Errors | `401`; `403`; `409` the slug exists; `422` a bad slug or empty name |
+| Errors | `401`; `403`; `409` ``role `reviewer` already exists``; `422` a bad slug or empty name |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -273,13 +280,15 @@ curl -X POST localhost:3000/api/admin/roles \
 
 ### `PUT /api/admin/roles/{slug}`
 
-Replaces a custom role's name and abilities. Built-in roles can't be changed.
+Replaces a custom role's name and abilities. Built-in roles can't be changed, and a role that doesn't exist isn't created.
+
+The server checks what the role can do now as well as what you're giving it, since cutting a role down puts its holders within your reach. If the role's abilities change between that check and the write, because an Admin raised it at the same moment, nothing is written and you get `409` with `code` `stale`: ``The role `reviewer` changed since you opened it. Reload it and try again.`` Read the role again before you retry. A delete is checked the same way.
 
 | | |
 |---|---|
 | Who | `users` ability |
 | Returns | `200` and the role |
-| Errors | `401`; `403`; `404`; `409` a built-in role; `422` an empty name |
+| Errors | `401`; `403`; `404` no such role; `409` a built-in role, or the role changed while the request was checked (`code` `stale`); `422` an empty name |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -310,11 +319,13 @@ curl -X PUT localhost:3000/api/admin/roles/reviewer \
 
 Removes a custom role that no user has and no access rule names.
 
+From v0.7.0, users who were deleted don't count as having it. If only deleted users hold the role, it's deleted, and their accounts move to `viewer`, the least a role can do. Before v0.7.0 such a role could never be deleted.
+
 | | |
 |---|---|
 | Who | `users` ability |
 | Returns | `204` |
-| Errors | `401`; `403`; `404`; `409` a built-in role, a role someone has, or one an access rule names |
+| Errors | `401`; `403`; `404`; `409` a built-in role, a role someone has, one an access rule names, or one that changed while the request was checked (`code` `stale`) |
 
 ```sh
 curl -X DELETE localhost:3000/api/admin/roles/reviewer -H "authorization: Bearer $TOKEN"

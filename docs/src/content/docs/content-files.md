@@ -139,7 +139,7 @@ pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed
 Each key is a field name, written the way the API takes it:
 
 - The slug field goes by its own name (`slug`, `handle`, whatever the collection calls it). Leave it out and the file name is the slug.
-- A rich text value in front matter is Markdown. The body goes to the collection's one top-level rich text field. With several, `_body: <field>` picks one.
+- A rich text value in front matter is Markdown. The body goes to the collection's one top-level rich text field. With several, `_body: <field>` picks one. Pull writes `_body` itself, after `id` and `_status`, when a collection has several: the body is the first of them, in field order, that holds something, and the others go in front matter as Markdown. Before v0.7.0, pull wrote such documents as JSON.
 - A relationship is a slug, `ann`, or `authors/ann` when the field links several collections, or `{id: <uuid>}`. A list of them for `hasMany`.
 - An upload field takes a path relative to the file, `media:<id>`, or `{id: <uuid>}`.
 - `_status: draft` keeps a document a draft when you push with `--publish`.
@@ -200,7 +200,15 @@ Put an image next to your posts and point at it, as `![alt](img/harbour.jpg)` in
 
 An image is uploaded once. Push hashes the file and asks the server for an upload with the same bytes first, so `hello-world.md` naming `harbour.jpg` twice made one upload, and every push since prints `= media/<id> (posts/img/harbour.jpg)`. A colleague's clone finds the same upload. `media:<id>` written by hand passes through untouched.
 
-Where a field takes uploads from several collections, `--upload-to <collection>` says which one new images go to.
+Where a field takes uploads from several collections, push needs to know which one a new image goes to. From v0.7.0, an image inside one of those collections' folders, such as `photos/b.png`, goes to that collection, which is where `pull --files` puts them. For any other image, `--upload-to <collection>` says which. With neither, the file fails with `could go to media or photos; choose one with --upload-to, or put it in that collection's folder`.
+
+An image with fields, such as a caption, is a [directive](/markdown-input#images) with the path where the id would go, new in v0.7.0:
+
+```md
+::media:../photos/b.png{caption="The harbour"}
+```
+
+Push uploads the file and writes `::media:photos/<id>{caption="The harbour"}`, keeping the fields. The fields are checked against the collection the file's folder names, `photos` here, or the field's first upload collection when the folder names none. Pull with `--files` writes it back as a path. Only the one-line form takes a path: the body form, `:::media:…`, which holds text, still needs an id, and a path there fails with ``a local file's directive stands alone: `::media:<path>{…}` ``.
 
 Images come only from inside the folder you push. A path that climbs out, an absolute path, a symlink, or anything under a dot-name or `_`-name fails the file before anything is read. Here's a dry run of a post that says `![The tide table](../.env)`. The first line, counting what the walk skipped, only shows in a dry run:
 
@@ -493,7 +501,7 @@ Without `--files`, uploads stay as ids, `cover: media:media/<id>`, which only th
 
 - A document with unpublished edits. A `.md` holds one copy, and the lighthouse post had a published copy and a different draft.
 - Rich text Markdown can't say, such as a superscript: `! posts/winter-hours.json: written as JSON; Markdown would lose a superscript at content.0.content.1 in body`.
-- A collection without exactly one top-level rich text field, like `authors`. That one's written as JSON without a word.
+- A collection with no top-level rich text field, like `authors`. That one's written as JSON without a word. Before v0.7.0, a collection with two or more was too.
 
 When a document moves between the two, pull removes the old file, as long as it carries that document's `id`, and prints a `-` line. After the lighthouse draft was published, the next pull wrote it as Markdown again:
 
@@ -574,7 +582,7 @@ tachyon content push jsonmove --dry-run --server http://localhost:3014
 pushed 5: 0 created, 0 updated, 2 unchanged, 3 failed
 ```
 
-`--markdown` moves by slug instead, so use `pull --markdown --files` to move a site, as in [From staging to production](#from-staging-to-production). Documents with unpublished edits still come as JSON: publish them first, or turn `allow_id_on_create` on at the other end. One more case stays an id: an upload in a field or body that takes uploads from several collections, since a path can't say which one it belongs to. Push to another server refuses that link with `doesn't match any document in the related collection`.
+`--markdown` moves by slug instead, so use `pull --markdown --files` to move a site, as in [From staging to production](#from-staging-to-production). Documents with unpublished edits still come as JSON: publish them first, or turn `allow_id_on_create` on at the other end. Before v0.7.0, uploads in a field or body that takes several upload collections stayed ids, and so did an upload node with fields, `::media:<collection>/<id>{…}`. Both are paths now, and the folder each file sits in tells push its collection.
 
 With `allow_id_on_create` on, a JSON pull moves in one push, links by id and all, and with `--files` its uploads keep their ids too. Push writes each document before the ones that link to it, as it does for links by slug:
 

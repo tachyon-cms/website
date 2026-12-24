@@ -5,6 +5,8 @@ description: Make scoped API keys for websites and servers, and rotate or revoke
 
 An API key lets a website, a build step or a server call TachyonCMS without a person signing in. A key acts as the user who made it, narrowed by its **scopes**: it can never do more than its owner's role and the [access rules](/access-rules) allow.
 
+In the admin, from v0.7.0, you make, rotate and revoke your keys under [Your account › API keys](/admin/account#api-keys), with the scopes as a grid of ticks. This page covers the same over the API.
+
 ## Make a key
 
 Keys are made from a signed-in session, never with another key, so a leaked key can't mint more. `POST /api/auth/keys` with a `name` and at least one scope:

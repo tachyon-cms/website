@@ -1,6 +1,6 @@
 ---
 title: Roles in the admin
-description: What an Admin, Editor, Author and Viewer each see in the admin, how access and field rules shape the screens, and how the admin asks the server. New in v0.5.0.
+description: What an Admin, Editor, Author and Viewer each see in the admin, the Roles screen for adding and changing roles, and how access rules shape the screens. New in v0.5.0; the Roles screen is new in v0.7.0.
 ---
 
 The admin shows each person the buttons they can use, and no others. It doesn't keep its own idea of who may do what: it asks the server, so the [roles](/roles) and [access rules](/access-rules) you set over the API are exactly what the screens follow.
@@ -21,6 +21,8 @@ With the built-in roles and no access rules of your own:
 | `Move to Trash` | No | Their own | Any | Any |
 | Globals | Read | Read | Change | Change |
 | Blog starter on an empty install | No | No | No | Yes |
+| [Users](/admin/users) and [Roles](#the-roles-screen) | No | No | No | Yes |
+| [Your account](/admin/account) | Yes | Yes | Yes | Yes |
 
 "Their own" means documents they created, as it does [over the API](/roles#built-in-roles).
 
@@ -48,7 +50,9 @@ Everything to do with content is an Editor's: creates, changes, publishes, unpub
 
 ### Admin
 
-An Admin can do all of that, and is the only built-in role offered the [starters](/admin/setup-wizard#choose-what-to-start-with) on an empty install. From v0.6.0 an Admin also gets [Content types](/admin/content-types), where they make and change collections, globals and shared blocks. Users, roles and API keys are still managed through the API; see [What it doesn't do yet](/admin#what-it-doesnt-do-yet).
+An Admin can do all of that, and is the only built-in role offered the [starters](/admin/setup-wizard#choose-what-to-start-with) on an empty install. From v0.6.0 an Admin also gets [Content types](/admin/content-types), where they make and change collections, globals and shared blocks. From v0.7.0 they get [Users](/admin/users), to add, change and delete accounts, and [Roles](#the-roles-screen) under Settings. A custom role with the `users` ability gets those two screens as well, within [its limits](/roles#what-a-user-manager-cant-do).
+
+Everyone, whatever their role, has [Your account](/admin/account) for their own profile, password, sessions and API keys.
 
 ## How the admin knows
 
@@ -60,6 +64,51 @@ Lists do the same for a page of rows. Where `update`, `delete` or `publish` is `
 
 The server still checks every request. If your role changes while you're working, or a rule depends on a field you've just edited, a save can still be refused, and the admin shows the server's reason.
 
+## The Roles screen
+
+New in v0.7.0. `Settings › Roles` lists every role, with what it can do in words and how many people hold it. The count links to the Users list. Anyone who can manage users sees it, from the sidebar or from `Manage roles` on the Users list.
+
+Roles come in two tables:
+
+- **Built in.** Admin, Editor, Author and Viewer. They can't be changed or deleted.
+- **Custom.** The ones you add, each with `Edit` and, when nothing uses it, `Delete`.
+
+### Add or edit a role
+
+`Add role` opens a dialog. Give the role a name, and the slug follows it: lowercase letters, digits and underscores, starting with a letter. `Change` lets you type your own slug until you save. After that it's fixed, since there's no renaming a role.
+
+Then pick what it can do, the role's three [abilities](/roles#abilities) in words:
+
+- **Content**, one of `Read only` (reads published content; can't write, publish or see drafts), `Write their own` (creates content and changes or deletes only what they created; can't publish) or `Write and publish anything` (creates, changes, deletes and publishes any content, and changes settings pages).
+- **`Change content types`**: adds and changes collections, settings pages and their fields.
+- **`Manage people and roles`**: adds, changes and deletes users and roles, and makes admin API keys.
+
+Access rules on a content type can still give a role more or less there; the dialog says so, and a custom role is mostly useful once a rule names it. When a role already has holders, the dialog warns you before you save an edit: `Changes what 3 people can do, from their next click.`
+
+### What a user manager can give
+
+An Admin can make any role. Someone else with `Manage people and roles` can't give more than their own role can do:
+
+- Choices beyond their own role are greyed out, with `You can't give more than your own role can do.`
+- A custom role that does more than theirs opens read-only, with `Only an Admin can change this role.` Its row has `View` rather than `Edit` and no `Delete`.
+- On the [Users](/admin/users) screen, the Admin role and roles beyond theirs are greyed out in the role list, with `Only an Admin can give this role.`
+
+The server checks the same rules, and refuses with its reason anything the screen didn't catch, such as a role an access rule lets further than theirs.
+
+Editing the custom role you hold yourself needs care. Untick `Manage people and roles` there and the dialog warns you: `This is your own role. Without this, you lose this screen, and only someone who manages people can give it back.` Save anyway, and the admin reloads what you can do straight away.
+
+### Delete a role
+
+Only a custom role nobody holds can be deleted. While people hold it, its row says `3 people have this role. Give them another role first.` in place of `Delete`. People who were deleted don't count.
+
+A role an access rule names can't be deleted either. If your role can change content types, the row says so, `Access rules in Posts name this role. Change them first.`, with a link to that content type. Otherwise you find out when you try, from the server's reason.
+
+`Delete` asks first: `Delete the Reviewer role? Nobody has it, and it can't be undone.`
+
+### When your own role changes
+
+If someone changes your role, or what your role can do, while you're signed in, the admin notices the next time you come back to the tab or a request is refused. It reloads what you can do and says so, such as `Your role is now Editor.` A screen you can no longer use shows the permission message in place of its old contents.
+
 ## Custom roles and rules
 
 The admin treats a [custom role](/roles#add-a-role) like any other: whatever `/api/access` says, the screens follow. A role with `content: read` and a rule letting it read drafts sees the status tabs and the drafts, and still gets no buttons to change them.
@@ -69,5 +118,6 @@ The admin treats a [custom role](/roles#add-a-role) like any other: whatever `/a
 - A field you can't read isn't shown at all.
 - A field you can read but not change is shown read-only.
 - On the create screen, a field you can't set when creating is read-only too.
+- A blocks or rich text field stays editable when only some of its block types or upload collections hold a field you can't change, as long as the document holds none of them. Those types are left out of `Add block` and the rich text `Insert` menu, and dropped from anything you paste. Before v0.7.0, one such type made the whole field read-only.
 
 A relationship to `users` works differently, because only someone who [manages users](/roles#abilities) can list accounts. For everyone else it shows the linked person's name, read-only, and can't be changed. A field that fills itself with whoever saves it says `You (set on save)` on a new document.

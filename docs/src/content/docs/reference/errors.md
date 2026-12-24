@@ -26,6 +26,19 @@ Every error from the API is a JSON object with the content type `application/pro
 | `detail` | string | most errors | What went wrong, in a sentence you can show a person. Absent from `404`, `405`, `422` and `500`. |
 | `errors` | array | `422` only | One `{"path", "message"}` object per problem. |
 | `preview` | object | `409 Confirmation required` only | What a schema change would do. See [Content types](/content-types#rename-a-field). |
+| `code` | string | some errors | A word a client can match, where it might act on the refusal. Match on it rather than on `detail`, whose wording can change. See [Problem codes](#problem-codes). |
+
+### Problem codes
+
+| `code` | Status | When |
+|---|---|---|
+| `origin` | `403` | A cookie-signed change from another site. New in v0.5.0. |
+| `current_password` | `403` | A wrong or missing current password, when you [change your password](/reference/http-api/auth#post-apiauthpassword) or your email. A locked-out account gets it even for the right password. New in v0.7.0. |
+| `stale` | `409` | What you're saving changed since you read it: a document or user `PATCH` with `Tachyon-If-Updated-At`, a publish, a schema change sent with an old `schemaVersion`, or, new in v0.7.0, a [role](/reference/http-api/users-and-roles#put-apiadminrolesslug) change or delete that raced another change to the role. |
+| `linked` | `409` | Deleting a document or user that other documents link to. New in v0.7.0. |
+| `email_taken` | `409` | Creating a user, or changing an email, to an address another account has. New in v0.7.0. |
+| `outside`, `missing-link` | `409`, `422` | A publish that can't go ahead as sent. See [Publish only what you checked](/drafts#publish-only-what-you-checked). |
+| `taken`, `referenced`, `confirm`, `drafts` | `409` | A content type create or delete that can't go ahead. See [Refusal codes](/reference/http-api/collections#refusal-codes). New in v0.6.0. |
 
 A request can send its own `x-request-id` of up to 128 letters, digits, `-` and `_`. The server keeps it instead of making one, so you can follow a request from a proxy to the logs.
 
@@ -142,6 +155,8 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | ``This API key can't share `posts`; it needs the posts:share scope.`` | A key without `posts:share`, `*:share` or `admin` on a [share route](/reference/http-api/drafts-and-history#share-links). New in v0.4.0. |
 | `Only someone who can publish this document can share it.` | Sharing a draft you can read but not publish. New in v0.4.0. |
 | `You can only see and change your own account.` | Reading or changing another user without the `users` ability. |
+| `Your current password is wrong.` | [Changing your password](/reference/http-api/auth#post-apiauthpassword) with the wrong `current` one, or while your account is locked out. From v0.7.0 its `code` is `current_password`. |
+| `Confirm your current password (currentPassword) to change your email.` | Changing your own email with a missing or wrong `currentPassword`, or while your account is locked out. From v0.7.0 its `code` is `current_password`. |
 | `Only an Admin can give out abilities you don't have yourself.` | A caller other than an Admin giving out the `admin` role, or a role that can do more than theirs, to a user or by adding or editing a role. |
 | `Only an Admin can change or delete an account able to do more than yours.` | A caller other than an Admin changing or deleting an Admin's account, or one whose role can do more than theirs. |
 
@@ -151,9 +166,11 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 |---|---|
 | `Setup has already been done. Sign in instead.` | `POST /api/setup` after the first account exists. |
 | ``collection `posts` already exists``, ``role `reviewer` already exists`` | Creating something under a slug that's taken. From v0.6.0 a content type's carries `"code": "taken"`. |
-| `1 other document links to this one; remove that link first` | Deleting a document that others link to. Callers other than an unscoped Admin get the count left out. |
+| `1 other document links to this one; remove that link first` | Deleting a document or user that others link to. Callers other than an Admin whose credential isn't narrowed by key scopes get `Other documents link to this one; remove those links first`, without the count. From v0.7.0 its `code` is `linked`. |
+| `an account with this email already exists`, `That email can't be used. Choose another.` | Creating a user, or changing an email, to an address another account has. A deleted user's address is free from v0.7.0. From v0.7.0 both carry `"code": "email_taken"`. |
 | `This is the last Admin. Make someone else an Admin first.` | Deleting the last Admin, or giving them another role. |
-| ``Some users have the role `reviewer`. Give them another role first.`` | Deleting a role that's in use. |
+| ``Some users have the role `reviewer`. Give them another role first.`` | Deleting a role that's in use. From v0.7.0, deleted users don't count. |
+| ``The role `reviewer` changed since you opened it. Reload it and try again.`` | A role change or delete whose role changed while it was being checked. Its `code` is `stale`. New in v0.7.0. |
 | ``access rules in posts name the role `reviewer`; change them first`` | Deleting a role an access rule names. |
 | `` `editor` is a built-in role and can't be changed or removed. `` | Changing or deleting a built-in role. |
 | `This collection's fields just changed. Reload and try again.` | A write that raced a schema change. |
