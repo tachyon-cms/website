@@ -33,12 +33,14 @@ Every error from the API is a JSON object with the content type `application/pro
 | `code` | Status | When |
 |---|---|---|
 | `origin` | `403` | A cookie-signed change from another site. New in v0.5.0. |
-| `current_password` | `403` | A wrong or missing current password, when you [change your password](/reference/http-api/auth#post-apiauthpassword) or your email. A locked-out account gets it even for the right password. New in v0.7.0. |
+| `current_password` | `403` | A wrong `current` when you [change your password](/reference/http-api/auth#post-apiauthpassword), or a wrong or missing `currentPassword` when you change your email. A locked-out account gets it even for the right password. (A password change with no `current` is a `400`.) New in v0.7.0. |
 | `stale` | `409` | What you're saving changed since you read it: a document or user `PATCH` with `Tachyon-If-Updated-At`, a publish, a schema change sent with an old `schemaVersion`, or, new in v0.7.0, a [role](/reference/http-api/users-and-roles#put-apiadminrolesslug) change or delete that raced another change to the role. |
 | `linked` | `409` | Deleting a document or user that other documents link to. New in v0.7.0. |
 | `email_taken` | `409` | Creating a user, or changing an email, to an address another account has. New in v0.7.0. |
 | `outside`, `missing-link` | `409`, `422` | A publish that can't go ahead as sent. See [Publish only what you checked](/drafts#publish-only-what-you-checked). |
-| `taken`, `referenced`, `confirm`, `drafts` | `409` | A content type create or delete that can't go ahead. See [Refusal codes](/reference/http-api/collections#refusal-codes). New in v0.6.0. |
+| `taken`, `confirm`, `queued`, `drafts` | `409` | A content type create, change or delete that can't go ahead. See [Refusal codes](/reference/http-api/collections#refusal-codes). New in v0.6.0. |
+| `referenced` | `409`, `422` | Another schema depends on what a delete (`409`) or change (`422`) takes away. New in v0.6.0. |
+| `duplicates` | `422` | A new `unique` field whose stored values repeat. New in v0.6.0. |
 
 A request can send its own `x-request-id` of up to 128 letters, digits, `-` and `_`. The server keeps it instead of making one, so you can follow a request from a proxy to the logs.
 

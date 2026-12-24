@@ -1,6 +1,6 @@
 # TachyonCMS docs
 
-> Documentation for TachyonCMS v0.6.0 (pre-alpha), an open-source headless CMS written in Rust that runs as one binary beside a Postgres database. Editors write and publish, and Admins build content types, in the admin at /admin/; everything else happens over the HTTP API or with the `tachyon` command.
+> Documentation for TachyonCMS v0.6.0 (pre-alpha), an open-source headless CMS written in Rust that runs as one binary beside a Postgres database. In the admin at /admin/, editors write and publish, Admins build content types and manage users and roles, and everyone looks after their own account; the rest happens over the HTTP API or with the `tachyon` command.
 
 ## Start here
 

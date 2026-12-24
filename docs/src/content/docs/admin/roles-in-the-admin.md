@@ -79,7 +79,10 @@ Roles come in two tables:
 
 Then pick what it can do, the role's three [abilities](/roles#abilities) in words:
 
-- **Content**, one of `Read only` (reads published content; can't write, publish or see drafts), `Write their own` (creates content and changes or deletes only what they created; can't publish) or `Write and publish anything` (creates, changes, deletes and publishes any content, and changes settings pages).
+- **Content**, one of three:
+  - `Read only`: reads published content; can't write, publish or see drafts.
+  - `Write their own`: creates content and changes or deletes only what they created; can't publish.
+  - `Write and publish anything`: creates, changes, deletes and publishes any content, and changes settings pages.
 - **`Change content types`**: adds and changes collections, settings pages and their fields.
 - **`Manage people and roles`**: adds, changes and deletes users and roles, and makes admin API keys.
 
@@ -107,7 +110,7 @@ A role an access rule names can't be deleted either. If your role can change con
 
 ### When your own role changes
 
-If someone changes your role, or what your role can do, while you're signed in, the admin notices the next time you come back to the tab or a request is refused. It reloads what you can do and says so, such as `Your role is now Editor.` A screen you can no longer use shows the permission message in place of its old contents.
+If someone changes your role, or what your role can do, while you're signed in, the admin notices the next time you come back to the tab or a request is refused. It reloads what you can do and says so: `Your role is now Editor. The admin shows what you can do now.`, or, when only what your role can do changed, `What your role can do has changed. The admin shows what you can do now.` A screen you can no longer use shows the permission message in place of its old contents.
 
 ## Custom roles and rules
 

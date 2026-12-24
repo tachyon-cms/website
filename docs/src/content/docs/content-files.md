@@ -139,7 +139,7 @@ pushed 4: 0 created, 0 updated, 4 unchanged, 0 failed
 Each key is a field name, written the way the API takes it:
 
 - The slug field goes by its own name (`slug`, `handle`, whatever the collection calls it). Leave it out and the file name is the slug.
-- A rich text value in front matter is Markdown. The body goes to the collection's one top-level rich text field. With several, `_body: <field>` picks one. Pull writes `_body` itself, after `id` and `_status`, when a collection has several: the body is the first of them, in field order, that holds something, and the others go in front matter as Markdown. Before v0.7.0, pull wrote such documents as JSON.
+- A rich text value in front matter is Markdown. The body goes to the collection's one top-level rich text field. With several, `_body: <field>` picks one. When a collection has several, pull puts the first of them, in field order, that holds something in the body, and the others in front matter as Markdown. It writes `_body`, after `id` and `_status`, only then, and only when the body isn't blank. Before v0.7.0, pull wrote such documents as JSON.
 - A relationship is a slug, `ann`, or `authors/ann` when the field links several collections, or `{id: <uuid>}`. A list of them for `hasMany`.
 - An upload field takes a path relative to the file, `media:<id>`, or `{id: <uuid>}`.
 - `_status: draft` keeps a document a draft when you push with `--publish`.

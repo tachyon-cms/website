@@ -41,7 +41,7 @@ A wrong current password gets the same message under the field as on Profile, an
 
 ### Where you're signed in
 
-The table lists every session you have, newest activity first. Each row names the device in words, such as `Safari on iPhone` or `Firefox on macOS`, with the address it signed in from when the server knows it. Hover over the name for the browser's full description. It also says when it was last active, when it signed in, and when it ends.
+The table lists every session you have: this one first, then the rest by when they were last used. Each row names the device in words, such as `Safari on iPhone` or `Firefox on macOS`, with the address it signed in from when the server knows it. Hover over the name for the browser's full description. It also says when it was last active, when it signed in, and when it ends.
 
 The session you're using is marked `This device`. `Active now` means it was used in the last couple of minutes.
 
@@ -85,12 +85,12 @@ Once it's closed, the key isn't kept anywhere in the admin, and the server store
 
 ### Rotate or revoke
 
-- **`Rotate`** swaps the key for a new one with the same name, scopes and expiry, and shows the new one once, as above. The old key stops working at once, and any share links it made end, so put the new one in place straight away. An expired key can't be rotated; add a new one.
+- **`Rotate`** swaps the key for a new one with the same name, scopes and expiry, and shows the new one once, as above. The old key stops working at once, and any share links it made end, so put the new one in place straight away. An expired key has no `Rotate`; add a new one.
 - **`Revoke`** ends the key. Anything using it stops working at once, and any share links it made end.
 
 Both ask first.
 
 ## What it doesn't do yet
 
-- **Two-factor sign-in and passkeys.** They're planned as a fourth tab.
+- **Two-factor sign-in and passkeys** aren't there yet ([#95](https://github.com/tachyon-cms/tachyoncms/issues/95), [#96](https://github.com/tachyon-cms/tachyoncms/issues/96)).
 - **Resetting a forgotten password by email.** Ask an Admin to [set a new one](/admin/users#set-a-new-password).

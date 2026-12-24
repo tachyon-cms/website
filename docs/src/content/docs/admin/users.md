@@ -23,7 +23,9 @@ Some rows are locked, with no checkbox and no `Delete`:
 
 - Your own. You can't delete yourself.
 - The only Admin, while there's just one. Make someone else an Admin first.
-- For a user manager who isn't an Admin, any account they can't reach: an Admin, or someone whose role can do more than theirs. Those rows offer `View` instead of `Edit`, and the account opens read-only with `Only an Admin can change this account.` [What a user manager can't do](/roles#what-a-user-manager-cant-do) has the full rule; a case the screen can't predict, such as one an access rule decides, is refused on save with the server's reason.
+- For a user manager who isn't an Admin, any account they can't reach: an Admin, or someone whose role can do more than theirs. Those rows offer `View` instead of `Edit`.
+
+An account out of reach opens read-only, with `Only an Admin can change this account.` [What a user manager can't do](/roles#what-a-user-manager-cant-do) has the full rule. A case the screen can't predict, such as one an access rule decides, is refused on save with the server's reason.
 
 ## Add someone
 
@@ -46,9 +48,12 @@ Open someone's row to get their profile on the left and the `Account` box on the
 - **A new role** applies from their next click, and share links they made stop working. Under the role, the box says what that role can do, with a link to `What each role can do`. The button names the change: `Save and change role`.
 - **Taking Admin away** asks first: `Take Admin away from Ann?`, since they can no longer manage people or content types.
 
-While there's only one Admin, their role and `Delete user` are greyed out with `Ann is the only Admin. Make someone else an Admin first.` If the count was out of date, because someone changed it in another tab, the server refuses the save and the box shows why.
+While there's only one Admin, their role is greyed out with `Ann is the only Admin. Make someone else an Admin first.`, and `Delete user` isn't offered. If the count was out of date, because someone changed it in another tab, the server refuses the save and the box shows why.
 
-If someone else changed the account while you had it open, your save isn't written. You get the same `Changed since you opened it` dialog as on any document, and account changes count among your changes there.
+If someone else changed the account while you had it open, your save isn't written:
+
+- If they changed only the profile, you get the same `Changed since you opened it` dialog as on any document.
+- If they changed the email or role, there's no dialog. The box says `Someone changed this account while you had it open. Check it and save again.` Your email and role changes are dropped, so check them and make them again. A new password you'd set up is kept.
 
 ## Set a new password
 
@@ -64,9 +69,9 @@ Use `Delete` on their row, or `Delete user` at the bottom of their `Account` box
 
 - They're signed out everywhere, their API keys stop working, and every preview and share link they made ends.
 - Their email and password are wiped, so the address is free again. You can invite them, or someone else, with it.
-- Posts they wrote stay, and keep showing them as their creator.
+- Posts they wrote stay as they are.
 
-There's no trash for users and no `Undo`. To delete several people, tick their rows and choose `Delete permanently` from `Bulk actions`. Each is deleted in turn, and the summary names anyone who couldn't be, and why.
+There's no trash for users and no `Undo`. To delete several people, tick their rows and choose `Delete permanently` in the bar above the list. Each is deleted in turn, and the summary names anyone who couldn't be, and why.
 
 ### When content links to them
 
