@@ -5,7 +5,7 @@ description: See every saved version of a document, compare any two field by fie
 
 Someone rewrote the intro last Tuesday and nobody can remember what it said before. With `versions` on, you don't have to remember: each document keeps its past versions, and you can list them, read one, compare any two, and write an old one back.
 
-Version history arrived in v0.3.0. Before that, no versions were kept.
+Version history arrived in v0.3.0. Before that, no versions were kept. From v0.8.0 the admin shows it too: see [History](/admin/history) for comparing and restoring from the edit screen.
 
 ## What gets recorded
 
@@ -50,24 +50,32 @@ curl localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/versions \
     {
       "createdAt": "2026-11-06T03:15:22.925459Z",
       "createdBy": "01a1aed9-afe9-7309-8877-0d2644b9e98b",
+      "createdByGone": false,
+      "createdByName": "Ed",
       "id": "01a1aeda-94b3-7352-bdb6-eedbd87d5e05",
       "kind": "published"
     },
     {
       "createdAt": "2026-11-06T03:15:22.90662Z",
       "createdBy": "01a1aed9-afe9-7309-8877-0d2644b9e98b",
+      "createdByGone": false,
+      "createdByName": "Ed",
       "id": "01a1aeda-949f-7191-a9c9-556292f037bc",
       "kind": "draft"
     },
     {
       "createdAt": "2026-11-06T03:15:00.406018Z",
       "createdBy": "01a1aed9-afe9-7309-8877-0d2644b9e98b",
+      "createdByGone": false,
+      "createdByName": "Ed",
       "id": "01a1aeda-3cbc-726e-ba0a-dcba5d57b126",
       "kind": "published"
     },
     {
       "createdAt": "2026-11-06T03:14:54.202298Z",
       "createdBy": "01a1aed9-aed3-7414-9852-db19d65bbe99",
+      "createdByGone": false,
+      "createdByName": "Ann",
       "id": "01a1aeda-247f-73d1-b1ba-10ffd153e374",
       "kind": "draft"
     }
@@ -78,7 +86,14 @@ curl localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/versions \
 }
 ```
 
-The list is trimmed to four of its seven versions. `createdBy` is the user who saved each one. Page with `limit` and `page`, as for any list; nothing else is taken.
+The list is trimmed to four of its seven versions. `createdBy` is the user who saved each one. Page with `limit` and `page`, as for any list, and add `count=true` for `totalDocs`, the number of versions you can see; nothing else is taken.
+
+New in v0.8.0, each version also says who saved it by name, so you don't need the users list to show it:
+
+- `createdByName` is the user's `name`. It's `null` when they have none, when nobody is behind the version, or when a field rule on `users.name` keeps it from you. A deleted user's name stays.
+- `createdByGone` is `true` when that user's account has since been deleted.
+
+Neither ever carries an email address.
 
 ## Read one version
 
@@ -93,6 +108,8 @@ curl localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/versions/01a1
 {
   "createdAt": "2026-11-06T03:15:00.406018Z",
   "createdBy": "01a1aed9-afe9-7309-8877-0d2644b9e98b",
+  "createdByGone": false,
+  "createdByName": "Ed",
   "data": {
     "author": "01a1aed9-aed3-7414-9852-db19d65bbe99",
     "body": "Notes for a post about the new release.",
@@ -187,7 +204,7 @@ curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/versi
 
 The version replaces the copy whole: `series` wasn't in it, so the draft lost its series. The public still sees "What is new in November" until someone publishes. A field you may not change keeps its current value, and the result is checked as any save of that copy would be. In an [upload collection](/uploads#change-a-document), the version's file comes back too, and a restore that would change a file field you may not change, such as `filename`, is a `403` instead. The restore is recorded as a new `draft` version, so you can undo it the same way.
 
-Restoring takes the `update` right, and `readDrafts` too with drafts on, as any change of a draft does.
+Restoring takes the `update` right, and `readDrafts` too with drafts on, as any change of a draft does. Send `Tachyon-If-Not-Locked: true` and a restore is refused with a `423` while someone else is editing the document, as the admin's History does; see [Document locks](/reference/http-api/documents#locks).
 
 ## Who sees history
 

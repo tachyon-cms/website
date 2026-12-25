@@ -3,7 +3,7 @@ title: HTTP API
 description: How requests to the TachyonCMS v0.6.0 HTTP API work, and a table of every endpoint.
 ---
 
-Every endpoint TachyonCMS v0.6.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, the preview and share link endpoints in v0.4.0, one document's access in v0.5.0, and the delete preview, upload limits and many documents' access in v0.6.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
+Every endpoint TachyonCMS v0.6.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, the preview and share link endpoints in v0.4.0, one document's access in v0.5.0, the delete preview, upload limits and many documents' access in v0.6.0, and document locks and reading one trashed document in v0.8.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
 
 The guides explain the ideas behind them: [Sign-in](/sign-in), [API keys](/api-keys), [Roles](/roles), [Content types](/content-types), [Querying](/querying) and [Access rules](/access-rules).
 
@@ -14,6 +14,7 @@ The guides explain the ideas behind them: [Sign-in](/sign-in), [API keys](/api-k
 - Responses are JSON. Errors are `application/problem+json`; see [Errors](/reference/errors).
 - Every response carries an `x-request-id` header.
 - New in v0.5.0, a `PATCH` to a document, a global or `/api/users/{id}` takes `Tachyon-If-Updated-At`: the `updatedAt` you last read. If what you're saving changed since, nothing is written and you get `409` with `code` `stale`. See [Save only what you read](/drafts#save-only-what-you-read).
+- New in v0.8.0, a write to a document or global takes `Tachyon-If-Not-Locked: true`: while someone else is editing it, nothing is written and you get `423` with `code` `locked`. `Tachyon-Lock-Token` sends your own lock's token. See [Writes that respect a lock](/reference/http-api/documents#writes-that-respect-a-lock).
 - A request that runs for more than 30 seconds is stopped with a `503`. A request carrying a file gets `[uploads] timeout`, 10 minutes by default.
 - Documents come back with `id`, `createdAt`, `updatedAt` and `status` besides their fields. `status` is `"published"`, except in a collection with [drafts](/drafts), where it can also say `"draft"` and published documents carry `publishedAt`. Keys are in alphabetical order.
 
@@ -94,6 +95,13 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`PATCH /api/{collection}/{id}`](/reference/http-api/documents#patch-apicollectionid) | Changes a document. | Content |
 | [`DELETE /api/{collection}/{id}`](/reference/http-api/documents#delete-apicollectionid) | Deletes a document. | Content |
 | [`GET /api/{collection}/{id}/references`](/reference/http-api/documents#get-apicollectionidreferences) | Lists documents that link here. | Content |
+| [`POST /api/{collection}/{id}/lock`](/reference/http-api/documents#post-apicollectionidlock) | Takes, renews or takes over a document's lock. New in v0.8.0. | Content: `update` |
+| [`GET /api/{collection}/{id}/lock`](/reference/http-api/documents#get-apicollectionidlock) | Says who holds a document's lock. New in v0.8.0. | Content: `update` |
+| [`DELETE /api/{collection}/{id}/lock`](/reference/http-api/documents#delete-apicollectionidlock) | Releases a document's lock. New in v0.8.0. | Content: `update` |
+| [`POST /api/globals/{slug}/lock`](/reference/http-api/documents#post-apiglobalssluglock) | Takes, renews or takes over a global's lock. New in v0.8.0. | Content: `update` |
+| [`GET /api/globals/{slug}/lock`](/reference/http-api/documents#get-apiglobalssluglock) | Says who holds a global's lock. New in v0.8.0. | Content: `update` |
+| [`DELETE /api/globals/{slug}/lock`](/reference/http-api/documents#delete-apiglobalssluglock) | Releases a global's lock. New in v0.8.0. | Content: `update` |
+| [`GET /api/{collection}/locks`](/reference/http-api/documents#get-apicollectionlocks) | Lists who is editing what in a collection. New in v0.8.0. | Content: `update` |
 | [`POST /api/{collection}/{id}/publish`](/reference/http-api/drafts-and-history#post-apicollectionidpublish) | Publishes a draft. New in v0.3.0. | `publish` |
 | [`POST /api/{collection}/{id}/unpublish`](/reference/http-api/drafts-and-history#post-apicollectionidunpublish) | Takes a document down. New in v0.3.0. | `publish` |
 | [`POST /api/globals/{slug}/publish`](/reference/http-api/drafts-and-history#post-apiglobalsslugpublish) | Publishes a global's draft. New in v0.3.0. | `publish` |
@@ -130,6 +138,7 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`GET /api/globals/{slug}/diff`](/reference/http-api/drafts-and-history#get-apiglobalsslugdiff) | Compares two versions of a global. New in v0.3.0. | `readVersions`, `readDrafts` |
 | [`GET /api/{collection}/trash`](/reference/http-api/drafts-and-history#get-apicollectiontrash) | Lists the trash. New in v0.3.0. | Content: `delete` |
 | [`DELETE /api/{collection}/trash`](/reference/http-api/drafts-and-history#delete-apicollectiontrash) | Empties the trash. New in v0.3.0. | Content: `delete` |
+| [`GET /api/{collection}/trash/{id}`](/reference/http-api/drafts-and-history#get-apicollectiontrashid) | Reads one trashed document. New in v0.8.0. | Content: `delete` |
 | [`POST /api/{collection}/trash/{id}/restore`](/reference/http-api/drafts-and-history#post-apicollectiontrashidrestore) | Restores a document. New in v0.3.0. | Content: `delete` |
 | [`DELETE /api/{collection}/trash/{id}`](/reference/http-api/drafts-and-history#delete-apicollectiontrashid) | Deletes a document for good. New in v0.3.0. | Content: `delete` |
 | [`GET /api/{collection}/file/{filename}`](/reference/http-api/uploads#get-apicollectionfilefilename) | Serves a file. New in v0.3.0. | Content |

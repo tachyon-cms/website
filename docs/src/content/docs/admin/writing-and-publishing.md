@@ -16,7 +16,7 @@ The columns come from the collection's `admin.defaultColumns`. Without it, you g
 Hover over a row, or Tab into it, and `Edit` and `Trash` appear under the title. On a narrow screen they're always there.
 
 - Search: the box searches `admin.listSearchableFields`, or the title when there's none and the title is text. Without either, there's no box. A search matches any part of a value, ignoring case.
-- Status: in a collection with drafts, tabs above the list read `All`, `Published`, `Drafts` and `Scheduled`, each with a count of the whole collection. You see them if you may read drafts. They use the [`_status` filter](/querying#filter-by-state). `Scheduled` counts posts that aren't live yet and have a publish time; a live post with an update scheduled stays under `Published`.
+- Status: in a collection with drafts, tabs above the list read `All`, `Published`, `Drafts` and `Scheduled`, each with a count of the whole collection. You see them if you may read drafts. They use the [`_status` filter](/querying#filter-by-state). `Scheduled` counts posts that aren't live yet and have a publish time; a live post with an update scheduled stays under `Published`. From v0.8.0 the `Scheduled` tab adds a `Publishes` column, and `Unpublishes` when any row has one, each in your browser's time zone; hover for how far off it is, such as `in 3h`. It lists the soonest first, and the column heading sorts both ways. `Trash` comes last, for the [Trash](/admin/trash).
 - Filter: `Filter` opens a builder. Each row picks a field, a condition and a value: `is`, `is not`, `contains`, `is one of`, `is before`, `is after`, `is set`, `is not set` and so on, depending on the field. `Apply filters` adds them, and every one has to match. A list takes up to 20. Each shows as a chip you can remove.
 - Sort: click a column heading to sort by it, again to reverse. Top-level fields that hold one value can be sorted, and so can the dates.
 - Pages: pick how many per page under the list. The choices are 10, 20, 50 and 100, unless `admin.pagination` sets others.
@@ -41,6 +41,8 @@ Some fields work a little differently from a plain box:
 When a collection has a `url`, the line under the title shows where the document will live: `Permalink: /blog/hello-world`. Its `Edit` button takes you to the slug field. Below the publish box sit the document's `ID`, with a `Copy` button, and an `API URL` link to its JSON, unless `admin.hideAPIURL` is set.
 
 Ctrl+S, or Cmd+S, saves. Leave with unsaved changes and the admin asks first: `Leave without saving? Your changes will be lost.`
+
+From v0.8.0, if someone else has the document open, you're told before you type: `Ana is editing this post.` [Locking](/admin/locking) covers what you can do then. And where the collection keeps versions, the publish box has a `Revisions: 12  Browse` line that opens the document's [History](/admin/history).
 
 ### When a save is refused
 
@@ -93,7 +95,7 @@ When nobody's words changed, only the time stamp, as when a scheduled publish ra
 
 `Move to Trash` in the publish box, or `Trash` under a title in the list, moves the document to the [trash](/trash) without asking. The list says `Moved “Hello, world” to the Trash.` with an `Undo` button, which brings it straight back. Globals have no trash.
 
-There's no trash screen in v0.6.0. To bring something back later, use the [trash routes](/trash#restore-a-document).
+To bring something back later, or delete it for good, open the list's [Trash](/admin/trash) tab, new in v0.8.0.
 
 ## Act on many at once
 
@@ -109,6 +111,8 @@ Then pick an action:
 | `Move to folder` | the collection has folders and you may change them | Files each in the folder you pick |
 
 A batch publish goes through [`/api/publish-batch`](/drafts#drafts-that-link-each-other), so drafts that link each other go live together. When a batch is refused because of what's in it, the admin publishes those documents one by one, so the rest still go live.
+
+From v0.8.0, a document someone else is editing is left alone, and a batch publish stops at it and offers `Publish the others`; see [What else respects a lock](/admin/locking#what-else-respects-a-lock).
 
 At the end, a summary says what happened and why anything didn't: `Moved 11 posts to the Trash. 1 couldn't be moved: Spring sale (you don't have permission to do this).` After a move to the trash, `Undo` brings back the ones that moved.
 

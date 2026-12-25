@@ -26,6 +26,7 @@ Every error from the API is a JSON object with the content type `application/pro
 | `detail` | string | most errors | What went wrong, in a sentence you can show a person. Absent from `404`, `405`, `422` and `500`. |
 | `errors` | array | `422` only | One `{"path", "message"}` object per problem. |
 | `preview` | object | `409 Confirmation required` only | What a schema change would do. See [Content types](/content-types#rename-a-field). |
+| `lockedBy`, `takenBy`, `since`, `lastActive`, `entries` | object, string or array | lock answers only | New in v0.8.0. Who holds a [document lock](/reference/http-api/documents#locks), and since when. |
 
 A request can send its own `x-request-id` of up to 128 letters, digits, `-` and `_`. The server keeps it instead of making one, so you can follow a request from a proxy to the logs.
 
@@ -38,15 +39,16 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `403` | Forbidden | The caller is known but may not do this: their role, an access rule or a key's scopes refuse it. |
 | `404` | Not found | No such route, collection, global or document, or one the caller can't read. A malformed ID is a `404` too, and so is a [preview token or share link](/live-preview) used anywhere it doesn't reach. |
 | `405` | Method not allowed | The route exists, but not with this method. |
-| `409` | Conflict | The request clashes with stored data: setup already done, a slug or role that exists, a document other documents link to, a shared block a schema still names, unpublishing what isn't published, turning drafts off with unpublished drafts, or a write that collided with another. |
+| `409` | Conflict | The request clashes with stored data: setup already done, a slug or role that exists, a document other documents link to, a shared block a schema still names, unpublishing what isn't published, turning drafts off with unpublished drafts, a write that collided with another, or, new in v0.8.0, a [document lock](/reference/http-api/documents#locks) someone else holds. |
 | `409` | Confirmation required | A schema change would remove or retype fields, or leave documents that won't validate. Send it again with `"confirm": true`. |
 | `413` | Content too large | The body is over 10 MB, or a file is over its collection's limit. |
 | `415` | Unsupported media type | A file of a type its collection doesn't take, or an executable or script. |
 | `416` | Range not satisfiable | A `Range` that starts past the end of a file. |
 | `422` | Validation failed | A document, schema, account or key doesn't pass its checks. |
+| `423` | Locked | New in v0.8.0. A write sent with `Tachyon-If-Not-Locked: true` while someone else is editing the document. See [Writes that respect a lock](/reference/http-api/documents#writes-that-respect-a-lock). |
 | `429` | Too many requests | 100 client uploads already wait for you in that collection. `Retry-After` says when one expires. |
 | `500` | Internal server error | Something failed on the server. The cause is logged with the `requestId`, never sent. |
-| `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. Also a file being written while you read it, or a storage that can't sign links for now. |
+| `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. Also a file being written while you read it, a storage that can't sign links for now, or, new in v0.8.0, a document lock that stayed busy for 2 seconds (`code` `busy`, with `Retry-After: 1`). |
 
 A route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
 
@@ -107,6 +109,8 @@ These are the `detail` texts you're most likely to meet, by status.
 | `` `autosave`: `series` doesn't autosave `` | `PATCH ?autosave=true` where autosave is off. New in v0.3.0. |
 | `` `to` is required: a version ID, `draft` or `published` `` | A diff without `from` or `to`. New in v0.3.0. |
 | ``unknown key `at`; use publishAt or unpublishAt`` | A schedule body with another key. New in v0.3.0. |
+| `` `Tachyon-If-Not-Locked` must be true `` | That header with any value but `true`. New in v0.8.0. |
+| ``sorting by `_publishAt` needs permission to read drafts``, ``sorting by `_publishAt` pages by number only; use page, not after`` | A [`_publishAt` sort](/reference/http-api/documents#_scheduled-and-_publishat) without `readDrafts`, or with `after`. New in v0.8.0. |
 | ``the answer would be over 32 MiB with its links, joins and virtual fields filled in; ask for a lower `depth`, fewer fields with `select` or `populate`, or `joins=false` `` | A read, or a [live preview](/live-preview), that would copy in more than 32 MiB of linked, joined and virtual values. A write is saved and answers as a `depth=0` read instead. See [How big an answer can get](/relationships#how-big-an-answer-can-get). New in v0.4.0. |
 
 ### `401`
@@ -171,6 +175,17 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `Set [live_preview] site_url to preview.` | A preview, live preview or share link minted on a server without [`site_url`](/reference/config#live_preview). New in v0.4.0. |
 | `You have 200 live share links; revoke some first.` | A 201st live [share link](/live-preview#who-can-share). New in v0.4.0. |
 | `a document with this value already exists` | A unique value that's taken, where no single field can be named. Usually this comes as a `422` on the field instead. |
+| `Ann is editing this.`, `Someone is editing this.` | Taking a [document lock](/reference/http-api/documents#post-apicollectionidlock) someone else holds. Its `code` is `locked`. New in v0.8.0. |
+| `Ed took over editing this.` | Renewing a lock someone has taken over. Its `code` is `lock_taken`. New in v0.8.0. |
+
+### `423`
+
+New in v0.8.0. Its `code` is `locked`.
+
+| Detail | Cause |
+|---|---|
+| `Ann is editing this document.` | A write with `Tachyon-If-Not-Locked: true` while Ann holds the lock. `lockedBy` names her. |
+| `Someone else is editing this document.` | The same, where you may not know who: you may make the write but not change the document, or a field rule hides the name. |
 
 ## Examples
 

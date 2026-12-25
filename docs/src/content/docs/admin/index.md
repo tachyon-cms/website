@@ -53,6 +53,9 @@ The dashboard has two panels. `At a glance` counts each collection in the sideba
 - [Setup wizard](/admin/setup-wizard): create the first Admin, and start with a ready-made blog if you like.
 - [Writing and publishing](/admin/writing-and-publishing): lists, the edit screen, rich text, drafts, autosave, scheduling, bulk actions and the trash.
 - [Media library](/admin/media-library): uploads, folders, crop and focal point.
+- [History](/admin/history): compare any two versions of a document, word by word, and restore one, new in v0.8.0.
+- [Trash](/admin/trash): restore what was deleted, see why a restore was refused, delete for good or empty the Trash, new in v0.8.0.
+- [Locking](/admin/locking): the warning when someone else is editing, View only and Take over, new in v0.8.0.
 - [Roles in the admin](/admin/roles-in-the-admin): what an Admin, Editor, Author and Viewer each see.
 - [Content types](/admin/content-types): make and change collections, globals and shared blocks, new in v0.6.0. [Field settings](/admin/field-settings) lists every field type's settings.
 
@@ -62,7 +65,6 @@ Some jobs still happen elsewhere:
 
 - **Parts of a content type.** The builder doesn't edit access rules or preview addresses yet; [what it doesn't do yet](/admin/content-types#what-it-doesnt-do-yet) has the rest.
 - **Users, roles and API keys.** Use [`/api/users`](/roles#manage-users) and [`/api/auth/keys`](/api-keys).
-- **Versions, the trash and schedules across documents.** The admin saves versions and sets schedules, but you read history with the [versions routes](/versions) and restore from the trash with the [trash routes](/trash), apart from the `Undo` the admin offers right after a delete.
 - **Live preview.** Your site's preview still works through the [preview routes](/live-preview); the admin has no preview pane.
 
 Within what it does, there are some known gaps, each tracked in [milestone 5](https://github.com/tachyon-cms/tachyoncms/milestone/5) or its own issue:
