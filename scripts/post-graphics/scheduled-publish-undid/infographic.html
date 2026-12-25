@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>A scheduled publish undid a newer one: infographic</title>
+<title>A scheduled publish put the typo back: infographic</title>
 <link rel="stylesheet" href="../shared.css">
 <style>
   body { width: 1600px; }
@@ -65,7 +65,7 @@
     <div class="bugs">
       <div class="box"><span class="n">01</span><h3>The revert</h3><p>A manual publish, batch publish or unpublish never canceled the scheduled job. Now what you do by hand wins.</p><span class="rel">v0.5.0 · #460</span></div>
       <div class="box"><span class="n">02</span><h3>Never scheduled</h3><p>A scheduled draft still read <code>draft</code>. Now <code>scheduled</code> is worked out from the pending job, not stored.</p><span class="rel">v0.6.0 · #548</span></div>
-      <div class="box"><span class="n">03</span><h3>A leaky clock</h3><p>A draft-only save moved the <code>updatedAt</code> public readers saw. Now the published copy keeps its own.</p><span class="rel">v0.3.0 · #192</span></div>
+      <div class="box"><span class="n">03</span><h3>A leaky clock</h3><p>A draft-only save moved the <code>updatedAt</code> published reads showed. Caught before release; the published copy now keeps its own.</p><span class="rel">v0.3.0 · #192</span></div>
     </div>
   </section>
 </div>
