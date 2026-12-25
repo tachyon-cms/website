@@ -20,7 +20,7 @@
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .step { border-top: 4px solid var(--line-2); padding-top: 14px; font-size: 22px; line-height: 1.4; color: var(--muted); }
   .step code { color: var(--blue-soft); }
-  .step.held { border-top-color: #e8a33d; color: var(--text); }
+  .step.held { border-top-color: var(--warn); color: var(--text); }
   .step.free { border-top-color: var(--blue); color: var(--text); }
   .key { display: flex; gap: 36px; font-size: 21px; color: var(--muted); }
   .key span::before { content: ""; display: inline-block; width: 28px; height: 4px; margin-right: 10px; vertical-align: middle; background: var(--c); }
@@ -60,7 +60,7 @@
           <div class="step free">Function returns; the row is free</div>
         </div>
       </div>
-      <div class="key"><span style="--c:#e8a33d">Locks held</span><span style="--c:var(--blue)">Locks released</span></div>
+      <div class="key"><span style="--c:var(--warn)">Locks held</span><span style="--c:var(--blue)">Locks released</span></div>
     </div>
   </section>
 
