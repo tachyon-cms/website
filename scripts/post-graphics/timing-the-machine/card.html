@@ -24,7 +24,7 @@
   <h1>Our tests were timing<br><span class="accent">the laptop.</span></h1>
   <div class="lines">
     <div class="box t old"><span class="k">assert!</span>(start.elapsed() &lt; limit);</div>
-    <div class="box t new"><span class="k">assert!</span>(cpu_time() &lt; limit);</div>
+    <div class="box t new"><span class="k">assert!</span>(cpu_time() - start &lt; limit);</div>
   </div>
 </div>
 </body>

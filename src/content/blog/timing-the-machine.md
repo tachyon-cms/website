@@ -1,16 +1,16 @@
 ---
 title: 'Our timing tests were measuring the laptop'
-description: "A dozen tests in TachyonCMS failed whenever the machine was busy, with nothing wrong in the code. What they were really timing, and what we check instead."
+description: "Tests in TachyonCMS kept failing whenever the machine was busy, with nothing wrong in the code. What they were really timing, and what we check instead."
 date: 2027-01-12T14:00:00Z
 image: /media/blog/timing-the-machine/card.png
-imageAlt: 'Our tests were timing the laptop. The line "assert!(start.elapsed() < limit);" crossed out, and under it "assert!(cpu_time() < limit);".'
+imageAlt: 'Our tests were timing the laptop. The line "assert!(start.elapsed() < limit);" crossed out, and under it "assert!(cpu_time() - start < limit);".'
 ---
 
 A test failed on a pull request. Somebody reran it and it passed. Nobody had touched the code it tested.
 
-That happened often enough over about seven weeks that it stopped being bad luck and became a pattern. A dozen tests in TachyonCMS would fail on a busy CI runner, or on a laptop running three other builds, and then pass the moment they were run on their own. Every one of them had something in common. Somewhere inside, it read a clock.
+That happened often enough over about seven weeks that it stopped being bad luck and became a pattern. Test after test in TachyonCMS would fail on a busy CI runner, or on a laptop busy with other builds, and then pass the moment it was run on its own. Every one of them had something in common. Somewhere inside, it read a clock.
 
-Here's the lesson up front, because the rest of this post is the evidence for it: a test that measures time measures the machine. If the machine is busy, your test is busy too, and it can't tell the difference between slow code and a crowded processor.
+The lesson first: a test that measures time measures the machine. If the machine is busy, your test is busy too, and it can't tell the difference between slow code and a crowded processor.
 
 ## Why we time things at all
 
@@ -30,7 +30,7 @@ An access check had to finish in 20 seconds, and a busy machine could push it pa
 
 Three weeks later it failed anyway, on a machine held at a load of about 33 across 12 cores ([#568](https://github.com/tachyon-cms/tachyoncms/pull/568)). Linear work, the thing the test is supposed to pass, was measuring between 26 and 36 times as long. The reason is a little sneaky. A short run on a small input can slip in between two interruptions. A run eight times longer can't. On a crowded machine, the long run collects every interruption going, and the short one collects almost none. So the ratio didn't measure the code's growth. It measured how much longer the machine was busy during the long run.
 
-The fix was to stop comparing a short run with a long one. The test now times one body of 8n rows against eight bodies of n rows, checked back to back. Both runs do the same amount of work and last about as long, so a busy machine gets in the way of both alike. Linear work comes out at about 1x and is allowed 3x. Quadratic work takes 8x. Under 36 busy processes on 12 cores, it measured between 0.9x and 1.2x and passed every time.
+The fix was to stop comparing a short run with a long one. The test now times one body of 8n rows against eight bodies of n rows, checked back to back. Both runs do the same amount of work and last about as long, so a busy machine gets in the way of both alike. Linear work comes out at about 1x and is allowed 3x. Quadratic work takes 8x. Under 36 busy processes on 12 cores, three runs measured between 0.9x and 1.2x. All three passed.
 
 ## The sign-in test that guarded a real secret
 
@@ -44,7 +44,7 @@ And then the same pull request admitted the limit of the whole idea. A 3x bound 
 
 ## Two that timed the wrong thing
 
-Some failures weren't about load at all. A login timing test paid for warm-up on its first request, so its first sample was slow for reasons that had nothing to do with passwords ([#445](https://github.com/tachyon-cms/tachyoncms/pull/445)). One untimed login now goes first.
+Some tests weren't even timing the code they named. A login timing test paid for warm-up on its first request, so its first sample was slow for reasons that had nothing to do with passwords ([#445](https://github.com/tachyon-cms/tachyoncms/pull/445)). One untimed login now goes first.
 
 The admin's keystroke budget was worse. On a fast machine, the editor's real update took about a quarter of what the test reported ([#566](https://github.com/tachyon-cms/tachyoncms/pull/566)). The rest was waiting. The test subtracted a fixed allowance for the editor's typing pause, so a timer that fired late counted as render time. Then it waited two animation frames before stopping the clock. A loaded runner stretches both. The fix noted when the pause timer really fired, and stopped the clock the moment the DOM it was waiting for appeared, using a MutationObserver instead of waiting for the next frame.
 
@@ -54,9 +54,9 @@ It still flaked. On three separate CI runs it missed its line by a sliver, then 
 
 By late December the pattern was clear enough to fix it everywhere at once, and every replacement fell into one of three shapes.
 
-**Count the work.** The keystroke budget existed to catch the editor doing too much when you type: redrawing every field, or redrawing on every key instead of after a pause. So now the test checks exactly that. The pause is set once. Nothing in the view changes before it's over. Nothing changes outside the edited field. Wrap the fields so they all redraw on each pause, and the test fails with 743 changes outside the field's frame. No stopwatch involved.
+**Count the work.** The keystroke budget existed to catch the editor doing too much when you type: redrawing every field, or redrawing on every key instead of after a pause. So now the test checks exactly that. The pause is set once. Nothing in the view changes before it's over. Nothing changes outside the edited field. Wrap the fields so they all redraw on each pause, and the test fails with 743 changes outside the field's frame ([#603](https://github.com/tachyon-cms/tachyoncms/pull/603)). No stopwatch involved.
 
-The sign-in got the same treatment in [#598](https://github.com/tachyon-cms/tachyoncms/pull/598). A counter that only exists in test builds counts every Argon2 run. A successful login, an unknown email, each of five wrong passwords, and the right password on a locked account must each run exactly one. That's a stronger guarantee than the old ratio ever gave: a dummy that's a little cheaper, or a path that quietly does a second hash, both fail.
+The sign-in had gone the same way a few hours earlier, in [#598](https://github.com/tachyon-cms/tachyoncms/pull/598). A counter that only exists in test builds counts every Argon2 run. A successful login, an unknown email, each of five wrong passwords, and the right password on a locked account must each run exactly one. Pair that with the parameter check from earlier and you have a stronger guarantee than the old ratio ever gave. A path that quietly does a second hash fails the count. A dummy that's a little cheaper fails the parameters.
 
 **Read the thread's CPU time, not the wall clock.** Some guards really are about cost, like a fuzz test that must not blow up on a hostile file. For those, #598 and [#604](https://github.com/tachyon-cms/tachyoncms/pull/604) switched from elapsed time to the time the test's own thread spent on the processor:
 
@@ -69,20 +69,20 @@ pub fn cpu_time() -> std::time::Duration {
 }
 ```
 
-The neatest proof is in that pull request. About a second of busy-looping added to an image check made the test fail. The same second spent asleep didn't. Time the machine spends on someone else no longer counts against you.
+The neatest proof is in #598. About a second of busy-looping added to an image check made the test fail. The same second spent asleep didn't. Time the machine spends on someone else no longer counts against you. It isn't perfectly still, since crowded caches slow real work a little, so the bounds keep their headroom.
 
-**Ask the thing that knows.** The fourteen tests in the database's job suite set due times from the laptop's clock while Postgres compared them with its own `now()`. With the host a few milliseconds ahead, a due job wasn't due yet. Simulating that skew failed 8 of the 14 ([#367](https://github.com/tachyon-cms/tachyoncms/pull/367)). They take the time from the database now, because the database is the one deciding.
+**Ask the thing that knows.** Tests in the database's job suite set due times from the host's clock while Postgres compared them with its own `now()`. With the host a few milliseconds ahead, a due job wasn't due yet. Simulating that skew failed 8 of the suite's 14 ([#367](https://github.com/tachyon-cms/tachyoncms/pull/367)). That one had been fixed weeks earlier: the tests take the time from the database, because the database is the one deciding.
 
 <figure>
-  <a href="/media/blog/timing-the-machine/infographic.png"><picture><source type="image/avif" srcset="/media/blog/timing-the-machine/infographic-680.avif 680w, /media/blog/timing-the-machine/infographic-1000.avif 1000w, /media/blog/timing-the-machine/infographic-1600.avif 1600w" sizes="(min-width: 64rem) 42rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/blog/timing-the-machine/infographic-680.webp 680w, /media/blog/timing-the-machine/infographic-1000.webp 1000w, /media/blog/timing-the-machine/infographic-1600.webp 1600w" sizes="(min-width: 64rem) 42rem, calc(100vw - 32px)" /><img src="/media/blog/timing-the-machine/infographic.png" alt="A test that measures time measures the machine. The wall clock counts everything the machine does while your test runs, so on a busy runner the same code takes longer and the test can't tell why. The same work timed two ways on a busy machine: by the wall clock, time spent on other tests and builds counts against you, and near its limit the test fails on a crowded day; by thread CPU time, only the test's own thread counts, so about a second of busy-looping fails it and the same second asleep doesn't. What replaced the clock: one, count the work, checking what the timer stood in for, such as the steps taken, the fields redrawn and the hashes run, so every login runs Argon2 exactly once; two, read CPU time, measuring the thread's own time with ThreadCPUTime where cost is the point, so fuzz tests keep their bounds under load; three, ask what knows, taking times from the clock that decides and stopping when the condition is true rather than after a fixed wait, so due times come from Postgres now()." width="1600" height="1404" loading="lazy" decoding="async" /></picture></a>
+  <a href="/media/blog/timing-the-machine/infographic.png"><picture><source type="image/avif" srcset="/media/blog/timing-the-machine/infographic-680.avif 680w, /media/blog/timing-the-machine/infographic-1000.avif 1000w, /media/blog/timing-the-machine/infographic-1600.avif 1600w" sizes="(min-width: 64rem) 42rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/blog/timing-the-machine/infographic-680.webp 680w, /media/blog/timing-the-machine/infographic-1000.webp 1000w, /media/blog/timing-the-machine/infographic-1600.webp 1600w" sizes="(min-width: 64rem) 42rem, calc(100vw - 32px)" /><img src="/media/blog/timing-the-machine/infographic.png" alt="A test that measures time measures the machine. The wall clock counts everything the machine does while your test runs, so on a busy runner the same code takes longer and the test can't tell why. The same work timed two ways on a busy machine: by the wall clock, time spent on other tests and builds counts against you, and near its limit the test fails on a crowded day; by thread CPU time, only the test's own thread counts, so about a second of busy-looping fails it and the same second asleep doesn't. What replaced the clock: one, count the work, checking what the timer stood in for, such as the steps taken, the fields redrawn and the hashes run, so every login runs Argon2 exactly once; two, read CPU time, measuring the thread's own time with ThreadCPUTime where cost is the point, so fuzz tests keep their bounds under load; three, ask the thing that knows, taking times from the clock that decides rather than the one on the host running the test, so due times come from Postgres now()." width="1600" height="1370" loading="lazy" decoding="async" /></picture></a>
   <figcaption>Three ways to stop timing the machine.</figcaption>
 </figure>
 
 ## What it bought
 
-Before all this, CI kept a list called `TIMING`: tests too fragile to run beside the others, run one at a time after everything else. After #598, nothing was left on it, so the list and its extra step were deleted. Every affected test was then run together under load, 20 times. All 20 passed.
+Partway through, CI grew a list called `TIMING`: tests too fragile to run beside the others, run one at a time after everything else. After #598, nothing was left on it, so the list and its extra step were deleted. Every affected test was then run together under load, 20 times. All 20 passed.
 
-Each rewrite came with the same check before merging: break the thing the test guards, on purpose, and watch it fail. A guard nobody has seen fail is a guess.
+Nearly every rewrite came with the same check before merging: break the thing the test guards, on purpose, and watch it fail. Once, the broken version passed, and the limit was tightened until it didn't. A guard nobody has seen fail is a guess.
 
 ## When the clock is the right answer
 

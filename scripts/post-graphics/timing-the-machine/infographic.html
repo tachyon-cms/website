@@ -63,7 +63,7 @@
     <div class="rules">
       <div class="box"><span class="n">01</span><h3>Count the work</h3><p>Check the thing the timer stood in for: the steps taken, the fields redrawn, the hashes run.</p><p class="eg">Every login runs Argon2 exactly once.</p></div>
       <div class="box"><span class="n">02</span><h3>Read CPU time</h3><p>Where cost is the point, measure the thread's own time with <code>ThreadCPUTime</code>, not elapsed time.</p><p class="eg">Fuzz tests keep their bounds under load.</p></div>
-      <div class="box"><span class="n">03</span><h3>Ask what knows</h3><p>Take times from the clock that decides, and stop when the condition is true, not after a fixed wait.</p><p class="eg">Due times come from Postgres <code>now()</code>.</p></div>
+      <div class="box"><span class="n">03</span><h3>Ask the thing that knows</h3><p>Take times from the clock that decides, not the one on the host running the test.</p><p class="eg">Due times come from Postgres <code>now()</code>.</p></div>
     </div>
   </section>
 </div>
