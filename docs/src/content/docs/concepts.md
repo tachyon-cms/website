@@ -46,7 +46,7 @@ Both are off unless the schema turns them on. Without drafts, every save is live
 
 ## Globals
 
-A **global** is a collection with exactly one document, such as site settings. You define it like a collection, with `"kind": "global"`, and read and change it at `/api/globals/{slug}`. See [Content types](/content-types#globals).
+A **global** is a collection with exactly one document, such as site settings. You define it like a collection, with `"kind": "global"`, and read and change it at `/api/globals/{slug}`. See [Globals](/globals).
 
 ## Fields
 

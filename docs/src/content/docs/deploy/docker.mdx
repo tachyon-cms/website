@@ -8,7 +8,7 @@ import Video from '../../../components/Video.astro';
 Each release publishes a container image at `ghcr.io/tachyon-cms/tachyoncms`, for `linux/amd64` and `linux/arm64`. This page takes it from a quick local run to a Compose file with HTTPS in front, a database that survives restarts, and uploads that do too.
 
 :::caution[Pre-alpha]
-v0.6.0 isn't ready for a public network. These steps suit a private server, a staging setup or a local machine.
+v0.6.0 isn't ready for a public network. These steps suit a private server, a staging setup or a local machine. Before anyone else uses it, go through the [production checklist](/deploy/production-checklist).
 :::
 
 ## The image
@@ -205,7 +205,7 @@ docker compose pull cms
 docker compose up -d --wait cms
 ```
 
-Back up first. The new release's migrations change the database, and `tachyon` has no command that reverses them, so the way back to the old tag is a restore.
+Back up first. The new release's migrations change the database, and `tachyon` has no command that reverses them, so the way back to the old tag is a restore. [Upgrading between versions](/upgrading) has what each release asks of you.
 
 ## Back up
 
@@ -214,4 +214,4 @@ Two things hold your data:
 - **Postgres:** content, schemas, users, sessions and key hashes. Back it up with your usual Postgres tools, such as `pg_dump`.
 - **The `uploads` volume:** uploaded files, if they're on local disk. A document whose file is missing is served as a `404`, so back the two up together.
 
-[`tachyon content pull`](/content-files) also writes everything out as Markdown and JSON, and with `--files` the uploads too, which makes a readable second copy, though not a replacement for a database backup.
+[`tachyon content pull`](/content-files) also writes everything out as Markdown and JSON, and with `--files` the uploads too, which makes a readable second copy, though not a replacement for a database backup. [Backup and restore](/backup-and-restore) has the commands for both, and how to restore them onto a new server.
