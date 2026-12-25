@@ -1,7 +1,7 @@
 ---
 title: "Every picture in one library, cropped around the part that matters."
-summary: "Drop files into the media library, write the alt text before they go up, and set a focal point the sizes crop around. Every image comes back in AVIF and WebP, stored on disk or in your own bucket, and served under the same access rules as the rest of your content."
-description: "A media library with required alt text, crop and focal point, AVIF and WebP sizes, five storage backends, and files that follow your access rules."
+summary: "Drop files into the media library, make alt text something nobody can skip, and set a focal point the sizes crop around. Every image comes back in AVIF and WebP, stored on disk or in your own bucket, and served under the same access rules as the rest of your content."
+description: "A media library that can require alt text before upload, with crop and focal point, AVIF and WebP sizes, five storage backends, and access rules on files."
 status: today
 sources:
   - README.md#what-works-today
@@ -17,7 +17,7 @@ Every site has a pile of images somewhere. Covers, headshots, the shop front, a 
 
 <figure class="shot">
   <a href="/media/admin/s08-library.png"><picture><source type="image/avif" srcset="/media/admin/s08-library-680.avif 680w, /media/admin/s08-library-1000.avif 1000w, /media/admin/s08-library-1600.avif 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/admin/s08-library-680.webp 680w, /media/admin/s08-library-1000.webp 1000w, /media/admin/s08-library-1600.webp 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><img src="/media/admin/s08-library.png" alt="The Media library for the bakery's blog, in Grid view. Under the Upload and Edit fields buttons is a drop zone reading Drop a file here to upload, or, with Choose a file and Add from URL, and the line Images. Below a search box and a Filter button, five tiles show the pictures: flour-and-wheat.jpg, the-shop-front.jpg, morning-coffee.jpg, sunrise-over-the-hills.jpg and sourdough-on-the-bench.jpg, each with a Trash link." width="1600" height="1000" loading="lazy" decoding="async" /></picture></a>
-  <figcaption>The library after the Blog template: five made-up pictures, a drop zone, and Add from URL for a picture that already lives somewhere else.</figcaption>
+  <figcaption>The bakery's library: five made-up pictures, a drop zone, and Add from URL for a picture that already lives somewhere else.</figcaption>
 </figure>
 
 The same library opens in a dialog when a post needs a featured image, so a writer picks a picture, or uploads one, without leaving the post. Paste an image into rich text and it uploads and lands in the text.
@@ -27,7 +27,7 @@ The same library opens in a dialog when a post needs a featured image, so a writ
 If the collection says alt text is required, as the Blog template does, the admin asks for it before a single byte is sent. Each file gets its own row, under a heading like `Details for 2 files`, and the button says `Upload 2 files`. Nobody gets to promise they'll come back and describe it later.
 
 <figure class="shot">
-  <a href="/media/admin/s12-upload.png"><picture><source type="image/avif" srcset="/media/admin/s12-upload-680.avif 680w, /media/admin/s12-upload-1000.avif 1000w, /media/admin/s12-upload-1600.avif 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/admin/s12-upload-680.webp 680w, /media/admin/s12-upload-1000.webp 1000w, /media/admin/s12-upload-1600.webp 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><img src="/media/admin/s12-upload.png" alt="The Details for 1 file form above the Media grid. Under the file name flour-and-wheat.jpg, an Alt text box marked required holds A sack of flour beside stalks of wheat, and below it are the buttons Upload 1 file and Don't upload." width="1600" height="1000" loading="lazy" decoding="async" /></picture></a>
+  <a href="/media/admin/s12-upload.png"><picture><source type="image/avif" srcset="/media/admin/s12-upload-680.avif 680w, /media/admin/s12-upload-1000.avif 1000w, /media/admin/s12-upload-1600.avif 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/admin/s12-upload-680.webp 680w, /media/admin/s12-upload-1000.webp 1000w, /media/admin/s12-upload-1600.webp 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><img src="/media/admin/s12-upload.png" alt="The Details for 1 file form below the drop zone of the Media library. Under the file name flour-and-wheat.jpg, an Alt text box marked required holds A sack of flour beside stalks of wheat, and below it are the buttons Upload 1 file and Don't upload." width="1600" height="1000" loading="lazy" decoding="async" /></picture></a>
   <figcaption>Required fields come first. Here that's the alt text, and the upload waits for it.</figcaption>
 </figure>
 
@@ -38,15 +38,15 @@ A file the collection won't take is turned away in the browser, with the reason:
 A card wants a square, the hero wants a wide strip, and the baker's face mustn't end up cropped out of both. `Edit image` lets you click the part of the picture that should stay in view, or move the point with the arrow keys, and every size is cut around it.
 
 <figure class="shot">
-  <a href="/media/admin/s08-focal-point.png"><picture><source type="image/avif" srcset="/media/admin/s08-focal-point-680.avif 680w, /media/admin/s08-focal-point-1000.avif 1000w, /media/admin/s08-focal-point-1600.avif 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/admin/s08-focal-point-680.webp 680w, /media/admin/s08-focal-point-1000.webp 1000w, /media/admin/s08-focal-point-1600.webp 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><img src="/media/admin/s08-focal-point.png" alt="The Edit image dialog over a picture of the sun rising behind green hills. A round focal point marker sits on the sun, crop handles frame the edges, and beside the image are crop settings for X, Y, width and height, with a note that the arrow keys move the focal point." width="1600" height="1000" loading="lazy" decoding="async" /></picture></a>
+  <a href="/media/admin/s08-focal-point.png"><picture><source type="image/avif" srcset="/media/admin/s08-focal-point-680.avif 680w, /media/admin/s08-focal-point-1000.avif 1000w, /media/admin/s08-focal-point-1600.avif 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/admin/s08-focal-point-680.webp 680w, /media/admin/s08-focal-point-1000.webp 1000w, /media/admin/s08-focal-point-1600.webp 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><img src="/media/admin/s08-focal-point.png" alt="The Edit image dialog over a picture of the sun rising behind green hills. A round focal point marker sits on the sun, crop handles frame the edges, and beside the image are crop settings for X, Y, width and height, with a note that the arrow keys move the focal point. The focal point reads 70% across, 50% down, and the crop line reads Crops to 1600 × 1000 px." width="1600" height="1000" loading="lazy" decoding="async" /></picture></a>
   <figcaption>Put the point on the sun and every size keeps the sun in it.</figcaption>
 </figure>
 
-There's a crop in the same dialog, by handle or by number, and it tells you what you'll get before you save: `Crops to 1920 × 1600 px`. It also tells you that cropping replaces the file, since the original isn't kept.
+There's a crop in the same dialog, by handle or by number, and it tells you what you'll get before you save: `Crops to 1600 × 1000 px`. It also tells you that cropping replaces the file, since the original isn't kept.
 
 ## AVIF and WebP, without a plugin
 
-Give the collection the sizes you want, a thumbnail and a card say, and every image you upload comes back at each of them with AVIF and WebP copies beside it, ready for a `<picture>` element. You also get the width, the height and a blurhash for a blurred placeholder. Sizes are made a second or so after the upload rather than during it, so a big photo never holds up the save.
+Give the collection the sizes you want (a thumbnail and a card, say) and every image you upload comes back at each of them with AVIF and WebP copies beside it, ready for a `<picture>` element. You also get the width, the height and a blurhash for a blurred placeholder. Sizes are made a second or so after the upload rather than during it, so a big photo never holds up the save.
 
 On the way in, GPS and other EXIF data is stripped, a photo shot sideways is turned upright, and SVGs lose their scripts.
 
