@@ -3,7 +3,7 @@ title: Limits
 description: Every fixed and configurable limit in TachyonCMS v0.6.0 in one place, with its default, the setting that changes it and the error you get past it.
 ---
 
-Every number TachyonCMS v0.6.0 holds you to, in one place. Where a setting changes it, the table says which; its environment variable follows the usual pattern, such as `[uploads] max_file_size` as `TACHYON_UPLOADS__MAX_FILE_SIZE` (see [Configuration](/configuration)). Anything without a setting is fixed in the release.
+Every number TachyonCMS v0.7.0 holds you to, in one place. Where a setting changes it, the table says which; its environment variable follows the usual pattern, such as `[uploads] max_file_size` as `TACHYON_UPLOADS__MAX_FILE_SIZE` (see [Configuration](/configuration)). Anything without a setting is fixed in the release.
 
 The status a refusal gets is in brackets. Messages are quoted as the server sends them, in `detail` or in a `422`'s `errors`.
 
@@ -96,7 +96,7 @@ A change carries existing documents across in the request, up to a point. Past i
 | API keys | No limit on how many; no expiry unless `expiresAt` is set |  |
 | Role slug | 64 characters; lowercase letters, digits and `_`, starting with a letter | `use lowercase letters, digits and underscores, starting with a letter` |
 
-A network here is one IPv4 address, or one IPv6 `/64`. Behind a proxy, it's the proxy's, unless you set `trusted_proxies`. There's no general rate limit on requests in v0.6.0.
+A network here is one IPv4 address, or one IPv6 `/64`. Behind a proxy, it's the proxy's, unless you set `trusted_proxies`. There's no general rate limit on requests in v0.7.0.
 
 ## Preview and share links
 

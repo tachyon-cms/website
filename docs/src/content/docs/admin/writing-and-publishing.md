@@ -93,7 +93,7 @@ When nobody's words changed, only the time stamp, as when a scheduled publish ra
 
 `Move to Trash` in the publish box, or `Trash` under a title in the list, moves the document to the [trash](/trash) without asking. The list says `Moved “Hello, world” to the Trash.` with an `Undo` button, which brings it straight back. Globals have no trash.
 
-There's no trash screen in v0.6.0. To bring something back later, use the [trash routes](/trash#restore-a-document).
+There's no trash screen in v0.7.0. To bring something back later, use the [trash routes](/trash#restore-a-document).
 
 ## Act on many at once
 

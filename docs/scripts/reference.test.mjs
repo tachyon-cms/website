@@ -1,9 +1,9 @@
-// The reference pages must cover the whole surface of v0.6.0 (v0.5.0's and what v0.6.0
-// added), and nothing else.
+// The reference pages must cover the whole surface of v0.7.0 (v0.6.0's, which v0.7.0
+// left as it was), and nothing else.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { configKeys, errors, fieldOptions, fieldTypes, livePreview, operators, routes, storageKeys } from './v0.6.0-surface.mjs';
+import { configKeys, errors, fieldOptions, fieldTypes, livePreview, operators, routes, storageKeys } from './v0.7.0-surface.mjs';
 
 const page = (name) =>
   readFileSync(new URL(`../src/content/docs/reference/${name}.md`, import.meta.url), 'utf8');
