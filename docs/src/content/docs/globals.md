@@ -64,7 +64,7 @@ curl -s localhost:3000/api/globals/site
 {"siteName": "My site"}
 ```
 
-A global with no defaults reads `{}` until then, so your front end never has to handle a `404` for one that exists.
+A global with no defaults reads `{}` until then. The exception is a `read` rule with a filter, or one that limits readers to the document's owner: there's nothing stored yet for it to match, so until the first save (with drafts on, the first publish), that read is a `404`.
 
 Reads take the parameters a single document's read does: `depth`, `populate`, `select`, `format` and `draft`. [Menus and site settings with globals](/guides/globals-for-navigation) uses `populate` to read a menu with each page's title and URL filled in, in one request.
 

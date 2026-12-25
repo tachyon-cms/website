@@ -14,6 +14,8 @@ Everything TachyonCMS knows lives in two places: one Postgres database, and the 
 | Uploaded files, in a bucket | The same, on S3, R2, MinIO, Azure or Google Cloud | Your provider's own tools, such as bucket versioning or replication |
 | Your settings | `tachyon.toml`, and the `TACHYON_` variables, storage keys among them | However you keep the rest of your server's configuration |
 
+With the Caddy Compose file, the `caddy` volume holds only Caddy's certificates. It isn't TachyonCMS state, and Caddy gets new certificates by itself if you leave it out.
+
 There's nothing else. The server keeps no state of its own beyond these, and its temporary folder (`temp_dir`) only holds uploads while they're checked.
 
 The database and the files are one backup, not two. A document points at its file by name, so a missing file only shows when someone asks for it, as a `404`. Take them together, and restore them together.
@@ -24,7 +26,7 @@ Sessions and API keys are in the database, as hashes, so a restored server accep
 
 ## Back up the database
 
-`pg_dump` makes a consistent copy while the server keeps running. With the [Docker Compose file](/deploy/docker#run-it-with-postgres), run it inside the `db` container so its version matches the server's:
+`pg_dump` makes a consistent copy while the server keeps running. With either Compose file from [Deploy with Docker](/deploy/docker), the [Run it with Postgres](/deploy/docker#run-it-with-postgres) one or the [Caddy](/deploy/docker#put-https-in-front) one, run it inside the `db` container so its version matches the server's:
 
 ```sh run
 docker compose exec -T db pg_dump -U tachyon --format=custom tachyon > tachyon.dump
@@ -40,7 +42,7 @@ The custom format is compressed and lets `pg_restore` restore into an empty data
 
 ## Back up the uploads
 
-On local disk, copy the uploads folder. With the Docker Compose file, the files are in the `uploads` volume. The image has no shell, so a throwaway `busybox` container mounts the CMS's volumes and packs them up, keeping the files' owner, user 65532:
+On local disk, copy the uploads folder. With either Compose file, the files are in the `uploads` volume. The image has no shell, so a throwaway `busybox` container mounts the CMS's volumes and packs them up, keeping the files' owner, user 65532:
 
 ```sh
 docker run --rm --volumes-from "$(docker compose ps -q cms)" -v "$PWD:/backup" \
@@ -57,7 +59,7 @@ Files in a bucket aren't on the server, so this step doesn't touch them. Turn on
 
 Restore into an empty database, before TachyonCMS has ever started on it. `tachyon serve`, `tachyon migrate` and the `tachyon schema` commands run the migrations the moment they connect, and once it has, the database isn't empty any more: `pg_restore` then fails on the tables that are already there.
 
-These steps use the Docker Compose file from [Deploy with Docker](/deploy/docker), with `tachyon.dump` and `uploads.tar.gz` beside it.
+These steps work with either Compose file from [Deploy with Docker](/deploy/docker), with `tachyon.dump` and `uploads.tar.gz` beside it. Only the last check differs.
 
 1. Set the image to the version the backup came from, the same `ghcr.io/tachyon-cms/tachyoncms` tag the old server ran. See [The version has to match](#the-version-has-to-match).
 2. Start Postgres on its own:
@@ -92,9 +94,11 @@ These steps use the Docker Compose file from [Deploy with Docker](/deploy/docker
    {"needed":false,"publicUrl":"http://localhost:3000"}
    ```
 
+   With the Caddy file, port 3000 isn't published, so check through Caddy at your HTTPS address instead, `curl https://cms.example.com/api/setup`. Its answer's `publicUrl` is that address.
+
 `"needed": false` means the accounts came across, so there's no setup wizard: sign in with the same email and password as before. Open an uploaded file to check the files did too.
 
-For the binary, it's the same order: create an empty database, `pg_restore` into it, put the uploads back in the storage's `root`, then start `tachyon serve`.
+For the binary, it's the same order: create an empty database, `pg_restore` into it as the role the CMS connects as, with `--no-owner --single-transaction` as in step 3 so that role owns every table, put the uploads back in the storage's `root`, then start `tachyon serve`.
 
 If the new server has a different address, set its `public_url` to match before anyone signs in. See the [production checklist](/deploy/production-checklist).
 

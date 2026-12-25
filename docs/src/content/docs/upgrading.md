@@ -20,7 +20,7 @@ Every server on the same database has to move together. Once one has migrated th
 Error: migration 20261207000000 was previously applied but is missing in the resolved migrations
 ```
 
-An older server that was already running keeps going until it restarts, so upgrade the rest straight away. Add a new setting only after every server runs the release that knows it: an older one stops on a key it doesn't know.
+An older server that was already running keeps going until it restarts, so upgrade the rest straight away. Add a new setting only after every server runs the release that knows it: an older one stops on a key it doesn't know. That goes for `TACHYON_` variables too, whenever the setting sits in a section: v0.5.0 stops on `TACHYON_JOBS__SCHEMA_INLINE_ROWS` just as it does on `schema_inline_rows` under `[jobs]`.
 
 To go back a version, restore the backup you took before the upgrade, onto the old version. [The version has to match](/backup-and-restore#the-version-has-to-match) explains why.
 
@@ -40,8 +40,8 @@ What to check:
 - **A new collection's `schemaVersion`** no longer always starts at 1. It starts above the highest version any deleted collection reached. Read it from the answer.
 - **Required fields:** one hidden by its `admin.condition` isn't required any more. A group left out of a create, or sent as `null`, is now checked as an empty group, so its required fields are enforced.
 - **`DELETE /api/admin/collections/{slug}`** deletes the collection or global, with everything in it, once confirmed. It used to be a `409`, so a script that used that refusal as a guard has to stop.
-- **Schema `422` paths** name the place in what you sent, such as `fields.3.fields.1.maxLength`, where some said `path: ""`.
-- **List cursors** remember their sort. Sending one back with another sort is a `400`. Cursors from v0.5.0 keep working until v0.8.0.
+- **Schema `422` paths** name the place in what you sent, such as `fields.3.fields.1.maxLength`, where some said `path: ""`, and link-target refusals moved from `fields.<name>.…` to `fields.<index>.…`. Update anything that matches on the old paths.
+- **List cursors** remember their sort. Sending one back with another sort, or the same one reversed, is a `400`. Cursors from v0.5.0 keep working until v0.8.0.
 - **Smaller changes:** a `draft=true` list marks a row it could only give you as the published copy with `"_draftHidden": true`; `PATCH` and `DELETE` on the `access` routes answer `405`, not `404`; `tachyon content pull` skips documents whose draft your key can't read and says how many.
 
 ## v0.5.0
@@ -53,19 +53,21 @@ From v0.4.0. Released 8 December 2026. [Release notes](https://github.com/tachyo
 What to check:
 
 - **`/` and `/admin` belong to the [admin](/admin).** `GET /` and `GET /admin` redirect to `/admin/`, and everything under `/admin/` serves it. If your proxy sends `/admin` elsewhere, or adds a Content-Security-Policy of its own, keep it off `/admin/`: a second policy without the admin's nonce blocks its scripts.
+- **A storage origin that can't go in a header,** its `public_url` or the host its signed links point at, now stops the server at startup, since the admin's policy names each one. Check yours before you restart.
 - **Set `public_url` to the address you'll type.** The admin signs in with a cookie, which only works on that address and on `https` or `localhost`. See [`public_url`](/configuration#public_url).
 - **Docker volumes.** The image now ships `/home/nonroot/uploads` owned by its user. If you mount a volume on all of `/home/nonroot`, keep doing so: your files are in it. [The note on the Docker page](/deploy/docker#run-it-with-postgres) has the details.
 - **Building from source** needs the admin built first, with Node. Without it `/admin/` is a `503` and `tachyon --version` says `admin: not built`.
 - **Rich text saved from the admin** can change its stored JSON, not what a reader sees, on its first edit there. Expect one change per document if you compare stored rich text byte for byte.
 - **Email addresses** with two dots in a row, a dot at either end of either part, or a local part over 64 bytes are refused. A document holding one fails its next save until the address is fixed. Sign-in isn't affected.
 - **Publishing or unpublishing by hand cancels the schedule.** A manual publish cancels a pending scheduled publish; a manual unpublish cancels both sides. A schedule whose unpublish comes at or before its publish is a `422`.
+- **Access rules can't name `_status`.** One that does is refused when you save the schema, and one already stored now denies, with a warning in the log. Turning drafts off on a collection is refused while another collection's join `where` or `filterOptions` filters it by `_status`.
 - **Smaller changes:** the stale-save `409` reads "This document changed since you read it." (match on `code: "stale"`); the cross-site `403` carries `code: "origin"`; `tachyon --version` prints a second line, `admin: built`, so read only the first.
 
 ## v0.4.0
 
 From v0.3.0. Released 4 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.4.0).
 
-**Migrations:** five. Don't upgrade while a schema change is running. `file_hashes` and `retired_ids` each need a brief lock and give up after 30 seconds rather than queue requests; run the upgrade again if one does. `retire_known_ids` reads several tables once, so a big database takes longer to start. On first start, each upload collection also gets two to four indexes, built without blocking writes.
+**Migrations:** five. Don't upgrade while a schema change is running. `file_hashes` and `retired_ids` each need a brief lock and give up after 30 seconds rather than queue requests; run the upgrade again if one does. `retire_known_ids` reads several tables once, so a big database takes longer to start. On first start, each upload collection also gets two to four indexes, built without blocking writes. Each build reads every document in the database once, however small the collection, so a big install is slow to start.
 
 **Settings:** none required. The new ones, such as [`allow_id_on_create`](/configuration#allow_id_on_create) and [`[live_preview]`](/configuration#live_preview), are optional.
 
@@ -79,7 +81,7 @@ What to check:
 - **`"default": "$user.id"`** is allowed only on a top-level, single relationship to `users`. A stored schema with it anywhere else keeps it until its next save, which is then refused.
 - **A collection `url` with `.` or `..` segments** is refused on its next save or `tachyon schema apply`.
 - **Tightening `filterOptions`** over links that no longer fit now asks for `"confirm": true`.
-- **Smaller changes:** a create that sends `id` has it ignored, where it was a `422`; a change to a collection's `url` alone shows as `urlChanged` in the schema-change preview.
+- **Smaller changes:** a create that sends `id` has it ignored, where it was a `422`; a change to a collection's `url` alone shows as `urlChanged` in the schema-change preview; `POST /api/users` checks a new profile's links, so a link to a missing document, or one a filter refuses, is a `422`; and once the database holds more than 100,000 documents, creating an upload collection answers `202` and runs as a job.
 
 ## v0.3.0
 
@@ -105,6 +107,7 @@ What to check:
 - **Conflicting writes answer `409`,** which is safe to retry, where they were a `500`.
 - **Database limits:** statements stop after 35 seconds and idle transactions after 10 minutes. A connection pooler in front of Postgres must use session pooling.
 - **A collection called `folders`** stays yours, and built-in folders stay off on that install.
+- **Smaller changes:** `?format=markdown` output backslash-escapes text in a block directive's attributes, so expect the escapes if you parse it; a `422` lists at most 1,000 errors, then one "and more errors, not listed" entry, and errors on fields you can't see collapse into one; `GET /api/admin/collections` with a key that lacks the Schemas ability answers a pruned view, where it was a `403`.
 
 ## v0.2.0
 

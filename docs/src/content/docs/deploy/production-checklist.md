@@ -1,6 +1,6 @@
 ---
 title: Production checklist
-description: Everything to settle before a TachyonCMS server leaves your laptop, in one place, from HTTPS and public_url to the pool size, secrets and backups.
+description: What to settle before anyone else uses a TachyonCMS server, in one place, from HTTPS and public_url to the pool size, secrets and backups.
 ---
 
 [Deploy with Docker](/deploy/docker) and [Deploy as a binary](/deploy/binary) get a server running. This page is what to check before other people use it. Each item links to the page that covers it in full.
@@ -42,6 +42,7 @@ v0.6.0 hasn't had an outside security review, and the next release can still cha
 - **Storage keys come only from the environment,** such as `TACHYON_STORAGE__R2__SECRET_ACCESS_KEY`. One written in `tachyon.toml` stops the server. See [Storage](/storage).
 - **Keep `temp_dir` private to the server.** Uploads wait there while they're checked, so it must be writable by the server's user alone. See [`[uploads]`](/configuration#uploads).
 - **Give scripts API keys, not passwords,** each scoped to what it needs. See [API keys](/api-keys).
+- **Leave `allow_id_on_create` off** unless you're moving content between servers. When it's on, anyone who may create, visitors included wherever a create rule is public, can pick a document's ID. See [`allow_id_on_create`](/configuration#allow_id_on_create).
 
 ## Outbound
 
