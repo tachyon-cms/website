@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timing the machine: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1200px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .lede b { color: var(--text); font-weight: 600; }
+  h2 { margin-bottom: 24px; }
+  h3 { font-size: 30px; margin-bottom: 12px; }
+  .runs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .run { padding: 32px 36px; display: grid; gap: 18px; align-content: start; }
+  .run.good { border-color: var(--blue); background: var(--blue-deep); }
+  .bar { height: 34px; border-radius: 8px; display: flex; overflow: hidden; }
+  .bar span { display: block; height: 100%; }
+  .work { background: var(--blue); }
+  .other { background: repeating-linear-gradient(135deg, var(--line-2) 0 10px, var(--panel) 10px 20px); border: 2px solid var(--line-2); }
+  .run p { font-size: 23px; line-height: 1.45; color: var(--muted); }
+  .run code { color: var(--blue-soft); }
+  .key { display: flex; gap: 36px; font-size: 21px; color: var(--muted); margin-top: 20px; }
+  .key i { display: inline-block; width: 28px; height: 16px; margin-right: 10px; vertical-align: middle; border-radius: 4px; }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .rules .box { padding: 32px 36px; }
+  .rules .n { display: block; margin-bottom: 18px; font: 400 34px/1 var(--mono); color: var(--blue); }
+  .rules p { font-size: 23px; line-height: 1.45; color: var(--muted); }
+  .rules code { color: var(--blue-soft); }
+  .rules .eg { margin-top: 16px; color: var(--text); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <header>
+    <h1>A test that measures time <span class="accent">measures the machine</span></h1>
+    <p class="lede">The wall clock counts everything the machine does while your test runs. On a <b>busy</b> runner, the same code takes longer, and the test can't tell why.</p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">The same work, timed two ways, on a busy machine</h2>
+    <div class="runs">
+      <div class="box run">
+        <h3>Wall clock</h3>
+        <div class="bar"><span class="work" style="width:22%"></span><span class="other" style="width:18%"></span><span class="work" style="width:12%"></span><span class="other" style="width:30%"></span><span class="work" style="width:18%"></span></div>
+        <p>Time spent on other tests and builds counts against you. Near its limit, the test fails on a crowded day.</p>
+      </div>
+      <div class="box run good">
+        <h3>Thread CPU time</h3>
+        <div class="bar"><span class="work" style="width:52%"></span></div>
+        <p>Only the test's own thread counts. About a second of busy-looping fails it; the same second asleep doesn't.</p>
+      </div>
+    </div>
+    <div class="key"><span><i class="work"></i>The code under test</span><span><i class="other"></i>Everything else on the machine</span></div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">What replaced the clock</h2>
+    <div class="rules">
+      <div class="box"><span class="n">01</span><h3>Count the work</h3><p>Check the thing the timer stood in for: the steps taken, the fields redrawn, the hashes run.</p><p class="eg">Every login runs Argon2 exactly once.</p></div>
+      <div class="box"><span class="n">02</span><h3>Read CPU time</h3><p>Where cost is the point, measure the thread's own time with <code>ThreadCPUTime</code>, not elapsed time.</p><p class="eg">Fuzz tests keep their bounds under load.</p></div>
+      <div class="box"><span class="n">03</span><h3>Ask what knows</h3><p>Take times from the clock that decides, and stop when the condition is true, not after a fixed wait.</p><p class="eg">Due times come from Postgres <code>now()</code>.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
