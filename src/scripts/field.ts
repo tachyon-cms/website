@@ -26,7 +26,7 @@ export function startField(canvas: HTMLCanvasElement, keepClear: Element[] = [])
   const ctx = canvas.getContext('2d');
   const mask = document.createElement('canvas').getContext('2d');
   if (!ctx || !mask) return () => {};
-  // The colours come from the tokens. The canvas normalises each to #rrggbb, and a
+  // The colors come from the tokens. The canvas normalizes each to #rrggbb, and a
   // value it can't read leaves the fallback in place.
   const css = getComputedStyle(canvas);
   const token = (name: string, fallback: string) => {
