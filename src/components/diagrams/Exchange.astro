@@ -35,7 +35,14 @@ const { id, caption, panes, loop = 8000, lead = false } = Astro.props;
     align-items: start;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   }
+  /* Stacked on a phone, the long pane goes last, so the short answers come first. */
+  .lead > .pane:first-child {
+    order: 1;
+  }
   @media (min-width: 48rem) {
+    .lead > .pane:first-child {
+      order: 0;
+    }
     .lead {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       /* The short panes stack at the top; the spare height goes under the last. */
