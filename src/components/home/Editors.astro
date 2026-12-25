@@ -103,10 +103,15 @@ const coming = [
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
       gap: 64px;
     }
+    /* The column spans only the text's row, so the form sticks inside it and stops above the
+       screenshot instead of sliding over it. */
     .form {
+      align-self: stretch;
+      margin-top: 36px;
+    }
+    .form > :global(.signup) {
       position: sticky;
       top: 96px;
-      margin-top: 36px;
     }
   }
 </style>
