@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A dropped transaction: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1200px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .lede b { color: var(--text); font-weight: 600; }
+  h2 { margin-bottom: 24px; }
+  h3 { font-size: 30px; margin-bottom: 12px; }
+  .lanes { display: grid; gap: 24px; }
+  .lane { padding: 32px 36px; display: grid; gap: 20px; }
+  .lane.good { border-color: var(--blue); background: var(--blue-deep); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .step { border-top: 4px solid var(--line-2); padding-top: 14px; font-size: 22px; line-height: 1.4; color: var(--muted); }
+  .step code { color: var(--blue-soft); }
+  .step.held { border-top-color: var(--warn); color: var(--text); }
+  .step.free { border-top-color: var(--blue); color: var(--text); }
+  .key { display: flex; gap: 36px; font-size: 21px; color: var(--muted); }
+  .key span::before { content: ""; display: inline-block; width: 28px; height: 4px; margin-right: 10px; vertical-align: middle; background: var(--c); }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .rules .box { padding: 32px 36px; }
+  .rules .n { display: block; margin-bottom: 18px; font: 400 34px/1 var(--mono); color: var(--blue); }
+  .rules p { font-size: 23px; line-height: 1.45; color: var(--muted); }
+  .rules code { color: var(--blue-soft); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <header>
+    <h1>When a transaction <span class="accent">lets go</span></h1>
+    <p class="lede">Rust can't wait inside a destructor, so sqlx <b>queues</b> a dropped transaction's ROLLBACK for the connection's next use. Until it runs, the row locks stay held.</p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">Two ways out of the same function</h2>
+    <div class="lanes">
+      <div class="box lane">
+        <h3>Dropped</h3>
+        <div class="steps">
+          <div class="step held">Rows locked with <code>FOR UPDATE</code></div>
+          <div class="step held">Early <code>return</code> drops <code>tx</code>; ROLLBACK queued</div>
+          <div class="step held">Function has returned; locks still held</div>
+          <div class="step free">Pool takes the connection back on its own task; ROLLBACK runs</div>
+        </div>
+      </div>
+      <div class="box lane good">
+        <h3>Ended through <code>in_tx</code></h3>
+        <div class="steps">
+          <div class="step held">Rows locked with <code>FOR UPDATE</code></div>
+          <div class="step held">Work returns <code>End::Rollback</code></div>
+          <div class="step free">ROLLBACK awaited; locks released</div>
+          <div class="step free">Function returns; the row is free</div>
+        </div>
+      </div>
+      <div class="key"><span style="--c:var(--warn)">Locks held</span><span style="--c:var(--blue)">Locks released</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">What we changed</h2>
+    <div class="rules">
+      <div class="box"><span class="n">01</span><h3>One way in</h3><p><code>in_tx</code> begins the transaction, runs the work, and awaits the commit or the rollback before it returns.</p></div>
+      <div class="box"><span class="n">02</span><h3>Every way out</h3><p><code>End::Commit</code>, <code>End::Rollback</code>, or an error, which rolls back and is returned.</p></div>
+      <div class="box"><span class="n">03</span><h3>A lint, not a habit</h3><p>clippy's <code>disallowed-methods</code> refuses <code>Pool::begin</code> and three cousins everywhere else.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
