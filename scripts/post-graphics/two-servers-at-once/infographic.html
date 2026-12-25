@@ -39,7 +39,7 @@
   <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
   <header>
     <h1>Two servers started at once <span class="accent">and waited for each other</span></h1>
-    <p class="lede">Two locks that look harmless alone. Start two servers on one database together and they form a cycle. <b>It was caught in review, before it merged.</b></p>
+    <p class="lede">Two locks that look harmless alone. Start two servers on one database together and they form a cycle. <b>It was caught while still in review, before it merged.</b></p>
   </header>
 
   <section>
@@ -51,7 +51,7 @@
           <li>Server A takes sqlx's migration lock and runs <code>CREATE INDEX CONCURRENTLY</code>.</li>
           <li>Server B asks for the same lock with a blocking <code>pg_advisory_lock</code>, and waits inside a statement, holding a snapshot.</li>
           <li>A's build waits for older snapshots to end. B's is one.</li>
-          <li>Postgres sees the cycle and kills the build. A's start fails, and an invalid index is left behind.</li>
+          <li>Postgres cancels one side. When it's the build, A's start fails and an invalid index is left behind.</li>
         </ol>
       </div>
       <div class="box col good">
