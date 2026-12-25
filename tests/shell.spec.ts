@@ -11,6 +11,7 @@ const productLinks = [
   '/product/admin',
   '/product/content-types-builder',
   '/product/publishing',
+  '/product/live-preview',
   '/security',
   '/why',
 ];

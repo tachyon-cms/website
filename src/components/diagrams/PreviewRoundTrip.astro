@@ -1,0 +1,127 @@
+---
+// A draft goes out to your own site three ways: the links and a token, one
+// unsaved change merged without a save, and a share link for someone with no
+// account. Every request and answer is what v0.6.0 returned, trimmed. The hand-off
+// between the first two is the admin preview pane's job, which hasn't shipped.
+import Icon from '../Icon.astro';
+import Code from './Code.astro';
+import Diagram from './Diagram.astro';
+---
+
+<Diagram
+  id="preview-round-trip"
+  loop={10000}
+  caption="Real requests and answers from TachyonCMS v0.6.0, trimmed where an ellipsis shows. Until the admin’s preview pane ships, the amber step is yours to do, with a token you asked for yourself."
+>
+  <div class="prt">
+    <div class="pane ask">
+      <p class="pane-head">1 · Ask for the links, signed in</p>
+      <Code
+        lines={[
+          { text: 'POST /api/posts/01a2adf4-e44f-…/preview', at: 0, class: 'q' },
+          { text: 'Authorization: Bearer tcs_…', at: 0, class: 'q' },
+          { text: '{', at: 600 },
+          { text: '  "livePreview": {', at: 600 },
+          { text: '    "breakpoints": [{ "name": "mobile", … }],', at: 600 },
+          { text: '    "expiresAt": "2026-12-25T16:17:17.349171Z",', at: 600 },
+          { text: '    "token": "tcp_pmbhi7eg_…",', at: 1100, class: 'mark' },
+          { text: '    "url": "https://www.example.com/blog/sunday-hours"', at: 1100, class: 'mark' },
+          { text: '  },', at: 1100 },
+          { text: '  "preview": "https://www.example.com/preview/posts/01a2adf4-e44f-…"', at: 1100 },
+          { text: '}', at: 1100 },
+        ]}
+      />
+    </div>
+    <p class="handoff" data-at="2200">
+      <span class="arrow"><Icon name="FiArrowDown" /></span>
+      <span>
+        Your page posts <code>ready</code>, and the token comes back by <code>postMessage</code>, never in a URL. That’s the
+        admin preview pane’s job, and the pane hasn’t shipped yet.
+      </span>
+    </p>
+    <div class="pane change">
+      <p class="pane-head">2 · Your page sends one unsaved change</p>
+      <Code
+        lines={[
+          { text: 'POST /api/posts/01a2adf4-e44f-…/live-preview', at: 3200, class: 'q' },
+          { text: 'Authorization: Bearer tcp_pmbhi7eg_…', at: 3200, class: 'q' },
+          { text: '{ "data": { "title": "Sunday hours, and Mondays too" },', at: 3200 },
+          { text: '  "depth": 0 }', at: 3200 },
+          { text: '', at: 4000 },
+          { text: '{', at: 4000 },
+          { text: '  …', at: 4000 },
+          { text: '  "status": "draft",', at: 4000 },
+          { text: '  "summary": "Open nine to two from January.",', at: 4000 },
+          { text: '  "title": "Sunday hours, and Mondays too",', at: 4500, class: 'mark' },
+          { text: '  "updatedAt": "2026-12-25T16:07:17.327501Z"', at: 4000 },
+          { text: '}', at: 4000 },
+          { text: 'Saved: nothing. The draft still says “Sunday hours”.', at: 5200, class: 'ok' },
+        ]}
+      />
+    </div>
+    <div class="pane share">
+      <p class="pane-head">3 · Or share it with someone who has no account</p>
+      <Code
+        lines={[
+          { text: 'POST /api/posts/01a2adf4-e44f-…/share', at: 6400, class: 'q' },
+          { text: 'Authorization: Bearer tcs_…', at: 6400, class: 'q' },
+          { text: '{ "expiresIn": 604800, "note": "for the owner" }', at: 6400 },
+          { text: '', at: 7200 },
+          { text: '201 Created', at: 7200, class: 'ok' },
+          { text: '{', at: 7200 },
+          { text: '  "expiresAt": "2027-01-01T16:07:22.137998Z",', at: 7200 },
+          { text: '  "id": "01a2adf4-f71c-…",', at: 7200 },
+          { text: '  "note": "for the owner",', at: 7200 },
+          { text: '  "token": "tcl_v84b8dgd_…",', at: 7700 },
+          { text: '  "url": "https://www.example.com/blog/sunday-hours?id=01a2adf4-e44f-…#token=tcl_v84b8dgd_…"', at: 7700, class: 'mark' },
+          { text: '}', at: 7700 },
+        ]}
+      />
+    </div>
+  </div>
+</Diagram>
+
+<style>
+  .prt {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .handoff {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--c-warn);
+  }
+  .handoff .arrow {
+    flex: none;
+    color: var(--c-warn);
+  }
+  .handoff code {
+    font: 400 0.8125rem var(--font-mono);
+  }
+  @media (min-width: 56rem) {
+    .prt {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'ask share'
+        'handoff share'
+        'change share';
+      align-items: start;
+      gap: 0.75rem 1rem;
+    }
+    .ask {
+      grid-area: ask;
+    }
+    .handoff {
+      grid-area: handoff;
+    }
+    .change {
+      grid-area: change;
+    }
+    .share {
+      grid-area: share;
+    }
+  }
+</style>

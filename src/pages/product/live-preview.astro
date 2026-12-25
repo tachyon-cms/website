@@ -1,0 +1,52 @@
+---
+import FeaturePage from '../../components/FeaturePage.astro';
+import LinkCards from '../../components/LinkCards.astro';
+import SignupForm from '../../components/SignupForm.astro';
+import PreviewRoundTrip from '../../components/diagrams/PreviewRoundTrip.astro';
+
+const docs = 'https://docs.tachyoncms.com';
+---
+
+<FeaturePage id="live-preview" name="Live preview" path="/product/live-preview">
+  <PreviewRoundTrip />
+  <div slot="after" class="follow">
+    <section aria-labelledby="go-further">
+      <h2 id="go-further">Go further in the docs</h2>
+      <LinkCards
+        links={[
+          { href: `${docs}/live-preview`, title: 'Live preview', text: 'Templates, tokens, merging unsaved changes, share links, and every error they give.' },
+          { href: `${docs}/guides/preview-drafts`, title: 'Preview drafts on your site', text: 'A preview route for your team and a share page for reviewers, run end to end.' },
+          { href: `${docs}/reference/packages/live-preview-react`, title: 'React package', text: 'useLivePreview and RefreshRouteOnSave, with every option.' },
+          { href: `${docs}/reference/packages/live-preview-vue`, title: 'Vue package', text: 'The useLivePreview composable, with refs and getters.' },
+          { href: `${docs}/api-keys`, title: 'API keys', text: 'A read:drafts key for your site, and a share key for scripts that mint links.' },
+        ]}
+      />
+    </section>
+    <p class="try">
+      Want to try it against your own site? <a href={`${docs}/install`}>Install it</a> with Docker or a single binary,
+      set <code>site_url</code>, and the <a href={`${docs}/guides/preview-drafts`}>preview guide</a> takes it from there.
+    </p>
+    <SignupForm source="news" />
+  </div>
+</FeaturePage>
+
+<style>
+  .follow {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .try {
+    margin: 0;
+    color: var(--c-muted);
+  }
+  .try code {
+    font: 400 0.9em var(--font-mono);
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+</style>
