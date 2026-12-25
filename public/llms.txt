@@ -18,6 +18,7 @@
 - [Sign-in](https://tachyoncms.com/product/sign-in): sessions, bearer tokens and scoped API keys.
 - [Access control](https://tachyoncms.com/product/access-control): roles and access rules down to a single field.
 - [Admin](https://tachyoncms.com/product/admin): the editing screens at /admin/, what they do today and what they can't do yet.
+- [Publishing](https://tachyoncms.com/product/publishing): drafts, scheduling in your own time zone, batch publishing and the warning before an overwrite; history and the trash over the API.
 
 ## Compare
 
