@@ -1,0 +1,105 @@
+---
+import LinkCards from '../components/LinkCards.astro';
+import PageHero from '../components/PageHero.astro';
+import Prose from '../components/Prose.astro';
+import Base from '../layouts/Base.astro';
+
+const docs = 'https://docs.tachyoncms.com';
+// Every link is a page in the docs' guides and tutorials sections.
+const groups = [
+  {
+    id: 'build',
+    title: 'Get content onto a page',
+    links: [
+      { href: `${docs}/guides/fetch-content`, title: 'Fetch content for your site', text: 'A read-only key, small answers and cursor paging.' },
+      { href: `${docs}/guides/render-rich-text`, title: 'Render rich text', text: "The server's HTML, or the JSON with your own components for blocks." },
+      { href: `${docs}/guides/globals-for-navigation`, title: 'Menus and site settings with globals', text: 'One global for the menu and footer, read in one request.' },
+      { href: `${docs}/guides/static-site-updates`, title: 'Keep a static site up to date', text: 'There are no webhooks yet. Four ways to get a publish onto your site anyway.' },
+    ],
+  },
+  {
+    id: 'media',
+    title: 'Show images properly',
+    links: [
+      { href: `${docs}/guides/responsive-images`, title: 'Serve responsive images', text: 'AVIF and WebP in a picture element, with the editor\u2019s focal point and no layout shift.' },
+    ],
+  },
+  {
+    id: 'found',
+    title: 'Get found',
+    links: [
+      { href: `${docs}/guides/seo-and-sitemap`, title: 'SEO fields and a sitemap', text: 'An seo group with length limits, and sitemap.xml built from slugs.' },
+    ],
+  },
+  {
+    id: 'preview',
+    title: 'Check it before it goes live',
+    links: [
+      { href: `${docs}/guides/preview-drafts`, title: 'Preview drafts on your site', text: 'For your team with a key, for outside reviewers with a share link.' },
+    ],
+  },
+  {
+    id: 'git',
+    title: 'Keep content in Git',
+    links: [
+      { href: `${docs}/guides/content-from-ci`, title: 'Push content from CI', text: 'Posts as Markdown, checked on every pull request and published on merge.' },
+      { href: `${docs}/guides/seed-content`, title: 'Seed a database', text: 'A schema file and a content folder bring any empty database to the same state.' },
+    ],
+  },
+  {
+    id: 'local',
+    title: 'Work on it locally',
+    links: [
+      { href: `${docs}/guides/local-development`, title: 'Develop locally', text: 'TachyonCMS and Postgres in Docker beside your dev server, with a reset that takes seconds.' },
+      { href: `${docs}/guides/call-from-the-browser`, title: 'Call the API from a browser', text: 'Content routes answer no CORS. Three ways round it.' },
+    ],
+  },
+  {
+    id: 'tutorials',
+    title: 'Build something from scratch',
+    links: [
+      { href: `${docs}/get-started`, title: 'Get started', text: 'From nothing to your first request in five minutes.' },
+      { href: `${docs}/tutorials/info-website`, title: 'Build an information website', text: 'A caf\u00e9 site from blocks, a menu global and a photo, turned into static HTML with Astro.' },
+      { href: `${docs}/tutorials/info-website-with-blog`, title: 'Add a blog to it', text: 'Posts, authors, categories and an RSS feed, with drafts kept off the site.' },
+      { href: `${docs}/tutorials/build-a-blog`, title: 'Build a blog API', text: 'Posts with authors and drafts only their author can see.' },
+    ],
+  },
+];
+---
+
+<Base
+  title="Guides and tutorials · TachyonCMS"
+  description="Task guides and step-by-step tutorials for building a site on TachyonCMS, grouped by what you want to do: fetch content, render it, preview drafts, keep it in Git."
+  path="/guides"
+>
+  <PageHero
+    eyebrow="Guides"
+    title="Start from the job, not the manual"
+    lede="Every guide does one thing from start to finish, and every tutorial builds something you can run. Pick the one that matches what you're stuck on."
+  />
+
+  <div class="guides">
+    <Prose split>
+      {
+        groups.map((g) => (
+          <>
+            <h2 id={g.id}>{g.title}</h2>
+            <LinkCards links={g.links} />
+          </>
+        ))
+      }
+      <p>
+        Looking for a screen, a field type or an error code instead? The <a href={docs}>docs</a> have a reference for each.
+      </p>
+    </Prose>
+  </div>
+</Base>
+
+<style>
+  .guides {
+    padding: 64px 0 clamp(3.5rem, 6vw, 4.5rem);
+  }
+  .guides :global(.prose > h2:first-child) {
+    margin-top: 0;
+  }
+</style>
