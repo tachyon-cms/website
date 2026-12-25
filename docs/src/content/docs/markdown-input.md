@@ -205,7 +205,7 @@ Markdown can't say everything the JSON tree can. When a value goes out as Markdo
 
 - A table cell holding several blocks becomes one paragraph, with hard breaks between them.
 - A table cell holding one block that isn't a paragraph, such as a heading or a code block, becomes a paragraph with the same text.
-- Marks come back in one order: bold, italic, underline, strike, link, code. Neighbouring text nodes with the same marks become one.
+- Marks come back in one order: bold, italic, underline, strike, link, code. Neighboring text nodes with the same marks become one.
 - Code blocks end their lines with `\n`, never `\r\n` or `\r`.
 - An empty paragraph beside other blocks is dropped. A quote, list item, task item or cell holding only an empty paragraph keeps it.
 - A numbered list's `"start": 1` isn't written, and neither is a block node's empty `fields`.

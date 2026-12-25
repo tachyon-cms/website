@@ -6,7 +6,7 @@ checked: 2026-10-28
 rows:
   - topic: Where it runs
     tachyon: On your server, as a release binary or a Docker image, beside your own Postgres.
-    them: Contentful runs it for you. Content goes out through a CDN from data centres around the world, with EU data residency as an option.
+    them: Contentful runs it for you. Content goes out through a CDN from data centers around the world, with EU data residency as an option.
     source: https://www.contentful.com/developers/docs/references/api-basics/
   - topic: Reading content
     tachyon: REST, with filters, sorting, cursor paging and populated links. Reading needs no sign-in unless a rule says so.

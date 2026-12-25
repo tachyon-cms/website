@@ -128,7 +128,7 @@ The usual shortcuts work, each named on its button: Ctrl+B for bold, Ctrl+Shift+
 
 Linked documents, files and blocks sit in the text as cards. A file card has the node's own fields under it, such as a caption, and a block card has the block's fields, laid out like any other form.
 
-Paste from Word, Google Docs or a web page and the formatting the field knows survives. Colours, fonts, images by address and anything else it doesn't know are dropped. Paste or drop an image file and it uploads to the field's first upload collection, then lands in the text.
+Paste from Word, Google Docs or a web page and the formatting the field knows survives. Colors, fonts, images by address and anything else it doesn't know are dropped. Paste or drop an image file and it uploads to the field's first upload collection, then lands in the text.
 
 Two notices can appear above the editor:
 

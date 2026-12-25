@@ -180,7 +180,7 @@ Use a dotted path to reach a field in a group (`where[seo.title][like]=release`)
 
 ### Near a point
 
-`near` takes `longitude,latitude`, optionally followed by a maximum and a minimum distance in metres. Results come back nearest first. Here are the places within 5 km of Westminster:
+`near` takes `longitude,latitude`, optionally followed by a maximum and a minimum distance in meters. Results come back nearest first. Here are the places within 5 km of Westminster:
 
 ```sh
 curl -g 'localhost:3000/api/places?where[location][near]=-0.1246,51.5007,5000&select[name]=true'

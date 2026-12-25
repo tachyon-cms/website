@@ -28,7 +28,7 @@ rows:
     tachyon: Four built-in roles plus your own on any install, and access rules per collection, global and field that go into the SQL query.
     them: Administrator and Viewer on every plan, Editor, Developer and Contributor from Growth up, and custom roles on some Enterprise plans.
     source: https://www.sanity.io/docs/user-guides/roles
-  - topic: Licence
+  - topic: License
     tachyon: MIT, the whole thing.
     them: Sanity Studio is MIT.
     source: https://github.com/sanity-io/sanity
