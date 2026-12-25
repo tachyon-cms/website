@@ -6,6 +6,7 @@ export const product = [
   { href: '/product/sign-in', label: 'Sign-in', note: 'Sessions, scoped API keys and Argon2id.' },
   { href: '/product/schema-as-code', label: 'Schema as code', note: 'Export, diff and apply it from version control.' },
   { href: '/product/admin', label: 'The admin', note: 'Write, publish and manage media from a screen.' },
+  { href: '/product/media', label: 'Media', note: 'Alt text, focal point, AVIF and WebP, your bucket.' },
   { href: '/product/content-types-builder', label: 'Content types builder', note: 'See what a change costs before you save.' },
   { href: '/product/publishing', label: 'Publishing', note: 'Drafts, scheduling, and nobody overwritten.' },
   { href: '/security', label: 'Security', note: 'Releases you can verify before you run them.' },
