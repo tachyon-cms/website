@@ -14,6 +14,7 @@
 
 - [Content modelling](https://tachyoncms.com/product/content-modelling): content types, fields, relationships, blocks and rich text.
 - [Schema as code](https://tachyoncms.com/product/schema-as-code): content types kept in a JSON file you diff and apply.
+- [Content as files](https://tachyoncms.com/product/content-as-files): posts kept as Markdown in Git, pushed to a server with tachyon content push from a laptop or CI, and pulled back out as files with tachyon content pull.
 - [Querying](https://tachyoncms.com/product/querying): filters, sorting, joins, select and populate.
 - [Sign-in](https://tachyoncms.com/product/sign-in): sessions, bearer tokens and scoped API keys.
 - [Access control](https://tachyoncms.com/product/access-control): roles and access rules down to a single field.
@@ -21,6 +22,8 @@
 - [Media](https://tachyoncms.com/product/media): the media library, alt text it can require before upload, crop and focal point, AVIF and WebP sizes, five storage backends and access rules on files.
 - [Content types builder](https://tachyoncms.com/product/content-types-builder): building content types in the admin, the writer's-screen preview, and the review that counts what a change costs before it saves.
 - [Publishing](https://tachyoncms.com/product/publishing): drafts, scheduling in your own time zone, batch publishing and the warning before an overwrite; history and the trash over the API.
+- [Rich text](https://tachyoncms.com/product/rich-text): rich text and blocks, written in the admin's editor or as Markdown, read back as JSON, HTML, Markdown or plain text.
+- [Live preview](https://tachyoncms.com/product/live-preview): a draft shown on your own site, unsaved changes merged without a save, and share links for someone with no account; the admin's preview pane hasn't shipped yet.
 
 ## Compare
 

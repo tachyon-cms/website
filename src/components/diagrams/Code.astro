@@ -24,6 +24,15 @@ function paint(text: string) {
   });
 }
 const rows = lines.map((l) => (typeof l === 'string' ? { text: l } : l));
+// A line that wraps on a narrow screen continues two characters in from its own
+// indent, not at column 0, so nested code keeps its shape. Classed lines (.mark)
+// set their own padding and are left alone.
+// The hang-N classes live in Diagram.astro (the CSP allows no style attributes).
+const hang = (r: { text: string; class?: string }) => {
+  if (r.class) return r.class;
+  const indent = r.text.length - r.text.trimStart().length;
+  return `hang-${Math.min(20, indent - (indent % 2))}`;
+};
 ---
 
-<pre>{rows.map((r) => <span data-at={r.at} class={r.class} set:html={paint(r.text) || ' '} />)}</pre>
+<pre>{rows.map((r) => <span data-at={r.at} class={hang(r)} set:html={paint(r.text) || ' '} />)}</pre>
