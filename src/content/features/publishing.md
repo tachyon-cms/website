@@ -18,9 +18,9 @@ sources:
 
 ## A draft stays a draft
 
-Turn on drafts for a content type and every post keeps two copies: the one your readers see, and the one you're working on. Save the working copy as often as you like. Nothing on your site moves until somebody publishes it.
+Ever saved half a rewrite into a live post? Here you can't. Turn on drafts and every post keeps two copies: the one your readers see, and the one you're working on. Save the working copy as often as you like. Nothing on your site moves until somebody publishes it.
 
-That includes the typo fix in a live post. It waits too, which sounds fussy right up to the day you save half a rewrite by accident and nobody outside ever knows.
+That includes the typo fix. It waits too, which sounds fussy right up to the day it saves you.
 
 The publish box always says where you stand. `Draft` means nothing is out yet. `Published, with unpublished changes` means readers still get the old words, and the button reads `Publish changes`. An Author gets `Save draft` and no publish button at all; an Editor or an Admin puts the post live.
 
@@ -29,7 +29,7 @@ The publish box always says where you stand. `Draft` means nothing is out yet. `
   <figcaption>The publish box sits on the right, and its buttons follow the post: Update for a live post whose draft matches, Publish changes once it doesn't.</figcaption>
 </figure>
 
-With autosave on, the draft saves itself when you stop typing for as long as the content type says, two seconds for instance, and the line under the buttons reads `Saved 10:42 AM (autosaved)`. It only ever touches the draft. Simply opening a post never saves it, either; only a change you make counts.
+With autosave on, the draft saves itself when you stop typing for as long as the content type says, two seconds for instance, and the status line reads `Saved 10:42 AM (autosaved)`. It only ever touches the draft. Simply opening a post never saves it, either; only a change you make counts.
 
 ## Nine on Monday, without being awake
 
@@ -37,7 +37,7 @@ Under the status, `Publish: Immediately` has an `Edit` button. Pick a date and a
 
 <figure class="shot">
   <a href="/media/admin/s06-schedule.png"><picture><source type="image/avif" srcset="/media/admin/s06-schedule-680.avif 680w, /media/admin/s06-schedule-1000.avif 1000w, /media/admin/s06-schedule-1600.avif 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/admin/s06-schedule-680.webp 680w, /media/admin/s06-schedule-1000.webp 1000w, /media/admin/s06-schedule-1600.webp 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><img src="/media/admin/s06-schedule.png" alt="The edit screen for a draft post called Meet the new oven. The Publish box is open on Publish on, with a date of 12/25/2026, a time of 7:00 AM and America/Denver written under both. Below it, Unpublish on is optional and empty, and the button at the foot of the box reads Schedule." width="1600" height="1000" loading="lazy" decoding="async" /></picture></a>
-  <figcaption>The time zone comes from your browser and is written under each box.</figcaption>
+  <figcaption>The time zone comes from your browser, and it's written under each pair of boxes.</figcaption>
 </figure>
 
 What goes out is the draft as it stood when you pressed `Schedule`. Whoever scheduled it read that version, and nothing they didn't read gets to ride along. Keep editing and the box tells you: `Changes since scheduling will wait for the next publish.`
@@ -58,14 +58,16 @@ Every save carries the moment you opened the post. If somebody saved it since, n
   <figcaption>Their change to Content stays if you save yours, and the dialog says so before you press anything.</figcaption>
 </figure>
 
-You get three ways out. `Save my changes` sends only the fields you touched and leaves theirs alone. `Reload the saved version` throws yours away, after asking. `Keep editing` closes the dialog and pauses autosave until you save by hand.
+You get three ways out. `Save my changes` sends only the fields you touched, so theirs stay. Did you both change the same one? The dialog says yours will replace it before you press anything. `Reload the saved version` throws yours away, after asking. `Keep editing` closes the dialog and pauses autosave until you save by hand.
 
 ## Forty posts, one click
 
-Tick the posts in a list, choose `Publish`, and they go out in batches of up to 100. Drafts that link to each other go live together, so a series and its first post don't wait on each other. If the server refuses something in a batch, the admin publishes the rest one by one and tells you at the end which ones didn't go, and why.
+Tick the posts in a list, choose `Publish`, and they go out in batches of up to 100. Drafts that link to each other go live together, so a series and its first post don't wait on each other. If one post gets a batch refused, the admin goes back through that batch one at a time, so the rest still go live. At the end it tells you which ones didn't, and why.
 
-## History and the trash, over the API for now
+## A way back
 
 Every publish records a version, and so does every draft save that isn't an autosave. You can list a post's versions, compare any two field by field, and put an old one back into the draft without publishing it. A deleted post waits in the trash until you restore it or delete it for good. In the admin, `Move to Trash` comes with an `Undo`.
+
+## What it can't do yet
 
 What's missing is the screen. In v0.6.0 there's no history screen and no trash screen, so getting an old version back, or a post from last week out of the trash, goes through the [version routes](https://docs.tachyoncms.com/versions) and the [trash routes](https://docs.tachyoncms.com/trash). Both get screens of their own in a later release.
