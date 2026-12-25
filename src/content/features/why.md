@@ -1,6 +1,6 @@
 ---
 title: "You've already done this sum."
-summary: "Plugins, patches and a slow page, or a developer tool your editors can't use. TachyonCMS is built so you stop choosing which bill to pay."
+summary: "Plugins and patches to keep up with, or a developer tool your editors can't use. TachyonCMS is built so you stop choosing which bill to pay."
 status: today
 sources:
   - README.md#why-another-cms
@@ -14,20 +14,22 @@ sources:
   - README.md#first-run
   - crates/tachyon-api/src/auth/routes.rs
   - admin/src/lib/setup/blog.json
+  - crates/tachyon/src/schema_cmd.rs
+  - admin/src/lib/i18n/en.json
   - https://docs.tachyoncms.com/upgrading/
   - https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/
-  - https://almanac.httparchive.org/en/2024/cms
+  - https://almanac.httparchive.org/en/2025/cms
 ---
 
 ## The sum you already know
 
 Run a WordPress site for a year and you learn the arithmetic. A theme, then a plugin for forms, one for SEO, one for caching, one for backups, and one for the thing the theme almost did. Each comes from a different team on its own release schedule. Each is code running on your server.
 
-That's where the patches come from. Patchstack counted 11,334 new vulnerabilities in the WordPress ecosystem in 2025: 91% in plugins, 9% in themes, and six in WordPress itself, all of them low priority. Nearly half, 46%, had no fix from their developer by the day they were made public. The core is the part that's fine. What keeps you up is the dozen things bolted onto it.
+That's where the patches come from. [Patchstack, a WordPress security firm,](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/) counted 11,334 new vulnerabilities in the WordPress ecosystem in 2025, and about a third of them were serious enough to act on. Where were they? 91% in plugins, 9% in themes, and six in WordPress itself, all of them low priority. Nearly half, 46%, had no fix from their developer by the day they were made public. The core is the part that's fine. What keeps you up is everything bolted onto it.
 
-The page pays as well. In the HTTP Archive's 2024 Web Almanac, 40% of WordPress sites passed Google's Core Web Vitals on mobile. Six in ten didn't.
+The page pays as well. In the [HTTP Archive's 2025 Web Almanac](https://almanac.httparchive.org/en/2025/cms), 45% of WordPress sites passed Google's Core Web Vitals on mobile. More than half didn't, and the Almanac reads those scores as the sum of hosting, themes, plugins and page builders, not WordPress alone.
 
-So you try the other side: typed, API-first, a pleasure to code against. Then whoever writes the Tuesday newsletter opens it, finds a tree of fields where a Publish button should be, and messages you. Every Tuesday.
+So you try the other side: typed, API-first, a pleasure to code against. Then whoever writes the Tuesday newsletter opens it, often finds a tree of fields where a Publish button should be, and messages you. Every Tuesday.
 
 Two bills, and you've been told to pick one. We don't think you should have to.
 
@@ -35,13 +37,15 @@ Two bills, and you've been told to pick one. We don't think you should have to.
 
 The pair at the top of this page is the whole idea. One half is the posts type from the Blog starter, a schema file you can diff in a pull request. The other is what your editor gets from it: a title, a slug, an excerpt, a rich text editor, and the featured image and categories in the sidebar, with the Publish box where WordPress taught them to look for it.
 
-Nobody drew that screen. The file did. Add a field to the file and the screen grows a box for it, so your code and your editor are always reading the same thing.
+Nobody drew that screen. The file did. Add a field, run `tachyon schema apply`, and the screen grows a box for it. One schema, read by your code and your editor alike.
 
 ## What an update costs here
 
-A TachyonCMS install is one binary, or one Docker image, with Postgres beside it. Upgrading means a new binary on the same database. The server runs its own migrations when it starts, so most upgrades are a restart, and [the upgrade guide](https://docs.tachyoncms.com/upgrading/) lists what each release asks of you first.
+A TachyonCMS install is one binary, or one Docker image, with Postgres beside it. Upgrading means a new binary on the same database. The server runs its own migrations when it starts, so most upgrades are a restart. Back up first, because a migration can't be undone; [the upgrade guide](https://docs.tachyoncms.com/upgrading/) lists what else each release asks of you.
 
 There are no plugins to keep in step, because there are no plugins yet. That cuts both ways, and the end of this page says so.
+
+That's the upkeep. The rest of the bet is three things at once: fast, safe, and easy for whoever publishes.
 
 ## Fast, and you can see why
 
@@ -70,11 +74,11 @@ Linux and macOS binaries and a Docker image come with every release, signed.
 
 You'd find these out in an afternoon, so here they are first.
 
-- Your editor needs to log in tomorrow and run the whole site. Users, roles, version history and the trash have no screen in the admin yet; they go through the API.
-- You want a theme. There isn't one. TachyonCMS serves JSON, and the site that shows it is yours to build.
-- You need a plugin for something. There are none, and no translations either.
-- You're moving a big WordPress site. There's no importer yet. Bulk import is on the roadmap, after the rest of the admin.
+- Your editor needs to log in tomorrow and run the whole site. Users, roles, your own account, version history and the trash have no screen in the admin yet; they go through the API.
+- You want a theme. TachyonCMS serves JSON, so the site that shows it is yours to build.
+- You need a plugin for something. There are none.
+- You publish in more than one language. The admin is English only, and translated content isn't built yet.
+- You're moving a big WordPress site. Nothing imports it yet; bulk import comes after the rest of the admin.
 - It has to face the public internet. It's pre-alpha, so keep it off public networks for now.
-- You need GraphQL. It doesn't exist yet.
 
-If one of those is you, WordPress is the right call today, and [the side-by-side](/compare/wordpress) says so too. If none is, and you're a developer who wants the content model in version control and your editors at a Publish button rather than a tree of fields, this was built for you. It's MIT licensed. And if early is the stage you like to join a project at, the door's open.
+If one of those is you, WordPress is the right call today, and [the side-by-side](/compare/wordpress) says so too. One more thing, whichever way you go: there's no GraphQL yet. The API is REST. If none is, and you're a developer who wants the content model in version control and your editors at a Publish button rather than a tree of fields, this was built for you. It's MIT licensed. And if early is the stage you like to join a project at, the door's open.
