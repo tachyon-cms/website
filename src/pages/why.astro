@@ -1,6 +1,9 @@
 ---
 import FeaturePage from '../components/FeaturePage.astro';
+import Code from '../components/diagrams/Code.astro';
+import Diagram from '../components/diagrams/Diagram.astro';
 import Exchange from '../components/diagrams/Exchange.astro';
+import Shot from '../components/Shot.astro';
 import YouTube from '../components/YouTube.astro';
 ---
 
@@ -14,6 +17,41 @@ import YouTube from '../components/YouTube.astro';
     ['get-involved', 'Get involved'],
   ]}
 >
+  <Diagram
+    id="file-to-screen"
+    loop={8000}
+    caption="The posts type from the v0.6.0 Blog starter, trimmed of its list and link settings, and the edit screen the admin builds from it."
+  >
+    <div class="pair">
+      <div class="pane">
+        <p class="pane-head">schema.json, the posts type</p>
+        <Code
+          lines={[
+            '{ "slug": "posts",',
+            '  "labels": { "singular": "Post", "plural": "Posts" },',
+            '  "versions": { "drafts": { "autosave": { "interval": 2000 } } },',
+            '  "fields": [',
+            '    { "name": "title", "type": "text", "required": true },',
+            '    { "name": "slug", "type": "slug", "from": "title" },',
+            '    { "name": "excerpt", "type": "textarea" },',
+            '    { "name": "content", "type": "richText" },',
+            '    { "name": "featuredImage", "type": "upload",',
+            '      "relationTo": "media",',
+            '      "admin": { "position": "sidebar" } },',
+            '    { "name": "categories", "type": "relationship",',
+            '      "relationTo": "categories", "hasMany": true,',
+            '      "admin": { "position": "sidebar" } }',
+            '  ] }',
+          ]}
+        />
+      </div>
+      <Shot
+        id="s05-edit"
+        alt="The edit screen that file produces, open on a post called We're open on Sundays now. Title, slug, excerpt and a rich text editor sit on the left. On the right, a Publish box with Save draft and Update, then boxes for the featured image and the categories."
+        sizes="(min-width: 1240px) 700px, (min-width: 56rem) 58vw, calc(100vw - 32px)"
+      />
+    </div>
+  </Diagram>
   <Exchange
     id="first-run"
     loop={8500}
@@ -56,3 +94,16 @@ import YouTube from '../components/YouTube.astro';
     caption="See it for yourself: two containers, the first Admin, a content type, and a post written in Markdown and read back over HTTP. Recorded on v0.4.0."
   />
 </FeaturePage>
+
+<style>
+  .pair {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (min-width: 56rem) {
+    .pair {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
+</style>
