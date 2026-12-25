@@ -131,6 +131,7 @@ export default defineConfig({
                 items: [
                   { label: 'Overview', slug: 'admin' },
                   'admin/setup-wizard',
+                  'admin/templates',
                   'admin/writing-and-publishing',
                   'admin/media-library',
                   'admin/roles-in-the-admin',
@@ -142,6 +143,7 @@ export default defineConfig({
                 label: 'Content',
                 items: [
                   'content-types',
+                  'globals',
                   'fields',
                   'blocks',
                   'rich-text',

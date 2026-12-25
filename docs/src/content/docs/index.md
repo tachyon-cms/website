@@ -24,6 +24,7 @@ Pick the line that sounds like you.
 ## Content and queries
 
 - [Content types](/content-types): collections, globals, and changing them without losing data.
+- [Globals](/globals): site settings, menus and anything else there's only one of.
 - [Fields](/fields): every field type, its options and how values are validated.
 - [Blocks](/blocks) and [Rich text](/rich-text): pages built from blocks, and formatted text you can also write as [Markdown](/markdown-input).
 - [Querying](/querying): filters, sorting, paging and choosing which fields come back.
