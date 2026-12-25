@@ -28,6 +28,10 @@ const docs = 'https://docs.tachyoncms.com';
         ]}
       />
     </section>
+    <p class="try">
+      Want to click around in it? <a href={`${docs}/install`}>Install it</a> with Docker or a single binary, open /admin/,
+      and the setup wizard takes it from there.
+    </p>
     <SignupForm source="editors" />
   </div>
 </FeaturePage>
@@ -36,6 +40,10 @@ const docs = 'https://docs.tachyoncms.com';
   .follow {
     display: grid;
     gap: 2.5rem;
+  }
+  .try {
+    margin: 0;
+    color: var(--c-muted);
   }
   h2 {
     margin: 0 0 1.25rem;
