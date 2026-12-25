@@ -258,11 +258,15 @@ const repo = 'https://github.com/tachyon-cms/tachyoncms';
       0 1px 0 var(--c-tint) inset,
       0 24px 48px -12px rgb(0 0 0 / 0.6);
   }
-  /* Security and Why are about the project, not one feature, so a line sets them off. */
-  .menu li:nth-child(n + 7) {
+  /* Security and Why, the last two, are about the project, not one feature, so a
+   * line sets them off on a row of their own, however many feature pages come first. */
+  .menu li:nth-last-child(-n + 2) {
     margin-top: 6px;
     padding-top: 8px;
     border-top: 1px solid var(--c-line);
+  }
+  .menu li:nth-last-child(2) {
+    grid-column: 1;
   }
   .menu a {
     display: grid;

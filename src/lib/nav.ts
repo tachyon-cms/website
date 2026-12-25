@@ -1,4 +1,4 @@
-/** The Product menu: the six product pages, then Security and Why. */
+/** The Product menu: the product pages, then Security and Why. */
 export const product = [
   { href: '/product/content-modelling', label: 'Content modelling', note: 'Define a content type and its API exists.' },
   { href: '/product/querying', label: 'Querying', note: 'Filter, sort and populate from the query string.' },
@@ -6,6 +6,7 @@ export const product = [
   { href: '/product/sign-in', label: 'Sign-in', note: 'Sessions, scoped API keys and Argon2id.' },
   { href: '/product/schema-as-code', label: 'Schema as code', note: 'Export, diff and apply it from version control.' },
   { href: '/product/admin', label: 'The admin', note: "Planned. Here's the bar it has to clear." },
+  { href: '/product/media', label: 'Media', note: 'Alt text, focal point, AVIF and WebP, your bucket.' },
   { href: '/security', label: 'Security', note: 'Releases you can verify before you run them.' },
   { href: '/why', label: 'Why TachyonCMS', note: "Why you shouldn't have to pick a side." },
 ];

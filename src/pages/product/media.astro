@@ -1,0 +1,39 @@
+---
+import FeaturePage from '../../components/FeaturePage.astro';
+import LinkCards from '../../components/LinkCards.astro';
+import SignupForm from '../../components/SignupForm.astro';
+
+const docs = 'https://docs.tachyoncms.com';
+---
+
+<FeaturePage id="media" name="Media" path="/product/media">
+  <div slot="after" class="follow">
+    <section aria-labelledby="go-further">
+      <h2 id="go-further">Go further in the docs</h2>
+      <LinkCards
+        links={[
+          { href: `${docs}/admin/media-library`, title: 'Media library', text: 'Upload, required fields first, folders, crop, focal point and picking a file for a field.' },
+          { href: `${docs}/uploads`, title: 'Uploads', text: 'Upload collections over the API: sizes, formats, crop, paste from a URL and every refusal.' },
+          { href: `${docs}/storage`, title: 'Storage', text: 'Local disk, S3, R2, Azure and Google Cloud Storage, with signed downloads and client uploads.' },
+          { href: `${docs}/guides/responsive-images`, title: 'Responsive images', text: 'Put the AVIF and WebP sizes on your own pages.' },
+          { href: `${docs}/access-rules`, title: 'Access rules', text: 'The rules your files answer to, the same as every document.' },
+        ]}
+      />
+    </section>
+    <SignupForm source="editors" />
+  </div>
+</FeaturePage>
+
+<style>
+  .follow {
+    display: grid;
+    gap: 2.5rem;
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+</style>

@@ -18,6 +18,7 @@
 - [Sign-in](https://tachyoncms.com/product/sign-in): sessions, bearer tokens and scoped API keys.
 - [Access control](https://tachyoncms.com/product/access-control): roles and access rules down to a single field.
 - [Admin](https://tachyoncms.com/product/admin): the editing screens at /admin/, what they do today and what they can't do yet.
+- [Media](https://tachyoncms.com/product/media): the media library, required alt text, crop and focal point, AVIF and WebP sizes, five storage backends and access rules on files.
 
 ## Compare
 

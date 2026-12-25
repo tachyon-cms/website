@@ -15,6 +15,7 @@ const today = [
 // The admin's pages: shipped in v0.6.0, told in words rather than code.
 const admin = [
   { path: '/product/admin', docs: 'admin' },
+  { path: '/product/media', docs: 'admin/media-library' },
   { path: '/editors', docs: 'admin' },
 ];
 const all = [...today.map((p) => p.path), ...admin.map((p) => p.path), '/why', '/security'];
@@ -80,7 +81,7 @@ for (const { path, docs: slug } of today) {
 test('product pages link to each other', async ({ page }) => {
   await page.goto('/product/querying');
   const nav = page.locator('nav.product-nav');
-  await expect(nav.locator('a')).toHaveCount(7);
+  await expect(nav.locator('a')).toHaveCount(8);
   await expect(nav.locator('a[aria-current="page"]')).toHaveAttribute('href', '/product/querying');
 });
 
