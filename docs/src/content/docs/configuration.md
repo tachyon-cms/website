@@ -207,7 +207,7 @@ A duration can be at most `3650d`, in any unit. A longer one stops the server: `
 | `lockout_attempts` | `5` | Wrong passwords within `lockout_window` that lock an account. From one address; 10 times as many from all addresses lock it for everyone, and 20 times as many from one address on any accounts get that address a `429`. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout). |
 | `lockout_window` | `15m` | The window for counting wrong passwords. Keep it no longer than `lockout_duration`. If it's longer, the wrong passwords before a lock still count when the lock ends, so one more locks the account again. |
 | `lockout_duration` | `15m` | How long a locked account stays locked. Also how long an address over its limit gets the `429`. |
-| `argon2_memory_kib` | `19456` | Memory for each Argon2id password hash, in KiB. Time cost 2 and parallelism 1 are fixed. From v0.7.0, after a change each account is hashed again at its next successful sign-in. |
+| `argon2_memory_kib` | `19456` | Memory for each Argon2id password hash, in KiB. Time cost 2 and parallelism 1 are fixed. From v0.7.0, after a change each account is hashed again at its next successful sign-in. Give every server the same value: servers that differ rehash each other's hashes, so each sign-in costs two hashes. |
 | `breach_check` | `true` | Refuse passwords known from data breaches, using the Have I Been Pwned range API. |
 | `breach_check_url` | `https://api.pwnedpasswords.com` | Where the breach check sends its range queries. |
 | `allowed_origins` | `[]` | Other sites, besides `public_url`, allowed to send changes signed by the session cookie. |

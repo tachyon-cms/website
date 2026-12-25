@@ -101,7 +101,7 @@ curl -sg 'localhost:3000/api/categories?linkedFrom=posts.category&select[name]=t
 It works beside `where`, `sort`, `limit`, `page`, `after` and `count`, and a document in the answer is one a save of the link accepts. The admin's link and file pickers ask this way, so they offer only what the field takes.
 
 - **The field.** A relationship or upload field of a collection or global that links to the collection you're listing. Inside a group, array or block, give its data path, with a block's slug as a step: `rows.author`, `layout.gallery.file`.
-- **Who may ask.** Only someone who could save that link: who may create or update in the collection (update the global), and whose field rules let them write the field and everything around it. Anyone else gets the same `400` as for a collection or field that doesn't exist, so the answer says nothing about what's hidden.
+- **Who may ask.** Only someone who could save that link: who may read and create or update in the collection (read and update the global), who is shown the field, and whose field rules let them write the field and everything around it. Anyone else gets the same `400` as for a collection or field that doesn't exist, so the answer says nothing about what's hidden.
 - **No filter.** A field without `filterOptions` adds nothing, and the list is what it would have been.
 - **A filter that no longer fits.** One that matches nothing, such as a `_status` test on a collection whose drafts were turned off, lists nothing, since every link would be refused too.
 

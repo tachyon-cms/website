@@ -183,7 +183,7 @@ New in v0.5.0. A collection or global can say how the [admin](/admin) should nam
 
 | Key | Does |
 |---|---|
-| `labels` | `singular` and `plural`: "Edit post", the "Posts" menu item. Leave them out and the server makes them from the slug; see [Labels made from the slug](#labels-made-from-the-slug). |
+| `labels` | `singular` and `plural`, both keys when you write them: "Edit post", the "Posts" menu item. Leave `labels` out, or a value blank, and the server makes it from the slug; see [Labels made from the slug](#labels-made-from-the-slug). |
 | `admin.useAsTitle` | The field that names a document in lists, links and headings. A top-level `text`, `textarea`, `email`, `slug`, `number`, `date` or `select` field, or a virtual field, holding one value. |
 | `admin.defaultColumns` | The list's columns, in order: top-level fields, or `id`, `createdAt`, `updatedAt` and `status`. |
 | `admin.listSearchableFields` | The fields the list's search box looks in: stored top-level `text`, `textarea`, `email`, `url`, `code` or `slug` fields. |
@@ -222,7 +222,7 @@ New in v0.7.0. Every schema the API answers with carries `labels`, and so does e
 
 A collection's slug names many things, so it's the plural, made singular for `singular`. A global's names one thing, so it's both. Before v0.7.0 the answer had `labels` only where you'd written them, and the admin turned the slug into words for both, which is how a `notes` collection read "You can view this notes but not change it."
 
-Labels equal to the made ones aren't stored. So sending a schema back as you read it changes nothing, and [`tachyon schema export`](/schema-files) leaves them out. Write your own and they're kept as written.
+Labels equal to the made ones aren't stored, including ones you write out in full, so they follow any later change to how labels are made. So sending a schema back as you read it changes nothing, and [`tachyon schema export`](/schema-files) leaves them out. Write your own and they're kept as written.
 
 [Renaming a field](#rename-a-field) renames it in these settings too. Removing a field they still name is refused, so change the settings in the same save. A reader who can't read a field doesn't see its name in them either: `GET /api/admin/collections` leaves it out of `useAsTitle`, `defaultColumns` and `listSearchableFields`.
 
@@ -382,7 +382,7 @@ The same `409` comes after up to 20 seconds when the save needs a unique index o
 
 ### Indexes that are still building
 
-New in v0.7.0. A `filterable` or `unique` field gets an index, and a save builds it before answering. If another index build holds the turn for more than 3 seconds, the save stops waiting: the change is already saved, so it answers anyway, with `"indexesPending": true` on the collection, and the index follows in the background. Before v0.7.0 the save kept waiting, and could time out after the change had been saved.
+New in v0.7.0. A `filterable` field gets an index, and a save builds it before answering. (A `unique` field's index is built before the save commits; see the `409` above.) If another schema change or index build holds the turn for more than 3 seconds, or this collection is already waiting for a build, the save stops waiting: the change is already saved, so it answers anyway, with `"indexesPending": true` on the collection, and the index follows in the background. Before v0.7.0 the save kept waiting, and could time out after the change had been saved.
 
 ```json
 {
@@ -398,7 +398,7 @@ New in v0.7.0. A `filterable` or `unique` field gets an index, and a save builds
 }
 ```
 
-A create carries it beside `id`. Without it, every index the change asked for was built before the answer. Lists are right while an index is missing, only slower. A build that fails is logged as `couldn't build indexes; startup will retry` and tried again when a server next starts.
+A create carries it beside `id`. Without it, every index the change asked for was built before the answer. Lists are right while an index is missing, only slower. A build that fails also answers with `indexesPending`, is logged as `couldn't build indexes; startup will retry`, and is tried again when a server next starts. A change run as a `202` [job](#large-changes-run-as-a-job) builds its indexes in the job, so its result never carries it.
 
 ### Large changes run as a job
 

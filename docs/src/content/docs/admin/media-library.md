@@ -61,7 +61,7 @@ The dialog says so: `Cropping replaces the file. The original isn't kept, so a s
 
 ## Pick a file for a field
 
-An `upload` field on a post, a featured image say, shows the file it holds with its thumbnail. `Choose from library` opens the library in a dialog, titled `Choose from Media`, where you can search, open folders, or switch to `Upload new` and add one there. Pick a file, then `Done`. From v0.7.0, where the field has [`filterOptions`](/fields#upload), the dialog offers only the files it takes, as the server works them out with [`linkedFrom`](/relationships#list-only-what-a-link-will-take).
+An `upload` field on a post, a featured image say, shows the file it holds with its thumbnail. `Choose from library` opens the library in a dialog, titled `Choose from Media`, where you can search, open folders, or switch to `Upload new` and add one there. Pick a file, then `Done`. Where the field has [`filterOptions`](/fields#upload), the dialog offers only the files it takes. From v0.7.0 the server works that out with [`linkedFrom`](/relationships#list-only-what-a-link-will-take), so the admin never holds a copy of the filter.
 
 A field that holds several files lists them in order, and each one moves and goes the way [relationship](/admin/writing-and-publishing#edit-a-document) picks do. `displayPreview`, on the field or else on the collection, decides whether a link shows its thumbnail.
 
