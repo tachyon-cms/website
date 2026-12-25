@@ -211,7 +211,7 @@ A shared block deletes from its Settings with `Delete this block`. While anythin
 
 ## Start from a template
 
-`Start from a template`, on the Content types screen, offers three ready-made sets. Each one lists what it adds before you choose.
+`Start from a template`, on the Content types screen, offers three ready-made sets. Each one lists what it adds before you choose, and [Templates](/admin/templates) lists every field.
 
 | Template | Adds |
 |---|---|
