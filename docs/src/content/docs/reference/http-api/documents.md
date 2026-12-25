@@ -226,9 +226,9 @@ Changes a global, saving it the first time. Fields merge as for a [document `PAT
 | Who | Content: a role whose `content` is `all` (Editor and Admin), or the global's update rule. A key needs `slug:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 | Query | `autosave=true`, as for a [document `PATCH`](#patch-apicollectionid). `skipUnchanged=true` too, as there. |
-| Headers | `Tachyon-If-Updated-At`, new in v0.5.0: the `updatedAt` you last read, as RFC 3339. If what you're saving changed since, to the millisecond, nothing is written. See [Save only what you read](/drafts#save-only-what-you-read). |
+| Headers | `Tachyon-If-Updated-At`, new in v0.5.0: the `updatedAt` you last read, as RFC 3339. If what you're saving changed since, to the millisecond, nothing is written. See [Save only what you read](/drafts#save-only-what-you-read). New in v0.8.0, `Tachyon-If-Not-Locked: true` and `Tachyon-Lock-Token`: see [Writes that respect a lock](#writes-that-respect-a-lock). |
 | Returns | `200` and the global |
-| Errors | `400` a `Tachyon-If-Updated-At` that isn't RFC 3339; `401`; `403` the role, a rule, a field rule or a key scope refuses; `404`; `409 This document changed since you read it.` (`code` `stale`); `422` |
+| Errors | `400` a `Tachyon-If-Updated-At` that isn't RFC 3339, or a `Tachyon-If-Not-Locked` that isn't `true`; `401`; `403` the role, a rule, a field rule or a key scope refuses; `404`; `409 This document changed since you read it.` (`code` `stale`); `422`; `423` someone else is editing it (`code` `locked`) |
 
 ```sh
 curl -X PATCH localhost:3000/api/globals/site \
@@ -256,7 +256,7 @@ Lists the documents you may read, a page at a time.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `where` | filter | none | Conditions to match. See [Filters and sorting](/reference/filters). |
-| `sort` | string | newest first | One field; `-` in front for descending. |
+| `sort` | string | newest first | One field; `-` in front for descending. New in v0.8.0, `_publishAt` sorts by the pending scheduled publish, soonest first: see [`_scheduled` and `_publishAt`](#_scheduled-and-_publishat). |
 | `limit` | integer | `10` | Documents per page, at least 1. Above 100 counts as 100. |
 | `page` | integer | `1` | The page, from 1. Not with `after`. |
 | `after` | cursor | none | A `nextCursor` from the previous page, with the same `sort`. |
@@ -278,6 +278,12 @@ Any other parameter is a `400`.
 | `hasNextPage` | boolean | always | Whether more documents follow. |
 | `nextCursor` | string | when more follow | Pass it as `after` for the next page. |
 | `totalDocs` | number | with `count=true` | How many documents match. |
+
+#### `_scheduled` and `_publishAt`
+
+New in v0.8.0. Each document in a list, and a document read on its own, carries `_scheduled` when a [scheduled](/scheduling#see-whats-scheduled-across-a-list) publish or unpublish is pending and you may read its draft: `{"publishAt", "unpublishAt"}`, with only the sides that are pending. It's added after `select`, so `select` never hides it, and populated documents never carry it. It's read-only: sending it in a write is refused as an unknown field is.
+
+`sort=_publishAt` orders by the pending publish time, soonest first, and `sort=-_publishAt` latest first. Documents with no pending publish come last in both directions, and so do those whose draft you can't read; ties go by `id`, descending. It needs `readDrafts` on the collection: without it, or in a collection without drafts, it's ``400 sorting by `_publishAt` needs permission to read drafts``. It pages by `page` only: with `after` it's ``400 sorting by `_publishAt` pages by number only; use page, not after``, and the answer has no `nextCursor`. The trash doesn't take it.
 
 ```sh
 curl -g 'localhost:3000/api/posts?select[title]=true&select[slug]=true&limit=1&count=true'
@@ -419,9 +425,9 @@ Changes a document. What you send is merged into what's stored: a field inside a
 | Who | Content: a role whose `content` is `all`, or `own` for documents you created, subject to the update rule. A key needs `collection:write`, `*:write` or `admin`. |
 | Body | The fields to change. A `richText` field may be sent as [Markdown](/markdown-input), `{"format": "markdown", "value": "…"}`. |
 | Query | `autosave=true`, in a collection that [autosaves](/versions#autosave): save the draft without recording a version. `wait=true`, in an upload collection: wait for the [image sizes](/uploads#wait-for-the-sizes). `skipUnchanged=true`: see [Writing only what changed](#writing-only-what-changed). Any other parameter is a `400`; v0.2.0 ignored them. |
-| Headers | `Tachyon-If-Updated-At`, new in v0.5.0: the `updatedAt` you last read, as RFC 3339. If what you're saving changed since, to the millisecond, nothing is written. See [Save only what you read](/drafts#save-only-what-you-read). |
+| Headers | `Tachyon-If-Updated-At`, new in v0.5.0: the `updatedAt` you last read, as RFC 3339. If what you're saving changed since, to the millisecond, nothing is written. See [Save only what you read](/drafts#save-only-what-you-read). New in v0.8.0, `Tachyon-If-Not-Locked: true` and `Tachyon-Lock-Token`: see [Writes that respect a lock](#writes-that-respect-a-lock). |
 | Returns | `200` and the document, with links filled in to depth 1, or at depth 0 when that would be over the [32 MiB budget](/relationships#how-big-an-answer-can-get). If a read rule now hides it from you, only `{"id"}`. With drafts on, it's the draft. |
-| Errors | `400` a query parameter, or a `Tachyon-If-Updated-At` that isn't RFC 3339; `401`; `403 You can only change documents you created.`, `403 An access rule doesn't let you change this document.`, or a field rule or key scope refuses; `404`; `409` the collection's fields changed during the request, a write that collided with another (`Another change to the same documents got in the way; try again.`), or `This document changed since you read it.` (`code` `stale`); `422` |
+| Errors | `400` a query parameter, a `Tachyon-If-Updated-At` that isn't RFC 3339, or a `Tachyon-If-Not-Locked` that isn't `true`; `401`; `403 You can only change documents you created.`, `403 An access rule doesn't let you change this document.`, or a field rule or key scope refuses; `404`; `409` the collection's fields changed during the request, a write that collided with another (`Another change to the same documents got in the way; try again.`), or `This document changed since you read it.` (`code` `stale`); `422`; `423` someone else is editing it (`code` `locked`) |
 
 In a collection with drafts, a `PATCH` also needs `readDrafts`. Where you can read what's published but not the draft, it's a `403`; where you can read neither, a `404`. See [Changing a document needs its draft](/drafts#changing-a-document-needs-its-draft).
 
@@ -462,14 +468,15 @@ With drafts on, it's the draft you're compared with. Rows and blocks sent withou
 
 ### `DELETE /api/{collection}/{id}`
 
-Deletes a document. A document other documents link to can't be deleted until those links are removed. The document goes to [the trash](/trash), where it can be restored or deleted for good, and anything scheduled for it is cancelled.
+Deletes a document. A document other documents link to can't be deleted until those links are removed. The document goes to [the trash](/trash), where it can be restored or deleted for good, and anything scheduled for it is cancelled. From v0.8.0 its [lock](#locks), if any, goes too.
 
 | | |
 |---|---|
 | Who | Content, as for `PATCH`, subject to the delete rule |
 | Query | None. Any query parameter is a `400`; v0.2.0 ignored them. |
+| Headers | New in v0.8.0, `Tachyon-If-Not-Locked: true` and `Tachyon-Lock-Token`: see [Writes that respect a lock](#writes-that-respect-a-lock). |
 | Returns | `204` |
-| Errors | `401`; `403`; `404`; `409` other documents link here |
+| Errors | `400` a `Tachyon-If-Not-Locked` that isn't `true`; `401`; `403`; `404`; `409` other documents link here; `423` someone else is editing it (`code` `locked`) |
 
 ```sh
 curl -X DELETE localhost:3000/api/posts/01a18491-016f-726b-a131-7ffee91892c7 \
@@ -519,3 +526,199 @@ curl 'localhost:3000/api/categories/01a18491-0169-744b-b4c2-75708f5b1426/referen
   "page": 1
 }
 ```
+
+## Locks
+
+New in v0.8.0. A lock says who has a document or global open for editing. The [admin](/admin/locking) takes one when an edit screen opens, renews it while the person works, and gives it up when they leave. Locks are advice: a write refuses for one only when it sends [`Tachyon-If-Not-Locked: true`](#writes-that-respect-a-lock).
+
+A lock belongs to one take, not to a user. Each take gets its own `lockToken`; keep it, and send it back to renew, release or write past your own lock. The server keeps only its hash.
+
+Locking is on for every collection and global unless the schema says [`"lockDocuments": false`](/reference/http-api/collections#content-types), and a lock lasts 300 seconds unless it sets another `duration`. A lock that hasn't been renewed within its duration has lapsed, and counts as no lock at all. `users`, `folders` and shared blocks never lock.
+
+Every lock route needs the right to change the document, so someone who may only read it never learns who is editing. A name in an answer is the user's `name`, or `null` when they have none or a field rule on `users.name` keeps it from you. A deleted user keeps their name. No answer carries an email address.
+
+The routes that wait on a lock row give up after 2 seconds with ``503 Someone else is changing this lock; try again.``, `code` `busy`, and `Retry-After: 1`.
+
+### `POST /api/{collection}/{id}/lock`
+
+Takes, renews or takes over a document's lock.
+
+| | |
+|---|---|
+| Who | The right to change the document, as for [`PATCH`](#patch-apicollectionid), as a signed-in user or their API key |
+| Body | None, or `{"lockToken", "takeOver"}`, both optional. Any other key is a `400`. |
+| Returns | `200` and `{"lockToken", "until"}`, with `Cache-Control: no-store`. `until` is when the lock lapses unless renewed. |
+| Errors | `400` a body that doesn't read; `401`; `403`; `404` no such document, one you can't reach, or ``locking_off`` (`code`) where the collection doesn't lock; `409` `locked` or `lock_taken`, below; `503` `busy` |
+
+What it does depends on the lock and what you send:
+
+| The lock | You send | Answer |
+|---|---|---|
+| None, or lapsed | Anything | A new take: `200` with a new `lockToken`. |
+| Live, and `lockToken` is its token | `lockToken` | A renew: `200`, the same `lockToken`, a later `until`. |
+| Live, another take's | `"takeOver": true` | A takeover: `200` with a new `lockToken`. The old token is remembered. |
+| Live, another take's | `lockToken` of a take this one took over | `409`, `code` `lock_taken`, with `takenBy`. |
+| Live, another take's | Anything else | `409`, `code` `locked`, with `lockedBy`, `since` and `lastActive`. |
+
+Your own lock in another tab is another take, so it's `locked` too, with your own ID in `lockedBy`.
+
+```sh
+curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/lock \
+  -H "authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "lockToken": "tck_yHtG8CSRHMnTi8H22aF5kWF6xFFxF7hYaTLnj5Hdd1o",
+  "until": "2026-12-29T15:05:00.412873Z"
+}
+```
+
+Treat the token as a secret: it lets a write past the lock.
+
+Someone else holding it:
+
+```json
+{
+  "code": "locked",
+  "detail": "Ann is editing this.",
+  "lastActive": "2026-12-29T15:01:40.113902Z",
+  "lockedBy": {
+    "id": "01a1aed9-aed3-7414-9852-db19d65bbe99",
+    "name": "Ann"
+  },
+  "requestId": "01a2c4e0-6c1b-7d2e-9a43-2f1b7c9e0d55",
+  "since": "2026-12-29T14:52:10.902114Z",
+  "status": 409,
+  "title": "Conflict",
+  "type": "about:blank"
+}
+```
+
+`since` is when that take began, and `lastActive` when it was last renewed. A renew after a takeover answers `"code": "lock_taken"`, `"detail": "Ed took over editing this."` and `"takenBy": {"id", "name"}` instead. Without a name to show, the `detail` reads `Someone is editing this.`
+
+### `GET /api/{collection}/{id}/lock`
+
+Says who holds a document's live lock. It never waits on a take.
+
+| | |
+|---|---|
+| Who | As for taking it |
+| Headers | `Tachyon-Lock-Token`, optional: your token, so `yours` can say whether the lock is your take |
+| Returns | `200` and `{"lockedBy", "until", "yours"}`. With no live lock, `{"lockedBy": null, "until": null, "yours": false}`. |
+| Errors | `401`; `403`; `404`, `code` `locking_off` where the collection doesn't lock |
+
+```json
+{
+  "lockedBy": {
+    "id": "01a1aed9-aed3-7414-9852-db19d65bbe99",
+    "name": "Ann"
+  },
+  "until": "2026-12-29T15:05:00.412873Z",
+  "yours": false
+}
+```
+
+### `DELETE /api/{collection}/{id}/lock`
+
+Releases a lock, if it's still the take whose token you send.
+
+| | |
+|---|---|
+| Who | As for taking it |
+| Headers | `Tachyon-Lock-Token`: your token |
+| Returns | `204`, whether or not anything was released. Without the header, or with a token that isn't the live take's, a lock taken over since for example, nothing changes. |
+| Errors | `401`; `403`; `404`, `code` `locking_off`; `503` `busy` |
+
+### `POST /api/globals/{slug}/lock`
+
+Takes, renews or takes over a global's lock, as for a document.
+
+| | |
+|---|---|
+| Who | The right to change the global, as for [`PATCH /api/globals/{slug}`](#patch-apiglobalsslug) |
+| Body | As for a document |
+| Returns | As for a document |
+| Errors | As for a document, with `404` no such global |
+
+### `GET /api/globals/{slug}/lock`
+
+Says who holds a global's live lock, as for a document.
+
+| | |
+|---|---|
+| Who | As for taking it |
+| Returns | `200` and `{"lockedBy", "until", "yours"}` |
+| Errors | `401`; `403`; `404` |
+
+### `DELETE /api/globals/{slug}/lock`
+
+Releases a global's lock, as for a document.
+
+| | |
+|---|---|
+| Who | As for taking it |
+| Returns | `204` |
+| Errors | `401`; `403`; `404`; `503` `busy` |
+
+### `GET /api/{collection}/locks`
+
+Lists the live locks in a collection, for showing who's editing what in a list. It never waits on a take.
+
+| | |
+|---|---|
+| Who | The `update` right on the collection, as a signed-in user or their API key. You see only locks on documents you may change. |
+| Returns | `200` and `{"locks": {"<document id>": {"lockedBy", "until"}}}`, at most 1,000 locks. No token is ever listed. |
+| Errors | `401`; `403`; `404` no such collection, `users`, or `code` `locking_off` where the collection doesn't lock |
+
+```sh
+curl localhost:3000/api/posts/locks -H "authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "locks": {
+    "01a1aeda-247d-7036-8c3e-6858c3682b86": {
+      "lockedBy": {
+        "id": "01a1aed9-aed3-7414-9852-db19d65bbe99",
+        "name": "Ann"
+      },
+      "until": "2026-12-29T15:05:00.412873Z"
+    }
+  }
+}
+```
+
+### Writes that respect a lock
+
+Send `Tachyon-If-Not-Locked: true` with a write, and it's refused while someone else's take holds a live lock on the document. Send your own `lockToken` as `Tachyon-Lock-Token` and your own take writes as usual. Without the header, nothing changes: a write goes through whoever is editing, as before v0.8.0.
+
+These writes take the header:
+
+- [`PATCH /api/{collection}/{id}`](#patch-apicollectionid) and [`PATCH /api/globals/{slug}`](#patch-apiglobalsslug)
+- [`DELETE /api/{collection}/{id}`](#delete-apicollectionid), the move to the trash
+- [Publish](/reference/http-api/drafts-and-history#post-apicollectionidpublish), [unpublish](/reference/http-api/drafts-and-history#post-apicollectionidunpublish), [`PUT`](/reference/http-api/drafts-and-history#put-apicollectionidschedule) and [`DELETE`](/reference/http-api/drafts-and-history#delete-apicollectionidschedule) on the schedule, and [restoring a version](/reference/http-api/drafts-and-history#post-apicollectionidversionsvidrestore), for documents and globals
+- [`POST /api/publish-batch`](/reference/http-api/drafts-and-history#post-apipublish-batch)
+
+Restoring from the trash doesn't check it, since a trashed document has no lock, and nor does any write to `users`. Scheduled jobs never check locks. The value must be `true`, in any case; anything else is ``400 `Tachyon-If-Not-Locked` must be true``.
+
+A refusal is a `423`, and nothing is written:
+
+```json
+{
+  "code": "locked",
+  "detail": "Ann is editing this document.",
+  "lockedBy": {
+    "id": "01a1aed9-aed3-7414-9852-db19d65bbe99",
+    "name": "Ann"
+  },
+  "requestId": "01a2c4e1-0f3a-7b10-8c55-6d2e1a9b4f70",
+  "status": 423,
+  "title": "Locked",
+  "type": "about:blank"
+}
+```
+
+A caller who may make the write but may not change the document, someone with `publish` but no `update`, say, gets `"lockedBy": null` and `Someone else is editing this document.` Rights come first: a write that would be a `403` or `404` anyway says so, not who is editing.
+
+A write that would change nothing is refused all the same. The check runs inside the write's transaction, after the document's row is locked for it.

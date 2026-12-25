@@ -7,13 +7,15 @@ sidebar:
 
 Part of the [HTTP API](/reference/http-api) reference. [Requests and responses](/reference/http-api#requests-and-responses) covers what every endpoint shares, and [Who can call what](/reference/http-api#who-can-call-what) explains the **Who** rows.
 
-:::note[New in v0.3.0 and v0.4.0]
-Every endpoint on this page arrived in v0.3.0, except the [preview](#previews) and [share link](#share-links) ones, which arrived in v0.4.0. v0.2.0 answers them with a `404`, and so does v0.3.0 the preview and share link ones.
+:::note[New in v0.3.0, v0.4.0 and v0.8.0]
+Every endpoint on this page arrived in v0.3.0, except the [preview](#previews) and [share link](#share-links) ones, which arrived in v0.4.0, and [reading one trashed document](#get-apicollectiontrashid), new in v0.8.0. v0.2.0 answers them with a `404`, and so does v0.3.0 the preview and share link ones.
 :::
 
 The guides explain the ideas: [Drafts and publishing](/drafts), [Live preview](/live-preview), [Version history](/versions), [Scheduled publishing](/scheduling) and [The trash](/trash).
 
 None of these endpoints take query parameters except where a **Query** row says so. An unknown one is a `400` that names it.
+
+New in v0.8.0, the writes on this page that change a document or global take `Tachyon-If-Not-Locked: true` and `Tachyon-Lock-Token`, and answer `423` while someone else is editing: see [Writes that respect a lock](/reference/http-api/documents#writes-that-respect-a-lock).
 
 ## Rights
 
@@ -41,7 +43,8 @@ Copies the draft over what's live, after full validation. It also cancels the do
 | Who | `publish` and `readDrafts` on the document |
 | Body | None, or optionally `{"updatedAt", "onlyFields", "skipUnchanged"}`: see [Publish only what you checked](/drafts#publish-only-what-you-checked). |
 | Returns | `200` and the published document, links filled in to depth 1. A `:publish` key gets `{"id"}`. |
-| Errors | `400` the collection has no drafts, or a body that doesn't read; `401`; `403`; `404`; `409 This document changed since you read it.` (`code` `stale`; before v0.5.0, `the draft changed since you read it`) or `409 the draft has changes outside onlyFields` (`code` `outside`); `422` a `required` field is missing, a link points at a document that isn't published or that you can't read (`code` `missing-link` when that's every error), or a `unique` value is taken by another published document. See [the codes](/drafts#publish-only-what-you-checked). |
+| Headers | New in v0.8.0, `Tachyon-If-Not-Locked: true` and `Tachyon-Lock-Token` |
+| Errors | `400` the collection has no drafts, or a body or `Tachyon-If-Not-Locked` that doesn't read; `401`; `403`; `404`; `409 This document changed since you read it.` (`code` `stale`; before v0.5.0, `the draft changed since you read it`) or `409 the draft has changes outside onlyFields` (`code` `outside`); `422` a `required` field is missing, a link points at a document that isn't published or that you can't read (`code` `missing-link` when that's every error), or a `unique` value is taken by another published document; `423` someone else is editing it (`code` `locked`), checked before the body. See [the codes](/drafts#publish-only-what-you-checked). |
 
 ```sh
 curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/publish \
@@ -58,7 +61,8 @@ Takes the published copy down and leaves the draft as it was. It also cancels bo
 |---|---|
 | Who | As for publishing |
 | Returns | `200` and the draft, with `"status": "draft"`. A `:publish` key gets `{"id"}`. |
-| Errors | `400`; `401`; `403`; `404`; ``409 `{id}` isn't published`` |
+| Headers | New in v0.8.0, `Tachyon-If-Not-Locked: true` and `Tachyon-Lock-Token` |
+| Errors | `400`; `401`; `403`; `404`; ``409 `{id}` isn't published``; `423` |
 
 ### `POST /api/globals/{slug}/publish`
 
@@ -69,7 +73,8 @@ Publishes a global's draft. As for a document, with a `403` rather than a `404` 
 | Who | `publish` and `readDrafts` on the global |
 | Body | As for a document |
 | Returns | `200` and the published global |
-| Errors | `400`; `401`; `403`; `404` no such global; `409` as for a document; `422` |
+| Headers | As for a document |
+| Errors | `400`; `401`; `403`; `404` no such global; `409` as for a document; `422`; `423` |
 
 ### `POST /api/globals/{slug}/unpublish`
 
@@ -78,8 +83,9 @@ Takes a global down. Until it's published again, `GET /api/globals/{slug}` reads
 | | |
 |---|---|
 | Who | As for publishing a global |
+| Headers | As for a document |
 | Returns | `200` and the draft |
-| Errors | `400`; `401`; `403`; `404`; `409` |
+| Errors | `400`; `401`; `403`; `404`; `409`; `423` |
 
 ### `POST /api/publish-batch`
 
@@ -89,8 +95,39 @@ New in v0.4.0. Publishes up to 100 drafts in one transaction, all of them or non
 |---|---|
 | Who | `publish` and `readDrafts` on every document, judged as the single publish judges each one |
 | Body | `{"documents": [{"collection", "id", "updatedAt", "onlyFields"}, ...]}`: 1 to 100 entries, each document once. `updatedAt` and `onlyFields` work as on the [single publish](#post-apicollectionidpublish); `skipUnchanged` isn't taken. Globals aren't either. |
+| Headers | New in v0.8.0, `Tachyon-If-Not-Locked: true`, and optionally a `Tachyon-Lock-Token`. Only a lock's own token gets past it, so a document you have open in an admin tab refuses too. |
 | Returns | `200`, `{"docs": [{"id", "updatedAt", "publishedAt"}, ...]}` in the order sent, for every caller. Nothing is populated. |
-| Errors | `400` a body that doesn't read, no entries, more than 100, or one document named twice; then, per entry and in the single publish's order, its `400`, `403`, `404`, `409` and `422`. Each of those carries `"documents": [i, ...]`, the entries it's about, counted from 0, and an error's `path` starts with its entry: `documents.1.body`. A link refusal names every entry it refused. A `409 Another change to the same documents got in the way; try again.` names none: nothing was published, so try again. |
+| Errors | `400` a body that doesn't read, no entries, more than 100, or one document named twice; then, per entry and in the single publish's order, its `400`, `403`, `404`, `409` and `422`. Each of those carries `"documents": [i, ...]`, the entries it's about, counted from 0, and an error's `path` starts with its entry: `documents.1.body`. A link refusal names every entry it refused. A `409 Another change to the same documents got in the way; try again.` names none: nothing was published, so try again. New in v0.8.0, with `Tachyon-If-Not-Locked: true`, a `423` if anyone else is editing any entry, below. |
+
+With `Tachyon-If-Not-Locked: true`, new in v0.8.0, the batch is refused whole while someone else holds a live lock on any of its documents, and nothing is published. The `423` lists every one in `entries`, by its place in the request, and its top-level `lockedBy` is the first entry's:
+
+```json
+{
+  "code": "locked",
+  "detail": "Ann is editing this document.",
+  "entries": [
+    {
+      "collection": "posts",
+      "id": "01a1aeda-247d-7036-8c3e-6858c3682b86",
+      "index": 1,
+      "lockedBy": {
+        "id": "01a1aed9-aed3-7414-9852-db19d65bbe99",
+        "name": "Ann"
+      }
+    }
+  ],
+  "lockedBy": {
+    "id": "01a1aed9-aed3-7414-9852-db19d65bbe99",
+    "name": "Ann"
+  },
+  "requestId": "01a2c4e2-3b7d-7f41-a0c6-58e9d2b1c3a4",
+  "status": 423,
+  "title": "Locked",
+  "type": "about:blank"
+}
+```
+
+A held entry is checked before any entry's body, so a batch with both gets the `423`. An entry you may publish but not change has `"lockedBy": null`.
 
 ## Scheduling
 
@@ -105,7 +142,8 @@ Sets either side of the schedule, or both. A publish ships the draft as it is no
 | Who | `publish` and `readDrafts` on the document |
 | Body | `publishAt`, `unpublishAt` or both: an RFC 3339 time in the future and within 10 years, or `null` to cancel that side. A side left out stays as it was. |
 | Returns | `200` and `{"publishAt", "unpublishAt"}`, each a time or `null`. A caller who can't read the draft, such as a `:publish` key, gets `{"id"}`. |
-| Errors | `400` not an object, or a key other than those two; `401`; `403`; `404`; `409 the schedule changed at the same time; try again`; `422` a time that has passed, is more than 10 years away or isn't RFC 3339, or a draft that wouldn't publish. New in v0.5.0, also an unpublish at or before the publish, with a side left out read from what's scheduled: `publishAt: must be before unpublishAt` when you sent only `publishAt`, otherwise `unpublishAt: must be after publishAt`. |
+| Headers | New in v0.8.0, `Tachyon-If-Not-Locked: true` and `Tachyon-Lock-Token` |
+| Errors | `400` not an object, or a key other than those two; `401`; `403`; `404`; `409 the schedule changed at the same time; try again`; `422` a time that has passed, is more than 10 years away or isn't RFC 3339, or a draft that wouldn't publish. New in v0.5.0, also an unpublish at or before the publish, with a side left out read from what's scheduled: `publishAt: must be before unpublishAt` when you sent only `publishAt`, otherwise `unpublishAt: must be after publishAt`. `423` someone else is editing it (`code` `locked`). |
 
 ```sh
 curl -X PUT localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/schedule \
@@ -138,8 +176,9 @@ Cancels both sides.
 | | |
 |---|---|
 | Who | `publish` and `readDrafts` on the document |
+| Headers | New in v0.8.0, `Tachyon-If-Not-Locked: true` and `Tachyon-Lock-Token` |
 | Returns | `204`, no body |
-| Errors | `400`; `401`; `403`; `404` |
+| Errors | `400`; `401`; `403`; `404`; `423` |
 
 ### `PUT /api/globals/{slug}/schedule`
 
@@ -149,6 +188,7 @@ Schedules a global, as for a document.
 |---|---|
 | Who | `publish` and `readDrafts` on the global |
 | Body | As for a document |
+| Headers | As for a document |
 | Returns | `200` and `{"publishAt", "unpublishAt"}` |
 | Errors | As for a document |
 
@@ -169,8 +209,9 @@ Cancels both sides of a global's schedule.
 | | |
 |---|---|
 | Who | `publish` and `readDrafts` on the global |
+| Headers | As for a document |
 | Returns | `204`, no body |
-| Errors | `400`; `401`; `403`; `404` |
+| Errors | `400`; `401`; `403`; `404`; `423` |
 
 ## Previews
 
@@ -451,6 +492,8 @@ A collection or global with `versions` on records a version on every publish and
 | `kind` | string | `draft` or `published`: the copy it was taken from. |
 | `createdAt` | string | When it was recorded. |
 | `createdBy` | string or `null` | The user who saved it. |
+| `createdByName` | string or `null` | New in v0.8.0. That user's `name`: `null` when they have none, when `createdBy` is `null`, or when a field rule on `users.name` keeps it from you. A deleted user keeps theirs. Never an email. |
+| `createdByGone` | boolean | New in v0.8.0. `true` when that user's account has been deleted. |
 | `data` | object | Its fields, as stored: links are IDs. Only in a single version, without fields you can't read. |
 
 ### `GET /api/{collection}/{id}/versions`
@@ -460,9 +503,9 @@ Lists a document's versions, newest first, without their data.
 | | |
 |---|---|
 | Who | `readVersions` on the copy you may read. Versions that were drafts need `readDrafts` too, or they're left out. |
-| Query | `limit`, from 1, 10 by default and at most 100; `page`, from 1 |
-| Returns | `200` and `{"docs", "limit", "page", "hasNextPage"}` |
-| Errors | `400` the collection keeps no versions, or a bad `limit` or `page`; `401`; `403` a key's scopes; `404` |
+| Query | `limit`, from 1, 10 by default and at most 100; `page`, from 1; `count`, `true` or `false`, new in v0.8.0 |
+| Returns | `200` and `{"docs", "limit", "page", "hasNextPage"}`, and with `count=true`, `totalDocs`: how many versions you can see in all |
+| Errors | `400` the collection keeps no versions, or a bad `limit`, `page` or `count`; `401`; `403` a key's scopes; `404` |
 
 ```sh
 curl 'localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/versions?limit=1' \
@@ -475,6 +518,8 @@ curl 'localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/versions?lim
     {
       "createdAt": "2026-11-06T03:15:22.925459Z",
       "createdBy": "01a1aed9-afe9-7309-8877-0d2644b9e98b",
+      "createdByGone": false,
+      "createdByName": "Ed",
       "id": "01a1aeda-94b3-7352-bdb6-eedbd87d5e05",
       "kind": "published"
     }
@@ -503,7 +548,8 @@ Writes a version back into the draft, or into what's live without drafts. It nev
 |---|---|
 | Who | `update` on the document, and `readDrafts` with drafts, as for a [`PATCH`](/reference/http-api/documents#patch-apicollectionid); and the right to read the version |
 | Returns | `200` and the copy written, links filled in to depth 1 |
-| Errors | `400`; `401`; `403`, also, on an [upload collection](/uploads#change-a-document), a version whose file would change a file field you may not change; `404`; `409` the file was renamed while the restore ran, ``its file was renamed while the version was being restored; try again``; `422` the version doesn't validate against today's schema, or a link no longer reaches a document you can read |
+| Headers | New in v0.8.0, `Tachyon-If-Not-Locked: true` and `Tachyon-Lock-Token` |
+| Errors | `400`; `401`; `403`, also, on an [upload collection](/uploads#change-a-document), a version whose file would change a file field you may not change; `404`; `409` the file was renamed while the restore ran, ``its file was renamed while the version was being restored; try again``; `422` the version doesn't validate against today's schema, or a link no longer reaches a document you can read; `423` someone else is editing it (`code` `locked`), and no version is recorded |
 
 ### `GET /api/{collection}/{id}/diff`
 
@@ -534,7 +580,7 @@ Lists a global's versions. As for a document, with a `403` where you may not.
 | | |
 |---|---|
 | Who | `readVersions` on the global |
-| Query | `limit`, `page` |
+| Query | `limit`, `page`, `count` |
 | Returns | `200` and a page of versions |
 | Errors | `400`; `401`; `403`; `404` |
 
@@ -555,8 +601,9 @@ Writes a version back into a global's draft, or into what's live without drafts.
 | | |
 |---|---|
 | Who | `update` on the global, and the right to read the version |
+| Headers | As for a document |
 | Returns | `200` and the global |
-| Errors | `400`; `401`; `403`; `404`; `422` |
+| Errors | `400`; `401`; `403`; `404`; `422`; `423` |
 
 ### `GET /api/globals/{slug}/diff`
 
@@ -584,9 +631,20 @@ Lists the trash, most recently deleted first, each document with `deletedAt`. Wi
 | Returns | `200` and a page |
 | Errors | `400`; `401`; `403`; `404` no such collection |
 
+### `GET /api/{collection}/trash/{id}`
+
+New in v0.8.0. Reads one trashed document, exactly as the list shows it, `deletedAt` included.
+
+| | |
+|---|---|
+| Who | As for listing the trash |
+| Query | `select`. Anything else, `depth` included, is a `400`. |
+| Returns | `200` and the document |
+| Errors | `400`; `401`; `403`; `404` not in the trash, or one you can't reach |
+
 ### `POST /api/{collection}/trash/{id}/restore`
 
-Takes a document out of the trash, both copies as they were.
+Takes a document out of the trash, both copies as they were. It doesn't check `Tachyon-If-Not-Locked`, since a trashed document has no lock.
 
 | | |
 |---|---|
