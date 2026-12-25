@@ -1,0 +1,47 @@
+---
+import FeaturePage from '../../components/FeaturePage.astro';
+import LinkCards from '../../components/LinkCards.astro';
+import SignupForm from '../../components/SignupForm.astro';
+import YouTube from '../../components/YouTube.astro';
+
+const docs = 'https://docs.tachyoncms.com';
+---
+
+<FeaturePage id="content-types-builder" name="Content types builder" path="/product/content-types-builder">
+  <div slot="after" class="follow">
+    <YouTube
+      id="E45Y1dKqLbU"
+      title="Build Content Types in the TachyonCMS Admin, and See What a Change Costs First"
+      poster="content-types"
+      length="5:28"
+      caption="Rather watch? A Products type built from nothing, a change to Posts that costs three excerpts and says so first, and a save stopped because someone else got there first. Recorded on v0.6.0."
+    />
+    <section aria-labelledby="go-further">
+      <h2 id="go-further">Go further in the docs</h2>
+      <LinkCards
+        links={[
+          { href: `${docs}/admin/content-types`, title: 'Content types in the admin', text: 'The builder, the editor view, the review and every line it can show you.' },
+          { href: `${docs}/admin/field-settings`, title: 'Field settings', text: "Every field type in the builder's words, with the schema key each setting writes." },
+          { href: `${docs}/admin/setup-wizard`, title: 'Setup wizard', text: 'Start from a Blog, Business or Docs template on a fresh install.' },
+          { href: `${docs}/content-types`, title: 'Content types over the API', text: 'The same changes as JSON, with previews, renames and confirmations.' },
+          { href: `${docs}/schema-files`, title: 'Schema files', text: 'Export what you built, keep it in Git and apply it from CI.' },
+        ]}
+      />
+    </section>
+    <SignupForm source="editors" />
+  </div>
+</FeaturePage>
+
+<style>
+  .follow {
+    display: grid;
+    gap: 2.5rem;
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+</style>

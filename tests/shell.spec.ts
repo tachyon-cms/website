@@ -9,6 +9,7 @@ const productLinks = [
   '/product/sign-in',
   '/product/schema-as-code',
   '/product/admin',
+  '/product/content-types-builder',
   '/security',
   '/why',
 ];
