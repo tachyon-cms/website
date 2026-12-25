@@ -16,6 +16,7 @@ const today = [
 const admin = [
   { path: '/product/admin', docs: 'admin' },
   { path: '/product/content-types-builder', docs: 'admin/content-types' },
+  { path: '/product/publishing', docs: 'admin/writing-and-publishing' },
   { path: '/editors', docs: 'admin' },
 ];
 const all = [...today.map((p) => p.path), ...admin.map((p) => p.path), '/why', '/security'];

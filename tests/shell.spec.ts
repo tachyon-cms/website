@@ -10,6 +10,7 @@ const productLinks = [
   '/product/schema-as-code',
   '/product/admin',
   '/product/content-types-builder',
+  '/product/publishing',
   '/security',
   '/why',
 ];

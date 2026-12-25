@@ -1,0 +1,47 @@
+---
+import FeaturePage from '../../components/FeaturePage.astro';
+import LinkCards from '../../components/LinkCards.astro';
+import SignupForm from '../../components/SignupForm.astro';
+
+const docs = 'https://docs.tachyoncms.com';
+---
+
+<FeaturePage id="publishing" name="Publishing" path="/product/publishing">
+  <div slot="after" class="follow">
+    <section aria-labelledby="go-further">
+      <h2 id="go-further">Go further in the docs</h2>
+      <LinkCards
+        links={[
+          { href: `${docs}/admin/writing-and-publishing`, title: 'Writing and publishing', text: 'Every button in the publish box, autosave, scheduling and bulk actions, in the admin.' },
+          { href: `${docs}/drafts`, title: 'Drafts and publishing', text: 'The two copies, reading drafts with ?draft=true, and publishing drafts that link each other.' },
+          { href: `${docs}/scheduling`, title: 'Scheduled publishing', text: 'What a scheduled publish ships, who may schedule, and the workers that run it.' },
+          { href: `${docs}/versions`, title: 'Version history', text: 'List, compare and restore versions over the API.' },
+          { href: `${docs}/trash`, title: 'The trash', text: 'Restore a deleted document, or delete it for good.' },
+        ]}
+      />
+    </section>
+    <p class="try">
+      Want to click around in it? <a href={`${docs}/install`}>Install it</a> with Docker or a single binary, open /admin/,
+      and the setup wizard takes it from there.
+    </p>
+    <SignupForm source="editors" />
+  </div>
+</FeaturePage>
+
+<style>
+  .follow {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .try {
+    margin: 0;
+    color: var(--c-muted);
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+</style>

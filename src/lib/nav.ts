@@ -7,6 +7,7 @@ export const product = [
   { href: '/product/schema-as-code', label: 'Schema as code', note: 'Export, diff and apply it from version control.' },
   { href: '/product/admin', label: 'The admin', note: "Planned. Here's the bar it has to clear." },
   { href: '/product/content-types-builder', label: 'Content types builder', note: 'See what a change costs before you save.' },
+  { href: '/product/publishing', label: 'Publishing', note: 'Drafts, scheduling, and nobody overwritten.' },
   { href: '/security', label: 'Security', note: 'Releases you can verify before you run them.' },
   { href: '/why', label: 'Why TachyonCMS', note: "Why you shouldn't have to pick a side." },
 ];
