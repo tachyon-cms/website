@@ -3,15 +3,16 @@ title: Security model
 description: What TachyonCMS v0.6.0 protects, how it does it, and what it leaves to you.
 ---
 
-This page describes how v0.6.0 handles credentials, access and untrusted input, and what it leaves to the way you deploy it. To report a vulnerability, see [Reporting a security issue](/get-involved#report-a-security-issue).
+This page describes how v0.7.0 handles credentials, access and untrusted input, and what it leaves to the way you deploy it. To report a vulnerability, see [Reporting a security issue](/get-involved#report-a-security-issue).
 
 :::caution[Pre-alpha]
-v0.6.0 hasn't had an outside security review. Keep it off public networks for now.
+v0.7.0 hasn't had an outside security review. Keep it off public networks for now.
 :::
 
 ## Passwords
 
 - Hashed with **Argon2id**: 19,456 KiB of memory (the OWASP baseline, [configurable](/configuration#auth)), time cost 2, parallelism 1. Only the hash is stored.
+- New in v0.7.0: change `argon2_memory_kib` and each account moves to the new cost at its next successful sign-in, which hashes the password again. Until then, a wrong password on that account is still checked at the old cost. Give every server the same value, or they rehash each other's hashes on every sign-in. Before v0.7.0 old hashes stayed as they were, and those accounts answered sign-ins in a different time than unknown emails do, which told which emails had accounts.
 - 12 to 256 characters. The upper limit stops very long passwords being used to burn CPU.
 - A password that is one character repeated, or the account's own email, is refused.
 - Checked against known breaches with the Have I Been Pwned range API. Only the first five characters of the password's SHA-1 leave the server, and responses are padded, so their size says nothing either.
@@ -132,5 +133,6 @@ The [production checklist](/deploy/production-checklist) puts all of these in on
 ## Supply chain
 
 - Release archives carry build provenance and an SPDX SBOM, and every binary records its dependency tree.
+- From v0.7.0, each archive holds `THIRD-PARTY-NOTICES`, the licenses of the crates, npm packages and fonts built into the binary, and the container image has the same file at `/usr/share/doc/tachyon/THIRD-PARTY-NOTICES`.
 - `checksums.txt` is signed with cosign, and so is the container image. [Deploy as a binary](/deploy/binary#download-and-verify) and [Deploy with Docker](/deploy/docker#verify-the-image) show how to check them.
 - OpenSSF Scorecard runs on the repository every week, and every commit is signed off under the Developer Certificate of Origin.

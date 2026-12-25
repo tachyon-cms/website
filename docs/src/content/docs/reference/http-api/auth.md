@@ -117,7 +117,7 @@ curl -X POST localhost:3000/api/auth/logout -H "authorization: Bearer $TOKEN"
 
 ### `GET /api/auth/me`
 
-Returns your own account: your profile, email and role.
+Returns your own account: your profile, email and role, and, new in v0.7.0, `abilities`: what your role can do, as `content`, `schemas` and `users`. Only this route has `abilities`; other reads of a user don't. Asked with an API key, it's still the role's: a key's scopes don't narrow it, so a key with only `pages:read` still sees `"users": true` on an Admin's account. Compare it with an earlier answer to notice when an Admin changes your role or what it can do.
 
 | | |
 |---|---|
@@ -131,6 +131,11 @@ curl localhost:3000/api/auth/me -H "authorization: Bearer $TOKEN"
 
 ```json
 {
+  "abilities": {
+    "content": "all",
+    "schemas": true,
+    "users": true
+  },
   "createdAt": "2026-10-28T22:10:57.906605Z",
   "email": "ada@example.com",
   "id": "01a18491-00f3-720f-af03-776242b88d3c",
@@ -200,7 +205,7 @@ Changes your password and ends every other session of yours. It also revokes eve
 |---|---|
 | Who | Session |
 | Returns | `204` |
-| Errors | `401`; `403 Your current password is wrong.`; `403` an API key; `429` as for [sign-in](#post-apiauthlogin); `422` a new password that breaks the [password rules](/sign-in#password-rules), at path `new` |
+| Errors | `401`; `403 Your current password is wrong.` (`code` `current_password`, new in v0.7.0; also while your account is locked out); `403` an API key; `429` as for [sign-in](#post-apiauthlogin); `422` a new password that breaks the [password rules](/sign-in#password-rules), at path `new` |
 
 | Field | Type | Default | Description |
 |---|---|---|---|

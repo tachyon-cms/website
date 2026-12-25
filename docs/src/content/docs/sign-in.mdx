@@ -7,6 +7,8 @@ import Snippet from '../../components/Snippet.astro';
 
 People sign in with an email and password and get a **session**. A browser keeps the session in a cookie. Anything else asks for the session token and sends it as a bearer token. For servers and websites that read or write content on their own, use an [API key](/api-keys) instead.
 
+In the admin, from v0.7.0, you change your password and end sessions under [Your account › Password and sessions](/admin/account#password-and-sessions). This page covers the same over the API.
+
 ## The first Admin
 
 A new install has no accounts, and nothing can be changed until the first Admin exists. `GET /api/setup` says whether that's still needed, and `POST /api/setup` creates the Admin once:
@@ -167,7 +169,7 @@ Open the admin at the address it names, or, if people really do reach the server
 
 ## Who am I?
 
-`GET /api/auth/me` returns the signed-in user. Here Ann, an Author, is asking:
+`GET /api/auth/me` returns the signed-in user. From v0.7.0 it also says what their role can do, as `abilities`, so a client can tell when an Admin changes that role. Here Ann, an Author, is asking:
 
 ```sh
 curl localhost:3000/api/auth/me -H "authorization: Bearer $TOKEN"
@@ -175,6 +177,11 @@ curl localhost:3000/api/auth/me -H "authorization: Bearer $TOKEN"
 
 ```json
 {
+  "abilities": {
+    "content": "own",
+    "schemas": false,
+    "users": false
+  },
   "createdAt": "2026-10-28T21:18:30.842219Z",
   "email": "ann@example.com",
   "id": "01a18460-fbba-75ad-be56-f085bab18202",
@@ -211,6 +218,8 @@ curl localhost:3000/api/auth/sessions -H "authorization: Bearer $TOKEN"
 
 `DELETE /api/auth/sessions/{id}` ends one of them, such as a session on a lost laptop, and answers `204`.
 
+You can only list and end your own sessions. To sign someone else out everywhere, an Admin sets a new password for them, with [`PATCH /api/users/{id}`](/reference/http-api/users-and-roles#patch-apiusersid) or [on the Users screen](/admin/users#set-a-new-password). That ends all their sessions, revokes their API keys, and ends every preview and share link they made.
+
 ## Sign out
 
 `POST /api/auth/logout` ends the current session and clears the cookie:
@@ -222,7 +231,7 @@ set-cookie: __Host-tachyon_session=; HttpOnly; Secure; SameSite=Strict; Path=/; 
 
 ## Change your password
 
-`POST /api/auth/password` with your `current` password and the `new` one. It answers `204`, and ends every other session you have, so a stolen session stops working. It also revokes every API key you have, so make new ones afterwards. Changing your email ends your other sessions too. Here Ann changes hers:
+`POST /api/auth/password` with your `current` password and the `new` one. It answers `204`, and ends every other session you have, so a stolen session stops working. It also revokes every API key you have, so make new ones afterwards, and ends every preview and share link you made. Changing your email ends your other sessions too. Here Ann changes hers:
 
 ```sh
 curl -X POST localhost:3000/api/auth/password \
@@ -231,10 +240,11 @@ curl -X POST localhost:3000/api/auth/password \
   -d '{"current": "violet kettle under the stairs", "new": "a brand new passphrase for ann"}'
 ```
 
-A wrong current password is a `403`:
+A wrong current password is a `403`. From v0.7.0 it carries `"code": "current_password"`, as it does while your account is [locked out](#wrong-passwords-and-lockout), so match on that rather than the text:
 
 ```json
 {
+  "code": "current_password",
   "detail": "Your current password is wrong.",
   "requestId": "01a18462-8319-70af-b1cc-41cb69b94c5a",
   "status": 403,
@@ -250,7 +260,7 @@ Passwords change only from a signed-in session, never with an API key.
 - 12 to 256 characters.
 - Not known from a data breach. TachyonCMS asks the [Have I Been Pwned](https://haveibeenpwned.com/Passwords) range API, which sees only the first five characters of the password's SHA-1 hash. If the service can't be reached within 2 seconds, the password is accepted and a warning is logged. Turn the check off with [`breach_check`](/configuration#auth).
 - Not one character repeated, such as `aaaaaaaaaaaa`, and not the account's own email, in any case. The `422` says ``a password can't be one character repeated`` or ``a password can't be the account's email``. This applies at setup, when you change your password, when a user is created, when an Admin sets someone's password, and to the `currentPassword` sent with an email change: a new email that is the same as your password is refused at `email`.
-- Hashed with Argon2id before it's stored.
+- Hashed with Argon2id before it's stored. From v0.7.0, a successful sign-in on a hash made with older settings, such as before a change to [`argon2_memory_kib`](/configuration#auth), hashes the password again at today's and stores that. It isn't a password change, so nothing a password change ends is ended, and nothing else about the account changes.
 
 A breached password is a `422` on the field:
 

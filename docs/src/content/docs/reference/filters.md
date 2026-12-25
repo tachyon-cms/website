@@ -32,7 +32,7 @@ Use `curl -g` so curl doesn't treat the brackets as a pattern.
 | `lte` | Less than or equal to the value. | One value. |
 | `like` | Text containing the value anywhere, ignoring case. `%` and `_` are matched literally. | Text. |
 | `contains` | A list holding the value. | One value of the list's item type. |
-| `exists` | `true`: the field has a value. `false`: it doesn't. | `true` or `false`. |
+| `exists` | `true`: the field has a value. `false`: it doesn't. An empty list, `[]`, or a stored `null` counts as no value. | `true` or `false`. |
 | `near` | Points within a distance, nearest first. | `longitude,latitude[,max[,min]]`, distances in metres. |
 
 ## Operators by field

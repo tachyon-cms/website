@@ -13,7 +13,7 @@ v0.6.0 isn't ready for a public network. These steps suit a private server, a st
 
 ## The image
 
-- Built on `gcr.io/distroless/static-debian12:nonroot`, with the static `tachyon` binary and nothing else: no shell and no package manager.
+- Built on `gcr.io/distroless/static-debian12:nonroot`, with the static `tachyon` binary, its license notices and nothing else: no shell and no package manager. The notices, new in v0.7.0, are at `/usr/share/doc/tachyon/THIRD-PARTY-NOTICES`: the licenses of the crates, npm packages and fonts built into the binary.
 - Runs as user 65532, not root, in `/home/nonroot`.
 - Listens on `0.0.0.0:3000` (`TACHYON_LISTEN`) and exposes port 3000.
 - Runs `tachyon serve` by default. Pass another command, such as `migrate` or `schema export`, as the container's arguments.

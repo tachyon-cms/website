@@ -5,6 +5,8 @@ description: The four built-in roles, adding roles of your own, and managing use
 
 Every user has one role. The role sets what they can do by default; [access rules](/access-rules) can narrow that for a collection, a global or a field.
 
+In the admin, from v0.7.0, you add and change roles on [the Roles screen](/admin/roles-in-the-admin#the-roles-screen) and manage people on [the Users screen](/admin/users). This page covers the same over the API.
+
 ## Built-in roles
 
 | Role | Can |
@@ -146,7 +148,7 @@ curl -X POST localhost:3000/api/admin/roles \
 
 A custom role becomes useful when access rules name it: `{"role": "reviewer"}` can let reviewers read drafts that Viewers can't. See [Access rules](/access-rules).
 
-`PUT /api/admin/roles/{slug}` changes a custom role's `name` and `abilities`. `DELETE /api/admin/roles/{slug}` removes one. Built-in roles can't be changed or removed, and neither can a role that users have or that an access rule names:
+`PUT /api/admin/roles/{slug}` changes a custom role's `name` and `abilities`. `DELETE /api/admin/roles/{slug}` removes one. Built-in roles can't be changed or removed, and neither can a role that users have or that an access rule names. From v0.7.0, users who were deleted don't count: a role only they held can be deleted, and their accounts move to `viewer`.
 
 ```json
 {
@@ -168,7 +170,7 @@ Users are managed at `/api/users` by Admins, or anyone whose role has the `users
 | `POST /api/users` | Creates a user. |
 | `GET /api/users/{id}` | Reads a user. Anyone signed in can read their own. |
 | `PATCH /api/users/{id}` | Changes a user. Anyone signed in can change their own profile. They can't set a field an access rule reads as [`$user`](/access-rules#compare-with-the-caller) to a new value, though they can clear it, unless the field's own `update` rule lets them. |
-| `DELETE /api/users/{id}` | Deletes a user, and ends their sessions and API keys. |
+| `DELETE /api/users/{id}` | Deletes a user, and ends their sessions and API keys. From v0.7.0 it also wipes their email and password, so the address can be used again. |
 
 Create a user with `email`, `password`, `role` and the profile fields. The role defaults to `viewer`:
 
