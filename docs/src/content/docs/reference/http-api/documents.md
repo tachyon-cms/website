@@ -569,7 +569,7 @@ curl -X POST localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/lock 
 
 ```json
 {
-  "lockToken": "tcl_yHtG8CSRHMnTi8H22aF5kWF6xFFxF7hYaTLnj5Hdd1o",
+  "lockToken": "tck_yHtG8CSRHMnTi8H22aF5kWF6xFFxF7hYaTLnj5Hdd1o",
   "until": "2026-12-29T15:05:00.412873Z"
 }
 ```
