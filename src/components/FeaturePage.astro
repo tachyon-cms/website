@@ -128,6 +128,8 @@ const inProduct = product.some(([href]) => href === path);
     display: flex;
     gap: 12px;
     margin: 0 -8px;
+    /* Room after the last tab, so its edge is never a sub-pixel past the scroller's. */
+    padding-right: 8px;
     overflow-x: auto;
     scroll-padding-inline: 8px;
     /* The border is drawn out past the box to both screen edges; a pseudo-element
@@ -139,7 +141,6 @@ const inProduct = product.some(([href]) => href === path);
   @media (max-width: 899.98px) {
     .product-nav {
       margin-right: -16px;
-      padding-right: 8px;
       scrollbar-width: none;
     }
   }
