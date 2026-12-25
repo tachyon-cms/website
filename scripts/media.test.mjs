@@ -1,6 +1,8 @@
 // Every PNG under public/media and public/brand is in the current look: no pixel of
 // the old purple palette, its background or the old pink "T" mark. Re-render with
 // `node scripts/post-graphics/render.mjs <slug>` (or `npm run brand`) to fix it.
+// Screenshots of the admin (public/media/admin) are the product's own colours, so
+// they're checked for their sizes instead.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -76,7 +78,9 @@ function* pngs(dir) {
   }
 }
 
-const files = ["public/media/", "public/brand/"].flatMap((dir) => [...pngs(new URL(dir, root))]);
+const files = ["public/media/", "public/brand/"]
+  .flatMap((dir) => [...pngs(new URL(dir, root))])
+  .filter((url) => !url.pathname.includes("/public/media/admin/"));
 
 test("there are media PNGs to check", () => assert.ok(files.length >= 4));
 
@@ -91,13 +95,25 @@ for (const url of files) {
 }
 
 // The post's <img> carries the infographic's real size, so a re-render that changes
-// its height must update the post too, or the page shifts as it loads.
-for (const file of readdirSync(new URL("src/content/blog/", root))) {
-  const md = readFileSync(new URL(`src/content/blog/${file}`, root), "utf8");
+// its height must update the post too, or the page shifts as it loads. The same goes
+// for the admin screenshots a product page shows.
+for (const file of ["blog", "features"].flatMap((dir) => readdirSync(new URL(`src/content/${dir}/`, root)).map((f) => `${dir}/${f}`))) {
+  const md = readFileSync(new URL(`src/content/${file}`, root), "utf8");
   for (const [, src, w, h] of md.matchAll(/src="(\/media\/[^"]+\.png)"[^>]*?width="(\d+)" height="(\d+)"/g)) {
     test(`${file} gives ${src} its real size`, () => {
       const png = readFileSync(new URL(`public${src}`, root));
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [Number(w), Number(h)]);
     });
   }
+}
+
+// shots.json is what the pages size each screenshot by (src/components/Shot.astro), so
+// it has to match every file scripts/capture-admin wrote, at every width.
+const manifest = JSON.parse(readFileSync(new URL("public/media/admin/shots.json", root), "utf8"));
+for (const [id, { width, height }] of Object.entries(manifest.shots)) {
+  test(`admin shot ${id} has its PNG at the listed size and every variant`, () => {
+    const png = readFileSync(new URL(`public/media/admin/${id}.png`, root));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
+    for (const w of manifest.widths) for (const type of ["avif", "webp"]) readFileSync(new URL(`public/media/admin/${id}-${w}.${type}`, root));
+  });
 }
