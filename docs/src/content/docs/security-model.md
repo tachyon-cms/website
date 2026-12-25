@@ -123,9 +123,11 @@ Some things it doesn't do:
 - **Where it listens.** It listens on `127.0.0.1` by default, and won't listen anywhere else until `public_url` is set.
 - **Rate limiting.** Apart from the password lockout, TachyonCMS doesn't limit request rates. Do that at the proxy.
 - **Your proxy's address.** The lockout counts per client address. Behind a proxy, list it in [`trusted_proxies`](/configuration#trusted_proxies), and list nothing else: a connection from a listed address can name any client it likes.
-- **The database.** Postgres holds everything. Protect its credentials, network access and backups.
+- **The database.** Postgres holds everything. Protect its credentials, network access and [backups](/backup-and-restore).
 - **Uploaded files.** Files live in the storage you configure. Back up a local `root` with the database, keep buckets private unless their collection is meant to be public, and give them the [lifecycle rules](/storage#bucket-rules-to-set) they need.
-- **Upgrades.** Security fixes ship in the next 0.x release, and older 0.x releases don't get backports. Run the latest.
+- **Upgrades.** Security fixes ship in the next 0.x release, and older 0.x releases don't get backports. Run the latest, and see [Upgrading between versions](/upgrading).
+
+The [production checklist](/deploy/production-checklist) puts all of these in one list.
 
 ## Supply chain
 

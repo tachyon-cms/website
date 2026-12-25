@@ -36,7 +36,7 @@ The wizard only asks someone who may change content types, on an install with no
 
 Changed your mind after choosing `Nothing`? Until the install has a collection of its own, anyone who may change content types, which out of the box means an Admin, sees `Nothing here yet. Create a content type or start from a template.` on the dashboard in v0.6.0, each part a link: one to [make a content type](/admin/content-types#create-a-content-type), the other to [the templates](/admin/content-types#start-from-a-template). Everyone else sees `Nothing here yet. Create a collection with tachyon schema apply.`
 
-The Business and Docs starters behave as the Blog one does below. [Start from a template](/admin/content-types#start-from-a-template) lists what each makes, and offers all three again later.
+The Business and Docs templates behave as the Blog one does below. [Templates](/admin/templates) lists exactly what each one makes, and [Start from a template](/admin/content-types#start-from-a-template) offers all three again later.
 
 ## What the Blog starter makes
 
