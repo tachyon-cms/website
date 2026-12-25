@@ -84,7 +84,7 @@ for (const { path, docs: slug } of today) {
 test('product pages link to each other', async ({ page }) => {
   await page.goto('/product/querying');
   const nav = page.locator('nav.product-nav');
-  await expect(nav.locator('a')).toHaveCount(10);
+  await expect(nav.locator('a')).toHaveCount(11);
   await expect(nav.locator('a[aria-current="page"]')).toHaveAttribute('href', '/product/querying');
 });
 
