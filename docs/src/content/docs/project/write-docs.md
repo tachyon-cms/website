@@ -69,7 +69,7 @@ Write the diagram in Mermaid, in `docs/diagrams/<name>.mmd`, then render it:
 npm -w docs run diagrams
 ```
 
-That draws it in the brand colours in a headless browser and writes `docs/src/assets/diagrams/<name>.svg`, with no script, no styles and no fonts to fetch. Commit both files. Show it with a Markdown image and a line that says what it shows:
+That draws it in the brand colors in a headless browser and writes `docs/src/assets/diagrams/<name>.svg`, with no script, no styles and no fonts to fetch. Commit both files. Show it with a Markdown image and a line that says what it shows:
 
 ```md
 ![What the diagram says, in a sentence or two.](../../assets/diagrams/drafts.svg)
@@ -77,7 +77,7 @@ That draws it in the brand colours in a headless browser and writes `docs/src/as
 *What it shows, in one line.*
 ```
 
-Keep diagrams tall rather than wide (`flowchart TB`): the column is narrow, and a wide drawing shrinks its text. The docs build fails if a render is missing or out of date with its source, the Mermaid version or the colours, and a unit test fails one that holds anything the CSP would block. [Drafts and publishing](/drafts) has one.
+Keep diagrams tall rather than wide (`flowchart TB`): the column is narrow, and a wide drawing shrinks its text. The docs build fails if a render is missing or out of date with its source, the Mermaid version or the colors, and a unit test fails one that holds anything the CSP would block. [Drafts and publishing](/drafts) has one.
 
 ## Add a video
 
@@ -122,4 +122,4 @@ The docs serve a strict Content Security Policy and Lighthouse scores 100 in eve
 - **Link text that makes sense alone.** "Read more" fails the link check.
 - **A description of 50 to 160 characters** in the front matter.
 
-Each page also comes out as Markdown, at its URL plus `.md` and in `llms-full.txt`. Tabs become one labelled code block per tab, a video becomes a link to its file and captions, and a diagram links to its SVG. A browser test fails if a component or an `import` line is left in any of them.
+Each page also comes out as Markdown, at its URL plus `.md` and in `llms-full.txt`. Tabs become one labeled code block per tab, a video becomes a link to its file and captions, and a diagram links to its SVG. A browser test fails if a component or an `import` line is left in any of them.
