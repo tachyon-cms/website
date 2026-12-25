@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lockout was the attack: social card</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; }
+  .frame { height: 100%; padding: 60px 72px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 40px; }
+  h1 { align-self: center; font-size: 74px; line-height: 1.04; letter-spacing: -0.04em; }
+  .lines { display: grid; gap: 14px; }
+  .t { padding: 20px 26px; font: 400 28px/1.2 var(--mono); }
+  .t.old { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted); }
+  .t.new { border-color: var(--blue); background: var(--blue-deep); color: var(--text); }
+  .t .k { color: var(--blue); }
+  .t.old .k { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <h1>Anyone who knew your email<br><span class="accent">could lock you out.</span></h1>
+  <div class="lines">
+    <div class="box t old"><span class="k">5 wrong</span> in 15 min: locked for everyone</div>
+    <div class="box t new"><span class="k">5 wrong</span> in 15 min: locked for that address</div>
+  </div>
+</div>
+</body>
+</html>
