@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two servers started at once: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 48px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  h1 { font-size: 72px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1200px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .lede b { color: var(--text); }
+  h2.eyebrow { margin-bottom: 24px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .col { padding: 30px 34px; display: grid; gap: 14px; align-content: start; }
+  .col.good { border-color: var(--blue); background: var(--blue-deep); }
+  .col .l { font: 400 18px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .col.good .l { color: var(--blue); }
+  .col h3 { font-size: 32px; }
+  .col p, .col li { font-size: 24px; line-height: 1.45; }
+  .col ol, .col ul { padding-left: 1.3em; display: grid; gap: 10px; }
+  .col code, .row code { font-size: 21px; color: var(--blue-soft); }
+  .log { font: 400 20px/1.5 var(--mono); color: var(--muted); padding: 20px 24px; border: 2px solid var(--line-2); border-radius: 12px; }
+  .rows { display: grid; gap: 20px; }
+  .row { padding: 28px 34px; display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: start; }
+  .row .pr { font: 400 26px/1.3 var(--mono); color: var(--blue); }
+  .row h3 { font-size: 28px; margin-bottom: 8px; }
+  .row p { font-size: 23px; line-height: 1.45; color: var(--muted); }
+  .lessons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .lessons .box { padding: 30px 34px; }
+  .lessons h3 { font-size: 28px; margin-bottom: 12px; }
+  .lessons p { font-size: 22px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <header>
+    <h1>Two servers started at once <span class="accent">and waited for each other</span></h1>
+    <p class="lede">Two locks that look harmless alone. Start two servers on one database together and they form a cycle. <b>It was caught in review, before it merged.</b></p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">The cycle</h2>
+    <div class="cols">
+      <div class="box col">
+        <span class="l">Before: indexes built by a migration</span>
+        <ol>
+          <li>Server A takes sqlx's migration lock and runs <code>CREATE INDEX CONCURRENTLY</code>.</li>
+          <li>Server B asks for the same lock with a blocking <code>pg_advisory_lock</code>, and waits inside a statement, holding a snapshot.</li>
+          <li>A's build waits for older snapshots to end. B's is one.</li>
+          <li>Postgres sees the cycle and kills the build. A's start fails, and an invalid index is left behind.</li>
+        </ol>
+      </div>
+      <div class="box col good">
+        <span class="l">After: built in the background heal</span>
+        <ul>
+          <li>The start never waits on the build. Until the indexes exist, lists are correct at the old speed.</li>
+          <li>The build lock is taken by polling <code>pg_try_advisory_lock</code>. A waiter between tries holds no snapshot.</li>
+          <li>What's there is read once the lock is held: invalid indexes and <code>_ccnew</code>/<code>_ccold</code> leftovers are dropped, missing ones built.</li>
+          <li>One index at a time, the lock free between, so a schema change waits out one build, not three.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="log">Process A waits for ExclusiveLock on advisory lock [...]; blocked by process B.<br>Process B waits for ShareLock on virtual transaction ...; blocked by process A.</div>
+
+  <section>
+    <h2 class="eyebrow">What followed</h2>
+    <div class="rows">
+      <div class="box row"><span class="pr">#586</span><div><h3>A saved change answered with an error</h3><p>A schema change committed, then waited with no deadline for another build's lock. Now it waits three seconds at most, hands the build to one background worker and answers with <code>indexesPending: true</code>.</p></div></div>
+      <div class="box row"><span class="pr">#599</span><div><h3>A test made the same mistake</h3><p>Its helper took the build lock with a blocking call while startup built. 4 of 27 runs failed on Postgres 16. It polls now: 0 of 100 on 16 and on 18.</p></div></div>
+      <div class="box row"><span class="pr">#619</span><div><h3>A plain build raced a concurrent one</h3><p>A test's own <code>CREATE UNIQUE INDEX</code> met the server's builds. It retries on <code>40P01</code>, up to ten times; any other error fails it.</p></div></div>
+      <div class="box row"><span class="pr">#615</span><div><h3>A check for the next migration</h3><p>In CI, a new migration fails if it indexes a table it didn't create without <code>CONCURRENTLY</code>, or uses <code>CONCURRENTLY</code> without <code>-- no-transaction</code>.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">What we took from it</h2>
+    <div class="lessons">
+      <div class="box"><h3>Design for two</h3><p>One server, one request, one test at a time is the case that always passes.</p></div>
+      <div class="box"><h3>A waiting statement isn't idle</h3><p>It holds a snapshot, and a concurrent build waits for every older one.</p></div>
+      <div class="box"><h3>Keep the start light</h3><p>Work a start waits on can fail the start. Make "not built yet" a correct state.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
