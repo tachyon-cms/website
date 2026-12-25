@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Markdown that survives the round trip: social card</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; }
+  .frame { height: 100%; padding: 60px 72px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 40px; }
+  h1 { align-self: center; font-size: 74px; line-height: 1.04; letter-spacing: -0.04em; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .s { padding: 20px 24px; font: 400 26px/1.25 var(--mono); color: var(--muted); }
+  .s .k { display: block; margin-bottom: 8px; font-size: 18px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); }
+  .s.ok { border-color: var(--blue); background: var(--blue-deep); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <h1>Markdown that survives<br><span class="accent">the round trip.</span></h1>
+  <div class="steps">
+    <div class="box s"><span class="k">Read</span>As Markdown</div>
+    <div class="box s"><span class="k">Edit</span>Fix one typo</div>
+    <div class="box s ok"><span class="k">Write back</span>Only the typo changes</div>
+  </div>
+</div>
+</body>
+</html>
