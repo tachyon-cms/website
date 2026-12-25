@@ -28,6 +28,7 @@ test('the home page shows the edit screen', async ({ page }) => {
 for (const [path, id] of [
   ['/product/admin', 'CTrZJ0NiUQ4'],
   ['/why', '456ED-JQUus'],
+  ['/product/content-types-builder', 'E45Y1dKqLbU'],
 ]) {
   test(`${path}: the video asks YouTube for nothing until it's played, then plays from youtube-nocookie`, async ({ page }) => {
     const outside: string[] = [];
