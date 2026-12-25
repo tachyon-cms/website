@@ -1,6 +1,6 @@
 ---
 title: 'Seven kilobytes'
-description: "The admin had 0.1 KB to spare, and the next change failed the build. Four cuts found 25 KB of code doing nothing, without raising the line."
+description: "The admin had 0.1 KB to spare, and the next change failed the build. How four cuts found 25 KB in v0.7.0, beside the one raise the plan allowed."
 date: 2027-01-20T14:00:00Z
 image: /media/blog/seven-kilobytes/card.png
 imageAlt: 'Seven kilobytes. Four cuts to the admin bundle: TipTap extensions 2.1 KB, link finder 10.1 KB, one startup file 5.9 KB, short text keys 6.7 KB.'
@@ -12,7 +12,7 @@ You've used an admin that got slower every release and couldn't say when. This i
 
 That's the job a size budget has. Ours lives in `admin/scripts/size.mjs`, and on every build it measures, among other things, the JS the sign-in page loads, the largest single chunk, the CSS, the builder route, and the JS and CSS together. Break any of them and the build fails. Raising one is allowed, but the file's own comment says what that costs: after a raise earlier in December, "more room now needs a saving or a ruling, not a re-measure."
 
-So we went looking for savings. Four pull requests found about 25 KB between them, and every one of them shipped in v0.7.0. None of them took a feature away, and the last one gave this post its name.
+So we went looking for savings. Four pull requests found about 25 KB between them, and every one of them shipped in v0.7.0, the release this post covers. None of them took a feature away, and the last one gave this post its name.
 
 ## Code the editor never called
 
@@ -79,4 +79,4 @@ A budget doesn't make an app small. It makes growth visible, at the moment it ha
 
 What the line did here was force a question each time: what's in the bundle that we don't use? The answers were an editor's spare parts, a grammar for addresses we refuse, the overhead of fourteen files, and every key name spelled out twice. Not one of them was a feature. And the last two left checks in `size.mjs`, so the build fails if their mistakes come back.
 
-v0.7.0 ships with the total at 420 KB.
+v0.7.0 ships with the total at 420 KB. It didn't stay there. The next screens, History, Trash and document locking, took two more raises, 420 to 440 in [#657](https://github.com/tachyon-cms/tachyoncms/pull/657) and 440 to 460 in [#661](https://github.com/tachyon-cms/tachyoncms/pull/661), and `size.mjs` records the reason beside each: the total counts every lazily loaded chunk, and cutting deep enough to stay under would have dropped screens we'd planned. So the line moves. When it does, it moves in the open, with the reason written next to it.
