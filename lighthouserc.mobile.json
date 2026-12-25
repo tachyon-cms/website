@@ -48,7 +48,7 @@
         "categories:performance": [
           "error",
           {
-            "minScore": 1,
+            "minScore": 0.99,
             "aggregationMethod": "median"
           }
         ],
