@@ -13,6 +13,8 @@ The library opens as a grid of tiles, each with its thumbnail, or an icon for a 
 
 The search box looks in `filename`, then any fields in the collection's `admin.listSearchableFields`. A file goes by its title field when it has one, and by its file name when it doesn't.
 
+New in v0.7.0, `Filter` offers the file's `Type` (`contains`, `is`, `is not`) and `Size` (`is less than`, `is more than`), beside the collection's own fields. You type a size in MB, the unit the library shows sizes in. `Images only`, next to `Filter`, adds `Type contains “image/”` in one press, and a second press takes it off.
+
 ## Upload files
 
 `Upload` on the library opens the drop zone. Drop a file on it, or use `Choose a file`. The line under it says what the collection takes, from its `mimeTypes` and `filesizeLimit`: `Images, up to 20 MB.` A file of the wrong type, or too big, is turned away before it's sent, with the reason: `menu.pdf is application/pdf; this collection takes image/*.` The server checks again anyway. The dashboard's `Upload` link opens the create screen for a single file instead.
@@ -59,7 +61,7 @@ The dialog says so: `Cropping replaces the file. The original isn't kept, so a s
 
 ## Pick a file for a field
 
-An `upload` field on a post, a featured image say, shows the file it holds with its thumbnail. `Choose from library` opens the library in a dialog, titled `Choose from Media`, where you can search, open folders, or switch to `Upload new` and add one there. Pick a file, then `Done`.
+An `upload` field on a post, a featured image say, shows the file it holds with its thumbnail. `Choose from library` opens the library in a dialog, titled `Choose from Media`, where you can search, open folders, or switch to `Upload new` and add one there. Pick a file, then `Done`. From v0.7.0, where the field has [`filterOptions`](/fields#upload), the dialog offers only the files it takes, as the server works them out with [`linkedFrom`](/relationships#list-only-what-a-link-will-take).
 
 A field that holds several files lists them in order, and each one moves and goes the way [relationship](/admin/writing-and-publishing#edit-a-document) picks do. `displayPreview`, on the field or else on the collection, decides whether a link shows its thumbnail.
 

@@ -75,6 +75,44 @@ Adding a filter, or tightening one, while documents already link to ones that do
 
 With `hasMany`, `minRows` and `maxRows` set how few and how many links the field takes. Too few or too many is a `422`, ``must have at least 2 rows`` or ``must have at most 5 rows``. Without `hasMany`, either option is refused when you save: ``field `category`: minRows and maxRows only apply with hasMany``.
 
+### List only what a link will take
+
+New in v0.7.0. A picker that offers every category, then refuses half of them on save, wastes your editors' time. Add `linkedFrom={collection}.{field}` to a list of the collection the field links to, and the server ANDs that field's `filterOptions` into it. You don't send the filter. The server reads it from the schema, so your client has no copy to keep in step, and the filter is never sent to the caller.
+
+With the `category` field above, and three categories of which two are sections:
+
+```sh
+curl -sg 'localhost:3000/api/categories?linkedFrom=posts.category&select[name]=true' \
+  -H "authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "docs": [
+    { "id": "01a2aaef-cc98-73aa-b454-6f96361f8513", "name": "Reviews" },
+    { "id": "01a2aaef-cc86-75fe-a8c5-073f0cba5c4c", "name": "News" }
+  ],
+  "hasNextPage": false,
+  "limit": 10,
+  "page": 1
+}
+```
+
+It works beside `where`, `sort`, `limit`, `page`, `after` and `count`, and a document in the answer is one a save of the link accepts. The admin's link and file pickers ask this way, so they offer only what the field takes.
+
+- **The field.** A relationship or upload field of a collection or global that links to the collection you're listing. Inside a group, array or block, give its data path, with a block's slug as a step: `rows.author`, `layout.gallery.file`.
+- **Who may ask.** Only someone who could save that link: who may create or update in the collection (update the global), and whose field rules let them write the field and everything around it. Anyone else gets the same `400` as for a collection or field that doesn't exist, so the answer says nothing about what's hidden.
+- **No filter.** A field without `filterOptions` adds nothing, and the list is what it would have been.
+- **A filter that no longer fits.** One that matches nothing, such as a `_status` test on a collection whose drafts were turned off, lists nothing, since every link would be refused too.
+
+A bad value is a `400`:
+
+| Sent | `detail` |
+|---|---|
+| No dot | `` `linkedFrom` must be `collection.field`, such as `posts.author` `` |
+| A collection that doesn't exist, or that you couldn't save the link in | `` `linkedFrom`: there's no collection or global `posts` `` |
+| A field that isn't a link here, or that you can't write | `` `linkedFrom`: `posts` has no relationship or upload field `title` that links to `categories` `` |
+
 ## Populate with `depth`
 
 `depth` says how many levels of links to fill in, from 0 to 5. The default is 1, so a plain read already includes the linked documents:
