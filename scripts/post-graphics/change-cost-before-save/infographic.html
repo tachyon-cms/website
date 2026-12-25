@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The save button says what it deletes: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1200px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .lede b { color: var(--text); font-weight: 600; }
+  h2 { margin-bottom: 24px; }
+  h3 { font-size: 30px; margin-bottom: 12px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .steps .box { padding: 28px 28px; display: grid; grid-template-rows: auto auto 1fr auto; }
+  .steps .box.now { border-color: var(--blue); background: var(--blue-deep); }
+  .steps .n { display: block; margin-bottom: 18px; font: 400 30px/1 var(--mono); color: var(--blue); }
+  .steps p { font-size: 22px; line-height: 1.45; color: var(--muted); }
+  .steps code { color: var(--blue-soft); }
+  .steps .rel { margin-top: 20px; font: 400 19px/1 var(--mono); letter-spacing: 0.08em; color: var(--blue); }
+  .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .counts .box { padding: 32px 36px; }
+  .counts p { font-size: 23px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">How it works</span></div>
+  <header>
+    <h1>What a change costs, <span class="accent">before you save</span></h1>
+    <p class="lede">Removing a field from 12 posts touches 12. Only the 3 that hold a value <b>lose anything</b>. That second number is the one the save button shows.</p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">Five pull requests, three releases</h2>
+    <div class="steps">
+      <div class="box"><span class="n">01</span><h3>Ask first</h3><p>A preview that saves nothing. A lossy change is a <code>409</code> until you confirm it.</p><span class="rel">v0.1.0 · #6</span></div>
+      <div class="box"><span class="n">02</span><h3>Big ones wait</h3><p>Past 2,000 rows, a job runs it, and runs every check again first.</p><span class="rel">v0.3.0 · #189</span></div>
+      <div class="box"><span class="n">03</span><h3>One version</h3><p>A save against a schema someone changed since is <code>stale</code>.</p><span class="rel">v0.6.0 · #505</span></div>
+      <div class="box"><span class="n">04</span><h3>Count the loss</h3><p><code>holding</code>: per changed path, the live documents that lose something.</p><span class="rel">v0.6.0 · #506</span></div>
+      <div class="box now"><span class="n">05</span><h3>Say it</h3><p>Plain sentences, and a button that names the costliest effect.</p><span class="rel">v0.6.0 · #534</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">What holding counts</h2>
+    <div class="counts">
+      <div class="box"><h3>Removed field</h3><p>Documents with any value there. An empty group or empty rich text doesn't count.</p></div>
+      <div class="box"><h3>Retyped field</h3><p>Only values that no longer fit, checked one by one. Past the error cap, a value counts as lost.</p></div>
+      <div class="box"><h3>Retargeted link</h3><p>Documents holding a link the new targets refuse.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
