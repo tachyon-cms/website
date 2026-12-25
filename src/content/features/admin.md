@@ -1,7 +1,7 @@
 ---
 title: "An admin your editors already know how to use."
 summary: "Open /admin/ and you're on familiar ground: a menu down the left, a publish box on the right, drafts, scheduling, a media library and a builder for your content types. It's a first admin, and it says plainly what it can't do yet."
-description: "Open /admin/ for lists, a publish box, drafts, scheduling, media and a builder for your content types, laid out like WordPress. A first admin, plainly labelled."
+description: "Open /admin/ for lists, a publish box, drafts, scheduling, media and a builder for your content types, laid out like WordPress. A first admin, plainly labeled."
 status: today
 sources:
   - README.md#what-works-today
