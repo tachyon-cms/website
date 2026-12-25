@@ -103,7 +103,7 @@ Then fetch `/api/posts` from the browser. [Call the API from a browser](/guides/
 
 ## When something's off
 
-- `docker compose logs cms` shows startup, warnings and errors, one JSON line each. It doesn't log every request. A `500`'s `requestId` is the id on its error line, so that's how to find what went wrong.
+- `docker compose logs cms` shows startup, warnings and errors, one JSON line each, and from v0.7.0 a line for every request with its status and time. Search for an error's `requestId` to find its request, and for a `500`, the error line beside it. [Logs](/configuration#logs) shows how to turn the request lines off.
 - Port 3000 taken? Next.js wants it too. Move TachyonCMS, as above, and change `TACHYON_SERVER` to match.
 - To upgrade, change the image tag and `docker compose up -d`. Migrations run when the server starts. An older version won't start on a database a newer one has migrated, so to go back, reset instead.
 - For messages you don't recognise, see [Troubleshooting](/troubleshooting).

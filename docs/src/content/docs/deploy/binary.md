@@ -49,7 +49,7 @@ tachyon_0.6.0_aarch64-apple-darwin.tar.gz: OK
 
 ## Unpack and run
 
-The archive holds a folder with `tachyon`, `README.md` and `LICENSE`:
+The archive holds a folder with `tachyon`, `README.md` and `LICENSE`. From v0.7.0 it also holds `THIRD-PARTY-NOTICES`, the licenses of the crates and npm packages built into the binary. If you repackage TachyonCMS, carry that file along with it:
 
 ```sh
 tar xzf tachyon_0.6.0_aarch64-apple-darwin.tar.gz
