@@ -10,6 +10,7 @@
         "http://127.0.0.1:8788/product/admin",
         "http://127.0.0.1:8788/product/content-types-builder",
         "http://127.0.0.1:8788/product/publishing",
+        "http://127.0.0.1:8788/product/content-as-files",
         "http://127.0.0.1:8788/why",
         "http://127.0.0.1:8788/blog",
         "http://127.0.0.1:8788/blog/v0-4-0",

@@ -20,6 +20,7 @@
 - [Admin](https://tachyoncms.com/product/admin): the editing screens at /admin/, what they do today and what they can't do yet.
 - [Content types builder](https://tachyoncms.com/product/content-types-builder): building content types in the admin, the writer's-screen preview, and the review that counts what a change costs before it saves.
 - [Publishing](https://tachyoncms.com/product/publishing): drafts, scheduling in your own time zone, batch publishing and the warning before an overwrite; history and the trash over the API.
+- [Content as files](https://tachyoncms.com/product/content-as-files): posts kept as Markdown in Git, pushed to a server with tachyon content push from a laptop or CI, and pulled back out as files with tachyon content pull.
 
 ## Compare
 

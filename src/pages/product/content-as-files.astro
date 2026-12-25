@@ -1,0 +1,114 @@
+---
+import FeaturePage from '../../components/FeaturePage.astro';
+import LinkCards from '../../components/LinkCards.astro';
+import SignupForm from '../../components/SignupForm.astro';
+import YouTube from '../../components/YouTube.astro';
+import Exchange from '../../components/diagrams/Exchange.astro';
+
+const docs = 'https://docs.tachyoncms.com';
+---
+
+<FeaturePage id="content-as-files" name="Content as files" path="/product/content-as-files">
+  <div class="runs">
+    <Exchange
+      id="push-twice"
+      loop={11000}
+      caption="Four runs of the tachyon command from TachyonCMS v0.6.0 against a fresh server, in order, printed exactly as they came back. Between the second and third, one post’s summary changed."
+      panes={[
+        {
+          head: 'First push: everything is new',
+          lines: [
+            { text: '$ tachyon content push content', at: 0 },
+            { text: '+ upload posts/img/sourdough.jpg → media (11 KB)', at: 700 },
+            { text: '+ create authors/rosa                 (authors/rosa.md)', at: 900 },
+            { text: '+ create posts/new-rye                (posts/new-rye.md)', at: 1100 },
+            { text: '+ create posts/sunday-hours           (posts/sunday-hours.md)', at: 1300 },
+            { text: 'pushed 3: 3 created, 0 updated, 0 unchanged, 0 failed; 1 upload', at: 1500, class: 'mark' },
+          ],
+        },
+        {
+          head: 'The same push again',
+          lines: [
+            { text: '$ tachyon content push content', at: 2600 },
+            { text: '= media/01a2ade9-61f5-7752-8f50-0d95c3948c32 (posts/img/sourdough.jpg)', at: 3300 },
+            { text: '= authors/rosa', at: 3300 },
+            { text: '= posts/new-rye', at: 3300 },
+            { text: '= posts/sunday-hours', at: 3300 },
+            { text: 'pushed 3: 0 created, 0 updated, 3 unchanged, 0 failed', at: 3600, class: 'mark' },
+          ],
+        },
+        {
+          head: 'After one summary changed',
+          lines: [
+            { text: '$ tachyon content push content', at: 4800 },
+            { text: '= media/01a2ade9-61f5-7752-8f50-0d95c3948c32 (posts/img/sourdough.jpg)', at: 5500 },
+            { text: '= authors/rosa', at: 5500 },
+            { text: '= posts/new-rye', at: 5500 },
+            { text: '~ update posts/sunday-hours: summary', at: 5800, class: 'mark' },
+            { text: 'pushed 3: 0 created, 1 updated, 2 unchanged, 0 failed', at: 6000 },
+          ],
+        },
+        {
+          head: 'Pulled back out as files',
+          lines: [
+            { text: '$ tachyon content pull backup --markdown --files', at: 7200 },
+            { text: '+ media/sourdough.jpg', at: 7900 },
+            { text: '+ media/sourdough.jpg.json', at: 7900 },
+            { text: '+ authors/rosa.json', at: 8100 },
+            { text: '+ posts/sunday-hours.md', at: 8300 },
+            { text: '+ posts/new-rye.md', at: 8300 },
+            { text: 'pulled 4: 4 written, 0 failed', at: 8500 },
+          ],
+        },
+      ]}
+    />
+  </div>
+  <div slot="after" class="follow">
+    <YouTube
+      id="sGIyjDEV-n4"
+      title="Your Posts as Markdown in Git: tachyon content push and pull"
+      poster="content-as-files"
+      length="3:55"
+      caption="Rather watch? A folder pushed, pushed again to write nothing, a publish that won't ship a colleague's unreviewed edit, and everything pulled back out. Recorded on v0.4.0, before the admin shipped."
+    />
+    <section aria-labelledby="go-further">
+      <h2 id="go-further">Go further in the docs</h2>
+      <LinkCards
+        links={[
+          { href: `${docs}/content-files`, title: 'Content as files', text: 'The folder, front matter, images, publishing, and every line push and pull print.' },
+          { href: `${docs}/guides/content-from-ci`, title: 'Push content from CI', text: 'A dry run on every pull request and a publish on merge, with GitHub Actions.' },
+          { href: `${docs}/markdown-input`, title: 'Markdown input', text: 'Links by slug, blocks and images: what your posts can say.' },
+          { href: `${docs}/cli/tachyon-content-push`, title: 'tachyon content push', text: 'Every option, as --help prints it.' },
+          { href: `${docs}/api-keys`, title: 'API keys', text: 'A key for each job, scoped to the collections it touches.' },
+        ]}
+      />
+    </section>
+    <p class="try">
+      Want to try it on your own posts? <a href={`${docs}/install`}>Install it</a> with Docker or a single binary,
+      and the <a href={`${docs}/content-files`}>content as files</a> walkthrough takes it from there.
+    </p>
+    <SignupForm source="news" />
+  </div>
+</FeaturePage>
+
+<style>
+  /* Four panes read as two pairs: wide enough that a push line seldom wraps. */
+  .runs :global(.exchange) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  }
+  .follow {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .try {
+    margin: 0;
+    color: var(--c-muted);
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+</style>
