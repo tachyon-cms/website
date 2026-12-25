@@ -11,7 +11,7 @@ import Diagram from './Diagram.astro';
 <Diagram
   id="preview-round-trip"
   loop={10000}
-  caption="Real requests and answers from TachyonCMS v0.6.0, trimmed where an ellipsis shows. Until the admin’s preview pane ships, the amber step is yours to do, with a token you asked for yourself."
+  caption="Real requests and answers from TachyonCMS v0.6.0, trimmed where an ellipsis shows. Nothing does the step between 1 and 2 until the admin’s preview pane ships, since the packages only listen to the admin’s own window. The three requests work today, with a token you ask for and send yourself."
 >
   <div class="prt">
     <div class="pane ask">
@@ -22,7 +22,7 @@ import Diagram from './Diagram.astro';
           { text: 'Authorization: Bearer tcs_…', at: 0, class: 'q' },
           { text: '{', at: 600 },
           { text: '  "livePreview": {', at: 600 },
-          { text: '    "breakpoints": [{ "name": "mobile", … }],', at: 600 },
+          { text: '    …', at: 600 },
           { text: '    "expiresAt": "2026-12-25T16:17:17.349171Z",', at: 600 },
           { text: '    "token": "tcp_pmbhi7eg_…",', at: 1100, class: 'mark' },
           { text: '    "url": "https://www.example.com/blog/sunday-hours"', at: 1100, class: 'mark' },
@@ -35,7 +35,7 @@ import Diagram from './Diagram.astro';
     <p class="handoff" data-at="2200">
       <span class="arrow"><Icon name="FiArrowDown" /></span>
       <span>
-        Your page posts <code>ready</code>, and the token comes back by <code>postMessage</code>, never in a URL. That’s the
+        Your page posts <code>ready</code>, and the token and each change come back by <code>postMessage</code>, never in a URL. That’s the
         admin preview pane’s job, and the pane hasn’t shipped yet.
       </span>
     </p>
@@ -50,8 +50,6 @@ import Diagram from './Diagram.astro';
           { text: '', at: 4000 },
           { text: '{', at: 4000 },
           { text: '  …', at: 4000 },
-          { text: '  "status": "draft",', at: 4000 },
-          { text: '  "summary": "Open nine to two from January.",', at: 4000 },
           { text: '  "title": "Sunday hours, and Mondays too",', at: 4500, class: 'mark' },
           { text: '  "updatedAt": "2026-12-25T16:07:17.327501Z"', at: 4000 },
           { text: '}', at: 4000 },
@@ -85,6 +83,14 @@ import Diagram from './Diagram.astro';
   .prt {
     display: grid;
     gap: 0.9rem;
+  }
+  /* Wrapped lines hang under their first character, so the JSON nesting still reads. */
+  .prt :global(pre > span) {
+    padding-left: 2ch;
+    text-indent: -2ch;
+  }
+  .prt :global(pre > span.mark) {
+    padding-left: calc(var(--pad) - 2px + 2ch);
   }
   .handoff {
     display: flex;
