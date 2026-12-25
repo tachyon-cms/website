@@ -1,0 +1,48 @@
+---
+// One admin screenshot from public/media/admin, captured by scripts/capture-admin.
+// The browser picks AVIF or WebP at the width it needs; the PNG is the fallback and
+// the full-size link. Width and height come from the capture, so nothing shifts.
+import shots from '../../public/media/admin/shots.json';
+
+interface Props {
+  /** The shot's id in shots.json, such as s05-edit. */
+  id: string;
+  alt: string;
+  caption?: string;
+  /** The figure's rendered width, for the browser's pick from the srcset. */
+  sizes: string;
+}
+const { id, alt, caption, sizes } = Astro.props;
+const size = (shots.shots as Record<string, { width: number; height: number }>)[id];
+if (!size) throw new Error(`Shot: no ${id} in public/media/admin/shots.json`);
+const set = (type: string) => shots.widths.map((w) => `/media/admin/${id}-${w}.${type} ${w}w`).join(', ');
+---
+
+<figure class="shot">
+  <a href={`/media/admin/${id}.png`}>
+    <picture>
+      <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+      <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+      <img src={`/media/admin/${id}.png`} alt={alt} width={size.width} height={size.height} loading="lazy" decoding="async" />
+    </picture>
+  </a>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .shot {
+    margin: 0;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--c-line-2);
+    border-radius: 12px;
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--c-muted);
+  }
+</style>

@@ -1,0 +1,74 @@
+{
+  "version": "v0.6.0",
+  "widths": [
+    680,
+    1000,
+    1600
+  ],
+  "shots": {
+    "s01-setup": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s02-start-with": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s03-dashboard": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s04-list": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s05-edit": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s13-rich-text": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s06-schedule": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s06-scheduled": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s07-someone-saved": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s12-upload": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s08-library": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s08-focal-point": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s09-content-types": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s09-builder": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s11-field-settings": {
+      "width": 1600,
+      "height": 1000
+    },
+    "s10-review": {
+      "width": 1600,
+      "height": 1000
+    }
+  }
+}

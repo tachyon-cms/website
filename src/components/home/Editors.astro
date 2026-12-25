@@ -1,4 +1,5 @@
 ---
+import Shot from '../Shot.astro';
 import SignupForm from '../SignupForm.astro';
 import SectionHead from './SectionHead.astro';
 
@@ -39,11 +40,19 @@ const coming = [
       }
     </ol>
     <p class="links">
-      <a href="/roadmap">The whole roadmap</a> · <a href="https://github.com/tachyon-cms/tachyoncms">Watch the repo</a>
+      <a href="/product/admin">More of the admin</a> · <a href="/roadmap">The whole roadmap</a> · <a href="https://github.com/tachyon-cms/tachyoncms">Watch the repo</a>
     </p>
   </div>
   <div class="form">
     <SignupForm source="editors" />
+  </div>
+  <div class="screen">
+    <Shot
+      id="s05-edit"
+      alt="The TachyonCMS edit screen for a post called We're open on Sundays now. Title, slug, excerpt and a rich text editor holding a table of opening hours sit on the left. On the right, a Publish box reads Status: Published, with Save draft, Unpublish, Move to Trash and Update, above boxes for the featured image and the categories."
+      caption="The edit screen in v0.6.0, open on a made-up bakery's post."
+      sizes="(min-width: 1240px) 1192px, calc(100vw - 32px)"
+    />
   </div>
 </section>
 
@@ -87,14 +96,22 @@ const coming = [
     color: var(--c-muted);
   }
   @media (min-width: 60rem) {
+    .screen {
+      grid-column: 1 / -1;
+    }
     .editors {
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
       gap: 64px;
     }
+    /* The column spans only the text's row, so the form sticks inside it and stops above the
+       screenshot instead of sliding over it. */
     .form {
+      align-self: stretch;
+      margin-top: 36px;
+    }
+    .form > :global(.signup) {
       position: sticky;
       top: 96px;
-      margin-top: 36px;
     }
   }
 </style>
