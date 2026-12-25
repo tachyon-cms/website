@@ -2,9 +2,12 @@ name: Rebuild site
 
 on:
   workflow_dispatch:
-  # Daily, so a post dated for today goes live. Pages builds on its own for pushes.
+  # Daily, so a post dated for today goes live. Posts go out Tue to Thu between 6 and 8am
+  # America/Denver, so those days also build at 13:05 and 14:05 UTC: one of the two lands in
+  # that window in both MST (UTC-7, 6:05am) and MDT (UTC-6, 7:05am). Pages builds on its own for pushes.
   schedule:
     - cron: '0 7 * * *'
+    - cron: '5 13,14 * * 2-4'
 
 permissions: {}
 
