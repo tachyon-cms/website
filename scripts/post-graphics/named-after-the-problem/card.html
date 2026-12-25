@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Named after the problem: social card</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; }
+  .frame { height: 100%; padding: 60px 72px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 40px; }
+  h1 { align-self: center; font-size: 80px; line-height: 1.02; letter-spacing: -0.04em; }
+  .titles { display: grid; gap: 14px; }
+  .t { padding: 20px 26px; font: 400 30px/1.2 var(--mono); }
+  .t.old { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted); }
+  .t.new { border-color: var(--blue); background: var(--blue-deep); color: var(--text); }
+  .t .p { color: var(--blue); }
+  .t.old .p { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">How we work</span></div>
+  <h1>Named after<br><span class="accent">the problem.</span></h1>
+  <div class="titles">
+    <div class="box t old"><span class="p">feat:</span> add sign-in</div>
+    <div class="box t new"><span class="p">feat:</span> nobody can sign in to the admin</div>
+  </div>
+</div>
+</body>
+</html>
