@@ -208,7 +208,7 @@ Each entry in a `blocks` list, on a `blocks` field or a `richText` field, is a b
 |---|---|---|---|
 | `slug` | string | none | Required. A lowercase letter, then lowercase letters, digits and underscores, 64 at most. Unique within the field. Rows name it as `blockType`. |
 | `fields` | array | none | Required. The type's fields. None may be `unique`, `filterable` or a `slug`, or a `join`. |
-| `labels` | object | none | `{"singular": "…", "plural": "…"}`, what an editor calls its rows. |
+| `labels` | object | made from the slug | `{"singular": "…", "plural": "…"}`, what an editor calls its rows. From v0.7.0 an answer fills them in from the slug where they're left out: `hero` reads Hero and Heroes. |
 
 A `blockRef` must name a shared block, a schema saved with `"kind": "block"`. Shared blocks can name other shared blocks, up to 8 deep, and never in a loop.
 
@@ -246,7 +246,6 @@ One value nests at most 32 levels deep and holds at most 50,000 nodes, counting 
 | ``field `body`: relationTo lists `notes` twice`` | |
 | ``field `body`: relationTo `Bad` isn't a valid collection slug`` | |
 | ``relationTo `nope` doesn't match an existing collection`` | A `relationTo` collection that doesn't exist. |
-| `labels: only shared blocks take labels` | `labels` on a collection or global. |
 | `access: a shared block has no documents, so it takes no access rules; put rules on its fields` | `access` on a shared block. |
 | `defaultPopulate: a shared block is never populated, so it can't have one` | `defaultPopulate` on a shared block. |
 | `url: only collections have pages of their own` | `url` on a global or shared block. |
