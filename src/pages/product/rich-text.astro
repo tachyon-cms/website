@@ -1,0 +1,126 @@
+---
+import FeaturePage from '../../components/FeaturePage.astro';
+import LinkCards from '../../components/LinkCards.astro';
+import SignupForm from '../../components/SignupForm.astro';
+import Exchange from '../../components/diagrams/Exchange.astro';
+
+const docs = 'https://docs.tachyoncms.com';
+---
+
+<FeaturePage id="rich-text" name="Rich text" path="/product/rich-text">
+  <Exchange
+    id="formats"
+    lead
+    caption="One post, sent as Markdown to TachyonCMS v0.6.0, then read four times. Each pane is the post’s content field from GET /api/posts/{id} with that format. The JSON is re-indented to fit; the other three are the strings exactly as they came back."
+    panes={[
+      {
+        head: '?format=json, the default: the stored tree',
+        lines: [
+          { text: '{', at: 0 },
+          { text: '  "content": [', at: 0 },
+          { text: '    {', at: 0 },
+          { text: '      "attrs": {"level": 2},', at: 0 },
+          { text: '      "content": [{"text": "Sunday hours", "type": "text"}],', at: 0 },
+          { text: '      "type": "heading"', at: 0 },
+          { text: '    },', at: 0 },
+          { text: '    {', at: 0 },
+          { text: '      "content": [', at: 0 },
+          { text: '        {', at: 0 },
+          { text: '          "text": "From January we open at ",', at: 0 },
+          { text: '          "type": "text"', at: 0 },
+          { text: '        },', at: 0 },
+          { text: '        {', at: 0 },
+          { text: '          "marks": [{"type": "bold"}],', at: 0 },
+          { text: '          "text": "nine",', at: 0 },
+          { text: '          "type": "text"', at: 0 },
+          { text: '        },', at: 0 },
+          { text: '        {"text": " and close at three.", "type": "text"}', at: 0 },
+          { text: '      ],', at: 0 },
+          { text: '      "type": "paragraph"', at: 0 },
+          { text: '    },', at: 0 },
+          { text: '    {', at: 0 },
+          { text: '      "content": [', at: 0 },
+          { text: '        {', at: 0 },
+          { text: '          "text": "The buns are out at half past nine. ",', at: 0 },
+          { text: '          "type": "text"', at: 0 },
+          { text: '        },', at: 0 },
+          { text: '        {', at: 0 },
+          { text: '          "marks": [{"attrs": {"href": "/menu"}, "type": "link"}],', at: 0 },
+          { text: '          "text": "See the menu",', at: 0 },
+          { text: '          "type": "text"', at: 0 },
+          { text: '        },', at: 0 },
+          { text: '        {"text": ".", "type": "text"}', at: 0 },
+          { text: '      ],', at: 0 },
+          { text: '      "type": "paragraph"', at: 0 },
+          { text: '    }', at: 0 },
+          { text: '  ],', at: 0 },
+          { text: '  "type": "doc"', at: 0 },
+          { text: '}', at: 0 },
+        ],
+      },
+      {
+        head: '?format=html',
+        lines: [
+          { text: '<h2 id="h-sunday-hours">Sunday hours</h2><p>From January we open at <strong>nine</strong> and close at three.</p><p>The buns are out at half past nine. <a href="/menu">See the menu</a>.</p>', at: 1600 },
+        ],
+      },
+      {
+        head: '?format=markdown',
+        lines: [
+          { text: '## Sunday hours', at: 2400 },
+          { text: '', at: 2400 },
+          { text: 'From January we open at **nine** and close at three.', at: 2400 },
+          { text: '', at: 2400 },
+          { text: 'The buns are out at half past nine. [See the menu](/menu).', at: 2400 },
+        ],
+      },
+      {
+        head: '?format=text',
+        lines: [
+          { text: 'Sunday hours', at: 3200 },
+          { text: '', at: 3200 },
+          { text: 'From January we open at nine and close at three.', at: 3200 },
+          { text: '', at: 3200 },
+          { text: 'The buns are out at half past nine. See the menu.', at: 3200 },
+        ],
+      },
+    ]}
+  />
+  <div slot="after" class="follow">
+    <section aria-labelledby="go-further">
+      <h2 id="go-further">Go further in the docs</h2>
+      <LinkCards
+        links={[
+          { href: `${docs}/rich-text`, title: 'Rich text', text: 'Every node and mark, the features list, links, and what each format writes.' },
+          { href: `${docs}/markdown-input`, title: 'Markdown input', text: 'The syntax, the extensions for blocks, links and images, and what changes on the way through.' },
+          { href: `${docs}/blocks`, title: 'Blocks', text: 'Block types, shared blocks, and filtering into rows.' },
+          { href: `${docs}/admin/writing-and-publishing#write-rich-text`, title: 'The editor in the admin', text: 'The toolbar, links, cards for files and blocks, and pasting from Word.' },
+          { href: `${docs}/content-files`, title: 'Content as files', text: 'Keep posts as Markdown in Git and push them with tachyon content push.' },
+        ]}
+      />
+    </section>
+    <p class="try">
+      Want to try it? <a href={`${docs}/install`}>Install it</a> with Docker or a single binary, open /admin/, pick
+      the Blog template, and start typing.
+    </p>
+    <SignupForm source="editors" />
+  </div>
+</FeaturePage>
+
+<style>
+  .follow {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .try {
+    margin: 0;
+    color: var(--c-muted);
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+</style>

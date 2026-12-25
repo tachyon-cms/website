@@ -20,6 +20,7 @@
 - [Admin](https://tachyoncms.com/product/admin): the editing screens at /admin/, what they do today and what they can't do yet.
 - [Content types builder](https://tachyoncms.com/product/content-types-builder): building content types in the admin, the writer's-screen preview, and the review that counts what a change costs before it saves.
 - [Publishing](https://tachyoncms.com/product/publishing): drafts, scheduling in your own time zone, batch publishing and the warning before an overwrite; history and the trash over the API.
+- [Rich text](https://tachyoncms.com/product/rich-text): rich text and blocks, written in the admin's editor or as Markdown, read back as JSON, HTML, Markdown or plain text.
 
 ## Compare
 
