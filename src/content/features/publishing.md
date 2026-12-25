@@ -47,7 +47,7 @@ What goes out is the draft as it stood when you pressed `Schedule`. Whoever sche
   <figcaption>Scheduled for Christmas morning, with Edit, Cancel and Publish now still in reach.</figcaption>
 </figure>
 
-The server runs the publish itself, acting as the person who scheduled it. If they've lost the right to publish by then, nothing goes out. And if you publish by hand before the time comes, the scheduled publish is cancelled, so an older copy can never land on top of a newer one.
+The server runs the publish itself, acting as the person who scheduled it. If they've lost the right to publish by then, nothing goes out. And if you publish by hand before the time comes, the scheduled publish is canceled, so an older copy can never land on top of a newer one.
 
 ## Two people, one post
 

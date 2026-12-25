@@ -34,7 +34,7 @@ Every field has a `name` and a `type`. The type decides what values it accepts; 
 
 A few details:
 
-- `select` and `radio` options are plain values (`["draft", "live"]`) or labelled ones (`[{"label": "Draft", "value": "draft"}]`). Only the value is stored.
+- `select` and `radio` options are plain values (`["draft", "live"]`) or labeled ones (`[{"label": "Draft", "value": "draft"}]`). Only the value is stored.
 - A `slug` with `from` names a text field. When a document arrives without a slug, TachyonCMS makes one from that field: `Tate Modern` becomes `tate-modern`.
 - A `point` can be searched by distance with the [`near` filter](/querying#near-a-point).
 - Inside a `json` field, `null` is an ordinary value, not a way to clear the field.

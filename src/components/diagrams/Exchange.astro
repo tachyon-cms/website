@@ -9,12 +9,14 @@ interface Props {
   caption: string;
   panes: { head: string; lines: Line[] }[];
   loop?: number;
+  /** The first pane runs down the left beside the rest, for one long answer next to short ones. */
+  lead?: boolean;
 }
-const { id, caption, panes, loop = 8000 } = Astro.props;
+const { id, caption, panes, loop = 8000, lead = false } = Astro.props;
 ---
 
 <Diagram id={id} loop={loop} caption={caption}>
-  <div class="exchange">
+  <div class:list={['exchange', { lead }]}>
     {
       panes.map(({ head, lines }) => (
         <div class="pane">
@@ -32,5 +34,22 @@ const { id, caption, panes, loop = 8000 } = Astro.props;
     gap: 0.9rem;
     align-items: start;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  /* Stacked on a phone, the long pane goes last, so the short answers come first. */
+  .lead > .pane:first-child {
+    order: 1;
+  }
+  @media (min-width: 48rem) {
+    .lead > .pane:first-child {
+      order: 0;
+    }
+    .lead {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      /* The short panes stack at the top; the spare height goes under the last. */
+      grid-template-rows: auto auto 1fr;
+    }
+    .lead > .pane:first-child {
+      grid-row: span 3;
+    }
   }
 </style>

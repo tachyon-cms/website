@@ -1,13 +1,16 @@
 /** The Product menu: the product pages, then Security and Why. */
 export const product = [
-  { href: '/product/content-modelling', label: 'Content modelling', note: 'Define a content type and its API exists.' },
+  { href: '/product/content-modelling', label: 'Content modeling', note: 'Define a content type and its API exists.' },
   { href: '/product/querying', label: 'Querying', note: 'Filter, sort and populate from the query string.' },
   { href: '/product/access-control', label: 'Access control', note: 'Rules compiled into the SQL, down to a field.' },
   { href: '/product/sign-in', label: 'Sign-in', note: 'Sessions, scoped API keys and Argon2id.' },
   { href: '/product/schema-as-code', label: 'Schema as code', note: 'Export, diff and apply it from version control.' },
-  { href: '/product/admin', label: 'The admin', note: "Planned. Here's the bar it has to clear." },
+  { href: '/product/content-as-files', label: 'Content as files', note: 'Posts in Git, pushed from CI, pulled back.' },
+  { href: '/product/admin', label: 'The admin', note: 'Write, publish and manage media from a screen.' },
+  { href: '/product/media', label: 'Media', note: 'Alt text, focal point, AVIF and WebP, your bucket.' },
   { href: '/product/content-types-builder', label: 'Content types builder', note: 'See what a change costs before you save.' },
   { href: '/product/publishing', label: 'Publishing', note: 'Drafts, scheduling, and nobody overwritten.' },
+  { href: '/product/rich-text', label: 'Rich text', note: 'Typed in the editor or sent as Markdown.' },
   { href: '/product/live-preview', label: 'Live preview', note: 'The draft on your own site, and a link to share it.' },
   { href: '/security', label: 'Security', note: 'Releases you can verify before you run them.' },
   { href: '/why', label: 'Why TachyonCMS', note: "Why you shouldn't have to pick a side." },
