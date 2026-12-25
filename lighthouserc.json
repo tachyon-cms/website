@@ -8,6 +8,7 @@
         "http://127.0.0.1:8788/",
         "http://127.0.0.1:8788/product/access-control",
         "http://127.0.0.1:8788/product/admin",
+        "http://127.0.0.1:8788/product/media",
         "http://127.0.0.1:8788/product/content-types-builder",
         "http://127.0.0.1:8788/product/publishing",
         "http://127.0.0.1:8788/product/rich-text",

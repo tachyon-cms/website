@@ -16,6 +16,7 @@ const today = [
 // The admin's pages: shipped in v0.6.0, told in words rather than code.
 const admin = [
   { path: '/product/admin', docs: 'admin' },
+  { path: '/product/media', docs: 'admin/media-library' },
   { path: '/product/content-types-builder', docs: 'admin/content-types' },
   { path: '/product/publishing', docs: 'admin/writing-and-publishing' },
   { path: '/editors', docs: 'admin' },
