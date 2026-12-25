@@ -7,6 +7,8 @@
       "url": [
         "http://127.0.0.1:8788/",
         "http://127.0.0.1:8788/product/access-control",
+        "http://127.0.0.1:8788/product/admin",
+        "http://127.0.0.1:8788/why",
         "http://127.0.0.1:8788/blog",
         "http://127.0.0.1:8788/blog/v0-4-0",
         "http://127.0.0.1:8788/releases",
