@@ -13,7 +13,7 @@ const docs = 'https://docs.tachyoncms.com';
     <Exchange
       id="push-twice"
       loop={11000}
-      caption="Four runs of the tachyon command from TachyonCMS v0.6.0 against a fresh server, in order, printed exactly as they came back. Between the second and third, one post’s summary changed."
+      caption="Four runs of the tachyon command from TachyonCMS v0.6.0 against a fresh server, in order, printed exactly as they came back. Between the second and third, one post’s summary changed. Rosa comes back as JSON because an author has no body, and the image comes back in media/ beside a sidecar of its fields, which is why five files make four documents."
       panes={[
         {
           head: 'First push: everything is new',
@@ -57,7 +57,7 @@ const docs = 'https://docs.tachyoncms.com';
             { text: '+ authors/rosa.json', at: 8100 },
             { text: '+ posts/sunday-hours.md', at: 8300 },
             { text: '+ posts/new-rye.md', at: 8300 },
-            { text: 'pulled 4: 4 written, 0 failed', at: 8500 },
+            { text: 'pulled 4: 4 written, 0 failed', at: 8500, class: 'mark' },
           ],
         },
       ]}
@@ -78,7 +78,7 @@ const docs = 'https://docs.tachyoncms.com';
           { href: `${docs}/content-files`, title: 'Content as files', text: 'The folder, front matter, images, publishing, and every line push and pull print.' },
           { href: `${docs}/guides/content-from-ci`, title: 'Push content from CI', text: 'A dry run on every pull request and a publish on merge, with GitHub Actions.' },
           { href: `${docs}/markdown-input`, title: 'Markdown input', text: 'Links by slug, blocks and images: what your posts can say.' },
-          { href: `${docs}/cli/tachyon-content-push`, title: 'tachyon content push', text: 'Every option, as --help prints it.' },
+          { href: `${docs}/cli/tachyon-content`, title: 'tachyon content push and pull', text: 'Every option of both, as --help prints them.' },
           { href: `${docs}/api-keys`, title: 'API keys', text: 'A key for each job, scoped to the collections it touches.' },
         ]}
       />

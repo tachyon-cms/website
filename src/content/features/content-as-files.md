@@ -1,7 +1,7 @@
 ---
 title: "Keep your posts in Git. Push them from CI. Pull them back out."
-summary: "Since v0.4.0, a folder of Markdown becomes documents on your server with one command, and the same command run again writes nothing at all when nothing changed. Another writes the server back out as the same files."
-description: "Keep posts as Markdown in Git, push them to TachyonCMS from your laptop or CI, images included, and pull the server back out as the same files."
+summary: "One command turns a folder of Markdown into documents on your server. Run it again with nothing changed and it writes nothing at all. A second command brings the server back out as files you can push again. All of it has shipped since v0.4.0."
+description: "Keep posts as Markdown in Git, push them to TachyonCMS from your laptop or CI, images included, and pull the server back out as files."
 status: today
 sources:
   - README.md#what-works-today
@@ -27,15 +27,15 @@ The file name is the slug. Front matter keys are field names, and the Markdown b
 
 ## Push twice, and the second one writes nothing
 
-That's the figure above, and it's the part that makes the rest safe. Push compares every file with the server's copy before it sends anything, so the second run prints a row of `=` and stops. No new version, no new `updatedAt`. Change one summary and you get `~ update posts/sunday-hours: summary`, with only that field sent. Your history shows real edits and nothing else, even if CI pushes on every merge.
+That's the four runs at the top of the page, and it's the part that makes the rest safe. Push compares every file with the server's copy before it sends anything, so the second run prints nothing but `=` and stops. No new version, no new `updatedAt`. Change one summary and you get `~ update posts/sunday-hours: summary`, with only that field sent. Your history shows real edits and nothing else, even if CI pushes on every merge.
 
-The picture went up once, too. Put an image beside a post, point at it from the body or the front matter, and push uploads it to your media collection with the alt text you wrote. Next time it hashes the file and finds the same upload already there, and so will a colleague's clone.
+The picture went up once, too. Put an image beside a post, point at it from the body or the front matter, and push uploads it to your media collection with the alt text you wrote, if the collection has an `alt` field. Next time it hashes the file and finds the same upload already there, and so will a colleague's clone.
 
 ## From CI, with a key that can do one job
 
-Both commands talk to a running server over HTTP with an API key, the way your site does. They never open the database, so a GitHub Actions job can push to a server anywhere. The key is read from `TACHYON_API_KEY` and never from a flag, which keeps it out of your shell history and your CI logs. And every write goes through the same access rules and validation as any other.
+Your CI job doesn't need a database connection, or a VPN to reach one. Both commands talk to a running server over HTTP with an API key, the way your site does, so a GitHub Actions job can push to a server anywhere. The key is read from `TACHYON_API_KEY` and never from a flag, which keeps it out of your shell history and your CI logs. Scope it, too. The pull request check gets a key that can write posts and media and nothing else; only the one that runs on merge can publish. And every write goes through the same access rules and validation as any other.
 
-`--dry-run` prints the same lines and writes nothing, so a pull request that breaks a post fails its check before anyone merges it. Exit codes are made for a script: 0 when everything went through, 1 when a file failed and the rest still did, 2 when it stopped on a bad flag, a missing key or a server it couldn't reach.
+`--dry-run` prints the same lines and writes nothing, so a pull request with an unknown field, a dead link or a missing image fails its check before anyone merges it. Exit codes are made for a script: 0 when everything went through, 1 when a file failed and the rest still did, 2 when it stopped on a bad flag, a missing key or a server it couldn't reach.
 
 ## Publishing that won't ship someone else's edit
 
@@ -49,10 +49,10 @@ The same goes for a post somebody scheduled, since their date wins, and a file t
 
 ## Pull it back out
 
-`tachyon content pull` goes the other way. Point it at an empty folder and you get one file per document, in the shape push reads, so you can pull a server, push it straight back, and nothing changes. `--markdown` writes posts you can edit, front matter and a body, with the id and `_status: published` at the top. `--files` downloads the uploads and checks each one against the hash the server stored. Use both and the posts link their images by path.
+`tachyon content pull` goes the other way. Point it at an empty folder and you get one file per document, in the shape push reads, so you can pull a server, push it straight back, and nothing changes. `--markdown` writes posts you can edit, front matter and a body, with the id and its `_status` at the top. `--files` downloads the uploads and checks each one against the hash the server stored. Use both and the posts link their images by path.
 
 That makes it a backup you can read, and a way to carry a whole site from staging to production. Turn on `allow_id_on_create` on the server you're moving to, and every document keeps its id and its links.
 
 ## What it can't do yet
 
-Push never deletes. A document with no file stays on the server, and renaming a file without an `id` in it makes a second post. Links to local files that aren't images, like a PDF, aren't uploaded yet. Users don't travel, since passwords can't go in files. And a post Markdown can't say exactly, one with a superscript for instance, comes out of a pull as JSON, with a line saying why.
+Push never deletes. A document with no file stays on the server, and renaming a file without an `id` in it makes a second post. Links to local files that aren't images, like a PDF, aren't uploaded yet. Users don't push, since passwords can't go in files. Version history, schedules and the trash stay on the server, and globals only come along with `--globals`. A dry run can't see a value only the server would refuse. And a post Markdown can't say exactly, one with a superscript for instance, comes out of a pull as JSON, with a line saying why.

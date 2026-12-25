@@ -8,10 +8,10 @@ const productLinks = [
   '/product/access-control',
   '/product/sign-in',
   '/product/schema-as-code',
+  '/product/content-as-files',
   '/product/admin',
   '/product/content-types-builder',
   '/product/publishing',
-  '/product/content-as-files',
   '/security',
   '/why',
 ];
