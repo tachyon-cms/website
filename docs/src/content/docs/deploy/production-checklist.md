@@ -1,0 +1,60 @@
+---
+title: Production checklist
+description: What to settle before anyone else uses a TachyonCMS server, in one place, from HTTPS and public_url to the pool size, secrets and backups.
+---
+
+[Deploy with Docker](/deploy/docker) and [Deploy as a binary](/deploy/binary) get a server running. This page is what to check before other people use it. Each item links to the page that covers it in full.
+
+:::caution[Pre-alpha: keep it off public networks]
+v0.6.0 hasn't had an outside security review, and the next release can still change what an answer looks like. Run it on a private network, behind a VPN, or for staging. [The security model](/security-model) says what TachyonCMS protects and what's left to you.
+:::
+
+## Before it starts
+
+- **Pin the release.** Use the `v0.6.0` image tag, or the v0.6.0 archive, not a moving tag, so a restart can't upgrade you by surprise.
+- **Verify it.** Check the image's signature, or the archive against the signed checksums, as in [Verify the image](/deploy/docker#verify-the-image) or [Download and verify](/deploy/binary#download-and-verify).
+- **Finish setup first.** Until the first Admin exists, anyone who can reach the server can become it. Create the account before you open the server to anyone else, through the [setup wizard](/admin/setup-wizard) or [with `curl`](/install#create-the-first-admin).
+
+## HTTPS and the address people use
+
+- **Put a TLS-terminating proxy in front.** TachyonCMS serves plain HTTP, and browsers only send the session cookie over HTTPS, `localhost` aside. Caddy, nginx or a load balancer all work. [Put HTTPS in front](/deploy/docker#put-https-in-front) has a Compose file with Caddy.
+- **Set `public_url` to the HTTPS address,** exactly as it appears in the browser, such as `https://cms.example.com`. Browser sign-ins only accept changes from it, and the admin signs in only there. It's required as soon as the server listens beyond loopback. See [`public_url`](/configuration#public_url).
+- **List other sites that send changes** with a session cookie, such as a preview front end on another origin, in [`allowed_origins`](/configuration#auth). Leave it empty if there are none.
+- **Name the proxy in `trusted_proxies`.** The password lockout counts per client address. Without this, every visitor arrives from the proxy, and one person's wrong passwords lock everyone out. List the proxy and nothing else, and set [`client_ip_header`](/configuration#client_ip_header) if it names the client in a header other than `X-Forwarded-For`. See [`trusted_proxies`](/configuration#trusted_proxies) for how to check it works.
+- **Let the proxy carry uploads.** Raise its request body limit to at least the largest file you accept, 25 MB by default ([`max_file_size`](/configuration#uploads)), since nginx stops at 1 MB unless told otherwise. An upload may take up to 10 minutes (`timeout` under `[uploads]`), so give upload requests a read timeout that long.
+- **Leave `/admin/` alone.** Every path under it serves the admin with its own Content-Security-Policy, one per response with a fresh nonce. Don't route `/admin` elsewhere, and don't add a second policy there: one without the nonce blocks the admin's scripts. See [The admin's headers](/security-model#the-admins-headers).
+- **Rate-limit at the proxy.** Apart from the password lockout, TachyonCMS doesn't limit how often anyone calls it.
+
+## Where it listens
+
+- **Publish only the proxy.** The binary listens on `127.0.0.1:3000` unless you set [`listen`](/configuration#listen). The Docker image listens on `0.0.0.0:3000` inside its container, so publish only the proxy's ports, as the Caddy Compose file does, or bind the CMS port to `127.0.0.1`.
+- **Keep Postgres private.** Only the CMS needs to reach it.
+
+## The database
+
+- **Size the pool.** The server keeps up to [`database_pool`](/configuration#database_pool) connections, 10 by default, plus one that listens for schema changes. Its job workers, 2 by default, need `3 × workers + 1` of them, and the server won't start with fewer. Add up every server's pool plus one each, and keep the total under Postgres's `max_connections`, with room for your own tools.
+- **Use session pooling** if a pooler such as PgBouncer sits in front of Postgres. The server holds per-connection settings and advisory locks that transaction pooling would hand to someone else.
+- **Run workers somewhere.** Scheduled publishing, image sizes and large schema changes run on the job workers. With several servers, you can set `workers = 0` on some, but at least one needs workers above 0. See [`[jobs]`](/configuration#jobs).
+
+## Secrets
+
+- **Keep the database password out of Git.** It's in `TACHYON_DATABASE_URL`. Put it in the environment, or in a `.env` file you don't commit, as the Caddy Compose file does with a generated password.
+- **Storage keys come only from the environment,** such as `TACHYON_STORAGE__R2__SECRET_ACCESS_KEY`. One written in `tachyon.toml` stops the server. See [Storage](/storage).
+- **Keep `temp_dir` private to the server.** Uploads wait there while they're checked, so it must be writable by the server's user alone. See [`[uploads]`](/configuration#uploads).
+- **Give scripts API keys, not passwords,** each scoped to what it needs. See [API keys](/api-keys).
+- **Leave `allow_id_on_create` off** unless you're moving content between servers. When it's on, anyone who may create, visitors included wherever a create rule is public, can pick a document's ID. See [`allow_id_on_create`](/configuration#allow_id_on_create).
+
+## Outbound
+
+- **The breach check calls out.** New passwords are checked against the Have I Been Pwned range API at `https://api.pwnedpasswords.com`, which sees only the first five characters of the password's SHA-1 hash. Allow outbound HTTPS to it. On a server with no internet access, set `breach_check = false`, or point `breach_check_url` at a mirror. See [`[auth]`](/configuration#auth).
+
+## Uploads
+
+- **Keep uploads off the container's own disk.** In Docker, mount a volume on `/home/nonroot/uploads`, or send files to a bucket. See [Run it with Postgres](/deploy/docker#run-it-with-postgres) and [Storage](/storage).
+- **Set bucket rules.** Keep buckets private unless their collection is public, and set a size limit for client uploads on S3 and Azure. See [Bucket rules to set](/storage#bucket-rules-to-set).
+
+## Keep it running
+
+- **Back up the database and the uploads together,** and try a restore before you need one. See [Backup and restore](/backup-and-restore).
+- **Collect the logs.** The server writes JSON to stderr, one event per line, and every error carries a `requestId` that matches a log line. See [Logs](/configuration#logs).
+- **Plan upgrades.** Security fixes land in the next 0.x release, with no backports, so run the latest. Read the entry for each release in [Upgrading between versions](/upgrading) before you move.
