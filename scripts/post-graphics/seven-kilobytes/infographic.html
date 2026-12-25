@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seven kilobytes: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1200px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .lede b { color: var(--text); font-weight: 600; }
+  h2 { margin-bottom: 24px; }
+  .rows { display: grid; gap: 20px; }
+  .row { padding: 28px 36px; display: grid; grid-template-columns: 70px minmax(0, 1fr) 300px 180px; gap: 28px; align-items: center; }
+  .row .n { font: 400 34px/1 var(--mono); color: var(--blue); }
+  .row h3 { font-size: 30px; margin-bottom: 8px; }
+  .row p { font-size: 22px; line-height: 1.4; color: var(--muted); }
+  .row .kb { font: 400 26px/1.3 var(--mono); color: var(--muted); }
+  .row .kb b { display: block; font-size: 40px; color: var(--text); }
+  .row .rel { font: 400 20px/1.4 var(--mono); letter-spacing: 0.08em; color: var(--blue); text-align: right; }
+  .row.hit { border-color: var(--blue); background: var(--blue-deep); }
+  .foot { padding: 32px 36px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  .foot b { display: block; font: 400 52px/1.1 var(--mono); color: var(--blue); margin-bottom: 10px; }
+  .foot p { font-size: 24px; line-height: 1.4; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <header>
+    <h1>Four cuts, <span class="accent">no features lost</span></h1>
+    <p class="lede">The admin's JS and CSS together, gzipped. <b>Each cut is measured against the build it landed on.</b></p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">What the bundle didn't need</h2>
+    <div class="rows">
+      <div class="box row"><span class="n">01</span><div><h3>Unused TipTap extensions</h3><p>Marked their create calls pure, so tree shaking drops what the editor never registers.</p></div><div class="kb"><b>&minus;2.1 KB</b>399.9 &rarr; 397.8</div><span class="rel">#594</span></div>
+      <div class="box row"><span class="n">02</span><div><h3>A link finder in place of linkifyjs</h3><p>Only <code>http(s)://</code> addresses, ended by linkify 4's own rules.</p></div><div class="kb"><b>&minus;10.1 KB</b>397.9 &rarr; 387.8</div><span class="rel">#602</span></div>
+      <div class="box row"><span class="n">03</span><div><h3>Fourteen startup files made one</h3><p>The same code at sign-in, with one file's gzip overhead instead of fourteen.</p></div><div class="kb"><b>&minus;5.9 KB</b>414.4 &rarr; 408.5</div><span class="rel">#629</span></div>
+      <div class="box row hit"><span class="n">04</span><div><h3>Short text keys at build time</h3><p>Over 1,300 lookups use a short id instead of a long name.</p></div><div class="kb"><b>&minus;6.7 KB</b>411.8 &rarr; 405.1</div><span class="rel">#632</span></div>
+    </div>
+  </section>
+
+  <div class="box foot">
+    <div><b>~25 KB</b><p>freed in all, every cut in v0.7.0.</p></div>
+    <div><b>400 &rarr; 420 KB</b><p>The budget rose once, for the new users, roles and account screens.</p></div>
+  </div>
+</div>
+</body>
+</html>
