@@ -177,7 +177,15 @@ export default defineConfig({
               },
               {
                 label: 'Running it',
-                items: ['configuration', 'deploy/docker', 'deploy/binary', 'security-model'],
+                items: [
+                  'configuration',
+                  'deploy/docker',
+                  'deploy/binary',
+                  'deploy/production-checklist',
+                  'backup-and-restore',
+                  'upgrading',
+                  'security-model',
+                ],
               },
               { label: 'Project', items: ['get-involved', 'project/style', 'project/write-docs'] },
             ],
