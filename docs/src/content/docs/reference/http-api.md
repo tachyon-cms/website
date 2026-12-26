@@ -135,3 +135,48 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`GET /api/{collection}/file/{filename}`](/reference/http-api/uploads#get-apicollectionfilefilename) | Serves a file. New in v0.3.0. | Content |
 | [`POST /api/{collection}/upload-instructions`](/reference/http-api/uploads#post-apicollectionupload-instructions) | Signs a URL for a client upload. New in v0.3.0. | Content: `create` |
 | [`POST /api/upload-instructions`](/reference/http-api/uploads#post-apiupload-instructions) | The same, naming the collection in the body. New in v0.3.0. | Content: `create` |
+| [`GET /healthz`](#health-probes) | Says the process is up. | Anyone |
+| [`GET /readyz`](#health-probes) | Says whether the server can do its work. | Anyone |
+
+## Health probes
+
+`/healthz` and `/readyz` are for load balancers and orchestrators. They sit outside `/api`, need no session, and answer `HEAD` as well as `GET`. No answer carries a version, host name or database name.
+
+**`GET /healthz`** answers `200` while the process serves HTTP, and checks nothing else:
+
+```json
+{"status":"ok"}
+```
+
+**`GET /readyz`** answers `200` when every check passes:
+
+```json
+{"status":"ready"}
+```
+
+When one doesn't, it answers `503` as `application/problem+json`, with a `Retry-After: 5` header and each check's result in `checks`:
+
+```json
+{
+  "checks": {
+    "database": "ok",
+    "draining": "draining",
+    "migrations": "ok",
+    "schemas": "ok",
+    "starting": "ok"
+  },
+  "status": 503,
+  "title": "Not ready",
+  "type": "about:blank"
+}
+```
+
+| Check | Passes when | Otherwise |
+|---|---|---|
+| `database` | Postgres answers a query. It gets about 2 seconds, however many tries it takes. | `failed` |
+| `migrations` | The database is at this binary's newest migration, and none failed. | `failed` |
+| `schemas` | The connection that hears about schema changes from other servers is up, or has been down for less than 10 seconds. | `failed` |
+| `starting` | Startup has finished. | `starting` |
+| `draining` | The server isn't stopping. | `draining` |
+
+The server holds one database connection for this check, outside the pool, so a full pool can't fail it. It reuses a result for 1 second, so a probe every second or two costs one query. `draining` is never cached: it turns on the moment the server gets `SIGTERM` or Ctrl+C. See [`shutdown_delay`](/configuration#server).

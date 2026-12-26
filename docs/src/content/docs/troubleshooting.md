@@ -41,7 +41,7 @@ Pick the header your proxy or CDN sets from that list.
 
 List every origin in full. `allowed_origins` isn't a CORS setting, by the way: see [Calling the API from a browser](#calling-the-api-from-a-browser).
 
-**`Error: unknown key `…` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview`**
+**`Error: unknown key `…` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview, server`**
 
 A misspelt key in the file. Environment variables aren't checked this way, so a misspelt `TACHYON_` variable is ignored without a word. If a setting seems to have no effect, check its spelling against the [config reference](/reference/config).
 

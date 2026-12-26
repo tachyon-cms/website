@@ -26,7 +26,7 @@ Any variable can instead be `TACHYON_` plus the key and `_FILE`, naming a file t
 | `public_url` | `TACHYON_PUBLIC_URL` | `http` or `https` URL | `http://localhost:` plus the `listen` port | The address browsers use. Cookie-signed changes are accepted only from this origin and `allowed_origins`. Required when `listen` isn't a loopback address. |
 | `allow_id_on_create` | `TACHYON_ALLOW_ID_ON_CREATE` | boolean | `false` | New in v0.4.0. When on, a create (`POST /api/{collection}` or `POST /api/users`) that sends a UUID `id` keeps it; when off, a sent `id` is ignored. An id that's taken, by a document, one in the trash or a deleted one, is a `409`. See [Content as files](/content-files#between-servers). |
 
-There's also `database_pool` (`TACHYON_DATABASE_POOL`), the most connections in the server's pool: an integer from 3 to 1000, `10` by default. `tachyon serve` needs at least `3 × workers + 1`, `workers` being its job workers. See [`database_pool`](/configuration#database_pool).
+There's also `database_pool` (`TACHYON_DATABASE_POOL`), the most connections in the server's pool: an integer from 3 to 1000, `10` by default. `tachyon serve` needs at least `3 × workers + 1`, `workers` being its job workers. Two more connections sit outside the pool, one for schema changes and one for `/readyz`. See [`database_pool`](/configuration#database_pool).
 
 Two keys say where a client's address comes from, for the [per-address lockout](/sign-in#wrong-passwords-and-lockout) and the address each session records:
 
@@ -63,6 +63,14 @@ New in v0.3.0.
 | `schema_inline_rows` | `TACHYON_JOBS__SCHEMA_INLINE_ROWS` | integer, at least 1 | `2000` | New in v0.6.0. The most rows (documents, trashed ones and versions) a schema change, preview or delete goes through inside its request. A bigger one [runs as a job](/content-types#large-changes-run-as-a-job), so it needs a worker somewhere. There's no upper limit, but a very large value keeps every change inside its request, holding it open for as long as the change takes. v0.5.0 and earlier stop on it as an unknown key. |
 
 An unknown key under `[jobs]` stops every command, as under `[auth]`.
+
+## `[server]`
+
+| Key | Variable | Type | Default | Description |
+|---|---|---|---|---|
+| `shutdown_delay` | `TACHYON_SERVER__SHUTDOWN_DELAY` | duration, `0s` to `5m` | `"0s"` | How long a stopping server keeps serving after `/readyz` turns `503`. 5 to 10 seconds behind a load balancer. See [`[server]`](/configuration#server). |
+
+An unknown key under `[server]` stops every command, as under `[auth]`.
 
 ## `[uploads]`
 
@@ -145,7 +153,7 @@ The first eight rows stop every command before it touches the database. The rest
 | Cause | Message |
 |---|---|
 | A `--config` file that doesn't exist | `Error: the config file prod.toml doesn't exist` |
-| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview`` |
+| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview, server`` |
 | No `database_url` | `` Error: missing field `database_url` `` |
 | An empty `database_url` | `Error: database_url is empty` |
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |

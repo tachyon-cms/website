@@ -81,6 +81,32 @@ This database already had an Admin. On first start against an empty one it also 
 
 For a long-running server, put the settings in a `tachyon.toml` (or the environment) and run `tachyon serve` under your service manager, such as a systemd unit. The server stops cleanly on `SIGTERM` or Ctrl+C, finishing the requests in flight.
 
+### Health checks and a clean stop
+
+Two paths tell a load balancer or service manager how the server is doing. Neither needs a session.
+
+```sh
+curl -i http://127.0.0.1:3000/readyz
+```
+
+```text
+HTTP/1.1 200 OK
+content-type: application/json
+
+{"status":"ready"}
+```
+
+`/healthz` answers 200 as long as the process is up. `/readyz` answers 200 only when the database answers, its migrations match this binary, and the server has finished starting and isn't stopping. Otherwise it's a `503` that says which check failed. [Health probes](/reference/http-api#health-probes) has every answer.
+
+Behind a load balancer, give it time to notice. On `SIGTERM` or Ctrl+C the server turns `/readyz` to `503` first, and `shutdown_delay` is how long it keeps serving before it stops taking requests. The default is `0s`, which stops at once. Set 5 to 10 seconds:
+
+```toml
+[server]
+shutdown_delay = "10s"
+```
+
+A second signal during the wait ends it, and the server shuts down at once. If a service manager kills the process after a timeout, as systemd does after `TimeoutStopSec`, keep that timeout longer than the delay plus the time your slowest requests need. See [`[server]`](/configuration#server).
+
 Put a reverse proxy that terminates HTTPS in front of it, and set `public_url` to the HTTPS address. Browsers only send the session cookie over HTTPS, `localhost` aside. Also list the proxy's address in [`trusted_proxies`](/configuration#trusted_proxies), such as `["127.0.0.1", "::1"]` for a proxy on the same machine. Otherwise every visitor counts as the proxy's address for the [wrong-password limits](/sign-in#wrong-passwords-and-lockout). The [production checklist](/deploy/production-checklist) has the rest.
 
 ## Upgrade

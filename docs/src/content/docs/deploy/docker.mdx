@@ -216,6 +216,41 @@ We ran this with Caddy 2.11 and `CMS_HOST=localhost`, where Caddy uses its own l
 
 Other settings go in as `TACHYON_` variables. See [Configuration](/configuration).
 
+## Run it on Kubernetes
+
+The image has no shell, so a probe has to be an HTTP one. Point liveness at `/healthz` and readiness at `/readyz`, and give the pod longer to stop than `shutdown_delay` plus the time your slowest request needs:
+
+```yaml
+spec:
+  terminationGracePeriodSeconds: 30
+  containers:
+    - name: tachyon
+      image: ghcr.io/tachyon-cms/tachyoncms:v0.6.0
+      ports:
+        - containerPort: 3000
+      env:
+        - name: TACHYON_SERVER__SHUTDOWN_DELAY
+          value: "10s"
+      startupProbe:
+        httpGet: { path: /healthz, port: 3000 }
+        periodSeconds: 5
+        failureThreshold: 30
+      livenessProbe:
+        httpGet: { path: /healthz, port: 3000 }
+        periodSeconds: 10
+      readinessProbe:
+        httpGet: { path: /readyz, port: 3000 }
+        periodSeconds: 5
+```
+
+A few reasons it's shaped this way:
+
+- **Liveness never looks at the database.** If it used `/readyz`, a database outage would restart every pod, and none of them could help. `/healthz` touches nothing.
+- **The startup probe covers migrations.** They run before the server listens, so a long one would otherwise trip liveness. This gives it up to 150 seconds.
+- **On a stop, Kubernetes sends `SIGTERM`.** The server turns `/readyz` to `503` and keeps serving for `shutdown_delay`, so the Service stops routing to it before it stops accepting requests. Without the delay, requests still on their way hit a closed port.
+
+See [Health probes](/reference/http-api#health-probes) and [`[server]`](/configuration#server).
+
 ## Run other commands
 
 Use `docker compose run` for one-off commands such as [schema files](/schema-files):

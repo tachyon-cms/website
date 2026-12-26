@@ -32,9 +32,14 @@ v0.6.0 hasn't had an outside security review, and the next release can still cha
 
 ## The database
 
-- **Size the pool.** The server keeps up to [`database_pool`](/configuration#database_pool) connections, 10 by default, plus one that listens for schema changes. Its job workers, 2 by default, need `3 × workers + 1` of them, and the server won't start with fewer. Add up every server's pool plus one each, and keep the total under Postgres's `max_connections`, with room for your own tools.
+- **Size the pool.** The server keeps up to [`database_pool`](/configuration#database_pool) connections, 10 by default, plus one that listens for schema changes and one that answers the readiness check, both outside the pool. Its job workers, 2 by default, need `3 × workers + 1` of them, and the server won't start with fewer. Add up every server's pool plus two each, and keep the total under Postgres's `max_connections`, with room for your own tools.
 - **Use session pooling** if a pooler such as PgBouncer sits in front of Postgres. The server holds per-connection settings and advisory locks that transaction pooling would hand to someone else.
 - **Run workers somewhere.** Scheduled publishing, image sizes and large schema changes run on the job workers. With several servers, you can set `workers = 0` on some, but at least one needs workers above 0. See [`[jobs]`](/configuration#jobs).
+
+## Health checks
+
+- **Point the balancer's health check at `/readyz`.** It answers 200 when the server can do its work and 503 when it can't, so a server that has lost its database, or is stopping, drops out of rotation. `/healthz` only says the process is up, which suits a restart check and nothing else. See [Health probes](/reference/http-api#health-probes).
+- **Set `shutdown_delay` to 5 to 10 seconds** behind a load balancer, so a stopping server keeps serving while the balancer notices `/readyz` has failed. Keep it below your orchestrator's termination grace period. See [`[server]`](/configuration#server).
 
 ## Secrets
 

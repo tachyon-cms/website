@@ -14,7 +14,7 @@ The only setting without a default is `database_url`.
 A top-level key TachyonCMS doesn't know, such as a misspelt `publc_url`, stops `tachyon` at startup instead of being ignored. That goes for every command, since `serve`, `migrate` and `schema` read the same config:
 
 ```text
-Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview
+Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview, server
 ```
 
 Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. v0.3.0's list leaves out `allow_id_on_create` and `live_preview`.
@@ -84,7 +84,7 @@ Error: missing field `database_url`
 
 ### `database_pool`
 
-New in v0.3.0. The most Postgres connections the server keeps open, from 3 to 1000. One more, outside the pool, listens for schema changes made by other servers. v0.2.0 has no `database_pool`, and stops on it as an unknown key.
+New in v0.3.0. The most Postgres connections the server keeps open, from 3 to 1000. Two more, outside the pool: one listens for schema changes made by other servers, and one answers `/readyz`, which the server opens at the first readiness check and keeps. Count both when you add up what Postgres has to hold: every server's pool plus two each. v0.2.0 has no `database_pool`, and stops on it as an unknown key.
 
 | | |
 |---|---|
@@ -260,6 +260,27 @@ workers = 3
 The variable is `TACHYON_JOBS__WORKERS`. The count can be at most 16, but the pool decides the real limit: each worker can hold three connections, so 3 is the most the default pool of 10 starts. [`database_pool`](#database_pool) has the arithmetic and the error a count that doesn't fit gets.
 
 An unknown key under `[jobs]`, such as `wokers`, stops every command, as one under `[auth]` does.
+
+## `[server]`
+
+How the server stops. It has one setting.
+
+| Setting | Default | Does |
+|---|---|---|
+| `shutdown_delay` | `"0s"` | How long a stopping server keeps serving after `/readyz` turns `503`. A number and `s`, `m`, `h` or `d`, up to `5m`. |
+
+```toml
+[server]
+shutdown_delay = "10s"
+```
+
+The variable is `TACHYON_SERVER__SHUTDOWN_DELAY`, with the double underscore. The bare `TACHYON_SERVER` is the command-line client's server address and has nothing to do with this.
+
+On `SIGTERM` or Ctrl+C the server turns [`/readyz`](/reference/http-api#health-probes) to `503` with `draining`, waits this long while it keeps answering requests, then shuts down gracefully, finishing the requests in flight. A second signal during the wait ends it at once. With the default, `0s`, it starts shutting down straight away.
+
+Behind a load balancer, set 5 to 10 seconds: enough for its health checks to see the `503` and stop sending traffic. Keep it below your orchestrator's termination grace period, such as Kubernetes's `terminationGracePeriodSeconds`, or the orchestrator kills the server before the delay is over. A value that isn't a duration, or is longer than `5m`, stops startup with an error that names `server.shutdown_delay`.
+
+An unknown key under `[server]` stops every command, as under `[auth]` does.
 
 ## `[uploads]`
 
