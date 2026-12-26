@@ -96,7 +96,7 @@ content-type: application/json
 {"status":"ready"}
 ```
 
-`/healthz` answers 200 as long as the process is up. `/readyz` answers 200 only when the database answers, its migrations match this binary, and the server has finished starting and isn't stopping. Otherwise it's a `503` that says which check failed. [Health probes](/reference/http-api#health-probes) has every answer.
+`/healthz` answers 200 as long as the process is up. `/readyz` answers 200 only when the database answers, its migrations have run, and the server has finished starting and isn't stopping. Otherwise it's a `503` that says which check failed. [Health probes](/reference/http-api#health-probes) has every answer.
 
 Behind a load balancer, give it time to notice. On `SIGTERM` or Ctrl+C the server turns `/readyz` to `503` first, and `shutdown_delay` is how long it keeps serving before it stops taking requests. The default is `0s`, which stops at once. Set 5 to 10 seconds:
 

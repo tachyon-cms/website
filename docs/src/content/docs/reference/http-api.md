@@ -174,7 +174,7 @@ When one doesn't, it answers `503` as `application/problem+json`, with a `Retry-
 | Check | Passes when | Otherwise |
 |---|---|---|
 | `database` | Postgres answers a query. It gets about 2 seconds, however many tries it takes. | `failed` |
-| `migrations` | The database is at this binary's newest migration, and none failed. | `failed` |
+| `migrations` | Every migration this binary carries has run, and none failed. A database ahead of the binary passes, so servers on the old version stay ready during an upgrade. | `failed` |
 | `schemas` | The connection that hears about schema changes from other servers is up, or has been down for less than 10 seconds. | `failed` |
 | `starting` | Startup has finished. | `starting` |
 | `draining` | The server isn't stopping. | `draining` |
