@@ -61,7 +61,7 @@ Not an error. A new install has no accounts and nothing can change until the fir
 
 **`Setup has already been done. Sign in instead.`** (`409`)
 
-`POST /api/setup` works once. Sign in with the account it created. If you've lost that password and it's a test install, `docker compose down -v` deletes the database and starts again; on anything else, another Admin can change it.
+`POST /api/setup` works once. Sign in with the account it created. If you've lost that password and it's a test install, `docker compose down -v` deletes the database and starts again; on anything else, another Admin can change it, and if there isn't one, [set it from the host](/recovery).
 
 **`a password needs at least 12 characters`** (`422`, at `password`)
 

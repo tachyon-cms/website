@@ -117,13 +117,24 @@ Some things it doesn't do:
 - **Hiding `filename` isn't enough to hide a file.** A field rule on `filename` hides the original and empties `url`, but each entry in `sizes` still names its own file and serves it, and `thumbnailURL` points at the `adminThumbnail` size when the collection has one. To hide a file from someone, hide `sizes` too, which empties `thumbnailURL` as well, or keep them from reading the document.
 - **Client uploads on S3 and Azure aren't size-bound until they're claimed.** Their signed upload URLs can't carry a size limit, so set one on the bucket. Google Cloud Storage's can. See [Client uploads](/storage#client-uploads).
 
+## Recovering from the host
+
+New in v0.7.0. [`tachyon users`](/recovery) sets a password or makes an Admin from the host, for when nobody can sign in as one. It adds no power. Anyone who can run the binary with the database's credentials can already change anything in the database, passwords and roles included. What the command does is replace hand-written SQL with a checked path:
+
+- It connects with the server's own settings, and refuses unless the database's migrations match the binary. It never runs them.
+- A new password goes through the same rules as the API, the breach check included. The password comes from a terminal prompt or stdin, never a flag or environment variable, so it stays out of shell history and process lists.
+- In one transaction, `set-password` sets the password, clears the account's lockouts and ends all its sessions. API keys are left alone, and the command says how many are live.
+- Each change writes an audit entry with the actor `host`, the OS user and the machine's name. The password isn't in it.
+
+It opens no network route and adds nothing to the server's API. The only way to use it is to already be on the host.
+
 ## What you're responsible for
 
 - **HTTPS.** TachyonCMS serves plain HTTP. Put a reverse proxy that terminates TLS in front of it, and set `public_url` to the HTTPS address.
 - **Where it listens.** It listens on `127.0.0.1` by default, and won't listen anywhere else until `public_url` is set.
 - **Rate limiting.** Apart from the password lockout, TachyonCMS doesn't limit request rates. Do that at the proxy.
 - **Your proxy's address.** The lockout counts per client address. Behind a proxy, list it in [`trusted_proxies`](/configuration#trusted_proxies), and list nothing else: a connection from a listed address can name any client it likes.
-- **The database.** Postgres holds everything. Protect its credentials, network access and [backups](/backup-and-restore).
+- **The database.** Postgres holds everything. Protect its credentials, network access and [backups](/backup-and-restore). Whoever has the credentials can also [reset any password from the host](#recovering-from-the-host).
 - **Uploaded files.** Files live in the storage you configure. Back up a local `root` with the database, keep buckets private unless their collection is meant to be public, and give them the [lifecycle rules](/storage#bucket-rules-to-set) they need.
 - **Upgrades.** Security fixes ship in the next 0.x release, and older 0.x releases don't get backports. Run the latest, and see [Upgrading between versions](/upgrading).
 

@@ -183,6 +183,7 @@ export default defineConfig({
                   'deploy/binary',
                   'deploy/production-checklist',
                   'backup-and-restore',
+                  'recovery',
                   'upgrading',
                   'security-model',
                 ],
