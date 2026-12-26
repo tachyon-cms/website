@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The page that read every row: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 48px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  h1 { font-size: 72px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1200px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .lede b { color: var(--text); }
+  .bug { padding: 36px 40px; display: grid; gap: 24px; }
+  .head { display: flex; gap: 22px; align-items: baseline; }
+  .head .k { font: 400 34px/1 var(--mono); color: var(--blue); }
+  .head h3 { font-size: 34px; }
+  .head .pr { margin-left: auto; font: 400 22px/1 var(--mono); color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .col { border: 2px solid var(--line-2); border-radius: 12px; padding: 22px 26px; display: grid; gap: 10px; align-content: start; }
+  .col.after { border-color: var(--blue); background: var(--blue-deep); }
+  .col .l { font: 400 18px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .col.after .l { color: var(--blue); }
+  .col p { font-size: 24px; line-height: 1.4; }
+  .col code { font-size: 21px; color: var(--blue-soft); }
+  .fig { font: 400 26px/1.3 var(--mono); }
+  .col:not(.after) .fig { color: var(--muted); }
+  .test { font: 400 21px/1.4 var(--mono); color: var(--muted); }
+  .test span { color: var(--text); }
+  .lessons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .lessons .box { padding: 30px 34px; }
+  .lessons h3 { font-size: 28px; margin-bottom: 12px; }
+  .lessons p { font-size: 22px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <header>
+    <h1>Four lists that read <span class="accent">every row</span></h1>
+    <p class="lede">Each showed 20 rows. Each made Postgres read the collection to find them. <b>Here's what it did, what fixed it, and the test that keeps it fixed.</b></p>
+  </header>
+
+  <div class="box bug">
+    <div class="head"><span class="k">01</span><h3>An Author's list</h3><span class="pr">#554</span></div>
+    <div class="cols">
+      <div class="col"><span class="l">Before</span><p>Sort and limit outside the <code>UNION ALL</code>: scan both copies, sort them all.</p><span class="fig">2,744 buffers, page 1</span></div>
+      <div class="col after"><span class="l">After</span><p>Each copy sorts and limits through its own index, then the two short lists merge.</p><span class="fig">76 buffers</span></div>
+    </div>
+    <div class="test">Test: <span>no Sort node, three Limits</span></div>
+  </div>
+
+  <div class="box bug">
+    <div class="head"><span class="k">02</span><h3>A late cursor page</h3><span class="pr">#574</span></div>
+    <div class="cols">
+      <div class="col"><span class="l">Before</span><p>The resume condition is one <code>OR</code>, so the scan starts at the top and filters.</p><span class="fig">199,001 rows filtered out</span></div>
+      <div class="col after"><span class="l">After</span><p>A seek: <code>(v, id) &lt; ($1, $2)</code>, or two seeks when ascending.</p><span class="fig">0 rows filtered out</span></div>
+    </div>
+    <div class="test">Test: <span>every scan starts at the cursor as an Index Cond, no Filter on the value</span></div>
+  </div>
+
+  <div class="box bug">
+    <div class="head"><span class="k">03</span><h3>A draft list sorted by a field</h3><span class="pr">#577</span></div>
+    <div class="cols">
+      <div class="col"><span class="l">Before</span><p>Sort indexes cover the published copy only. Drafts scan and sort.</p><span class="fig">up to 66,334 rows filtered out</span></div>
+      <div class="col after"><span class="l">After</span><p>The same index pair on the draft copy, built while drafts are on.</p><span class="fig">0 rows filtered out</span></div>
+    </div>
+    <div class="test">Test: <span>the cursor is an Index Cond on the draft value; drafts off drops the pair</span></div>
+  </div>
+
+  <div class="box bug">
+    <div class="head"><span class="k">04</span><h3>The default list, newest edit first</h3><span class="pr">#584</span></div>
+    <div class="cols">
+      <div class="col"><span class="l">Before</span><p>Nothing indexes <code>updated_at</code> or <code>created_at</code>. Every first page sorts the collection.</p><span class="fig">every document, sorted</span></div>
+      <div class="col after"><span class="l">After</span><p><code>(tenant, collection, time DESC, id DESC)</code>, three times, built in the background after start.</p><span class="fig">read in index order</span></div>
+    </div>
+    <div class="test">Test: <span>no sequential or bitmap scan, no sort fed by a scan</span></div>
+  </div>
+
+  <section>
+    <h2 class="eyebrow" style="margin-bottom:24px">What we took from it</h2>
+    <div class="lessons">
+      <div class="box"><h3>Defaults are the hot path</h3><p>Nobody chooses the default order. Everybody runs it.</p></div>
+      <div class="box"><h3>Page 1 lies</h3><p>So does the Admin's sign-in. Test a far cursor page, as an Author.</p></div>
+      <div class="box"><h3>Assert the plan</h3><p>Index Cond, not Filter. Shapes don't wobble the way timings do.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
