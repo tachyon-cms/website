@@ -222,33 +222,21 @@ Other settings go in as `TACHYON_` variables. See [Configuration](/configuration
 The image has no shell, `curl` or `wget`, so a health check can't shell out to one. The binary checks itself instead: the image declares
 
 ```text
-HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 CMD ["/usr/local/bin/tachyon", "health"]
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 CMD ["/usr/local/bin/tachyon", "health", "--live"]
 ```
 
-and `tachyon health` does one `GET /readyz` against the server in its own container, with a 3 second timeout. It never connects to Postgres, and it works even if the config can't load. `docker ps` shows `starting`, then `healthy` once migrations are done and the server answers. If it stays `unhealthy`, `docker inspect --format '{{json .State.Health}}' <container>` shows the last output, such as `not ready: migrations, schemas`.
+and `tachyon health --live` does one `GET /healthz` against the server in its own container, with a 3 second timeout. It never connects to Postgres, and it works even if the config can't load. `docker ps` shows `starting`, then `healthy`. If it goes `unhealthy`, `docker inspect --format '{{json .State.Health}}' <container>` shows the last output, such as `not live`.
 
-The built-in check asks about readiness, not liveness. Docker keeps one health state per container, and `depends_on: condition: service_healthy` and `docker compose up --wait` both read it to mean ready. Plain Docker and Compose don't restart an unhealthy container, so a failing check never costs you a restart there.
+The built-in check asks whether the server is alive, not whether it's ready. Docker has one health state per container, and some things act on it: ECS, Swarm and autoheal replace an unhealthy container. A readiness check would have them kill a server that's still migrating, and restart the whole fleet over a short database outage. Liveness only fails when the process is wedged, which is when a restart helps.
+
+The catch is that `healthy` now means "the process is up", not "migrations are done". Compose's `depends_on: condition: service_healthy` and `docker compose up --wait` read that state, so if you want them to mean ready, change the check.
 
 ### Wait for the CMS in Compose
 
-A service that needs the CMS up, such as a build step that fetches content or a worker that calls the API, can wait on it:
+A service that needs the CMS ready, such as a build step that fetches content or a worker that calls the API, can wait on it. Give the `cms` service a readiness check, which replaces the one in the image, and make the other service depend on it:
 
 ```yaml
 services:
-  site:
-    build: .
-    depends_on:
-      cms:
-        condition: service_healthy
-```
-
-`site` starts once the CMS reports ready, after its migrations have run, not merely once its process exists.
-
-### Change the check
-
-Compose's `healthcheck:` replaces the one in the image. To check every 5 seconds and give a slow first migration two minutes:
-
-```yaml
   cms:
     healthcheck:
       test: ["CMD", "/usr/local/bin/tachyon", "health"]
@@ -256,28 +244,25 @@ Compose's `healthcheck:` replaces the one in the image. To check every 5 seconds
       timeout: 5s
       start_period: 120s
       retries: 3
+
+  site:
+    build: .
+    depends_on:
+      cms:
+        condition: service_healthy
 ```
+
+`tachyon health` asks `/readyz`, so `site` starts once migrations have run, not merely once the process exists, and `docker compose up --wait` returns at the same point. Plain Compose doesn't restart an unhealthy container, so a failing readiness check never costs you a restart there. Don't copy it into a Swarm or ECS service: those replace unhealthy containers, which is why the image's own check is liveness.
 
 The check finds the server's address from `TACHYON_LISTEN`, so it follows a different port without any change. To point it elsewhere, pass `--url`. Failures during `start_period` don't count against `retries`.
 
-### On Swarm, check liveness
+### Behind a load balancer
 
-Swarm restarts a task whose container goes `unhealthy`. With the default check, a database outage would turn every task unhealthy at once and Swarm would restart them all, which helps nobody. For a Swarm service, check liveness, which touches nothing:
-
-```yaml
-    healthcheck:
-      test: ["CMD", "/usr/local/bin/tachyon", "health", "--live"]
-      interval: 10s
-      timeout: 5s
-      start_period: 30s
-      retries: 3
-```
-
-`--live` asks `/healthz` and prints `live`. Readiness stays available to your load balancer through `/readyz`; see [Health probes](/reference/http-api#health-probes).
+A load balancer decides where to send traffic, which is a readiness question. For an AWS ALB target group, point the health check at `/readyz` on port 3000. A server that's still migrating or has lost its database then gets no traffic, and ECS keeps it running because the container's own check is liveness. See [Health probes](/reference/http-api#health-probes).
 
 ## Run it on Kubernetes
 
-The image has no shell, so a probe has to be an HTTP one. Point liveness at `/healthz` and readiness at `/readyz`, and give the pod longer to stop than `shutdown_delay` plus the time your slowest request needs:
+The image has no shell, so a probe has to be an HTTP one. Point liveness at `/healthz` and readiness at `/readyz` (an `exec` probe running `/usr/local/bin/tachyon health` works for readiness too), and give the pod longer to stop than `shutdown_delay` plus the time your slowest request needs:
 
 ```yaml
 spec:
