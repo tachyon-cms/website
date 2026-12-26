@@ -157,4 +157,4 @@ Finished jobs, whether they ran, failed or were canceled (by a new time, `DELETE
 psql "$DATABASE_URL" -c "select kind, state, attempts, last_error, run_at from jobs order by run_at desc limit 10"
 ```
 
-`state` is `queued`, `running`, `done`, `failed` or `cancelled`. After 30 days, the workers clear finished jobs away as they go, so a server running with `workers = 0` leaves them be. There's no API for the `jobs` table yet.
+`state` is `queued`, `running`, `done`, `failed` or `cancelled`. After 30 days, the workers clear finished jobs away as they go, so a server running with `workers = 0` leaves them be. [`GET /api/admin/jobs`](/reference/http-api/jobs) lists them over HTTP, with a code for why each one failed.

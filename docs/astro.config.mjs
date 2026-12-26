@@ -210,6 +210,7 @@ export default defineConfig({
                   { label: 'Overview', slug: 'reference/http-api' },
                   'reference/http-api/auth',
                   'reference/http-api/users-and-roles',
+                  'reference/http-api/jobs',
                   'reference/http-api/collections',
                   'reference/http-api/documents',
                   'reference/http-api/drafts-and-history',

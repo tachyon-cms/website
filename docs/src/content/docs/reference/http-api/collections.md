@@ -427,7 +427,7 @@ New in v0.3.0. A schema create, change, preview or, from v0.6.0, delete that wen
 
 | | |
 |---|---|
-| Who | `schemas` ability |
+| Who | `schemas` ability. Anyone with the `users` ability reads every job through the [jobs API](/reference/http-api/jobs). |
 | Returns | `200`, `{"id", "kind", "state", "attempts", "runAt", "finishedAt", "result"}` |
 | Errors | `401`; `403`; `404` an unknown ID, or a job that isn't a schema create, change, preview or delete |
 

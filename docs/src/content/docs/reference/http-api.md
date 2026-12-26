@@ -79,6 +79,8 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`PUT /api/admin/collections/{slug}`](/reference/http-api/collections#put-apiadmincollectionsslug) | Changes a content type. | `schemas` ability |
 | [`POST /api/admin/collections/{slug}/preview`](/reference/http-api/collections#post-apiadmincollectionsslugpreview) | Previews a change. | `schemas` ability |
 | [`GET /api/admin/jobs/{id}`](/reference/http-api/collections#get-apiadminjobsid) | New in v0.3.0. A large schema create, change, preview or delete running as a job. | `schemas` ability |
+| [`GET /api/admin/jobs`](/reference/http-api/jobs#get-apiadminjobs) | Lists background jobs, failed ones included, with why they failed. | `users` ability, and the `admin` scope for a key |
+| [`GET /api/admin/jobs/{id}`](/reference/http-api/jobs#get-apiadminjobsid) | Reads one job. | `users` ability, and the `admin` scope for a key |
 | [`POST /api/admin/collections/{slug}/delete-preview`](/reference/http-api/collections#post-apiadmincollectionsslugdelete-preview) | New in v0.6.0. What deleting a collection or global would remove, and what depends on it. | `schemas` ability |
 | [`DELETE /api/admin/collections/{slug}`](/reference/http-api/collections#delete-apiadmincollectionsslug) | Deletes a content type. Collections and globals from v0.6.0. | `schemas` ability |
 | [`GET /api/admin/uploads`](/reference/http-api/collections#get-apiadminuploads) | New in v0.6.0. The storage names and upload limits a schema can use. | `schemas` ability |
