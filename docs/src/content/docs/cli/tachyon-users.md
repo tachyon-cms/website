@@ -8,7 +8,7 @@ sidebar:
   order: 12
 ---
 
-Runs on the host, with the database settings the server uses, and never migrates: the database has to match this binary, so run the same version as the server. It changes accounts the way hand-written SQL would, but checked and written to the audit log. The walk-through is [Recover a locked-out Admin](/recovery).
+Runs on the host, with the database settings the server uses, and never migrates: every applied migration, checksum included, has to match this binary, so run the same version as the server. It changes accounts the way hand-written SQL would, but checked and written to the audit log. The walk-through is [Recover a locked-out Admin](/recovery).
 
 ```text
 See, recover and promote accounts from the host, such as an Admin locked out. Never migrates: the database must be at this binary's version

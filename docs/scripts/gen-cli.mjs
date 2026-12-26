@@ -25,7 +25,7 @@ const intros = {
   'tachyon schema diff': 'See [Schema files: Compare with `diff`](/schema-files#compare-with-diff).',
   'tachyon schema apply': 'See [Schema files: Apply](/schema-files#apply).',
   'tachyon users':
-    'Runs on the host, with the database settings the server uses, and never migrates: the database has to match this binary, so run the same version as the server. It changes accounts the way hand-written SQL would, but checked and written to the audit log. The walk-through is [Recover a locked-out Admin](/recovery).',
+    'Runs on the host, with the database settings the server uses, and never migrates: every applied migration, checksum included, has to match this binary, so run the same version as the server. It changes accounts the way hand-written SQL would, but checked and written to the audit log. The walk-through is [Recover a locked-out Admin](/recovery).',
   'tachyon users list': 'Prints each account\'s email, its role, and whether it is locked out, such as `locked for everyone until 2027-01-05T10:15:00Z` or `locked from 2 addresses`. `--json` prints the same as an array of `email`, `role` and `lockout`.',
   'tachyon users set-password':
     'On a terminal it asks for the password twice, without echo. Otherwise it reads one line from stdin, so a secrets manager can pipe it in. There is no `--password` flag or environment variable, on purpose. The password follows the API\'s rules, breach check included. In one transaction it sets the password, clears the account\'s lockouts, ends its sessions and writes a `user.password_set` audit entry with the actor `host`. API keys keep working, and the command says how many are live. See [Recover a locked-out Admin](/recovery#set-a-new-password).',

@@ -7,11 +7,11 @@ The only Admin forgot their password, or tripped the lockout, or the one person 
 
 ## Before you start
 
-You need to be able to run `tachyon` on the host or in the container, with the same database settings as the server. In practice that means the same `TACHYON_DATABASE_URL`, or the same `tachyon.toml`. And it has to be the same version as the server: the command stops with `the database's migrations don't match this binary; run the same version as the server` rather than guess. It never runs migrations itself.
+You need to be able to run `tachyon` on the host or in the container, with the same database settings as the server. In practice that means the same `TACHYON_DATABASE_URL`, or the same `tachyon.toml`. And it has to be the same version as the server. The command checks every applied migration, checksum included, against its own, and if one differs it stops with `the database's migrations don't match this binary; run the same version as the server` rather than guess. It never runs migrations itself.
 
 ## Set a new password
 
-Start with who's there. `list` shows every account, its role, and whether it's locked:
+Start with who's there. `list` shows every account, its role, and whether it's locked. `--role admin` narrows it to Admins, and a role that doesn't exist is an error that names the ones that do, instead of an empty list:
 
 ```sh
 docker exec cms tachyon users list
@@ -48,6 +48,8 @@ It prints what it did:
 ```text
 Password set for ana@example.com. Ended 2 sessions. Cleared the lockout.
 ```
+
+`Cleared the lockout.` only appears when the account was locked at that moment. Old failed attempts that no longer lock anything are cleared too, but not mentioned.
 
 Ana can sign in now, with the new password.
 

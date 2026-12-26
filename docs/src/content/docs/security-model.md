@@ -119,9 +119,9 @@ Some things it doesn't do:
 
 ## Recovering from the host
 
-New in v0.7.0. [`tachyon users`](/recovery) sets a password or makes an Admin from the host, for when nobody can sign in as one. It adds no power. Anyone who can run the binary with the database's credentials can already change anything in the database, passwords and roles included. What the command does is replace hand-written SQL with a checked path:
+[`tachyon users`](/recovery) sets a password or makes an Admin from the host, for when nobody can sign in as one. It adds no power. Anyone who can run the binary with the database's credentials can already change anything in the database, passwords and roles included. What the command does is replace hand-written SQL with a checked path:
 
-- It connects with the server's own settings, and refuses unless the database's migrations match the binary. It never runs them.
+- It connects with the server's own settings, and refuses unless the database's migrations match the binary, checksums included. It never runs them.
 - A new password goes through the same rules as the API, the breach check included. The password comes from a terminal prompt or stdin, never a flag or environment variable, so it stays out of shell history and process lists.
 - In one transaction, `set-password` sets the password, clears the account's lockouts and ends all its sessions. API keys are left alone, and the command says how many are live.
 - Each change writes an audit entry with the actor `host`, the OS user and the machine's name. The password isn't in it.
