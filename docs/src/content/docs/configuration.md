@@ -52,6 +52,17 @@ Each setting has a variable: `TACHYON_` plus the name in capitals. Settings unde
 TACHYON_AUTH__ALLOWED_ORIGINS='["https://www.example.com"]'
 ```
 
+### Secrets from files
+
+A value you'd rather not leave in the environment can come from a file. Set the variable's name with `_FILE` on the end, and give it a path. The file's contents are the value, minus one trailing newline (`\n` or `\r\n`); any other whitespace stays. Set the plain variable or the `_FILE` one, not both: with both, the server stops and names both.
+
+```sh
+TACHYON_DATABASE_URL_FILE=/run/secrets/database_url
+TACHYON_LIVE_PREVIEW__SITE_URL_FILE=/run/secrets/preview_site_url
+```
+
+A file that's missing, unreadable, empty or a folder stops startup too. The error names the path and never quotes what's in the file. `tachyon serve` reads a `_FILE` variable only when it matches a setting, so one that doesn't is ignored, like a misspelt plain variable. Storage keys take the same form: `TACHYON_STORAGE__R2__SECRET_ACCESS_KEY_FILE`, and the Azure identity variables such as `AZURE_CLIENT_ID_FILE`. So does the command-line client's `TACHYON_API_KEY`, as `TACHYON_API_KEY_FILE`. [Docker](/deploy/docker#keep-the-password-in-a-secret) has a worked example.
+
 ## Top-level settings
 
 ### `database_url`

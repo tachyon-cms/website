@@ -39,6 +39,7 @@ v0.6.0 hasn't had an outside security review, and the next release can still cha
 ## Secrets
 
 - **Keep the database password out of Git.** It's in `TACHYON_DATABASE_URL`. Put it in the environment, or in a `.env` file you don't commit, as the Caddy Compose file does with a generated password.
+- **Keep secrets in files, not plain environment variables.** `docker inspect` and a process listing show the environment; a file mounted with Docker or Kubernetes secrets doesn't. Point `TACHYON_DATABASE_URL_FILE` at it, and do the same for storage keys and `TACHYON_API_KEY`. See [Secrets from files](/configuration#secrets-from-files).
 - **Storage keys come only from the environment,** such as `TACHYON_STORAGE__R2__SECRET_ACCESS_KEY`. One written in `tachyon.toml` stops the server. See [Storage](/storage).
 - **Keep `temp_dir` private to the server.** Uploads wait there while they're checked, so it must be writable by the server's user alone. See [`[uploads]`](/configuration#uploads).
 - **Give scripts API keys, not passwords,** each scoped to what it needs. See [API keys](/api-keys).

@@ -15,6 +15,8 @@ Each source overrides the one before:
 
 Lists in environment variables use TOML syntax: `TACHYON_AUTH__ALLOWED_ORIGINS='["https://www.example.com"]'`.
 
+Any variable can instead be `TACHYON_` plus the key and `_FILE`, naming a file that holds the value: `TACHYON_DATABASE_URL_FILE=/run/secrets/database_url`. Nested keys work the same way (`TACHYON_LIVE_PREVIEW__SITE_URL_FILE`), and so do the storage credentials and the client's `TACHYON_API_KEY_FILE`. One trailing newline is removed. Set the plain variable or the `_FILE` one, not both; both set, or a file that's missing, unreadable or empty, stops startup. See [Secrets from files](/configuration#secrets-from-files).
+
 ## Top-level keys
 
 | Key | Variable | Type | Default | Description |

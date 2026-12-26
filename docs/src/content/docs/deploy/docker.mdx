@@ -98,6 +98,32 @@ Here's that run from start to finish: a compose file, `up`, the logs asking for 
 
 <Video slug="start-here-compose" title="From the Start here video: two containers, start them, create the first Admin (1 minute 14 seconds, captions on)." youtube="https://www.youtube.com/watch?v=456ED-JQUus" />
 
+## Keep the password in a secret
+
+A password in `environment:` shows up in `docker inspect`. A Compose secret doesn't: it's mounted as a file, and `TACHYON_DATABASE_URL_FILE` tells the server where. Put the whole connection string in `database_url.txt`, beside `compose.yaml`:
+
+```text
+postgres://tachyon:change-me@db:5432/tachyon
+```
+
+Then swap the `cms` service's `TACHYON_DATABASE_URL` line for the `_FILE` form and add the secret:
+
+```yaml
+services:
+  cms:
+    environment:
+      TACHYON_DATABASE_URL_FILE: /run/secrets/database_url
+      TACHYON_PUBLIC_URL: http://localhost:3000
+    secrets:
+      - database_url
+
+secrets:
+  database_url:
+    file: ./database_url.txt
+```
+
+Set `TACHYON_DATABASE_URL` or `TACHYON_DATABASE_URL_FILE`, not both: with both the server stops and names them. A trailing newline in the file is fine, and one is removed. See [Secrets from files](/configuration#secrets-from-files) for the rules.
+
 ## Put HTTPS in front
 
 Browsers only send the session cookie over HTTPS, `localhost` aside, so anything beyond your own machine needs a TLS-terminating proxy in front. Caddy gets and renews certificates by itself, which makes it the shortest way there:
