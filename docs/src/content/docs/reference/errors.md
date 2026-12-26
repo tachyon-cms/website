@@ -44,13 +44,31 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `415` | Unsupported media type | A file of a type its collection doesn't take, or an executable or script. |
 | `416` | Range not satisfiable | A `Range` that starts past the end of a file. |
 | `422` | Validation failed | A document, schema, account or key doesn't pass its checks. |
-| `429` | Too many requests | 100 client uploads already wait for you in that collection. `Retry-After` says when one expires. |
+| `429` | Too many requests | 100 client uploads already wait for you in that collection (`Retry-After` says when one expires), or one address is over a [rate limit](#rate-limits). |
 | `500` | Internal server error | Something failed on the server. The cause is logged with the `requestId`, never sent. |
-| `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. Also a file being written while you read it, or a storage that can't sign links for now. During startup, every path: see [While the server starts](#while-the-server-starts). |
+| `503` | Service unavailable | A request with a bad credential, while the server can't reach its [rate counts](#rate-limits). The request ran for more than 30 seconds and was stopped. Try again. Also a file being written while you read it, or a storage that can't sign links for now. During startup, every path: see [While the server starts](#while-the-server-starts). |
 
 A route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
 
 An address with too many wrong passwords across accounts gets `429 Too many requests`, ``Too many wrong passwords from your network. Try again later.``, with `Retry-After` set to the seconds until its lock ends. The limits are in the same section.
+
+## Rate limits
+
+One address that writes anonymously or presents bad credentials faster than [`[limits]`](/configuration#limits) allows gets `429`:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 12
+Content-Type: application/problem+json
+
+{"type":"about:blank","title":"Too many requests","status":429,"detail":"Too many requests from your network. Try again later.","code":"rate_limited","requestId":"…"}
+```
+
+`Retry-After` is the whole seconds until the next request would be let through, never more than the limit's window. Wait that long and send it again; match on `code`, not the text. A refused request's body isn't read. For `credential_failures`, only the request that carried the bad credential is refused: valid requests from the same address still work.
+
+While the server can't reach its counts, a request with a bad credential gets `503 Service unavailable`, ``the server is busy; try again in a moment``, with `Retry-After: 1`. Anonymous writes aren't refused in that case; they go through.
+
+The `429` for an address with too many wrong passwords, and for a busy password check, are separate and described above. `setup_done`, the `409` for a second setup, now carries `"code": "setup_done"`.
 
 ## While the server starts
 

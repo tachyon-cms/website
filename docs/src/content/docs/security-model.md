@@ -128,11 +128,26 @@ Some things it doesn't do:
 
 It opens no network route and adds nothing to the server's API. The only way to use it is to already be on the host.
 
+## Rate limits
+
+Before limits, one script could post a public form as fast as the server answered, or try API keys and tokens without pause. Two rules, counted per client address, now slow that down: [`anonymous_writes`](/configuration#limits) (20 a minute) and [`credential_failures`](/configuration#limits) (30 a minute). Guessing a key at 30 tries a minute isn't a plan anyone keeps.
+
+What they don't do matters as much:
+
+- **They count addresses, not people.** A botnet with a thousand addresses gets a thousand allowances. These limits stop one script, not a distributed attack, and they sit alongside your proxy's limits, not in place of them.
+- **Reads aren't limited.** Anyone may read what your access rules let them read, as fast as the server answers.
+- **A shared address shares a count.** Everyone behind one office or school network is one client, and behind a proxy you haven't listed in [`trusted_proxies`](/configuration#trusted_proxies), everyone is. IPv6 counts per /64, so one customer's whole block is one client.
+- **Signed-in callers aren't counted.** An account that's been stolen isn't slowed by these.
+
+When the server can't reach the counts, each rule picks a side. Anonymous writes fail open: a database hiccup shouldn't lock visitors out of a contact form, so the write goes through and the server logs a warning, at most once a minute. Credential checks fail closed: a request with a bad credential gets `503` with `Retry-After: 1`, because letting guesses through unchecked is the one thing the rule exists to stop. A request that had to wait behind a slow check for its own address is refused, never let through, so a burst can't use a slow database to get past the limit.
+
+Each server remembers refusals for a while, so an address that's over its limit is answered without a database query. A flood of refused requests doesn't become a flood on Postgres.
+
 ## What you're responsible for
 
 - **HTTPS.** TachyonCMS serves plain HTTP. Put a reverse proxy that terminates TLS in front of it, and set `public_url` to the HTTPS address.
 - **Where it listens.** It listens on `127.0.0.1` by default, and won't listen anywhere else until `public_url` is set.
-- **Rate limiting.** Apart from the password lockout, TachyonCMS doesn't limit request rates. Do that at the proxy.
+- **Rate limiting.** TachyonCMS limits [anonymous writes and bad credentials](#rate-limits) per address, on top of the password lockout. It doesn't limit reads or stop a distributed attack. Do that at the proxy.
 - **Your proxy's address.** The lockout counts per client address. Behind a proxy, list it in [`trusted_proxies`](/configuration#trusted_proxies), and list nothing else: a connection from a listed address can name any client it likes.
 - **The database.** Postgres holds everything. Protect its credentials, network access and [backups](/backup-and-restore). Whoever has the credentials can also [reset any password from the host](#recovering-from-the-host).
 - **Uploaded files.** Files live in the storage you configure. Back up a local `root` with the database, keep buckets private unless their collection is meant to be public, and give them the [lifecycle rules](/storage#bucket-rules-to-set) they need.

@@ -72,6 +72,17 @@ An unknown key under `[jobs]` stops every command, as under `[auth]`.
 
 An unknown key under `[server]` stops every command, as under `[auth]`.
 
+## `[limits]`
+
+| Key | Variable | Type | Default | Description |
+|---|---|---|---|---|
+| `anonymous_writes` | `TACHYON_LIMITS__ANONYMOUS_WRITES` | `N/min`, `N/hour` or `"off"` | `"20/min"` | Writes under `/api/` per client address from callers who aren't signed in. Sign-in, sign-out and setup are exempt. Over it is `429`; with the counts out of reach the write goes through. |
+| `credential_failures` | `TACHYON_LIMITS__CREDENTIAL_FAILURES` | `N/min`, `N/hour` or `"off"` | `"30/min"` | Requests per client address that present a credential that doesn't match, or a failed setup. Over it is `429`; with the counts out of reach it's `503` with `Retry-After: 1`. |
+
+`N` is a whole number from 1 to 2,147,483,647. The client address comes from [`trusted_proxies`](#top-level-keys) and `client_ip_header`, and an IPv6 address counts per /64. See [`[limits]`](/configuration#limits).
+
+An unknown key under `[limits]` stops every command, as under `[auth]`.
+
 ## `[uploads]`
 
 New in v0.3.0. See [Storage](/storage#uploads). `decodes` and `job_decodes` are new in v0.4.0; v0.3.0 stops on either as an unknown key, and decodes two images at once, one of them at most for size jobs.
@@ -153,7 +164,7 @@ The first eight rows stop every command before it touches the database. The rest
 | Cause | Message |
 |---|---|
 | A `--config` file that doesn't exist | `Error: the config file prod.toml doesn't exist` |
-| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview, server`` |
+| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview, server, limits`` |
 | No `database_url` | `` Error: missing field `database_url` `` |
 | An empty `database_url` | `Error: database_url is empty` |
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |
@@ -171,6 +182,7 @@ The first eight rows stop every command before it touches the database. The rest
 | `session_absolute` shorter than `session_idle` | `Error: auth.session_absolute (1d) is shorter than auth.session_idle (7d), so the idle limit would never apply` |
 | A `trusted_proxies` entry that isn't an address or range | ``Error: trusted_proxies: `10.0.0.0/33` isn't an address or range; use one like 10.0.0.1 or 10.0.0.0/8`` |
 | A `client_ip_header` the server doesn't read | ``Error: client_ip_header: `x-client-ip` isn't one the server reads; use one of x-forwarded-for, forwarded, x-real-ip, cf-connecting-ip, true-client-ip, fly-client-ip`` |
+| A `[limits]` rate that isn't `N/min`, `N/hour` or `off` | ``Error: limits.anonymous_writes: `20 per minute` isn't a rate; use N/min or N/hour with N at least 1, or off`` |
 | `workers` under `[jobs]` above 16 | `Error: jobs.workers is 17; it can be at most 16` |
 | A pool too small for the job workers | `Error: jobs.workers is 4, but the database pool has 10 connections; each worker can hold three and requests need one, so use at most 3 or raise database_pool to 13` |
 | A `site_url` that isn't an `http` or `https` address, or has a query, fragment or user | ``Error: live_preview.site_url: `www.example.com` must be a web address with no query, like https://www.example.com`` |

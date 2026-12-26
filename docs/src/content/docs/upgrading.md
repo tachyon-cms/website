@@ -44,6 +44,18 @@ If a migration fails, the server logs the error and exits with a non-zero code, 
 
 <!-- Each release adds its entry at the top of this list, from the "Upgrading from" section of its release notes. -->
 
+## Rate limits
+
+Two limits are on by default, per client address: 20 anonymous writes a minute and 30 failed credentials a minute. See [`[limits]`](/configuration#limits). There's no migration and no required setting, and a server that doesn't set `[limits]` runs with both. An older server stops on `[limits]` as an unknown key, so add it only after every server runs this release.
+
+What to check:
+
+- **A front end that posts anonymously** more than 20 times a minute from one address, such as a form on a busy page or a script that imports through a public route, now gets `429` with `Retry-After`. Raise `anonymous_writes` (`"120/min"`, say) or set it to `"off"`. Signed-in callers and reads aren't counted.
+- **Behind a proxy, check `trusted_proxies`.** If the proxy isn't listed, every visitor arrives from its address and shares one limit, so a few visitors can use the allowance up for everyone. Add the proxy to [`trusted_proxies`](/configuration#trusted_proxies) and set `client_ip_header` if it names the client in a header other than `X-Forwarded-For`.
+- **The warning in the log** `a proxy is forwarding client addresses but isn't in trusted_proxies, so every visitor may share one limit` means exactly that: a request was refused that came from an unlisted address with the forwarding header set. It logs at most once an hour for each address. List the proxy and it stops.
+- **A second setup** attempt, and any bad key or token, now counts against `credential_failures`. A client that retries a bad key in a tight loop gets `429`, then `503 Retry-After: 1` if the database can't be reached. Fix the credential.
+- **`setup_done`**, the `409` for a second setup, now carries `"code": "setup_done"`. Coded errors keep their `Retry-After` header too, which they used to drop.
+
 ## v0.6.0
 
 From v0.5.0. Released 22 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.6.0).

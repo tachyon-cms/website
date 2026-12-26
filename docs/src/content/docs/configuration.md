@@ -14,7 +14,7 @@ The only setting without a default is `database_url`.
 A top-level key TachyonCMS doesn't know, such as a misspelt `publc_url`, stops `tachyon` at startup instead of being ignored. That goes for every command, since `serve`, `migrate` and `schema` read the same config:
 
 ```text
-Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview, server
+Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview, server, limits
 ```
 
 Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. v0.3.0's list leaves out `allow_id_on_create` and `live_preview`.
@@ -281,6 +281,52 @@ On `SIGTERM` or Ctrl+C the server turns [`/readyz`](/reference/http-api#health-p
 Behind a load balancer, set 5 to 10 seconds: enough for its health checks to see the `503` and stop sending traffic. Keep it below your orchestrator's termination grace period, such as Kubernetes's `terminationGracePeriodSeconds`, or the orchestrator kills the server before the delay is over. A value that isn't a duration, or is longer than `5m`, stops startup with an error that names `server.shutdown_delay`.
 
 An unknown key under `[server]` stops every command, as under `[auth]` does.
+
+## `[limits]`
+
+How fast one client address may write or guess before the server says wait. Both limits are on by default, and they count per client address, so one noisy visitor doesn't slow anyone else.
+
+| Setting | Default | Counts |
+|---|---|---|
+| `anonymous_writes` | `"20/min"` | Writes (`POST`, `PUT`, `PATCH`, `DELETE` under `/api/`) from someone who isn't signed in, such as a public form. Sign-in, sign-out and first-time setup are never counted here. |
+| `credential_failures` | `"30/min"` | Requests that present a credential the server can't match: a wrong bearer token, API key, preview token, share link or session token, a malformed `Authorization` header, and a first-time setup attempt after setup is done. |
+
+A rate is `N/min` or `N/hour`, with `N` a whole number of at least 1, or `"off"` for no limit. Anything else stops the server at startup, naming the setting:
+
+```text
+Error: limits.anonymous_writes: `20 per minute` isn't a rate; use N/min or N/hour with N at least 1, or off
+```
+
+```toml
+[limits]
+anonymous_writes = "60/min"
+credential_failures = "30/min"
+```
+
+The variables are `TACHYON_LIMITS__ANONYMOUS_WRITES` and `TACHYON_LIMITS__CREDENTIAL_FAILURES`, with the double underscore. Counts are shared by every server on the same database, so two servers behind a balancer hold one limit between them, not two. An unknown key under `[limits]` stops every command, as under `[auth]` does.
+
+### Who counts as the same client
+
+The server counts per client address, chosen as [`trusted_proxies`](#trusted_proxies) and [`client_ip_header`](#client_ip_header) describe. An IPv4 address counts alone. An IPv6 address counts with the rest of its /64, because whoever holds one address in a /64 usually holds all of it. Callers who are signed in are never counted by address.
+
+Behind a proxy you haven't listed, every visitor arrives from the proxy's address and shares one limit. When the server sees a refused request from an unlisted peer that sent the `client_ip_header`, it logs this, at most once an hour for each address:
+
+```text
+a proxy is forwarding client addresses but isn't in trusted_proxies, so every visitor may share one limit
+```
+
+If you see it, list the proxy in `trusted_proxies`.
+
+### When a limit is hit
+
+A refused request gets `429` with `code` `rate_limited` and a `Retry-After` in seconds; see [Errors](/reference/errors#rate-limits). What happens when the server can't reach its counts depends on the rule:
+
+- `anonymous_writes` lets the request through and logs `couldn't reach the rate counts`, at most once a minute. A database outage doesn't also lock visitors out of a form.
+- `credential_failures` answers `503` with `Retry-After: 1`. The request had a bad credential anyway, so refusing it costs nothing.
+
+### What isn't limited
+
+Reads. A valid credential of any kind. Anyone signed in. A stale session cookie, which isn't a guess. Limits can't tell one visitor from many behind a shared address, so a school or office network shares one count: raise the limit if that's you.
 
 ## `[uploads]`
 

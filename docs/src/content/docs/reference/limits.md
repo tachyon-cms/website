@@ -21,6 +21,15 @@ The status a refusal gets is in brackets. Messages are quoted as the server send
 
 Postgres stops a statement after 35 seconds, a little after the request has given up.
 
+## Rate limits
+
+Counted per client address, shared by every server on the database. Set in [`[limits]`](/configuration#limits).
+
+| What | Limit | Past it |
+|---|---|---|
+| Anonymous writes (`POST`, `PUT`, `PATCH`, `DELETE` under `/api/`) | 20 a minute. Set with `[limits] anonymous_writes` | `Too many requests from your network. Try again later.` (429, `rate_limited`, with `Retry-After`) |
+| Requests with a credential that doesn't match | 30 a minute. Set with `[limits] credential_failures` | The same 429; `503` with `Retry-After: 1` if the counts can't be reached |
+
 ## Lists and queries
 
 | What | Limit | Past it |

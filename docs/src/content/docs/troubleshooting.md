@@ -128,6 +128,17 @@ Three ways to get the content into a page:
 
 ## Request errors
 
+**I'm getting 429s** (`429`, `code` `rate_limited`)
+
+One address sent more anonymous writes, or more bad credentials, than [`[limits]`](/configuration#limits) allows. `Retry-After` says how many seconds to wait. Check, in this order:
+
+1. **Is the caller signed in?** Signed-in callers aren't counted. A script that posts without a key or session is anonymous.
+2. **Is the credential right?** Every request with a bad key, token or share link counts against `credential_failures` (30 a minute). Fix the credential rather than raising the limit.
+3. **Are all your visitors one address?** Behind a proxy, list it in [`trusted_proxies`](/configuration#trusted_proxies). The log says `a proxy is forwarding client addresses but isn't in trusted_proxies` when this is it. An office or school network is one address too.
+4. **Is 20 a minute too low for the form?** Raise `anonymous_writes`, or set `"off"` and limit at the proxy.
+
+A `503` with `Retry-After: 1` on a bad credential means the server couldn't reach its counts, so check the database. A `429` that says `Too many wrong passwords` is the [sign-in lockout](/sign-in#wrong-passwords-and-lockout), a different limit.
+
 **`unknown query parameter `search``** (`400`)
 
 Each route takes a fixed set of parameters, and anything else is refused, so a typo can't be silently ignored. Lists take `limit`, `page`, `after`, `count`, `depth`, `where`, `sort`, `select`, `populate`, `joins`, `format` and `draft`; a single document takes fewer. There's no full-text search in v0.4.0. `where[title][like]=word` is a case-insensitive substring match. See [Query parameters](/reference/query-parameters).
