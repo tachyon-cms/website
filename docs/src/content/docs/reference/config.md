@@ -1,6 +1,6 @@
 ---
 title: Configuration keys
-description: Every TachyonCMS v0.6.0 setting and environment variable, with its type and default, including the [jobs], [uploads], [storage] and [live_preview] sections.
+description: Every TachyonCMS v0.6.0 setting and environment variable, with its type and default, including the [jobs], [trash], [uploads], [storage] and [live_preview] sections.
 ---
 
 Every setting, in one table per section. For how settings are loaded and what each one is for, see [Configuration](/configuration).
@@ -61,8 +61,20 @@ New in v0.3.0.
 |---|---|---|---|---|
 | `workers` | `TACHYON_JOBS__WORKERS` | integer, 0 to 16 | `2` | Workers in `tachyon serve` that run [scheduled publishing](/scheduling), [large schema changes](/content-types#large-changes-run-as-a-job) and [image sizes](/uploads#sizes). `0` runs none, leaving jobs to other servers on the same database. Needs `3 × workers + 1` of the database pool's connections, so at most 3 with the default `database_pool` of 10. |
 | `schema_inline_rows` | `TACHYON_JOBS__SCHEMA_INLINE_ROWS` | integer, at least 1 | `2000` | New in v0.6.0. The most rows (documents, trashed ones and versions) a schema change, preview or delete goes through inside its request. A bigger one [runs as a job](/content-types#large-changes-run-as-a-job), so it needs a worker somewhere. There's no upper limit, but a very large value keeps every change inside its request, holding it open for as long as the change takes. v0.5.0 and earlier stop on it as an unknown key. |
+| `keep_finished_days` | `TACHYON_JOBS__KEEP_FINISHED_DAYS` | integer, 1 to 3650 | `30` | Days a job that finished or was cancelled stays listed. Workers clear older ones, so a server with `workers = 0` leaves them be. |
+| `keep_failed_days` | `TACHYON_JOBS__KEEP_FAILED_DAYS` | integer, 1 to 3650 | `90` | Days a failed job stays listed. A failed file cleanup with files still to remove is kept regardless. |
 
 An unknown key under `[jobs]` stops every command, as under `[auth]`.
+
+## `[trash]`
+
+See [The trash](/trash#empty-it-automatically).
+
+| Key | Variable | Type | Default | Description |
+|---|---|---|---|---|
+| `empty_after_days` | `TACHYON_TRASH__EMPTY_AFTER_DAYS` | integer, 0 to 36500 | `0` | Days a document stays in the trash before the hourly sweep deletes it for good. `0` never does. Turning it on deletes everything already past the limit at the next sweep. |
+
+An unknown key under `[trash]` stops every command, as under `[auth]`.
 
 ## `[server]`
 
@@ -166,12 +178,14 @@ The first eight rows stop every command before it touches the database. The rest
 | Cause | Message |
 |---|---|
 | A `--config` file that doesn't exist | `Error: the config file prod.toml doesn't exist` |
-| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview, server, limits`` |
+| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, trash, storage, live_preview, server, limits`` |
 | No `database_url` | `` Error: missing field `database_url` `` |
 | An empty `database_url` | `Error: database_url is empty` |
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |
 | `database_pool` below 3 | `Error: database_pool is 2; the server needs at least 3 connections` |
 | `database_pool` above 1000 | `Error: database_pool is 1001; it can be at most 1000` |
+| `keep_finished_days` or `keep_failed_days` outside 1 to 3650 | `Error: jobs.keep_failed_days is 0; it has to be between 1 and 3650 days` |
+| `empty_after_days` above 36500 | `Error: trash.empty_after_days is 36501; it can be at most 36500 days` |
 | An unknown `[jobs]` key | ```Error: unknown field: found `wokers`, expected ``workers`` for key "default.jobs.wokers" in tachyon.toml TOML file``` |
 | No `public_url` while listening beyond loopback | `Error: set public_url (such as https://cms.example.com) when listening beyond this machine` |
 | A `public_url` that isn't a full `http` or `https` address | `Error: public_url must be a full web address, like https://cms.example.com` |

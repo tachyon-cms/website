@@ -9,6 +9,8 @@ Part of the [HTTP API](/reference/http-api) reference. [Requests and responses](
 
 Scheduled publishes, image sizes, file cleanups and large schema changes run as [jobs](/reference/glossary#job). These endpoints show you which ones are waiting, which finished, and which gave up, and why. Two of them act: you can [retry](#post-apiadminjobsidretry) a job that failed, and [cancel](#post-apiadminjobsidcancel) one that hasn't started.
 
+A job that finished or was cancelled stays listed for 30 days, and a failed one for 90, so a failure is still there when you get to it. [`keep_finished_days` and `keep_failed_days`](/configuration#jobs) change both. Workers clear older ones away.
+
 ## `GET /api/admin/jobs`
 
 Lists jobs.

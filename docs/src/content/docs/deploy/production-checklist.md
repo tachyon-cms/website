@@ -38,6 +38,11 @@ v0.6.0 hasn't had an outside security review, and the next release can still cha
 - **Use session pooling** if a pooler such as PgBouncer sits in front of Postgres. The server holds per-connection settings and advisory locks that transaction pooling would hand to someone else.
 - **Run workers somewhere.** Scheduled publishing, image sizes and large schema changes run on the job workers. With several servers, you can set `workers = 0` on some, but at least one needs workers above 0. See [`[jobs]`](/configuration#jobs).
 
+## Keep it running
+
+- **Pick how long jobs stay listed.** Finished and cancelled jobs go after 30 days, failed ones after 90. If nobody looks at failures that often, raise `keep_failed_days`, up to 3650; if the `jobs` table is growing faster than you like, lower `keep_finished_days`. See [`[jobs]`](/configuration#jobs).
+- **Decide whether the trash empties itself.** It doesn't unless you set `empty_after_days`, so deleted documents pile up for as long as nobody deletes them for good. Set a limit that gives editors time to change their minds, such as 30 days. The first sweep after you turn it on deletes everything already past the limit, so look in the trash before you restart. See [`[trash]`](/configuration#trash).
+
 ## Health checks
 
 - **Point the balancer's health check at `/readyz`.** It answers 200 when the server can do its work and 503 when it can't, so a server that has lost its database, or is stopping, drops out of rotation. `/healthz` only says the process is up, which suits a restart check and nothing else. See [Health probes](/reference/http-api#health-probes).

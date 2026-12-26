@@ -107,6 +107,28 @@ curl -X DELETE localhost:3000/api/posts/trash -H "authorization: Bearer $ANN_TOK
 }
 ```
 
+## Empty it automatically
+
+By default the trash keeps everything until someone empties it. To put a limit on it, set [`empty_after_days`](/configuration#trash) under `[trash]`:
+
+```toml
+[trash]
+empty_after_days = 30
+```
+
+Once an hour the server deletes for good every document that has been in the trash longer than that, the same way "delete for good" does above, files included. `0`, the default, never does.
+
+Turning it on deletes nothing at startup. The first sweep after that takes everything already past the limit, though, so a trash full of old documents empties within the hour. Pick the number with that in mind, and restore anything you want to keep before you restart.
+
+What it keeps:
+
+- A document that something live still links to stays in the trash. The log says so each hour, and the sweep tries again the next time round, so it goes once the link is gone.
+- A collection where a row still refers to a document in some other way is skipped for that run, with a warning in the log, and tried again an hour later.
+
+Each batch of up to 100 documents from one collection writes one `trash.auto_purged` entry to the audit log. Its actor is `system`, its subject is the collection, and it records how many documents went. It doesn't name them.
+
+With several servers on one database, each takes different documents, so they don't get in each other's way. The sweep runs on the job workers, so at least one server needs `workers` above 0.
+
 ## Who sees what
 
 All of it takes the `delete` right, so an Author sees, restores and empties only what they created. Ann's `DELETE` above emptied her two posts and left Ed's where they were. In a collection with drafts, the trash also needs `readDrafts`, as every change to a draft does.

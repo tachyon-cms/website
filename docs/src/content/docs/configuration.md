@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: "Every TachyonCMS v0.6.0 setting, in tachyon.toml or as TACHYON_ environment variables, including the [jobs], [uploads], [storage] and [live_preview] sections."
+description: "Every TachyonCMS v0.6.0 setting, in tachyon.toml or as TACHYON_ environment variables, including the [jobs], [trash], [uploads], [storage] and [live_preview] sections."
 ---
 
 TachyonCMS reads its settings from three places, each overriding the one before:
@@ -14,7 +14,7 @@ The only setting without a default is `database_url`.
 A top-level key TachyonCMS doesn't know, such as a misspelt `publc_url`, stops `tachyon` at startup instead of being ignored. That goes for every command, since `serve`, `migrate` and `schema` read the same config:
 
 ```text
-Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, storage, live_preview, server, limits
+Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, trash, storage, live_preview, server, limits
 ```
 
 Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. v0.3.0's list leaves out `allow_id_on_create` and `live_preview`.
@@ -251,15 +251,38 @@ New in v0.3.0. Workers inside `tachyon serve` run [scheduled publishing](/schedu
 | Setting | Default | Does |
 |---|---|---|
 | `workers` | `2` | How many workers this server runs. `0` runs none, leaving jobs to other servers on the same database. |
+| `keep_finished_days` | `30` | How long jobs that finished or were cancelled stay listed, from 1 to 3650 days. |
+| `keep_failed_days` | `90` | How long failed jobs stay listed, from 1 to 3650 days. |
 
 ```toml
 [jobs]
 workers = 3
+keep_finished_days = 14
+keep_failed_days = 180
 ```
 
 The variable is `TACHYON_JOBS__WORKERS`. The count can be at most 16, but the pool decides the real limit: each worker can hold three connections, so 3 is the most the default pool of 10 starts. [`database_pool`](#database_pool) has the arithmetic and the error a count that doesn't fit gets.
 
+Failed jobs get the longer default so a failure is still there when you get round to it. The variables are `TACHYON_JOBS__KEEP_FINISHED_DAYS` and `TACHYON_JOBS__KEEP_FAILED_DAYS`. A value outside 1 to 3650 stops every command with ``Error: jobs.keep_failed_days is 0; it has to be between 1 and 3650 days``. The workers clear old jobs away as they go, so a server running with `workers = 0` leaves them be. A failed file cleanup that still has files to remove is kept however old it is.
+
 An unknown key under `[jobs]`, such as `wokers`, stops every command, as one under `[auth]` does.
+
+## `[trash]`
+
+The [trash](/trash) keeps a deleted document until someone deletes it for good. Set a limit and the server does it for you.
+
+| Setting | Default | Does |
+|---|---|---|
+| `empty_after_days` | `0` | Delete a document for good once it has been in the trash this many days. `0` never does. At most 36500. |
+
+```toml
+[trash]
+empty_after_days = 30
+```
+
+The variable is `TACHYON_TRASH__EMPTY_AFTER_DAYS`. Nothing is deleted at startup, but the next hourly sweep after you turn this on deletes everything already past the limit, however long it has been there. If the trash holds documents from last year and you set 30, they all go within the hour, and there's no undo. A number above 36500 stops every command with ``Error: trash.empty_after_days is 36501; it can be at most 36500 days``. [The trash](/trash#empty-it-automatically) explains what the sweep keeps.
+
+An unknown key under `[trash]` stops every command, as one under `[auth]` does.
 
 ## `[server]`
 
