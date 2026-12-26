@@ -12,7 +12,7 @@ TachyonCMS is pre-alpha, so a release can change what an answer looks like. Each
 1. **Read the entries** from the version after yours up to the one you're moving to. You can skip releases: going from v0.3.0 to v0.6.0 runs every migration in between, in order. Their entries all apply.
 2. **Back up** the database and the uploads together, as in [Backup and restore](/backup-and-restore). A migration can't be undone, so the backup is the only way back.
 3. **Replace the binary, or change the image tag.** [Deploy as a binary](/deploy/binary#upgrade) and [Deploy with Docker](/deploy/docker#run-other-commands) show how.
-4. **Start it.** Pending migrations run before the server listens. To run them on their own first, in a maintenance window say, use [`tachyon migrate`](/cli/tachyon-migrate). The `tachyon schema` commands run them too, since they connect to the database; `tachyon content` talks to a server and doesn't.
+4. **Start it.** Pending migrations run while the server is [already listening](#while-it-migrates). To run them on their own first, in a maintenance window say, use [`tachyon migrate`](/cli/tachyon-migrate). The `tachyon schema` commands run them too, since they connect to the database; `tachyon content` talks to a server and doesn't.
 
 Every server on the same database has to move together. Once one has migrated the database, an older version won't start on it any more:
 
@@ -25,6 +25,22 @@ An older server that was already running keeps going until it restarts, so upgra
 Behind a load balancer, an upgrade needn't drop a request. Migrations are online, expand then contract, so a server still on the old version keeps working against a database the new one has migrated. Its `/readyz` stays green and it stays in rotation while the new servers start. A new server isn't ready until its own migrations have run, so the balancer never sends it traffic early. Roll them one at a time and the pool stays served throughout. With a single server there's still a gap while it stops, migrates and starts, so pick a quiet moment, and set [`shutdown_delay`](/configuration#server) so the stopping server leaves rotation before it stops answering. See [Health probes](/reference/http-api#health-probes).
 
 To go back a version, restore the backup you took before the upgrade, onto the old version. [The version has to match](/backup-and-restore#the-version-has-to-match) explains why.
+
+## While it migrates
+
+A migration can take minutes: a table rewrite on a big database is the usual cause. The server doesn't make you wait in silence, or wonder whether it's alive. `tachyon serve` checks its settings, opens its port and logs `listening`. Only then does it run the migrations and build the app.
+
+Until that's done:
+
+- `/healthz` answers `200`.
+- `/readyz` answers `503` with `"starting": "starting"` in `checks`.
+- Every other path answers `503` with the detail `The server is starting up.` and `Retry-After: 5`. [The error reference](/reference/errors#while-the-server-starts) has the full answer.
+
+The moment the app is built, requests reach it and `/readyz` turns `200`. Nothing else changes: the same migrations run, in the same order.
+
+This is what keeps a liveness probe from killing a server mid-migration. A probe on `/healthz` gets its `200` from the first second, so the orchestrator leaves the process alone while it works. A probe on `/readyz` gets a `503` until the migrations finish, which is the answer you want from readiness: the load balancer sends no traffic to a server that can't serve it. Point liveness at `/healthz` and readiness at `/readyz`, as in [Run it on Kubernetes](/deploy/docker#run-it-on-kubernetes).
+
+If a migration fails, the server logs the error and exits with a non-zero code, as before. If you stop the server while it migrates, with `SIGTERM` or Ctrl+C, it stops cleanly: it honours [`shutdown_delay`](/configuration#server), and a second signal skips the rest of the wait. Postgres rolls back the migration that was running, so start it again to retry.
 
 <!-- Each release adds its entry at the top of this list, from the "Upgrading from" section of its release notes. -->
 

@@ -246,7 +246,7 @@ spec:
 A few reasons it's shaped this way:
 
 - **Liveness never looks at the database.** If it used `/readyz`, a database outage would restart every pod, and none of them could help. `/healthz` touches nothing.
-- **The startup probe covers migrations.** They run before the server listens, so a long one would otherwise trip liveness. This gives it up to 150 seconds.
+- **A long migration doesn't trip liveness.** The server listens before it migrates, and `/healthz` answers `200` meanwhile, while `/readyz` says `503` until it's done. The startup probe only covers the time to start the process, so it gives it up to 150 seconds.
 - **On a stop, Kubernetes sends `SIGTERM`.** The server turns `/readyz` to `503` and keeps serving for `shutdown_delay`, so the Service stops routing to it before it stops accepting requests. Without the delay, requests still on their way hit a closed port.
 
 See [Health probes](/reference/http-api#health-probes) and [`[server]`](/configuration#server).

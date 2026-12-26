@@ -148,7 +148,7 @@ The subcommands are listed in the [CLI reference](/cli).
 
 ## Startup errors
 
-The first eight rows stop every command before it touches the database. The rest stop `tachyon serve` before it listens: the `public_url` checks and the two for job workers before it connects, the others after it connects and runs migrations:
+The first eight rows stop every command before it touches the database. The rest stop `tachyon serve` before it listens: the `public_url` checks and the two for job workers before it connects, the others once it has connected and run migrations, when it already listens and answers `503` to everything but the probes:
 
 | Cause | Message |
 |---|---|

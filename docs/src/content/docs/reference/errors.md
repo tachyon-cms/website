@@ -46,11 +46,36 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `422` | Validation failed | A document, schema, account or key doesn't pass its checks. |
 | `429` | Too many requests | 100 client uploads already wait for you in that collection. `Retry-After` says when one expires. |
 | `500` | Internal server error | Something failed on the server. The cause is logged with the `requestId`, never sent. |
-| `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. Also a file being written while you read it, or a storage that can't sign links for now. |
+| `503` | Service unavailable | The request ran for more than 30 seconds and was stopped. Try again. Also a file being written while you read it, or a storage that can't sign links for now. During startup, every path: see [While the server starts](#while-the-server-starts). |
 
 A route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
 
 An address with too many wrong passwords across accounts gets `429 Too many requests`, ``Too many wrong passwords from your network. Try again later.``, with `Retry-After` set to the seconds until its lock ends. The limits are in the same section.
+
+## While the server starts
+
+`tachyon serve` opens its port before it runs migrations. Until the migrations have run and the app is built, every path except `/healthz` and `/readyz` answers `503 Service unavailable` as `application/problem+json`:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Content-Type: application/problem+json
+Retry-After: 5
+```
+
+```json
+{
+  "type": "about:blank",
+  "title": "Service unavailable",
+  "status": 503,
+  "detail": "The server is starting up."
+}
+```
+
+The answer carries the usual security headers and an `X-Request-Id`, like any other. The `/api` paths answer it too, and so does `/admin/`.
+
+Wait the 5 seconds `Retry-After` says, then send the same request again. It's safe to retry, because the server hasn't read it. A long migration means several tries; a server that never gets past this is failing its migrations and is about to exit, which your orchestrator will report. Don't treat the `503` as a failed write or a reason to sign in again.
+
+Once the server is ready, requests reach the app and `/readyz` answers `200`. `/readyz` says `"starting": "starting"` in `checks` until then, and `/healthz` answers `200` throughout. See [Health probes](/reference/http-api#health-probes) and [While it migrates](/upgrading#while-it-migrates).
 
 ## Validation errors
 
