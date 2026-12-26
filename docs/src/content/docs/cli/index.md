@@ -6,7 +6,7 @@ sidebar:
   hidden: true
 ---
 
-TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations and moves collection schemas in and out of JSON files.
+TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations, checks a running server's health and moves collection schemas in and out of JSON files.
 
 ## Commands
 
@@ -14,6 +14,7 @@ TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations an
 | --- | --- |
 | [`tachyon serve`](/cli/tachyon-serve) | Runs pending migrations, then serves the API. The Docker image runs this by default. |
 | [`tachyon migrate`](/cli/tachyon-migrate) | Runs pending migrations and exits. |
+| [`tachyon health`](/cli/tachyon-health) | Asks a running server if it's ready, or alive with `--live`. The Docker image runs it as its health check. |
 | [`tachyon schema export`](/cli/tachyon-schema-export) | Writes every collection's schema as JSON. |
 | [`tachyon schema diff`](/cli/tachyon-schema-diff) | Shows what applying a schema file would change, without changing anything. |
 | [`tachyon schema apply`](/cli/tachyon-schema-apply) | Applies a schema file. Changes that delete or retype data need `--yes`. |
@@ -24,7 +25,7 @@ TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations an
 
 ## Global options
 
-`--config <CONFIG>` names the config file, `tachyon.toml` by default. It's for `serve`, `migrate` and `schema`, before or after the subcommand. Every setting can also come from a `TACHYON_*` environment variable; the [configuration reference](/reference/config) lists them. [`tachyon content`](/content-files) talks to a running server, ignores `tachyon.toml`, and stops with `--config is for the server's own commands`.
+`--config <CONFIG>` names the config file, `tachyon.toml` by default. It's for `serve`, `migrate`, `health` and `schema`, before or after the subcommand. Every setting can also come from a `TACHYON_*` environment variable; the [configuration reference](/reference/config) lists them. [`tachyon content`](/content-files) talks to a running server, ignores `tachyon.toml`, and stops with `--config is for the server's own commands`.
 
 `tachyon --version` prints the version, and `--help` on any command prints the text shown on its page.
 

@@ -19,6 +19,7 @@ v0.6.0 isn't ready for a public network. These steps suit a private server, a st
 - Runs `tachyon serve` by default. Pass another command, such as `migrate` or `schema export`, as the container's arguments.
 - Needs `TACHYON_DATABASE_URL`, and `TACHYON_PUBLIC_URL` because it listens beyond loopback. See [Configuration](/configuration).
 - Keeps uploaded files in `/home/nonroot/uploads`, owned by the server's user, unless you set up [other storage](/storage). That's inside the container, so give it a volume, as below.
+- Has a built-in health check that runs [`tachyon health`](/cli/tachyon-health); see [Check its health](#check-its-health).
 - Serves the [admin](/admin) at `/admin/`. It's built into the binary, so there's nothing else to run.
 
 Pin the version tag, `v0.6.0`, rather than a moving tag.
@@ -215,6 +216,64 @@ What each part is for:
 We ran this with Caddy 2.11 and `CMS_HOST=localhost`, where Caddy uses its own local certificate authority rather than a public one. [Troubleshooting](/troubleshooting#the-server-wont-start) has the messages the CMS prints if a setting is off.
 
 Other settings go in as `TACHYON_` variables. See [Configuration](/configuration).
+
+## Check its health
+
+The image has no shell, `curl` or `wget`, so a health check can't shell out to one. The binary checks itself instead: the image declares
+
+```text
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 CMD ["/usr/local/bin/tachyon", "health"]
+```
+
+and `tachyon health` does one `GET /readyz` against the server in its own container, with a 3 second timeout. It never connects to Postgres, and it works even if the config can't load. `docker ps` shows `starting`, then `healthy` once migrations are done and the server answers. If it stays `unhealthy`, `docker inspect --format '{{json .State.Health}}' <container>` shows the last output, such as `not ready: migrations, schemas`.
+
+The built-in check asks about readiness, not liveness. Docker keeps one health state per container, and `depends_on: condition: service_healthy` and `docker compose up --wait` both read it to mean ready. Plain Docker and Compose don't restart an unhealthy container, so a failing check never costs you a restart there.
+
+### Wait for the CMS in Compose
+
+A service that needs the CMS up, such as a build step that fetches content or a worker that calls the API, can wait on it:
+
+```yaml
+services:
+  site:
+    build: .
+    depends_on:
+      cms:
+        condition: service_healthy
+```
+
+`site` starts once the CMS reports ready, after its migrations have run, not merely once its process exists.
+
+### Change the check
+
+Compose's `healthcheck:` replaces the one in the image. To check every 5 seconds and give a slow first migration two minutes:
+
+```yaml
+  cms:
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/tachyon", "health"]
+      interval: 5s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+```
+
+The check finds the server's address from `TACHYON_LISTEN`, so it follows a different port without any change. To point it elsewhere, pass `--url`. Failures during `start_period` don't count against `retries`.
+
+### On Swarm, check liveness
+
+Swarm restarts a task whose container goes `unhealthy`. With the default check, a database outage would turn every task unhealthy at once and Swarm would restart them all, which helps nobody. For a Swarm service, check liveness, which touches nothing:
+
+```yaml
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/tachyon", "health", "--live"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+```
+
+`--live` asks `/healthz` and prints `live`. Readiness stays available to your load balancer through `/readyz`; see [Health probes](/reference/http-api#health-probes).
 
 ## Run it on Kubernetes
 

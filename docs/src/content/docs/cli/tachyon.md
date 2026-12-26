@@ -19,6 +19,7 @@ Commands:
   serve    Run pending migrations, then serve the API
   migrate  Run pending migrations and exit
   schema   Keep collection schemas in a JSON file: export, compare, apply
+  health   Ask a running server if it is ready (or, with --live, alive). Exits 0 if so. Never touches the database
   content  Keep a server's content as a folder of Markdown and JSON files. Uses TACHYON_API_KEY
   help     Print this message or the help of the given subcommand(s)
 

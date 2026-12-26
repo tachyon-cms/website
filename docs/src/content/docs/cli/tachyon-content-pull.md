@@ -5,7 +5,7 @@ description: "tachyon content pull: Write a server's documents to a folder as fi
 # No Edit page link: the next gen-cli run would overwrite an edit.
 editUrl: false
 sidebar:
-  order: 10
+  order: 11
 ---
 
 See [Content as files: Pull](/content-files#pull).

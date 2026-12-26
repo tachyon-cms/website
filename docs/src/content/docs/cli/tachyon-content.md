@@ -5,7 +5,7 @@ description: "tachyon content: Keep a server's content as a folder of Markdown a
 # No Edit page link: the next gen-cli run would overwrite an edit.
 editUrl: false
 sidebar:
-  order: 8
+  order: 9
 ---
 
 Talks to a running server over HTTP with an API key, never to the database, and ignores `tachyon.toml`. How to keep content in a folder and in Git is in [Content as files](/content-files).
