@@ -139,6 +139,17 @@ One address sent more anonymous writes, or more bad credentials, than [`[limits]
 
 A `503` with `Retry-After: 1` on a bad credential means the server couldn't reach its counts, so check the database. A `429` that says `Too many wrong passwords` is the [sign-in lockout](/sign-in#wrong-passwords-and-lockout), a different limit.
 
+**`The server is busy.`** (`503`, `Retry-After: 1`)
+
+This isn't a rate limit. The server is already working on as many requests as [`max_in_flight`](/configuration#requests-in-flight) allows, or as many anonymous ones as `anonymous_in_flight` allows, and it refuses the next one rather than make it wait. Retry after a second. If it keeps happening, check in this order:
+
+1. **Is the database slow?** Requests that wait for a connection hold their slot while they wait. Look at Postgres, and at [`database_pool`](/configuration#database_pool).
+2. **Are downloads slow?** A download holds its slot until the client has taken the last byte. A few hundred readers on slow connections can fill a cap with no load on the database.
+3. **Is one visitor doing it?** A script or crawler that opens many requests at once fills `anonymous_in_flight` first. Signed-in callers keep the 128 slots between the two caps. Limit that client at the proxy.
+4. **Is it just traffic?** Raise `max_in_flight` and `anonymous_in_flight`. The defaults haven't been measured under load.
+
+`/healthz` and `/readyz` aren't refused, so a health check tells you nothing about this.
+
 **`unknown query parameter `search``** (`400`)
 
 Each route takes a fixed set of parameters, and anything else is refused, so a typo can't be silently ignored. Lists take `limit`, `page`, `after`, `count`, `depth`, `where`, `sort`, `select`, `populate`, `joins`, `format` and `draft`; a single document takes fewer. There's no full-text search in v0.4.0. `where[title][like]=word` is a case-insensitive substring match. See [Query parameters](/reference/query-parameters).

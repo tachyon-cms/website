@@ -135,7 +135,7 @@ Before limits, one script could post a public form as fast as the server answere
 What they don't do matters as much:
 
 - **They count addresses, not people.** A botnet with a thousand addresses gets a thousand allowances. These limits stop one script, not a distributed attack, and they sit alongside your proxy's limits, not in place of them.
-- **Reads aren't limited.** Anyone may read what your access rules let them read, as fast as the server answers.
+- **Reads aren't rate-limited.** Anyone may read what your access rules let them read, as fast as the server answers. Only the caps on requests in flight, `max_in_flight` and `anonymous_in_flight`, bound how many at once, and they keep signed-in editors a way in when anonymous traffic floods the server.
 - **A shared address shares a count.** Everyone behind one office or school network is one client, and behind a proxy you haven't listed in [`trusted_proxies`](/configuration#trusted_proxies), everyone is. IPv6 counts per /64, so one customer's whole block is one client.
 - **Signed-in callers aren't counted.** An account that's been stolen isn't slowed by these.
 

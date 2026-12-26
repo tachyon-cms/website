@@ -46,7 +46,7 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `422` | Validation failed | A document, schema, account or key doesn't pass its checks. |
 | `429` | Too many requests | 100 client uploads already wait for you in that collection (`Retry-After` says when one expires), or one address is over a [rate limit](#rate-limits). |
 | `500` | Internal server error | Something failed on the server. The cause is logged with the `requestId`, never sent. |
-| `503` | Service unavailable | A request with a bad credential, while the server can't reach its [rate counts](#rate-limits). The request ran for more than 30 seconds and was stopped. Try again. Also a file being written while you read it, or a storage that can't sign links for now. During startup, every path: see [While the server starts](#while-the-server-starts). |
+| `503` | Service unavailable | A request with a bad credential, while the server can't reach its [rate counts](#rate-limits). The request ran for more than 30 seconds and was stopped. The server is [at its cap on requests in flight](#too-many-requests-at-once). Try again. Also a file being written while you read it, or a storage that can't sign links for now. During startup, every path: see [While the server starts](#while-the-server-starts). |
 
 A route that checks or sets a password can also answer `429 Too many requests`, ``Too many passwords are being checked right now; try again in a moment.``, with `Retry-After: 1`, when the server is too busy hashing passwords. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout).
 
@@ -69,6 +69,20 @@ Content-Type: application/problem+json
 While the server can't reach its counts, a request with a bad credential gets `503 Service unavailable`, ``the server is busy; try again in a moment``, with `Retry-After: 1`. Anonymous writes aren't refused in that case; they go through.
 
 The `429` for an address with too many wrong passwords, and for a busy password check, are separate and described above. `setup_done`, the `409` for a second setup, now carries `"code": "setup_done"`.
+
+## Too many requests at once
+
+A server works on only so many requests at a time. Past [`max_in_flight`](/configuration#requests-in-flight), or past `anonymous_in_flight` for a caller who isn't signed in, a request is refused at once rather than queued:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Retry-After: 1
+Content-Type: application/problem+json
+
+{"type":"about:blank","title":"Service unavailable","status":503,"detail":"The server is busy.","requestId":"…"}
+```
+
+Wait a second and send it again. A busy `503` has no `code`; tell it from the others by its `detail`. `/healthz` and `/readyz` still answer. An address that a rate limit has already refused gets its `429` and real `Retry-After`, not this. See [Troubleshooting](/troubleshooting#request-errors) if it keeps happening.
 
 ## While the server starts
 

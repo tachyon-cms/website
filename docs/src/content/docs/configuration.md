@@ -284,12 +284,14 @@ An unknown key under `[server]` stops every command, as under `[auth]` does.
 
 ## `[limits]`
 
-How fast one client address may write or guess before the server says wait. Both limits are on by default, and they count per client address, so one noisy visitor doesn't slow anyone else.
+How fast one client address may write or guess before the server says wait, and how many requests the server works on at once. All four are on by default. The two rates count per client address, so one noisy visitor doesn't slow anyone else. The two caps count every request the process is handling, whoever sent it.
 
 | Setting | Default | Counts |
 |---|---|---|
 | `anonymous_writes` | `"20/min"` | Writes (`POST`, `PUT`, `PATCH`, `DELETE` under `/api/`) from someone who isn't signed in, such as a public form. Sign-in, sign-out and first-time setup are never counted here. |
 | `credential_failures` | `"30/min"` | Requests that present a credential the server can't match: a wrong bearer token, API key, preview token, share link or session token, a malformed `Authorization` header, and a first-time setup attempt after setup is done. |
+| `max_in_flight` | `512` | Requests this server process works on at once, from anyone. |
+| `anonymous_in_flight` | `384` | Of those, the most that may come from callers who aren't signed in. At most `max_in_flight`. |
 
 A rate is `N/min` or `N/hour`, with `N` a whole number of at least 1, or `"off"` for no limit. Anything else stops the server at startup, naming the setting:
 
@@ -303,7 +305,31 @@ anonymous_writes = "60/min"
 credential_failures = "30/min"
 ```
 
-The variables are `TACHYON_LIMITS__ANONYMOUS_WRITES` and `TACHYON_LIMITS__CREDENTIAL_FAILURES`, with the double underscore. Counts are shared by every server on the same database, so two servers behind a balancer hold one limit between them, not two. An unknown key under `[limits]` stops every command, as under `[auth]` does.
+The variables are `TACHYON_LIMITS__ANONYMOUS_WRITES`, `TACHYON_LIMITS__CREDENTIAL_FAILURES`, `TACHYON_LIMITS__MAX_IN_FLIGHT` and `TACHYON_LIMITS__ANONYMOUS_IN_FLIGHT`, with the double underscore. Counts are shared by every server on the same database, so two servers behind a balancer hold one limit between them, not two. An unknown key under `[limits]` stops every command, as under `[auth]` does.
+
+### Requests in flight
+
+A flood of slow requests, or a crowd of anonymous ones, can tie up every worker and every database connection until the people signed in can't get an answer. The two caps stop that. Past a cap, a request is refused straight away with `503`, never queued; see [Errors](/reference/errors#too-many-requests-at-once).
+
+- `max_in_flight` counts every request this process is handling. `anonymous_in_flight` counts the ones from callers who aren't signed in, and sits inside the first. With the defaults, 128 slots are always left for signed-in callers.
+- `0` turns a cap off. `anonymous_in_flight` larger than `max_in_flight` stops the server at startup, unless `max_in_flight` is `0`:
+
+```text
+Error: limits.anonymous_in_flight is 600; it must be at most max_in_flight (512), or 0 for off
+```
+
+- The caps are per process, not shared through the database like the rates. Two servers behind a balancer hold 512 each.
+- `/healthz` and `/readyz` ignore both caps, so a probe still gets its answer from a full server.
+- A request keeps its slot until the last byte of its response has gone out, or the client has gone. A slow download holds its slot the whole time it takes, so a few hundred readers on slow connections can fill a cap with nothing else going on. A request that times out, panics or hangs up gives its slot back.
+- A client the rate limit has already refused hears its `429` and its real `Retry-After`, not a busy `503`.
+
+Both defaults are provisional. We haven't measured them under sustained load yet, and they may change. If you see `503 The server is busy.` in normal traffic, raise them, and check [the pool](#sizing-the-caps-and-the-pool) first.
+
+#### Sizing the caps and the pool
+
+A request in flight isn't a database connection. The pool holds [`database_pool`](#database_pool) connections (10 by default) and a request that needs the database waits for one, so with the default caps far more requests can be in flight than there are connections. A request waiting for a connection still holds its slot, and one that waits long enough runs into the 30-second request limit.
+
+So the caps and the pool belong together. A bigger `max_in_flight` with the same pool only lengthens the queue. If requests are slow because they wait for the database, raise `database_pool` (and Postgres's `max_connections` with it), not the caps. If the server is refusing requests while the database sits idle, look for slow downloads holding slots: there, raising the caps is the fix.
 
 ### Who counts as the same client
 
@@ -326,7 +352,7 @@ A refused request gets `429` with `code` `rate_limited` and a `Retry-After` in s
 
 ### What isn't limited
 
-Reads. A valid credential of any kind. Anyone signed in. A stale session cookie, which isn't a guess. Limits can't tell one visitor from many behind a shared address, so a school or office network shares one count: raise the limit if that's you.
+The rates never limit reads, and never limit a valid credential of any kind, or anyone signed in. A stale session cookie, which isn't a guess. Limits can't tell one visitor from many behind a shared address, so a school or office network shares one count: raise the limit if that's you. The caps on requests in flight are different: reads and signed-in callers count towards `max_in_flight`.
 
 ## `[uploads]`
 

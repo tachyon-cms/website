@@ -30,6 +30,17 @@ Counted per client address, shared by every server on the database. Set in [`[li
 | Anonymous writes (`POST`, `PUT`, `PATCH`, `DELETE` under `/api/`) | 20 a minute. Set with `[limits] anonymous_writes` | `Too many requests from your network. Try again later.` (429, `rate_limited`, with `Retry-After`) |
 | Requests with a credential that doesn't match | 30 a minute. Set with `[limits] credential_failures` | The same 429; `503` with `Retry-After: 1` if the counts can't be reached |
 
+## Requests in flight
+
+Per server process, not shared through the database. Set in [`[limits]`](/configuration#requests-in-flight). Both defaults are provisional.
+
+| What | Limit | Past it |
+|---|---|---|
+| Requests at once, from anyone | 512. Set with `[limits] max_in_flight`; `0` is off | `The server is busy.` (503, `Retry-After: 1`) |
+| Requests at once from callers who aren't signed in | 384. Set with `[limits] anonymous_in_flight`; `0` is off; at most `max_in_flight` | The same 503 |
+
+`/healthz` and `/readyz` don't count. A request holds its slot until its response body has finished, so a slow download keeps one the whole time.
+
 ## Lists and queries
 
 | What | Limit | Past it |

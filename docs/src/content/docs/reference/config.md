@@ -78,8 +78,10 @@ An unknown key under `[server]` stops every command, as under `[auth]`.
 |---|---|---|---|---|
 | `anonymous_writes` | `TACHYON_LIMITS__ANONYMOUS_WRITES` | `N/min`, `N/hour` or `"off"` | `"20/min"` | Writes under `/api/` per client address from callers who aren't signed in. Sign-in, sign-out and setup are exempt. Over it is `429`; with the counts out of reach the write goes through. |
 | `credential_failures` | `TACHYON_LIMITS__CREDENTIAL_FAILURES` | `N/min`, `N/hour` or `"off"` | `"30/min"` | Requests per client address that present a credential that doesn't match, or a failed setup. Over it is `429`; with the counts out of reach it's `503` with `Retry-After: 1`. |
+| `max_in_flight` | `TACHYON_LIMITS__MAX_IN_FLIGHT` | integer, `0` for off | `512` | Requests one server process works on at once. Past it is `503` with `Retry-After: 1`. `/healthz` and `/readyz` are exempt. Provisional: not yet measured under load, and may change. |
+| `anonymous_in_flight` | `TACHYON_LIMITS__ANONYMOUS_IN_FLIGHT` | integer, `0` for off | `384` | Of those, the most from callers who aren't signed in. At most `max_in_flight` unless that is `0`, or startup stops. Provisional like `max_in_flight`. |
 
-`N` is a whole number from 1 to 2,147,483,647. The client address comes from [`trusted_proxies`](#top-level-keys) and `client_ip_header`, and an IPv6 address counts per /64. See [`[limits]`](/configuration#limits).
+For the rates, `N` is a whole number from 1 to 2,147,483,647. The client address comes from [`trusted_proxies`](#top-level-keys) and `client_ip_header`, and an IPv6 address counts per /64. The two caps are per process, not shared through the database. See [`[limits]`](/configuration#limits) and [Requests in flight](/configuration#requests-in-flight).
 
 An unknown key under `[limits]` stops every command, as under `[auth]`.
 
