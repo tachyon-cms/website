@@ -117,6 +117,12 @@ Some things it doesn't do:
 - **Hiding `filename` isn't enough to hide a file.** A field rule on `filename` hides the original and empties `url`, but each entry in `sizes` still names its own file and serves it, and `thumbnailURL` points at the `adminThumbnail` size when the collection has one. To hide a file from someone, hide `sizes` too, which empties `thumbnailURL` as well, or keep them from reading the document.
 - **Client uploads on S3 and Azure aren't size-bound until they're claimed.** Their signed upload URLs can't carry a size limit, so set one on the bucket. Google Cloud Storage's can. See [Client uploads](/storage#client-uploads).
 
+## Jobs
+
+- A failed job's error is a code and, for `invalid` and `refused`, a problem. The problem leaves out errors on fields you can't read and counts them in `hiddenErrors`. The server's log of the run, where the cause of a `500` goes, never appears.
+- Retrying a failed job and cancelling a queued one are limited to whoever can manage users, and a key needs the `admin` scope. Both write an audit entry, `job.retried` or `job.cancelled`, with who did it.
+- A retried job still runs as the person who queued it, so a retry never gives it more rights than that person has now. See [Jobs](/reference/http-api/jobs).
+
 ## Recovering from the host
 
 [`tachyon users`](/recovery) sets a password or makes an Admin from the host, for when nobody can sign in as one. It adds no power. Anyone who can run the binary with the database's credentials can already change anything in the database, passwords and roles included. What the command does is replace hand-written SQL with a checked path:

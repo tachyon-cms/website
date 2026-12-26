@@ -229,6 +229,20 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `You have 200 live share links; revoke some first.` | A 201st live [share link](/live-preview#who-can-share). New in v0.4.0. |
 | `a document with this value already exists` | A unique value that's taken, where no single field can be named. Usually this comes as a `422` on the field instead. |
 
+### Job refusals
+
+Retrying a failed job or cancelling a queued one answers `409` with one of these as its `code`. Match on the code. See [Retry refusals](/reference/http-api/jobs#retry-refusals) and [Cancel refusals](/reference/http-api/jobs#cancel-refusals).
+
+| `code` | Cause |
+|---|---|
+| `not_failed` | `POST /api/admin/jobs/{id}/retry` on a job that hasn't failed. |
+| `not_retryable` | The job's kind can't be retried. |
+| `changed_since` | What the failed job works on changed after it failed. |
+| `newer_pending` | Another job for the same thing is already queued. |
+| `running` | `POST /api/admin/jobs/{id}/cancel` on a job a worker has. |
+| `not_queued` | The job to cancel has already finished. |
+| `not_cancellable` | The job's kind can't be cancelled. |
+
 ## Examples
 
 A route that doesn't exist, and a method a route doesn't take, have no `detail`:
