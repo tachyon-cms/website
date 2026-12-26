@@ -56,6 +56,13 @@ What to check:
 - **A second setup** attempt, and any bad key or token, now counts against `credential_failures`. A client that retries a bad key in a tight loop gets `429`, then `503 Retry-After: 1` if the database can't be reached. Fix the credential.
 - **`setup_done`**, the `409` for a second setup, now carries `"code": "setup_done"`. Coded errors keep their `Retry-After` header too, which they used to drop.
 
+## Slow clients and HTTP/1.1
+
+`[limits]` gains `send_timeout`, 60 seconds by default, and the server now closes a connection that takes more than 30 seconds to send its headers or sits idle that long between requests. No setting is required. See [Slow clients and connections](/configuration#slow-clients-and-connections).
+
+- **A proxy with an `h2c://` upstream** must use `http://`. The server speaks HTTP/1.1 only and no longer accepts h2c.
+- **Live preview pages** now wait and retry on `429` and `503` instead of passing them to `onError`. `LivePreviewError` gains `retryAfter`. See [the package reference](/reference/packages/live-preview#errors).
+
 ## v0.6.0
 
 From v0.5.0. Released 22 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.6.0).

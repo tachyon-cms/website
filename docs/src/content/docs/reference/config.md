@@ -92,8 +92,11 @@ An unknown key under `[server]` stops every command, as under `[auth]`.
 | `credential_failures` | `TACHYON_LIMITS__CREDENTIAL_FAILURES` | `N/min`, `N/hour` or `"off"` | `"30/min"` | Requests per client address that present a credential that doesn't match, or a failed setup. Over it is `429`; with the counts out of reach it's `503` with `Retry-After: 1`. |
 | `max_in_flight` | `TACHYON_LIMITS__MAX_IN_FLIGHT` | integer, `0` for off | `512` | Requests one server process works on at once. Past it is `503` with `Retry-After: 1`. `/healthz` and `/readyz` are exempt. Provisional: not yet measured under load, and may change. |
 | `anonymous_in_flight` | `TACHYON_LIMITS__ANONYMOUS_IN_FLIGHT` | integer, `0` for off | `384` | Of those, the most from callers who aren't signed in. At most `max_in_flight` unless that is `0`, or startup stops. Provisional like `max_in_flight`. |
+| `send_timeout` | `TACHYON_LIMITS__SEND_TIMEOUT` | duration, `5s` to `1h` | `"60s"` | How long a client may take none of an answer before the server cuts it off. It counts a stall, not the total time, so a download that keeps moving is never cut off at any normal speed. Outside the range stops startup. |
 
 For the rates, `N` is a whole number from 1 to 2,147,483,647. The client address comes from [`trusted_proxies`](#top-level-keys) and `client_ip_header`, and an IPv6 address counts per /64. The two caps are per process, not shared through the database. See [`[limits]`](/configuration#limits) and [Requests in flight](/configuration#requests-in-flight).
+
+Two timers aren't settings. A connection gets 30 seconds to send each request's headers, and closes after 30 seconds idle between requests. The server speaks HTTP/1.1 only. See [Slow clients and connections](/configuration#slow-clients-and-connections).
 
 An unknown key under `[limits]` stops every command, as under `[auth]`.
 

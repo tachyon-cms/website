@@ -38,8 +38,11 @@ Per server process, not shared through the database. Set in [`[limits]`](/config
 |---|---|---|
 | Requests at once, from anyone | 512. Set with `[limits] max_in_flight`; `0` is off | `The server is busy.` (503, `Retry-After: 1`) |
 | Requests at once from callers who aren't signed in | 384. Set with `[limits] anonymous_in_flight`; `0` is off; at most `max_in_flight` | The same 503 |
+| A client that takes none of an answer | 60 seconds. Set with `[limits] send_timeout`, `5s` to `1h` | The connection is closed, and the slot comes back |
+| Request headers | 30 seconds to arrive, per request | The connection is closed |
+| A connection idle between requests | 30 seconds | The connection is closed |
 
-`/healthz` and `/readyz` don't count. A request holds its slot until its response body has finished, so a slow download keeps one the whole time.
+`/healthz` and `/readyz` don't count. A request holds its slot until its response body has finished, so a slow download keeps one the whole time, until `send_timeout` passes with none of it read. The server speaks HTTP/1.1 only; a proxy upstream must be `http://`, not `h2c://`.
 
 ## Lists and queries
 

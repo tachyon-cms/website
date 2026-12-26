@@ -307,7 +307,7 @@ An unknown key under `[server]` stops every command, as under `[auth]` does.
 
 ## `[limits]`
 
-How fast one client address may write or guess before the server says wait, and how many requests the server works on at once. All four are on by default. The two rates count per client address, so one noisy visitor doesn't slow anyone else. The two caps count every request the process is handling, whoever sent it.
+How fast one client address may write or guess before the server says wait, and how many requests the server works on at once. All four are on by default. The two rates count per client address, so one noisy visitor doesn't slow anyone else. The two caps count every request the process is handling, whoever sent it. A fifth setting, `send_timeout`, cuts off a client that stops reading; see [Slow clients and connections](#slow-clients-and-connections).
 
 | Setting | Default | Counts |
 |---|---|---|
@@ -328,7 +328,7 @@ anonymous_writes = "60/min"
 credential_failures = "30/min"
 ```
 
-The variables are `TACHYON_LIMITS__ANONYMOUS_WRITES`, `TACHYON_LIMITS__CREDENTIAL_FAILURES`, `TACHYON_LIMITS__MAX_IN_FLIGHT` and `TACHYON_LIMITS__ANONYMOUS_IN_FLIGHT`, with the double underscore. Counts are shared by every server on the same database, so two servers behind a balancer hold one limit between them, not two. An unknown key under `[limits]` stops every command, as under `[auth]` does.
+The variables are `TACHYON_LIMITS__ANONYMOUS_WRITES`, `TACHYON_LIMITS__CREDENTIAL_FAILURES`, `TACHYON_LIMITS__MAX_IN_FLIGHT` and `TACHYON_LIMITS__ANONYMOUS_IN_FLIGHT`, with the double underscore. `send_timeout` is `TACHYON_LIMITS__SEND_TIMEOUT`. Counts are shared by every server on the same database, so two servers behind a balancer hold one limit between them, not two. An unknown key under `[limits]` stops every command, as under `[auth]` does.
 
 ### Requests in flight
 
@@ -353,6 +353,28 @@ Both defaults are provisional. We haven't measured them under sustained load yet
 A request in flight isn't a database connection. The pool holds [`database_pool`](#database_pool) connections (10 by default) and a request that needs the database waits for one, so with the default caps far more requests can be in flight than there are connections. A request waiting for a connection still holds its slot, and one that waits long enough runs into the 30-second request limit.
 
 So the caps and the pool belong together. A bigger `max_in_flight` with the same pool only lengthens the queue. If requests are slow because they wait for the database, raise `database_pool` (and Postgres's `max_connections` with it), not the caps. If the server is refusing requests while the database sits idle, look for slow downloads holding slots: there, raising the caps is the fix.
+
+### Slow clients and connections
+
+A client that opens a download and then stops reading would hold one of those request slots for good. `send_timeout` prevents that. Once the server has an answer to send, a client that takes none of it for this long is cut off, and its slot comes back.
+
+```toml
+[limits]
+send_timeout = "60s"
+```
+
+- The default is `"60s"`. It takes a number and `s`, `m` or `h`, from `5s` to `1h`. Anything outside that stops the server at startup, like this:
+
+```text
+Error: limits.send_timeout is 4s; it must be between 5s and 1h
+```
+- It counts a stall, not the total time. A download that keeps moving at any normal speed is never cut off, however long it takes.
+- A cut-off client also can't hold up a graceful shutdown.
+- A client that takes just one segment inside every `send_timeout` can still keep its slot. `anonymous_in_flight` bounds how many of those there can be.
+
+Two timers aren't settings. A connection gets 30 seconds to send each request's headers, and one that sits idle between requests for 30 seconds is closed.
+
+The server speaks HTTP/1.1 only. It doesn't accept h2c, which is HTTP/2 without TLS, because a stalled reader can't be told apart there. A browser never spoke h2c to it, and proxies talk HTTP/1.1 to an upstream by default. If you set a proxy's upstream to `h2c://`, change it to `http://`.
 
 ### Who counts as the same client
 

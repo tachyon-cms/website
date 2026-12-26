@@ -100,7 +100,7 @@ What it does, in order:
 2. Adds a `message` listener to `window` and calls `ready(serverURL)`.
 3. On a `tachyon-live-preview-token` message, keeps the token in memory. A change that was waiting for one goes out at once.
 4. On a `tachyon-live-preview` message, aborts any request in flight and, once there's a token, sends the change once a tenth of a second passes with no newer one.
-5. On an answer, calls `callback`. On a `401`, drops the token and waits for the next, then sends the latest change. On anything else, calls `onError` and keeps the last answer.
+5. On an answer, calls `callback`. On a `401`, drops the token and waits for the next, then sends the latest change. On a `429` or `503`, waits and sends the latest change again, without calling `onError`: the wait is the `Retry-After` clamped to 1 to 60 seconds, or 5 seconds when there's none, plus up to 0.5 seconds of jitter. On anything else, calls `onError` and keeps the last answer.
 
 It never logs. The token is never written to a URL, storage or the console.
 
@@ -164,7 +164,7 @@ What the admin sends, and what the page sends back. Every message is an object w
 
 | Error | When |
 |---|---|
-| `LivePreviewError` | The server answered with an error status. `status` holds it, and the message is `live preview request failed with <status>`. `subscribe` never passes on a `401`: it waits for the next token instead. |
+| `LivePreviewError` | The server answered with an error status. `status` holds it, and the message is `live preview request failed with <status>`. `retryAfter` holds the seconds from the `Retry-After` header, when the answer had a readable one (a number of seconds or a date), and is `undefined` otherwise. `subscribe` never passes on a `401`: it waits for the next token instead. It doesn't pass on a `429` or `503` either: it waits out `retryAfter`, clamped to 1 to 60 seconds with up to 0.5 seconds of jitter, or 5 seconds when there's none, and sends the latest change again. A `503` while the server starts up isn't backed off and arrives as a fetch error. |
 | The `fetch` error | No answer: a network failure, a redirect, or a CORS block. A CORS block usually means `[live_preview] site_url` isn't your site. |
 | `Error` | The message can't be routed: `live preview needs a global, or a collection and an id`, or ``live preview can't route to ".."`` for a slug or ID of `.`, `..` or anything that isn't a string. |
 | `SyntaxError` | The answer wasn't JSON. |
