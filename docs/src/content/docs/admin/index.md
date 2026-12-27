@@ -54,6 +54,7 @@ The dashboard has two panels. `At a glance` counts each collection in the sideba
 - [Writing and publishing](/admin/writing-and-publishing): lists, the edit screen, rich text, drafts, autosave, scheduling, bulk actions and the trash.
 - [Media library](/admin/media-library): uploads, folders, crop and focal point.
 - [Roles in the admin](/admin/roles-in-the-admin): what an Admin, Editor, Author and Viewer each see.
+- [Tools › Jobs](/admin/tools-jobs): see which background jobs failed and why, such as a scheduled post that didn't publish.
 - [Content types](/admin/content-types): make and change collections, globals and shared blocks, new in v0.6.0. [Field settings](/admin/field-settings) lists every field type's settings.
 
 ## What it doesn't do yet

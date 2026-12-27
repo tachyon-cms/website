@@ -137,6 +137,7 @@ export default defineConfig({
                   'admin/roles-in-the-admin',
                   'admin/content-types',
                   'admin/field-settings',
+                  'admin/tools-jobs',
                 ],
               },
               {
