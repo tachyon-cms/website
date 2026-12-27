@@ -5,7 +5,7 @@ description: "tachyon users set-password: Set an account's password, end its ses
 # No Edit page link: the next gen-cli run would overwrite an edit.
 editUrl: false
 sidebar:
-  order: 14
+  order: 15
 ---
 
 On a terminal it asks for the password twice, without echo. Otherwise it reads one line from stdin, so a secrets manager can pipe it in. There is no `--password` flag or environment variable, on purpose. The password follows the API's rules, breach check included. In one transaction it sets the password, clears the account's lockouts, ends its sessions and writes a `user.password_set` audit entry with the actor `host`. API keys keep working, and the command says how many are live. See [Recover a locked-out Admin](/recovery#set-a-new-password).

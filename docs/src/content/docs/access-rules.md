@@ -51,11 +51,11 @@ The same trust shapes who a [user manager](/roles#abilities) can reach. See [Wha
 
 ## Follow along
 
-The examples on this page run, in order, against a fresh server. This signs you in as the Admin, adds Ann, an Author, and Ed, an Editor, and keeps a token for each, and Ann's user ID:
+The examples on this page run, in order, against a fresh server. This signs you in as the Admin, adds Ann, an Author, and Ed, an Editor, and keeps a token for each, and Ann's user ID. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 login() { curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d "{\"email\": \"$1\", \"password\": \"$2\", \"bearer\": true}"; }
 TOKEN=$(login you@example.com 'a long passphrase you will remember' | jq -r .token)

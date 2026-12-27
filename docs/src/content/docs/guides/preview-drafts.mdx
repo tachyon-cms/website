@@ -17,11 +17,11 @@ The [admin](/admin) has no preview pane yet ([#285](https://github.com/tachyon-c
 
 ## Follow along
 
-The examples run, in order, against a fresh server whose `[live_preview] site_url` is `http://localhost:4321`. This makes `posts` with [drafts](/drafts) turned on, a preview `url` and a `shareUrl` that says where share links open, then writes one published post and one draft:
+The examples run, in order, against a fresh server whose `[live_preview] site_url` is `http://localhost:4321`. This makes `posts` with [drafts](/drafts) turned on, a preview `url` and a `shareUrl` that says where share links open, then writes one published post and one draft. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN

@@ -23,6 +23,9 @@
 // refuses the first form.
 // Node and Python steps see the variables earlier shell steps exported, such as $TOKEN.
 //
+// A server that wants a setup token (GET /api/setup says tokenRequired) gets one from
+// `tachyon setup-token` in its container, exported to every step as $SETUP_TOKEN.
+//
 // TACHYON_PORT moves the CMS off port 3000; every localhost:3000 in what runs moves with it,
 // and moves back in answers before they're compared.
 
@@ -113,13 +116,20 @@ function sh(cmd, args, opts = {}) {
   return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], ...opts });
 }
 
+/** The setup token for a fresh stack, from the host command the pages teach; empty if the server wants none. */
+function setupToken() {
+  const link = sh("docker", ["compose", "-f", compose, "exec", "-T", "cms", "tachyon", "setup-token"], { env: { ...process.env, TACHYON_PORT: port } });
+  return link.trim().replace(/^.*token=/, "");
+}
+
 async function freshStack() {
   const env = { ...process.env, TACHYON_PORT: port };
   sh("docker", ["compose", "-f", compose, "down", "-v", "--remove-orphans"], { env, stdio: "ignore" });
   sh("docker", ["compose", "-f", compose, "up", "-d", "--wait"], { env, stdio: "inherit" });
   for (let i = 0; i < 120; i++) {
-    const ok = await fetch(`http://localhost:${port}/api/setup`).then((r) => r.ok, () => false);
-    if (ok) return;
+    const answer = await fetch(`http://localhost:${port}/api/setup`).then((r) => (r.ok ? r.json() : null), () => null);
+    // A server that wants a token gets one, as a reader would: `tachyon setup-token` on the host.
+    if (answer) return answer.tokenRequired ? setupToken() : "";
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error(`TachyonCMS didn't answer on localhost:${port}`);
@@ -152,10 +162,11 @@ runpy.run_path(sys.argv[1], run_name="__main__")
 const HIDDEN_STATUS = /^\s*(?:export|declare\s+-x|local)\s+[A-Za-z_]\w*=["']?(?:\$\(|`)/m;
 
 /** Runs one page's steps. Returns the failures, as messages. */
-export function runPage(file, dir, snippetsDir = join(root, "docs/snippets")) {
+export function runPage(file, dir, snippetsDir = join(root, "docs/snippets"), setupToken = "") {
   const failures = [];
   const state = join(dir, "state.sh");
-  writeFileSync(state, "");
+  // Pages that create the first Admin send $SETUP_TOKEN, as Install teaches.
+  writeFileSync(state, setupToken ? `export SETUP_TOKEN='${setupToken}'\n` : "");
   writeFileSync(join(dir, "strict.mjs"), STRICT_NODE);
   writeFileSync(join(dir, "strict.py"), STRICT_PYTHON);
   const name = relative(root, file);
@@ -234,10 +245,10 @@ async function main(args) {
   try {
     for (const page of pages) {
       console.log(relative(root, page));
-      await freshStack();
+      const token = await freshStack();
       const dir = pageDir(page);
       try {
-        for (const f of runPage(page, dir)) {
+        for (const f of runPage(page, dir, undefined, token)) {
           failed++;
           console.error(`  FAIL ${f}`);
         }

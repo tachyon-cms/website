@@ -103,7 +103,11 @@ What signing in starts. A browser keeps it in a cookie; anything else can ask fo
 
 ## Setup
 
-Creating the first Admin with `POST /api/setup`, once, on a new install. Nothing can be changed before it. See [Install](/install#create-the-first-admin).
+Creating the first Admin with `POST /api/setup`, once, on a new install, with the one-time [setup token](#setup-token). Nothing can be changed before it. See [Install](/install#create-the-first-admin).
+
+## Setup token
+
+A random, one-time secret the server makes when it starts with no accounts. It's in the link on the `setup needed` log line, after `#token=`, and `tachyon setup-token` prints a new one. Setup needs it, and a successful setup deletes it. See [Install](/install#get-the-setup-token).
 
 ## Share link
 

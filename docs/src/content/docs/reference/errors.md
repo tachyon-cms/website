@@ -190,6 +190,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `An access rule doesn't let you change this document.` | An update or delete rule that the document doesn't match. |
 | ``You don't have permission to write `author`.`` | A field rule refuses a field in the body. |
 | `where[…]: you can't filter or sort by a field you can't read` | Before v0.3.0, a filter or sort on a field a rule hides. Since v0.3.0, that's the `400` for an unknown field instead. |
+| `The setup token is missing or wrong. It's in the server log, or run tachyon setup-token on the host.` | `POST /api/setup` with no `token`, or the wrong one, while no account exists. It carries `"code": "setup_token"`. |
 | `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. New in v0.5.0, it carries `"code": "origin"`, which no other `403` does. |
 | `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types, except reading content types, where a key without the scope gets the pruned list instead. |
 | `Only a role that can manage users can make a key with the admin scope.` | Making a key with the `admin` scope without the `users` ability. New wording in v0.4.0; v0.3.0 said `Only an Admin can make a key with the admin scope.` for the same check. |

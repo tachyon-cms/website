@@ -5,7 +5,7 @@ description: "tachyon content push: Create and update documents from the files i
 # No Edit page link: the next gen-cli run would overwrite an edit.
 editUrl: false
 sidebar:
-  order: 10
+  order: 11
 ---
 
 See [Content as files: First push](/content-files#first-push).

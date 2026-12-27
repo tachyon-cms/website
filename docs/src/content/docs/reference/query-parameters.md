@@ -15,11 +15,11 @@ At most 100 parameters fit in one request, nested at most 16 brackets deep.
 
 ## Try them
 
-The examples below run, in order, against a fresh server. This sets one up: an Admin, an `authors` collection with a join that lists each author's posts, and five posts by Ann priced 5 to 25:
+The examples below run, in order, against a fresh server. This sets one up: an Admin, an `authors` collection with a join that lists each author's posts, and five posts by Ann priced 5 to 25. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN

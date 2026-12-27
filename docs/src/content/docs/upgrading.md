@@ -44,6 +44,17 @@ If a migration fails, the server logs the error and exits with a non-zero code, 
 
 <!-- Each release adds its entry at the top of this list, from the "Upgrading from" section of its release notes. -->
 
+## The setup token
+
+A fresh install now needs a one-time setup token to create its first Admin. An install that already has accounts is unaffected: it never makes a token and never asks for one. It needs no setting. The server's migration adds a one-row table, and on that install it stays empty.
+
+What to check:
+
+- **A new install, or a test database you reset,** logs `setup needed: open http://localhost:3000/admin/setup#token=… to create the first Admin`. Open that link, or copy it. The token is the part after `token=`.
+- **A script that posts to `POST /api/setup`** now has to send `token` in the body. Without it, or with a wrong one, the answer is `403` with `"code": "setup_token"` and the detail `The setup token is missing or wrong. It's in the server log, or run tachyon setup-token on the host.` A script has no log to read, so have it run `tachyon setup-token` on the host and take what follows `token=`. [Install](/install#get-the-setup-token) shows it. Once an account exists, setup still answers `409`.
+- **`GET /api/setup`** gains `"tokenRequired": true`.
+- **The log line is gone, or the server didn't make the token?** Run [`tachyon setup-token`](/cli/tachyon-setup-token) on the host. It prints a new link and retires the old one, and refuses once setup has run.
+
 ## Rate limits
 
 Two limits are on by default, per client address: 20 anonymous writes a minute and 30 failed credentials a minute. See [`[limits]`](/configuration#limits). There's no migration and no required setting, and a server that doesn't set `[limits]` runs with both. An older server stops on `[limits]` as an unknown key, so add it only after every server runs this release.

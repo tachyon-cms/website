@@ -96,16 +96,29 @@ Whichever way you started it, TachyonCMS runs its database migrations, then logs
 
 ```json
 {"timestamp":"2026-12-09T02:58:15.653097Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
-{"timestamp":"2026-12-09T02:58:15.656946Z","level":"WARN","fields":{"message":"setup needed: open http://localhost:3000/admin/ to create the first Admin"},"target":"tachyon"}
+{"timestamp":"2026-12-09T02:58:15.656946Z","level":"WARN","fields":{"message":"setup needed: open http://localhost:3000/admin/setup#token=k3JwQ9vT1xZcL0mRb7NfYh2UaD8sEoGiW5pXtV6yHnA to create the first Admin"},"target":"tachyon"}
 ```
 
 The API is at `http://localhost:3000`, and until someone creates the first Admin, nothing on it can be changed. If it stopped instead, [Troubleshooting](/troubleshooting#the-server-wont-start) has the messages a failed start prints.
 
-Open `http://localhost:3000/admin/` and the [setup wizard](/admin/setup-wizard) creates the first Admin in your browser, signs you in, and offers a Blog, Business or Docs starter. The rest of this page does the same over the API with `curl`, which is what a script would use.
+Open the link in the `setup needed` line, or copy it into your browser. The [setup wizard](/admin/setup-wizard) it opens creates the first Admin, signs you in, and offers a Blog, Business or Docs starter. The rest of this page does the same over the API with `curl`, which is what a script would use.
+
+That link holds a one-time setup token, and the token is why a stranger who finds your new server can't make themselves its Admin before you do. It sits after the `#`, in the part of an address the browser never sends, so no proxy's access log and no `Referer` header carries it. The server logs it once, the first time it starts with no accounts. Start it again before setup and the line reads `setup needed: run tachyon setup-token on the host for the link`, because the server keeps only a hash of the token and can't show it again.
 
 :::note[Before v0.5.0]
 v0.4.0 has no admin, and its second line reads `setup needed: create the first Admin with POST /api/setup (see the README's First run)`.
 :::
+
+## Get the setup token
+
+Setup needs the token from that log line. If you opened the link, you're done: the admin took the token from it. For `curl`, put the token in a variable. On the host, `tachyon setup-token` prints a fresh link, and everything after `token=` is the token. With the Compose file from [Get started](/get-started), run it in the `cms` container:
+
+```sh
+SETUP_TOKEN=$(docker compose exec -T cms tachyon setup-token | sed 's/.*token=//')
+export SETUP_TOKEN
+```
+
+A binary or a source build runs `tachyon setup-token` itself, with the same settings as the server. Every run replaces the token before it, so only the last link works. If the log line has scrolled away, or the server you reached didn't make the token (two servers that start together make one between them, and only one logs it), run `tachyon setup-token` on the host. It refuses once setup has run: [`tachyon setup-token`](/cli/tachyon-setup-token) has the details.
 
 ## Create the first Admin
 
@@ -116,15 +129,17 @@ curl -s localhost:3000/api/setup
 ```
 
 ```json
-{"needed":true}
+{"needed":true,"publicUrl":"http://localhost:3000","tokenRequired":true}
 ```
 
-Create the Admin. This works once. Passwords need at least 12 characters, and ones known from data breaches are refused. So is one character repeated, or the account's own email in any case.
+`tokenRequired` says the server will want a token.
+
+Create the Admin, with the token in `token`. This works once. A missing or wrong token gets a `403` with `"code": "setup_token"`, and the [setup API](/reference/http-api/auth#post-apisetup) shows its text. Passwords need at least 12 characters, and ones known from data breaches are refused. So is one character repeated, or the account's own email in any case.
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup \
   -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}'
 ```
 
 ```json
@@ -141,7 +156,7 @@ curl -s -X POST localhost:3000/api/setup \
 
 Every document, users included, comes back with `"status": "published"`. Only a collection or global with [drafts](/drafts) on ever says anything else.
 
-Run setup a second time and you get a `409`:
+Run setup a second time and you get a `409`. It needs no token: once an account exists, the server says so before it looks at one.
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup \

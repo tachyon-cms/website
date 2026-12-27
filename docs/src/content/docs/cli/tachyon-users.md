@@ -5,7 +5,7 @@ description: "tachyon users: See, recover and promote accounts from the host, su
 # No Edit page link: the next gen-cli run would overwrite an edit.
 editUrl: false
 sidebar:
-  order: 12
+  order: 13
 ---
 
 Runs on the host, with the database settings the server uses, and never migrates: every applied migration, checksum included, has to match this binary, so run the same version as the server. It changes accounts the way hand-written SQL would, but checked and written to the audit log. The walk-through is [Recover a locked-out Admin](/recovery).

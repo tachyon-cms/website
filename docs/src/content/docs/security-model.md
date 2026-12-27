@@ -24,6 +24,20 @@ v0.6.0 hasn't had an outside security review. Keep it off public networks for no
 - Only as many passwords are checked at once as the server has CPU cores. A sign-in that waits more than 2 seconds for its turn gets a `429` with `Retry-After`.
 - Sign-in refusals all look the same and take about the same time, whether the email doesn't exist, the password is wrong or the account is locked. That keeps the API from revealing which emails have accounts.
 
+## The first Admin
+
+- A fresh server makes its first Admin only for whoever has the one-time setup token. Without it, a server on a public address would belong to whoever reached `POST /api/setup` first.
+- The token is 32 bytes from the operating system's random generator. Only its SHA-256 hash is stored, in a table of one row, and it's compared in constant time before the password is breach-checked or hashed, so a guess costs the server nothing.
+- It's logged once, by the server that made it, in the `setup needed` link, and nowhere else. It sits in the link's `#` fragment, which a browser never sends, so a proxy's access log, a `Referer` header and the server itself never see it. The admin removes it from the address bar and keeps it in memory.
+- Servers that start together make one token between them. A successful setup deletes it in the same transaction that creates the account, and two setups racing with one token still make one Admin.
+- `tachyon setup-token` replaces the token and prints a new link. It runs on the host and refuses once setup has run.
+- "Setup has run" means any account exists, a deleted one included. Deleting every user doesn't open setup again.
+
+Some things it doesn't do:
+
+- **It doesn't hide the token from whoever can read the log or run the binary.** They can get a token, and with the database's credentials they could change anything anyway. Keep the log line from people you wouldn't make an Admin.
+- **It doesn't change what happens after setup.** Once an account exists, the token is gone and setup answers `409`.
+
 ## Sessions and tokens
 
 - A session token is 32 random bytes. An API key's secret is another 32 random bytes. The database stores only their SHA-256 hashes, so a database leak doesn't hand out working credentials.

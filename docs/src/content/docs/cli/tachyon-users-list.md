@@ -5,7 +5,7 @@ description: "tachyon users list: Every account, with its role and whether it's 
 # No Edit page link: the next gen-cli run would overwrite an edit.
 editUrl: false
 sidebar:
-  order: 13
+  order: 14
 ---
 
 Prints each account's email, its role, and whether it is locked out, such as `locked for everyone until 2027-01-05T10:15:00Z` or `locked from 2 addresses`. `--json` prints the same as an array of `email`, `role` and `lockout`.

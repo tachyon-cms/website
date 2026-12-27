@@ -51,19 +51,26 @@ You should see two lines like these:
 
 ```json
 {"timestamp":"2026-12-05T19:13:22.567820Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
-{"timestamp":"2026-12-05T19:13:22.569871Z","level":"WARN","fields":{"message":"setup needed: create the first Admin with POST /api/setup (see the README's First run)"},"target":"tachyon"}
+{"timestamp":"2026-12-05T19:13:22.569871Z","level":"WARN","fields":{"message":"setup needed: open http://localhost:3000/admin/setup#token=k3JwQ9vT1xZcL0mRb7NfYh2UaD8sEoGiW5pXtV6yHnA to create the first Admin"},"target":"tachyon"}
 ```
 
-The warning is expected. You create the Admin next.
+The warning is expected, and so is the token in it. You create the Admin next.
 
 ## 2. Create the Admin and sign in
 
-The first account is the Admin. Passwords need at least 12 characters, and ones known from data breaches are refused. A password that is one character repeated, or the account's own email in any case, is refused too:
+The first account is the Admin. Setup needs the one-time token from that warning. This asks the container for a fresh one, which replaces the first, and keeps it in `$SETUP_TOKEN`:
+
+```sh
+SETUP_TOKEN=$(docker exec tachyon tachyon setup-token | sed 's/.*token=//')
+export SETUP_TOKEN
+```
+
+Passwords need at least 12 characters, and ones known from data breaches are refused. A password that is one character repeated, or the account's own email in any case, is refused too:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup \
   -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}'
 ```
 
 ```json

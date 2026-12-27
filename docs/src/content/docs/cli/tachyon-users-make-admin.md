@@ -5,7 +5,7 @@ description: "tachyon users make-admin: Make an account an Admin. Its usage and 
 # No Edit page link: the next gen-cli run would overwrite an edit.
 editUrl: false
 sidebar:
-  order: 15
+  order: 16
 ---
 
 Writes a `user.role_set` audit entry with the actor `host`. An account that is already an Admin is left alone. See [Recover a locked-out Admin](/recovery#promote-someone-instead).

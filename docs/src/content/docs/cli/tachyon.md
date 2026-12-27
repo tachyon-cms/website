@@ -8,7 +8,7 @@ sidebar:
   order: 1
 ---
 
-`--config` is for the server's own commands, `serve`, `migrate`, `schema` and `users`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). `content` talks to a running server instead and ignores `tachyon.toml`.
+`--config` is for the server's own commands, `serve`, `migrate`, `schema`, `users` and `setup-token`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). `content` talks to a running server instead and ignores `tachyon.toml`.
 
 ```text
 TachyonCMS server
@@ -16,13 +16,14 @@ TachyonCMS server
 Usage: tachyon [OPTIONS] <COMMAND>
 
 Commands:
-  serve    Run pending migrations, then serve the API
-  migrate  Run pending migrations and exit
-  schema   Keep collection schemas in a JSON file: export, compare, apply
-  health   Ask a running server if it is ready (or, with --live, alive). Exits 0 if so. Never touches the database
-  content  Keep a server's content as a folder of Markdown and JSON files. Uses TACHYON_API_KEY
-  users    See, recover and promote accounts from the host, such as an Admin locked out. Never migrates: the database must be at this binary's version
-  help     Print this message or the help of the given subcommand(s)
+  serve        Run pending migrations, then serve the API
+  migrate      Run pending migrations and exit
+  schema       Keep collection schemas in a JSON file: export, compare, apply
+  health       Ask a running server if it is ready (or, with --live, alive). Exits 0 if so. Never touches the database
+  setup-token  Print a new link to the admin's setup, replacing any earlier one. Only before setup
+  content      Keep a server's content as a folder of Markdown and JSON files. Uses TACHYON_API_KEY
+  users        See, recover and promote accounts from the host, such as an Admin locked out. Never migrates: the database must be at this binary's version
+  help         Print this message or the help of the given subcommand(s)
 
 Options:
       --config <CONFIG>  Config file for serve, migrate, schema and users. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable

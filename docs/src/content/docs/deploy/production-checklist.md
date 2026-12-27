@@ -13,7 +13,7 @@ v0.6.0 hasn't had an outside security review, and the next release can still cha
 
 - **Pin the release.** Use the `v0.6.0` image tag, or the v0.6.0 archive, not a moving tag, so a restart can't upgrade you by surprise.
 - **Verify it.** Check the image's signature, or the archive against the signed checksums, as in [Verify the image](/deploy/docker#verify-the-image) or [Download and verify](/deploy/binary#download-and-verify).
-- **Finish setup first.** Until the first Admin exists, anyone who can reach the server can become it. Create the account before you open the server to anyone else, through the [setup wizard](/admin/setup-wizard) or [with `curl`](/install#create-the-first-admin).
+- **Finish setup first.** Until the first Admin exists, only someone with the one-time setup token can become it, and the token is in the server's log. Anyone who can read your logs can use it, so create the account before you open the server to anyone else, through the [setup wizard](/admin/setup-wizard) or [with `curl`](/install#create-the-first-admin). Lost the log line? Run [`tachyon setup-token`](/cli/tachyon-setup-token) on the host.
 
 ## HTTPS and the address people use
 
