@@ -48,13 +48,15 @@ Collections and globals with `admin.hidden` are left out, though their pages sti
 
 The dashboard has two panels. `At a glance` counts each collection in the sidebar, with `Add new`, or `Upload` for media, where you may create. `Recently edited` lists the ten documents changed most recently across them. Both look at the first eight collections in the sidebar, so a big install doesn't fire off dozens of requests every time you open it.
 
+If you can manage users, a notice above the panels says when background jobs failed in the last 7 days, with `Review jobs` and `Dismiss`. [Tools › Jobs](/admin/tools-jobs#the-failed-jobs-count) has the details.
+
 ## What you can do in it
 
 - [Setup wizard](/admin/setup-wizard): create the first Admin, and start with a ready-made blog if you like.
 - [Writing and publishing](/admin/writing-and-publishing): lists, the edit screen, rich text, drafts, autosave, scheduling, bulk actions and the trash.
 - [Media library](/admin/media-library): uploads, folders, crop and focal point.
 - [Roles in the admin](/admin/roles-in-the-admin): what an Admin, Editor, Author and Viewer each see.
-- [Tools › Jobs](/admin/tools-jobs): see which background jobs failed and why, such as a scheduled post that didn't publish.
+- [Tools › Jobs](/admin/tools-jobs): see which background jobs failed and why, such as a scheduled post that didn't publish, and retry or cancel them.
 - [Content types](/admin/content-types): make and change collections, globals and shared blocks, new in v0.6.0. [Field settings](/admin/field-settings) lists every field type's settings.
 
 ## What it doesn't do yet

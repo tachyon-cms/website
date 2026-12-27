@@ -7,13 +7,11 @@ sidebar:
 
 You scheduled a post for 7am and it's still a draft at 9. Somewhere a [job](/reference/glossary#job) failed, and `Tools › Jobs` is where you find out which one and why.
 
-Scheduled publishes and unpublishes, image sizes, file cleanups and large content type changes all run in the background as jobs. This screen lists them, newest first, with the reason on any that gave up. It reads the same data as the [jobs API](/reference/http-api/jobs).
-
-It's read-only for now. There are no `Retry` or `Cancel` buttons on it yet; to retry a failed job or cancel a queued one, use the [retry](/reference/http-api/jobs#post-apiadminjobsidretry) and [cancel](/reference/http-api/jobs#post-apiadminjobsidcancel) endpoints.
+Scheduled publishes and unpublishes, image sizes, file cleanups and large content type changes all run in the background as jobs. This screen lists them, newest first, with the reason on any that gave up. A failed job can be retried from its row and a queued one cancelled. A count of failures also shows in the sidebar and on the dashboard, so you hear about them without opening this screen. It reads the same data as the [jobs API](/reference/http-api/jobs), which has the full detail on every field and endpoint.
 
 ## Who sees it
 
-Whoever can manage users: an Admin with the built-in roles, or any [role of your own](/roles) with the `users` ability. They get a `Tools` heading in the sidebar with `Jobs` under it. Everyone else gets no menu entry, and if they open the address anyway, the screen says `You need permission to manage users to see jobs.` and nothing is fetched.
+Whoever can manage users: an Admin with the built-in roles, or any [role of your own](/roles) with the `users` ability. They get a `Tools` heading in the sidebar with `Jobs` under it, and they're the only ones who see the [failed-jobs count and notice](#the-failed-jobs-count). Everyone else gets no menu entry, and if they open the address anyway, the screen says `You need permission to manage users to see jobs.` and nothing is fetched.
 
 ## Find the job
 
@@ -34,6 +32,8 @@ With no jobs at all, the screen says `No jobs yet. Scheduled publishing, image s
 | `When` | `Runs at 9:00 AM` for a queued job, with the date added when it isn't today, as in `Runs at Jan 5, 7:00 AM`. `Running` for one in progress. `Failed 5m ago`, `Done 2h ago` or `Cancelled yesterday` for the rest. |
 | `Attempts` | `1 of 3`: runs so far, and how many it gets before it gives up. A job that never gives up, the storage sweep, shows the number alone. |
 | `Scheduled by` | The email of the person who queued it. `Not recorded` when nobody did, or that account has gone. The server can't tell those two apart. |
+
+Next to each name, a failed job shows `Retry` and a queued one shows `Cancel`, when there's something you can do. A row with an error also has `Details`. Screen readers hear each button with the job's name after it, such as `Retry Scheduled publish` and the post's title.
 
 The document's title is read the way you'd read the document. If you may not read it, or its title field, the row shows the kind alone.
 
@@ -91,6 +91,76 @@ Any other code reads `It failed for a reason this admin doesn't know yet.`
 
 A job runs as the person who scheduled it, so `scheduler_removed` and `refused` usually mean that person's access changed after they scheduled it. [Scheduling](/scheduling#what-happened-to-a-job) covers how scheduled publishes use these codes.
 
+## Retry a failed job
+
+`Retry` shows on a failed job whose kind the server says can be retried. Press it and the job goes back in the queue. The screen says `Retried. It runs next.` and the row updates where it is.
+
+Some failed jobs have no `Retry`, because their kind can't be retried. Their row shows `Details` and nothing else.
+
+### Cancel a queued job
+
+`Cancel` shows on a queued job whose kind the server says can be cancelled. It asks first, because a cancelled scheduled publish never publishes.
+
+- The dialog is titled `Cancel this job?`
+- It says `It won't run. A scheduled publish is unscheduled.` A screen reader hears the title and then that sentence.
+- It has two buttons, `Keep it` and `Cancel job`. Focus starts on `Keep it`, and `Cancel job` is red.
+
+Choose `Cancel job` and the screen says `Cancelled.` If the server refuses, its reason appears in the dialog and the dialog stays open. `Keep it` closes it and changes nothing.
+
+### Where the Retry and Cancel buttons show
+
+On a wide screen with a mouse and no touch screen, they appear when you hover over the row or tab into it. On anything else they're always visible, a phone, a narrow window, or a laptop with a touch screen, so a tap never lands on a button that isn't there yet.
+
+### When retrying isn't safe
+
+A scheduled publish that failed at 7am may sit for a day. If someone edited the post in between, retrying it could publish the older version. So the server refuses a retry when what the job works on has changed since it failed, and the screen tells you what to do instead.
+
+For a post, a notice above the table says `This post changed after the job failed, so retrying could publish an older version. Schedule it again from the post.` with an `Open the post` link. Schedule it again from there.
+
+For a content type change, new content type or content type deletion, it says `This content type changed after the job failed, so retrying could apply an older version. Make the change again from Content types.` with an `Open Content types` link.
+
+A job with no document shows the sentence and no link. The notice takes focus. The API calls this refusal [`changed_since`](/reference/http-api/jobs#retry-refusals).
+
+### When the server refuses
+
+Every refusal gets a sentence of its own. A refused `Retry` shows it in a notice above the table, and the notice takes focus. A refused `Cancel` shows it inside the dialog.
+
+| Code | The screen says |
+|---|---|
+| `not_failed` | `This job isn't failed any more, so there's nothing to retry.` |
+| `not_retryable` | `This kind of job can't be retried.` |
+| `newer_pending` | `A newer job for the same thing is already waiting to run, so this one can't go back in the queue.` |
+| `running` | `This job is running now, and a running job can't be stopped.` |
+| `not_queued` | `This job isn't waiting to run any more, so there's nothing to cancel.` |
+| `not_cancellable` | `This kind of job has to finish, so it can't be cancelled.` |
+
+The first three come from `Retry`, with `changed_since` above. The last three come from `Cancel`. The [retry](/reference/http-api/jobs#retry-refusals) and [cancel](/reference/http-api/jobs#cancel-refusals) refusals in the API reference say when each happens. For a code this admin doesn't know, the screen shows the server's own text.
+
+A job that has been cleaned up while you looked at it answers with a `404`, and the screen says `This job is gone. It may have been cleaned up.` and reads the list again. That one isn't a refusal, so it has no code in the table.
+
+### Where focus goes
+
+After `Retry` or `Cancel` goes through, focus stays on that row if it's still in the view. If the row left it, as a retried job does in `Failed`, focus moves to the next row, then the one before, then the `Jobs` heading. A refused `Retry` takes focus in its notice. Close the cancel dialog and focus returns to the `Cancel` you pressed.
+
+After any of these, the counts at the top and the list are read again.
+
+## The failed-jobs count
+
+You shouldn't have to open `Jobs` to find out something failed. If you can manage users, the screen watches for you.
+
+- In the sidebar, a number appears next to `Tools` and `Jobs`. Screen readers skip the numbers and hear the link instead: `Jobs, 2 failed`.
+- On the dashboard, a notice reads `2 jobs failed in the last 7 days.` (`1 job failed in the last 7 days.` for one), with a `Review jobs` link to the `Failed` view and a `Dismiss` button.
+
+Both count jobs that failed in the last 7 days and that you haven't seen yet. They disappear when there's nothing new, and come back when something else fails.
+
+You've seen failures in two ways. Press `Dismiss` on the notice; focus moves to the dashboard heading, and the sidebar number goes too. Or open `Failed` with no kind chosen and on its first page, which shows the newest failure. Choosing a kind, or going to page 2, doesn't count, because you may not have seen the newest one.
+
+What you've seen is remembered for your account in this browser. Another person who signs in on the same browser has their own, and so do you in another browser or after clearing site data. If the browser won't keep it (a private window, say), the count shows the whole week again each time.
+
+The count is read after you sign in and then at most every 5 minutes as you move around the admin. It doesn't update while you sit on one screen. A failed read leaves the old number where it was.
+
+Retry a job and it fails again, and it counts again, even if you'd dismissed it before. A retry that works isn't counted, since the job is no longer failed.
+
 ## It keeps itself current
 
 While any job on the screen is `Queued` or `Running` and the tab is in front, the screen reads again every 5 seconds. Rows update where they are, so a row you've opened stays open and your place in the table stays put. Switch to another tab and it stops; come back and it carries on.
@@ -98,8 +168,3 @@ While any job on the screen is `Queued` or `Running` and the tab is in front, th
 If a read fails, the rows you have stay and an error appears above them with a `Try again` button.
 
 Finished and failed jobs stay listed for as long as [`keep_finished_days` and `keep_failed_days`](/configuration#jobs) allow: 30 days and 90 by default.
-
-## What it doesn't do yet
-
-- Retry and cancel buttons. Use the [API](/reference/http-api/jobs#what-can-be-retried-and-cancelled) for now.
-- A count of failed jobs in the sidebar, or a notice on the dashboard.
