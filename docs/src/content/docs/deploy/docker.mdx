@@ -86,7 +86,7 @@ docker compose up -d --wait
 docker compose logs cms
 ```
 
-Then open `http://localhost:3000/admin/` and the [setup wizard](/admin/setup-wizard) creates the first Admin, or do it with `curl` as in [Install](/install#create-the-first-admin).
+The log has a `setup needed` line with a link, `http://localhost:3000/admin/setup#token=…`. Open it and the [setup wizard](/admin/setup-wizard) creates the first Admin, or do it with `curl` as in [Install](/install#create-the-first-admin). The part after `#token=` is a one-time setup token. It's only in that line, once. If the line is gone, run `docker compose exec cms tachyon setup-token` and open the link it prints.
 
 The `uploads` volume holds the uploaded files. The image ships `/home/nonroot/uploads` owned by the server's user, and a new named volume takes that folder's owner, so uploads work. A bind mount of a host folder keeps the host folder's owner, so on Linux run `sudo chown 65532:65532` on the folder first. Upload files to a bucket instead and you don't need a volume at all; see [Storage](/storage).
 

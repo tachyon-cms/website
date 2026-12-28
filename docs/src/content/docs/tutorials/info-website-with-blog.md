@@ -23,11 +23,11 @@ TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: applicat
 export TOKEN TACHYON_SERVER=http://localhost:3000
 ```
 
-If you cleaned up, start it again with `docker compose up -d --wait` and bring everything back from your files. This is what keeping the schema and content in Git buys you: an empty database is one script away from the site you had.
+If you cleaned up, start it again with `docker compose up -d --wait` and bring everything back from your files. This is what keeping the schema and content in Git buys you: an empty database is one script away from the site you had. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows.
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN TACHYON_SERVER=http://localhost:3000

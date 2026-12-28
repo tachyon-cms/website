@@ -59,11 +59,11 @@ It's the file from [Develop locally](/guides/local-development#the-compose-file)
 docker compose up -d --wait
 ```
 
-Then create the first Admin, which is you, and sign in. The second request keeps a session token in `$TOKEN` for the rest of the tutorial:
+Then create the first Admin, which is you, and sign in. The second request keeps a session token in `$TOKEN` for the rest of the tutorial. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN

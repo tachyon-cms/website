@@ -58,21 +58,30 @@ Compose waits for Postgres to report healthy before it starts the CMS. The CMS r
 
 ```json
 {"timestamp":"2026-12-09T02:58:15.653097Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
-{"timestamp":"2026-12-09T02:58:15.656946Z","level":"WARN","fields":{"message":"setup needed: open http://localhost:3000/admin/ to create the first Admin"},"target":"tachyon"}
+{"timestamp":"2026-12-09T02:58:15.656946Z","level":"WARN","fields":{"message":"setup needed: open http://localhost:3000/admin/setup#token=k3JwQ9vT1xZcL0mRb7NfYh2UaD8sEoGiW5pXtV6yHnA to create the first Admin"},"target":"tachyon"}
 ```
 
 It's listening, and it's telling you what it needs. Until somebody creates the first Admin, nothing on this server can be changed.
 
-That address is the [admin](/admin), where the [setup wizard](/admin/setup-wizard) would make the Admin for you in a browser. This page does it with `curl` instead, so you see every request the admin would send.
+That link opens the [admin](/admin), where the [setup wizard](/admin/setup-wizard) would make the Admin for you in a browser. The part after `#token=` is a one-time setup token. It stays in your browser, which doesn't send anything after a `#` to the server, so it never reaches a proxy's log. This page does the setup with `curl` instead, so you see every request the admin would send, and `curl` needs the token.
 
 <Video slug="start-here-compose" title="From the Start here video: the compose file, starting it, and the first Admin (1 minute 14 seconds, captions on). It was recorded on port 4000, because something else had 3000." youtube="https://www.youtube.com/watch?v=456ED-JQUus" />
 
 ## Create the first Admin
 
+Ask the server for a fresh link and keep the token from it. Each run replaces the one before, so use this one:
+
+```sh
+SETUP_TOKEN=$(docker compose exec -T cms tachyon setup-token | sed 's/.*token=//')
+export SETUP_TOKEN
+```
+
+Then send it with the account's details:
+
 ```sh run
 curl -s -X POST localhost:3000/api/setup \
   -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}'
 ```
 
 ```json
@@ -87,7 +96,7 @@ curl -s -X POST localhost:3000/api/setup \
 }
 ```
 
-That works once. Passwords need 12 characters or more, and ones known from data breaches are refused, so pick a passphrase. Every later attempt gets a `409` telling you to sign in instead.
+That works once. Passwords need 12 characters or more, and ones known from data breaches are refused, so pick a passphrase. Every later attempt gets a `409` telling you to sign in instead. A missing or wrong token gets a `403`.
 
 ## Sign in and keep the token
 

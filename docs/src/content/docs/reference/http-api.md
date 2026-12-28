@@ -51,8 +51,8 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 
 | Method and path | Does | Who |
 |---|---|---|
-| [`GET /api/setup`](/reference/http-api/auth#get-apisetup) | Says whether setup is needed. | Anyone |
-| [`POST /api/setup`](/reference/http-api/auth#post-apisetup) | Creates the first Admin. | Anyone, once |
+| [`GET /api/setup`](/reference/http-api/auth#get-apisetup) | Says whether setup is needed, and that it wants a token. | Anyone |
+| [`POST /api/setup`](/reference/http-api/auth#post-apisetup) | Creates the first Admin. | Anyone with the setup token, once |
 | [`POST /api/auth/login`](/reference/http-api/auth#post-apiauthlogin) | Signs in. | Anyone |
 | [`POST /api/auth/logout`](/reference/http-api/auth#post-apiauthlogout) | Signs out. | Session |
 | [`GET /api/auth/me`](/reference/http-api/auth#get-apiauthme) | Returns your account. | Signed in |

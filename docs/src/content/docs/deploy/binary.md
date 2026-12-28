@@ -75,7 +75,7 @@ TACHYON_DATABASE_URL=postgres://tachyon:tachyon@127.0.0.1:5432/tachyon \
 {"timestamp":"2026-11-05T10:04:13.440006Z","level":"INFO","fields":{"message":"listening","addr":"127.0.0.1:3000"},"target":"tachyon"}
 ```
 
-This database already had an Admin. On first start against an empty one it also logs `setup needed`: open `/admin/` and the [setup wizard](/admin/setup-wizard) creates the first Admin, or do it with `curl` as in [Install](/install#create-the-first-admin). Without other settings it listens on `127.0.0.1:3000`. To listen beyond this machine, set `public_url` too. See [Configuration](/configuration).
+This database already had an Admin. On first start against an empty one it also logs `setup needed`, with a link that holds a one-time setup token. Open it and the [setup wizard](/admin/setup-wizard) creates the first Admin, or do it with `curl` as in [Install](/install#create-the-first-admin). If the line has gone, run `tachyon setup-token` on the host for a new link. Without other settings it listens on `127.0.0.1:3000`. To listen beyond this machine, set `public_url` too. See [Configuration](/configuration).
 
 ## Run it as a service
 
