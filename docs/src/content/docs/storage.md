@@ -55,8 +55,9 @@ Without it, a collection uses `default`. Naming a storage the server doesn't hav
 | `timeout` | `"10m"` | How long an upload request may take, instead of the 30 seconds other requests get. Under an hour. |
 | `decodes` | `2` | New in v0.4.0. How many images decode at once, 1 to 64. |
 | `job_decodes` | `1` | New in v0.4.0. Of those, the most that size jobs take. |
+| `allow_skip_safe_fetch` | `false` | Lets a collection's `skipSafeFetch` turn off the private-address check on [URL pastes](/uploads#paste-from-a-url). Off, it's ignored. For development only. |
 
-Each one has a variable too: `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS`, `TACHYON_UPLOADS__TEMP_DIR` and `TACHYON_UPLOADS__TIMEOUT`, `TACHYON_UPLOADS__DECODES` and `TACHYON_UPLOADS__JOB_DECODES`.
+Each one has a variable too: `TACHYON_UPLOADS__MAX_FILE_SIZE`, `TACHYON_UPLOADS__MAX_PIXELS`, `TACHYON_UPLOADS__TEMP_DIR` and `TACHYON_UPLOADS__TIMEOUT`, `TACHYON_UPLOADS__DECODES`, `TACHYON_UPLOADS__JOB_DECODES` and `TACHYON_UPLOADS__ALLOW_SKIP_SAFE_FETCH`.
 
 Give `temp_dir` room. An upload sits there whole while it's checked, and a size job keeps about three temporary files per size while it runs, so a few workers making five sizes of large photos at once can hold a fair amount.
 

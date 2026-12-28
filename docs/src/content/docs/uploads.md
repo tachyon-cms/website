@@ -424,6 +424,13 @@ A URL that matches no entry gets ``this URL isn't on this collection's pasteURL 
 
 `skipSafeFetch` turns the private-address check off, for every URL (`true`) or for the URLs matching its list. That's for a development machine fetching from itself, as above. It lifts the check on every hop, so a skipped URL that redirects can reach any private address too. Don't set it on a server people can reach.
 
+It also needs the host's say-so. Anyone who can write schemas can set `skipSafeFetch` over the API, and one stolen password with that right shouldn't be enough to point your server at its own cloud metadata address. So the option does nothing until whoever runs the server sets `allow_skip_safe_fetch = true` under [`[uploads]`](/reference/config#uploads), or `TACHYON_UPLOADS__ALLOW_SKIP_SAFE_FETCH=true`. It's off by default, in the Docker image too, and no request can change it. The example above needs it on. With it off:
+
+- Every paste goes through the private-address check, whatever the schema says, for `true` and for a list, on the first request and on every redirect.
+- Saving a schema that sets or changes `skipSafeFetch` is a `422` at `upload.skipSafeFetch`, ``The server doesn't allow skipSafeFetch. Set [uploads] allow_skip_safe_fetch on the host to use it.`` Creating, updating or previewing a collection, a schema-change job and [`tachyon schema apply`](/schema-files) all check. `tachyon schema` reads the setting from the same config as the server, so run it with the same file or variables.
+- A value that's already stored and left unchanged still saves, so you can edit other settings. It stays inert. Clearing it is always allowed.
+- The first paste that a skip would have let through logs a warning, once per collection: `skipSafeFetch on screenshots is ignored: set [uploads] allow_skip_safe_fetch to allow it`.
+
 ## Read a file
 
 Every file is served at `GET /api/{collection}/file/{filename}`, and each size and format at its own filename. `HEAD` works too. The file route applies the collection's read rule and field rules to the document that holds the file, so a file is readable exactly when its document and its `filename` are:
@@ -637,7 +644,7 @@ Every option the collection's `upload` takes:
 | `filesRequiredOnCreate` | `true` | A create needs a file. |
 | `filenameCompoundIndex` | none | Fields whose values, with `filename`, must be unique together, so two documents can share a name. |
 | `pasteURL` | `true` | `false`, `true`, or `{"allowList": [...]}`. See [Paste from a URL](#paste-from-a-url). |
-| `skipSafeFetch` | `false` | `true`, or a list of URL patterns the private-address check skips. Development only. |
+| `skipSafeFetch` | `false` | `true`, or a list of URL patterns the private-address check skips. Development only, and ignored unless the host sets [`allow_skip_safe_fetch`](/reference/config#uploads). |
 | `allowRestrictedFileTypes` | `false` | Takes executables and scripts. |
 | `modifyResponseHeaders` | none | Headers added to every file response. |
 | `bulkUpload`, `displayPreview`, `hideFileInputOnCreate`, `hideRemoveFile`, `cacheTags` | `false` | For the admin screens. Stored and returned; the API doesn't act on them. The [media library](/admin/media-library) follows all but `cacheTags`, new in v0.5.0. |

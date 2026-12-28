@@ -123,7 +123,7 @@ New in v0.3.0. What [uploads](/uploads) guarantee, and where they stop:
 - SVG is cleaned of scripts, event handlers, `foreignObject` and outside references, and every file that isn't a raster image, audio, video or PDF is served with `content-security-policy: sandbox` and `x-content-type-options: nosniff`.
 - The file route answers to the document's read rule and field rules: a file you can't read is a `404`, the same as one that isn't there. A file only a draft holds is never public, and one only an old version holds is never served.
 - Every response carries `x-frame-options: DENY` except a served file, so a PDF or an image can be embedded on your own site. What a file could run is already sandboxed, and a collection's `modifyResponseHeaders` can put the header back.
-- Pasting from a URL refuses private, loopback, link-local and metadata addresses, Azure's WireServer included, checking every address a name resolves to at every redirect. `skipSafeFetch` turns that off, on every hop, and is for development only.
+- Pasting from a URL refuses private, loopback, link-local and metadata addresses, Azure's WireServer included, checking every address a name resolves to at every redirect. A collection's `skipSafeFetch` turns that off, on every hop, and is for development only. It works only if the host sets `[uploads] allow_skip_safe_fetch`, which is off by default and which no API request can change, so a stolen Schemas password can't open the server to its own network. A schema that sets it without that is refused.
 
 Some things it doesn't do:
 

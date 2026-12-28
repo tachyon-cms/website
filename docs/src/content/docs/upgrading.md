@@ -42,6 +42,10 @@ A fresh install now needs a one-time setup token to create its first Admin. An i
 - **The log line is gone, or the server didn't make the token?** Run [`tachyon setup-token`](/cli/tachyon-setup-token) on the host. It prints a new link and retires the old one, and refuses once setup has run.
 - **Rolling upgrade of an install that was never set up?** Replicas older than the token still accept setup without one until they're replaced.
 
+### `skipSafeFetch` needs the host's consent
+
+If a collection sets [`skipSafeFetch`](/uploads#paste-from-a-url), it stops working until you set `allow_skip_safe_fetch = true` under [`[uploads]`](/reference/config#uploads) (or `TACHYON_UPLOADS__ALLOW_SKIP_SAFE_FETCH=true`). The stored schema still loads, and every URL paste goes through the private-address check, with a warning in the log for each collection, once. Saving a schema that sets or changes the option is a `422` until the setting is on. A value you leave unchanged still saves, and clearing it always does. If nothing of yours uses `skipSafeFetch`, there's nothing to do. An older version stops on the new key as unknown, so add the setting only after every server runs this release.
+
 ## v0.6.0
 
 From v0.5.0. Released 22 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.6.0).
