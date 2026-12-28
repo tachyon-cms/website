@@ -39,7 +39,7 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `404` | Not found | No such route, collection, global or document, or one the caller can't read. A malformed ID is a `404` too, and so is a [preview token or share link](/live-preview) used anywhere it doesn't reach. |
 | `405` | Method not allowed | The route exists, but not with this method. |
 | `409` | Conflict | The request clashes with stored data: setup already done, a slug or role that exists, a document other documents link to, a shared block a schema still names, unpublishing what isn't published, turning drafts off with unpublished drafts, or a write that collided with another. |
-| `409` | Confirmation required | A schema change would remove or retype fields, or leave documents that won't validate. Send it again with `"confirm": true`. |
+| `409` | Confirmation required | A schema change would remove or retype fields, leave documents that won't validate, or hide a field that live documents' slugs were copied from. Send it again with `"confirm": true`. |
 | `413` | Content too large | The body is over 10 MB, or a file is over its collection's limit. |
 | `415` | Unsupported media type | A file of a type its collection doesn't take, or an executable or script. |
 | `416` | Range not satisfiable | A `Range` that starts past the end of a file. |

@@ -46,6 +46,10 @@ A fresh install now needs a one-time setup token to create its first Admin. An i
 
 If a collection sets [`skipSafeFetch`](/uploads#paste-from-a-url), it stops working until you set `allow_skip_safe_fetch = true` under [`[uploads]`](/reference/config#uploads) (or `TACHYON_UPLOADS__ALLOW_SKIP_SAFE_FETCH=true`). The stored schema still loads, and every URL paste goes through the private-address check, with a warning in the log for each collection, once. Saving a schema that sets or changes the option is a `422` until the setting is on. A value you leave unchanged still saves, and clearing it always does. If nothing of yours uses `skipSafeFetch`, there's nothing to do. An older version stops on the new key as unknown, so add the setting only after every server runs this release.
 
+### Slugs and hidden fields
+
+A slug made `from` a field with a read rule used to copy that field's text into a slug everyone could read. Saving that is now a `422`. A schema stored before this still loads, but makes no slug from the ruled field, so a create gets no slug unless it sends one. The log names each affected slug field at startup and on every schema reload. Documents that already hold a copied slug keep it, and so do their old versions and trashed copies. Edit or clear those slugs, or point the slug's `from` at a field everyone can read. See [`slug`](/reference/field-types#slug).
+
 ## v0.6.0
 
 From v0.5.0. Released 22 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.6.0).
