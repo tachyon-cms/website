@@ -178,7 +178,36 @@ async function main(args) {
     for (const f of todo) {
       const source = readFileSync(join(sourceDir, f), "utf8");
       const name = basename(f, ".mmd");
-      const svg = await page.evaluate(async ([id, text]) => (await window.mermaid.render(id, text)).svg, [`d-${name}`, source]);
+      const svg = await page.evaluate(async ([id, text]) => {
+        // Mermaid 13 draws with presentation attributes that read CSS variables set in the
+        // root's style="". An <img> keeps neither, so each var() is resolved here: colours
+        // to the hex of the pixel they paint, the rest to their computed value. The root
+        // style then goes, before SVGO, whose convertStyleToAttrs stalls on its color(from ...).
+        const out = document.getElementById("out");
+        out.innerHTML = (await window.mermaid.render(id, text)).svg;
+        const root = out.querySelector("svg");
+        const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const hex = (colour) => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = colour;
+          ctx.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+          if (a !== 255) throw new Error(`${id}: ${colour} is not opaque`);
+          return `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+        };
+        const colours = new Set(["fill", "stroke", "color", "stop-color"]);
+        for (const el of [root, ...root.querySelectorAll("*")]) {
+          for (const { name, value } of [...el.attributes]) {
+            // The root's style="" holds the variables everything else reads; it goes last.
+            if (name === "style" || !value.includes("var(")) continue;
+            const computed = getComputedStyle(el).getPropertyValue(name).trim();
+            if (!computed) throw new Error(`${id}: ${name}="${value}" resolves to nothing`);
+            el.setAttribute(name, colours.has(name) && computed !== "none" ? hex(computed) : computed);
+          }
+        }
+        root.removeAttribute("style");
+        return root.outerHTML;
+      }, [`d-${name}`, source]);
       const out = clean(svg, source);
       const bad = problems(out);
       if (bad.length) {
