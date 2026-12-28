@@ -458,8 +458,9 @@ date: Sun, 15 Nov 2026 23:03:51 GMT
 - Any other file is `private, no-store`, and so is every refusal.
 - Sizes and formats have an `ETag` but no `Last-Modified`, since a size can be made again under the same name within the same second.
 - `Range` requests work, one range at a time: `range: bytes=0-99` gets a `206` with `content-range: bytes 0-99/305749`.
-- SVG, HTML, XML and any other text are served with `content-security-policy: sandbox`, so nothing in them runs as your site. Raster images, audio, video and PDF are served without it.
-- Files can be framed. Every other response carries `x-frame-options: DENY`, but a file doesn't, so a PDF in an `<iframe>` or an SVG in an `<object>` shows on your site. Set `{"x-frame-options": "SAMEORIGIN"}` in `modifyResponseHeaders` to stop that.
+- SVG, HTML, XML and any other text are served with `content-security-policy: sandbox`, so nothing in them runs as your site. So is any `+xml` type, whatever it's filed under. Raster images, audio, video and PDF are served without it.
+- A file that would open as a page when someone visits its URL is served as a download, `content-disposition: attachment`, as well as sandboxed. That's HTML, XHTML, XML (`text/xsl` and `text/rdf` too) and any `+xml` type, SVG among them. It holds for whole files, ranges, `HEAD`, `304`s and every size. An `<img>` ignores the disposition, so an SVG in an `<img>` still shows. Other text, such as a `.txt` file, stays inline, sandboxed.
+- Files can be framed. Every other response carries `x-frame-options: DENY`, but a file doesn't, so a PDF in an `<iframe>` shows on your site. Set `{"x-frame-options": "SAMEORIGIN"}` in `modifyResponseHeaders` to stop that.
 - `modifyResponseHeaders` adds headers of your own, such as `{"access-control-allow-origin": "*"}`. It can't set the headers the server sets itself (`content-type`, `content-security-policy`, `cache-control`, `etag` and the like); saving one is a `422`.
 
 A file you can't read is a `404`, the same as one that doesn't exist, whether the document is hidden by a rule, is a draft you can't read or is in the trash. Signed out, on a collection that needs a sign-in, it's a `401`, whatever the filename.

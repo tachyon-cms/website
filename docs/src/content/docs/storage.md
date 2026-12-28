@@ -247,7 +247,7 @@ The same request signed out is a `401`, and a caller who can't read the document
 signed_downloads = { mime_types = ["application/pdf"], expires_in = "30m" }
 ```
 
-A link lasts 7 days at most, 2 hours when it's signed with Azure or Google identity. SVG, HTML and other text files are never redirected: the bucket's answer would carry no sandbox header, so the server streams them itself.
+A link lasts 7 days at most, 2 hours when it's signed with Azure or Google identity. SVG, HTML, XML and other text files are never redirected: the bucket's answer would carry no sandbox header, so the server streams them itself.
 
 ## Client uploads
 
@@ -275,7 +275,7 @@ curl -X POST localhost:3000/api/downloads/upload-instructions \
       "content-type": "application/pdf"
     },
     "method": "PUT",
-    "url": "http://127.0.0.1:9000/tachyon-media/_staging/9b50b55e-7123-4157-aae2-48fad77069f1?X-Amz-Algorithm=AWS4-HMAC-SHA256&…&X-Amz-Expires=900&X-Amz-SignedHeaders=content-disposition%3Bcontent-type%3Bhost&X-Amz-Signature=…"
+    "url": "http://127.0.0.1:9000/tachyon-media/_staging/9b50b55e-7123-4157-aae2-48fad77069f1?X-Amz-Algorithm=AWS4-HMAC-SHA256&…&X-Amz-Expires=900&X-Amz-SignedHeaders=content-disposition%3Bcontent-length%3Bcontent-type%3Bhost&X-Amz-Signature=…"
   },
   "type": "http"
 }
@@ -296,7 +296,7 @@ Send them all, exactly as given. They're part of the signature, so a `PUT` that 
 
 | Adapter | Headers |
 |---|---|
-| `s3` | `content-type` and `content-disposition: attachment` |
+| `s3` | `content-type` and `content-disposition: attachment`. The URL also signs the exact length, which your HTTP client sends as `Content-Length`. |
 | `gcs` | `content-type`, `content-disposition: attachment`, and `x-goog-content-length-range: 0,<filesize>`, which holds the upload to the size you asked for |
 | `azure` | `content-type` and `x-ms-blob-type: BlockBlob`. Azure signs no headers, so the server's checks after the upload do the work. |
 
@@ -322,7 +322,8 @@ Before the document is saved, the server reads the object back, checks its size 
 A few things to know:
 
 - **The create's answer is the truth.** The instructions name the file as it would be stored if nothing changed, but the name is settled when you create the document. A collection whose `formatOptions` converts files gets a new extension, and a name taken in the meantime gets a `-1`. Instructions for `launch.jpg`, in a collection that stores WebP and already has a `launch.webp`, end up as `launch-1.webp`. Read `filename` and `url` from the create's response.
-- **On S3 and Azure, the size limit isn't part of the signed URL.** Neither can sign a length, so a client can put more bytes than it said. They're refused when the document is created, but they sit in the bucket until then. Set a size limit on the bucket where your provider has one. Google Cloud Storage holds the upload to the size given, through `x-goog-content-length-range`.
+- **On S3, the size is part of the signed URL.** The server signs the URL with the exact `filesize` you asked for, so the bucket refuses a body of any other length with a `403` (`SignatureDoesNotMatch`) before it stores a byte. Send exactly that many. Most HTTP clients set `Content-Length` for you; a client that streams a body of unknown length can't use the URL. If the server has no credentials to sign with, it refuses to make instructions rather than hand out a URL with no size in it. Google Cloud Storage holds the upload to the size given, through `x-goog-content-length-range`.
+- **On Azure, the size is checked when you create the document.** A SAS URL can't carry a size, so a client can put more bytes than it said, and they sit in `_staging/` until then. The create reads the object back and, if it's bigger than the collection allows, deletes it and answers `413`. Every storage does that check, so on S3 and Google Cloud Storage it's a second line.
 - **Unused uploads are swept.** An object nobody creates a document for is deleted about 16 minutes after its instructions were issued. Anything else left in the staging folder goes within a couple of hours, by a sweep that runs every hour.
 - **Each person has at most 100 uploads waiting** in each collection, whatever became of them, while their URLs still work. Past that it's a `429` with `Retry-After`: `100 uploads wait for you to use them here; use or let some expire first`.
 

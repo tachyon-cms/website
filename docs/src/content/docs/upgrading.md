@@ -50,6 +50,11 @@ If a collection sets [`skipSafeFetch`](/uploads#paste-from-a-url), it stops work
 
 A slug made `from` a field with a read rule used to copy that field's text into a slug everyone could read. Saving that is now a `422`. A schema stored before this still loads, but makes no slug from the ruled field, so a create gets no slug unless it sends one. The log names each affected slug field at startup and on every schema reload. Documents that already hold a copied slug keep it, and so do their old versions and trashed copies. Edit or clear those slugs, or point the slug's `from` at a field everyone can read. See [`slug`](/reference/field-types#slug).
 
+### Upload sizes and files that open as pages
+
+- **An S3 client upload must send exactly the `filesize` it asked for.** The URL is now signed with that length. Any other size is a `403` from the bucket, where it used to be accepted and refused with a `413` when the document was created. Azure's URLs still can't carry a size, so there the create checks it and deletes an oversize blob. This was tested against a local S3-compatible store and a reference signer, not against AWS S3 or R2 themselves, so try one client upload after you deploy. See [Client uploads](/storage#client-uploads).
+- **An SVG, HTML or XML file now downloads when someone visits its URL.** It was only sandboxed before. An `<img>` still shows an SVG. If a page of yours links straight to such a file expecting it to open, it won't. See [Read a file](/uploads#read-a-file).
+
 ## v0.6.0
 
 From v0.5.0. Released 22 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.6.0).
