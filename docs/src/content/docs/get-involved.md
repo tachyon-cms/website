@@ -34,7 +34,7 @@ sqlx migrate run --source crates/tachyon-db/migrations
 cargo test --workspace
 ```
 
-Every pull request needs green CI: formatting, Clippy, tests on each supported Postgres version, and the DCO check. Issues labelled [good first issue](https://github.com/tachyon-cms/tachyoncms/labels/good%20first%20issue) are a good place to start.
+Every pull request needs green CI: formatting, Clippy, tests on each supported Postgres version, and the DCO check. Issues labeled [good first issue](https://github.com/tachyon-cms/tachyoncms/labels/good%20first%20issue) are a good place to start.
 
 ## Improve these docs
 

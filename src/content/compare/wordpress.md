@@ -39,7 +39,7 @@ rows:
     tachyon: No plugins yet. WebAssembly plugins are planned, with no date.
     them: A plugin directory, and more blocks through plugins.
     source: https://wordpress.org/plugins/
-  - topic: Licence
+  - topic: License
     tachyon: MIT.
     them: GPLv2 or later.
     source: https://wordpress.org/about/license/

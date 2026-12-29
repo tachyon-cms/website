@@ -36,13 +36,13 @@ rows:
     tachyon: Release binaries or a Docker image, beside your own Postgres.
     them: A Docker image you can deploy on many platforms.
     source: https://directus.com/docs/self-hosting/overview
-  - topic: Licence
+  - topic: License
     tachyon: MIT.
     them: The Monospace Sustainable Core License 1.0, which turns each release into GPL-3.0 four years after it's made available.
     source: https://github.com/directus/directus/blob/main/license
   - topic: Price
     tachyon: Free, for anyone. There's no paid tier.
-    them: Free for organisations under $5M in annual revenue with fewer than 50 employees. Paid plans start at $89 a month billed yearly, and Directus Cloud adds $89 a month billed yearly on top.
+    them: Free for organizations under $5M in annual revenue with fewer than 50 employees. Paid plans start at $89 a month billed yearly, and Directus Cloud adds $89 a month billed yearly on top.
     source: https://directus.com/pricing
 notYet:
   - The admin is a first one. Someone who doesn't write code can write and publish, but not manage users or restore an old version.
@@ -54,8 +54,8 @@ notYet:
 
 ## Who should pick which
 
-**Pick Directus** if you already have a SQL database and want an API and an editing app on top of it this afternoon. It takes six databases, the Data Studio is ready for editors, and versions, translations and extensions are all there. If your organisation fits under its free threshold, it costs nothing to self-host.
+**Pick Directus** if you already have a SQL database and want an API and an editing app on top of it this afternoon. It takes six databases, the Data Studio is ready for editors, and versions, translations and extensions are all there. If your organization fits under its free threshold, it costs nothing to self-host.
 
-**Pick TachyonCMS** if you want a plain MIT licence that's the same for every organisation, and you're starting fresh on Postgres. Your editors get a first admin, and you'll still call the API for users and history.
+**Pick TachyonCMS** if you want a plain MIT license that's the same for every organization, and you're starting fresh on Postgres. Your editors get a first admin, and you'll still call the API for users and history.
 
 Moving an existing database? Directus is built for that. TachyonCMS isn't.

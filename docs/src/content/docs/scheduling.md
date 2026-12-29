@@ -27,7 +27,7 @@ curl -X PUT localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/schedu
 }
 ```
 
-Each side takes an RFC 3339 time within the next 10 years. Leave one out and it stays as it was. Send `null` and it's cancelled:
+Each side takes an RFC 3339 time within the next 10 years. Leave one out and it stays as it was. Send `null` and it's canceled:
 
 ```sh
 curl -X PUT localhost:3000/api/posts/01a1aeda-247d-7036-8c3e-6858c3682b86/schedule \
@@ -95,7 +95,7 @@ When a job runs, it checks the snapshot again: every link has to reach a publish
 
 ## Publishing or unpublishing by hand
 
-What you do by hand wins over what's scheduled. Publish a document yourself, on its own, in a [batch](/drafts#drafts-that-link-each-other) or as a global, and its pending scheduled publish is cancelled in the same step. That's true even when `skipUnchanged` finds nothing to publish. Left alone, the job would ship its older snapshot over the copy you just put live, and before v0.5.0 that's what happened. A scheduled unpublish stays, because it's when your live copy expires.
+What you do by hand wins over what's scheduled. Publish a document yourself, on its own, in a [batch](/drafts#drafts-that-link-each-other) or as a global, and its pending scheduled publish is canceled in the same step. That's true even when `skipUnchanged` finds nothing to publish. Left alone, the job would ship its older snapshot over the copy you just put live, and before v0.5.0 that's what happened. A scheduled unpublish stays, because it's when your live copy expires.
 
 Unpublishing by hand cancels both sides. The scheduled publish would put the document back up, and the scheduled unpublish would have nothing left to take down.
 
@@ -105,7 +105,7 @@ An unpublish job that finds nothing live, say one scheduled on a draft that was 
 
 ## Who can schedule
 
-Setting, changing and cancelling a schedule take the `publish` right, so an Author can't. Seeing a schedule takes `readDrafts`.
+Setting, changing and canceling a schedule take the `publish` right, so an Author can't. Seeing a schedule takes `readDrafts`.
 
 When a job's time comes, it acts as whoever scheduled it, as they are then: their role, their access rules, and their key's scopes if a key scheduled it. If they've been removed or have lost the right, the job fails and isn't retried, and nothing is published. Only a fault on the server's side, such as the database being out of reach, is tried again.
 
@@ -151,7 +151,7 @@ Several servers can share one database. Each job runs once, whichever server's w
 
 ## What happened to a job
 
-Finished jobs, whether they ran, failed or were cancelled (by a new time, `DELETE`, or a publish or unpublish by hand), stay in the `jobs` table for 30 days, with `state` and `last_error`, so you can see what happened:
+Finished jobs, whether they ran, failed or were canceled (by a new time, `DELETE`, or a publish or unpublish by hand), stay in the `jobs` table for 30 days, with `state` and `last_error`, so you can see what happened:
 
 ```sh
 psql "$DATABASE_URL" -c "select kind, state, attempts, last_error, run_at from jobs order by run_at desc limit 10"

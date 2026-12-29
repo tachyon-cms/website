@@ -21,7 +21,7 @@ const roles: [string, string][] = [
   ['blue-deep', 'Accent backgrounds'],
 ];
 const colours = roles.map(([token, role]) => ({ token, role, hex: values[token] }));
-if (colours.some((c) => !c.hex)) throw new Error('brand: a colour is missing from src/brand/tokens.css');
+if (colours.some((c) => !c.hex)) throw new Error('brand: a color is missing from src/brand/tokens.css');
 
 // Each preview's width and height come from the file itself, so a redrawn logo can't
 // leave the page reserving the wrong space: an SVG's viewBox, a PNG's IHDR chunk.
@@ -44,12 +44,12 @@ const logos = [
 
 <Base
   title="Brand · TachyonCMS"
-  description="The TachyonCMS logo and mark to download, the colours and fonts, and how to write the name."
+  description="The TachyonCMS logo and mark to download, the colors and fonts, and how to write the name."
   path="/brand"
 >
   <PageHero
     eyebrow="Brand"
-    title="Logos, colours and the name"
+    title="Logos, colors and the name"
     lede="Writing about TachyonCMS, or putting it on a slide? Everything you need is here, and all of it is free to use for that."
   />
 
@@ -71,7 +71,7 @@ const logos = [
         }
       </ul>
       <p>
-        Give the logo room: at least the mark's height on every side. Don't recolour it or stretch it, and keep it on
+        Give the logo room: at least the mark's height on every side. Don't recolor it or stretch it, and keep it on
         a dark background, because that's the only one it's drawn for. The <a href="/trademark">trademark page</a>{' '}
         covers where you can use it.
       </p>
@@ -83,14 +83,14 @@ const logos = [
         <code>ghcr.io/tachyon-cms/tachyoncms</code>.
       </p>
 
-      <h2 id="colours">Colours</h2>
+      <h2 id="colours">Colors</h2>
       <p>The site and docs are dark only, so there's one set: near-black, quiet greys and one electric blue.</p>
       <div class="colours">
         <table>
           <thead>
             <tr>
               <th scope="col">Use</th>
-              <th scope="col">Colour</th>
+              <th scope="col">Color</th>
             </tr>
           </thead>
           <tbody>

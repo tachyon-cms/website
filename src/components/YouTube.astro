@@ -1,0 +1,121 @@
+---
+// A YouTube video that costs nothing until it's wanted. The page shows our own poster
+// (public/media/video/<poster>-<width>.avif and .webp, the video's thumbnail) as a link
+// to the video on YouTube. Pressing it swaps in the player from youtube-nocookie.com,
+// which the CSP allows as a frame (package.json, build:site). Before that, no request
+// leaves the site. Without JavaScript the link simply opens YouTube.
+interface Props {
+  /** The YouTube video ID. */
+  id: string;
+  /** The video's title on YouTube. */
+  title: string;
+  /** The poster's file name in public/media/video, without width or extension. */
+  poster: string;
+  /** Running time, as m:ss. */
+  length: string;
+  /** What the video shows, and anything that's changed since it was recorded. */
+  caption: string;
+}
+const { id, title, poster, length, caption } = Astro.props;
+const watch = `https://www.youtube.com/watch?v=${id}`;
+const set = (type: string) => [680, 1280].map((w) => `/media/video/${poster}-${w}.${type} ${w}w`).join(', ');
+const sizes = '(min-width: 64rem) 42rem, calc(100vw - 32px)';
+---
+
+<figure class="video">
+  <div class="frame">
+    <a class="play" href={watch} data-youtube={id} data-title={title} aria-label={`Play the video: ${title} (${length})`}>
+      <picture>
+        <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+        <img src={`/media/video/${poster}-1280.webp`} srcset={set('webp')} sizes={sizes} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+      </picture>
+      <span class="button" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor"></path></svg>
+      </span>
+    </a>
+  </div>
+  <figcaption>
+    {caption} {length}, with captions. <a href={watch}>Watch on YouTube</a>
+  </figcaption>
+</figure>
+
+<script>
+  // youtube-nocookie.com sets no cookies until the video plays.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-youtube]')) {
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?autoplay=1&cc_load_policy=1`;
+      frame.title = link.dataset.title ?? '';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      link.replaceWith(frame);
+      frame.focus();
+    });
+  }
+</script>
+
+<style>
+  .video {
+    margin: 0;
+  }
+  .frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--c-panel);
+    border: 1px solid var(--c-line-2);
+    border-radius: 12px;
+  }
+  .play,
+  .frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .play:focus-visible {
+    outline-offset: -4px;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .button {
+    position: absolute;
+    /* In the corner, so the poster's own headline stays readable. */
+    right: 20px;
+    bottom: 20px;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    color: var(--c-on-blue);
+    background: var(--c-blue);
+    border-radius: 50%;
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--c-blue) 18%, transparent);
+  }
+  @media (max-width: 40rem) {
+    .button {
+      right: 12px;
+      bottom: 12px;
+      width: 44px;
+      height: 44px;
+    }
+  }
+  .play:hover .button {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--c-blue) 24%, transparent);
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--c-muted);
+  }
+  figcaption a {
+    color: var(--c-blue-soft);
+  }
+</style>

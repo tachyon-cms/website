@@ -85,6 +85,23 @@ const { split } = Astro.props;
     color: var(--c-text);
     white-space: nowrap;
   }
+  /* An admin screenshot (src/content/features/admin.md): framed, so the light admin
+   * reads as a screen on the dark page. */
+  .prose :global(figure.shot) {
+    margin: 0.75rem 0 2.25rem;
+  }
+  .prose :global(figure.shot img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--c-line-2);
+    border-radius: 12px;
+  }
+  .prose :global(figure.shot figcaption) {
+    max-width: 42rem;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
   .prose :global(blockquote) {
     padding-left: 1rem;
     border-left: 2px solid var(--c-blue);
@@ -100,6 +117,13 @@ const { split } = Astro.props;
     }
     .split > :global(*) {
       grid-column: 2;
+    }
+    /* Screenshots take both columns, under the heading as well as the text. */
+    .split > :global(figure.shot) {
+      grid-column: 1 / -1;
+    }
+    .split > :global(figure.shot figcaption) {
+      margin-left: calc(17rem + 4rem);
     }
     .split > :global(h2) {
       grid-column: 1;

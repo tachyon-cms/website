@@ -26,7 +26,7 @@ content/
   posts/img/harbour.jpg
 ```
 
-The first folder under `content/` names the collection. Deeper folders are yours to organise with. Globals go in `globals/`, named by their slug. Files and folders starting with `.` or `_`, and `node_modules` below the first level, are skipped, so `_drafts/` and `.git` stay out of it.
+The first folder under `content/` names the collection. Deeper folders are yours to organize with. Globals go in `globals/`, named by their slug. Files and folders starting with `.` or `_`, and `node_modules` below the first level, are skipped, so `_drafts/` and `.git` stay out of it.
 
 The collections behind this example: `media` takes images and has an `alt` field, `authors` has a `name` and a slug, and `posts` keeps [drafts](/drafts) and has a title, slug, summary, author, cover image and a rich text body. The examples from here to [Pull](#pull) run, in order, against a fresh server, so this signs in as the Admin first:
 

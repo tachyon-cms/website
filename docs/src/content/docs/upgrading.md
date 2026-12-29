@@ -1,0 +1,124 @@
+---
+title: Upgrading between versions
+description: How a TachyonCMS upgrade works, and what each release from v0.1.0 to v0.6.0 asks of you before and after you move to it.
+---
+
+An upgrade is a new binary or image on the same database. The server migrates the database when it starts, so most upgrades are a restart. What makes one more than that is in the entries below: a setting to add, a table that takes a while to rewrite, an answer your code may read differently. Read every entry between the version you run and the one you're moving to.
+
+TachyonCMS is pre-alpha, so a release can change what an answer looks like. Each entry says what changed and what, if anything, you need to do. The full release notes, linked from each one, have the rest.
+
+## How an upgrade works
+
+1. **Read the entries** from the version after yours up to the one you're moving to. You can skip releases: going from v0.3.0 to v0.6.0 runs every migration in between, in order. Their entries all apply.
+2. **Back up** the database and the uploads together, as in [Backup and restore](/backup-and-restore). A migration can't be undone, so the backup is the only way back.
+3. **Replace the binary, or change the image tag.** [Deploy as a binary](/deploy/binary#upgrade) and [Deploy with Docker](/deploy/docker#run-other-commands) show how.
+4. **Start it.** Pending migrations run before the server listens. To run them on their own first, in a maintenance window say, use [`tachyon migrate`](/cli/tachyon-migrate). The `tachyon schema` commands run them too, since they connect to the database; `tachyon content` talks to a server and doesn't.
+
+Every server on the same database has to move together. Once one has migrated the database, an older version won't start on it any more:
+
+```text
+Error: migration 20261207000000 was previously applied but is missing in the resolved migrations
+```
+
+An older server that was already running keeps going until it restarts, so upgrade the rest straight away. Add a new setting only after every server runs the release that knows it: an older one stops on a key it doesn't know. That goes for `TACHYON_` variables too, whenever the setting sits in a section: v0.5.0 stops on `TACHYON_JOBS__SCHEMA_INLINE_ROWS` just as it does on `schema_inline_rows` under `[jobs]`.
+
+To go back a version, restore the backup you took before the upgrade, onto the old version. [The version has to match](/backup-and-restore#the-version-has-to-match) explains why.
+
+<!-- Each release adds its entry at the top of this list, from the "Upgrading from" section of its release notes. -->
+
+## v0.6.0
+
+From v0.5.0. Released 22 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.6.0).
+
+**Migrations:** two. `schema_version_seq` adds a sequence and two triggers on `collections`, briefly blocking writes to it, and changes no rows. `document_status` adds a small index on `jobs` and turns any row stored as `scheduled` back into `draft` or `published`; TachyonCMS never wrote `scheduled`, so only rows set by hand change.
+
+**Settings:** one new, optional. `[jobs] schema_inline_rows` stops v0.5.0 as an unknown key, so add it after every server runs v0.6.0.
+
+What to check:
+
+- **Schema files exported before v0.6.0** lost an upload field's `"displayPreview": false`. Put it back before you apply one of those files, or the preview comes back on.
+- **A new collection's `schemaVersion`** no longer always starts at 1. It starts above the highest version any deleted collection reached. Read it from the answer.
+- **Required fields:** one hidden by its `admin.condition` isn't required any more. A group left out of a create, or sent as `null`, is now checked as an empty group, so its required fields are enforced.
+- **`DELETE /api/admin/collections/{slug}`** deletes the collection or global, with everything in it, once confirmed. It used to be a `409`, so a script that used that refusal as a guard has to stop.
+- **Schema `422` paths** name the place in what you sent, such as `fields.3.fields.1.maxLength`, where some said `path: ""`, and link-target refusals moved from `fields.<name>.…` to `fields.<index>.…`. Update anything that matches on the old paths.
+- **List cursors** remember their sort. Sending one back with another sort, or the same one reversed, is a `400`. Cursors from v0.5.0 keep working until v0.8.0.
+- **Smaller changes:** a `draft=true` list marks a row it could only give you as the published copy with `"_draftHidden": true`; `PATCH` and `DELETE` on the `access` routes answer `405`, not `404`; `tachyon content pull` skips documents whose draft your key can't read and says how many.
+
+## v0.5.0
+
+From v0.4.0. Released 8 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.5.0).
+
+**Migrations:** none. **Settings:** none new.
+
+What to check:
+
+- **`/` and `/admin` belong to the [admin](/admin).** `GET /` and `GET /admin` redirect to `/admin/`, and everything under `/admin/` serves it. If your proxy sends `/admin` elsewhere, or adds a Content-Security-Policy of its own, keep it off `/admin/`: a second policy without the admin's nonce blocks its scripts.
+- **A storage origin that can't go in a header,** its `public_url` or the host its signed links point at, now stops the server at startup, since the admin's policy names each one. Check yours before you restart.
+- **Set `public_url` to the address you'll type.** The admin signs in with a cookie, which only works on that address and on `https` or `localhost`. See [`public_url`](/configuration#public_url).
+- **Docker volumes.** The image now ships `/home/nonroot/uploads` owned by its user. If you mount a volume on all of `/home/nonroot`, keep doing so: your files are in it. [The note on the Docker page](/deploy/docker#run-it-with-postgres) has the details.
+- **Building from source** needs the admin built first, with Node. Without it `/admin/` is a `503` and `tachyon --version` says `admin: not built`.
+- **Rich text saved from the admin** can change its stored JSON, not what a reader sees, on its first edit there. Expect one change per document if you compare stored rich text byte for byte.
+- **Email addresses** with two dots in a row, a dot at either end of either part, or a local part over 64 bytes are refused. A document holding one fails its next save until the address is fixed. Sign-in isn't affected.
+- **Publishing or unpublishing by hand cancels the schedule.** A manual publish cancels a pending scheduled publish; a manual unpublish cancels both sides. A schedule whose unpublish comes at or before its publish is a `422`.
+- **Access rules can't name `_status`.** One that does is refused when you save the schema, and one already stored now denies, with a warning in the log. Turning drafts off on a collection is refused while another collection's join `where` or `filterOptions` filters it by `_status`.
+- **Smaller changes:** the stale-save `409` reads "This document changed since you read it." (match on `code: "stale"`); the cross-site `403` carries `code: "origin"`; `tachyon --version` prints a second line, `admin: built`, so read only the first.
+
+## v0.4.0
+
+From v0.3.0. Released 4 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.4.0).
+
+**Migrations:** five. Don't upgrade while a schema change is running. `file_hashes` and `retired_ids` each need a brief lock and give up after 30 seconds rather than queue requests; run the upgrade again if one does. `retire_known_ids` reads several tables once, so a big database takes longer to start. On first start, each upload collection also gets two to four indexes, built without blocking writes. Each build reads every document in the database once, however small the collection, so a big install is slow to start.
+
+**Settings:** none required. The new ones, such as [`allow_id_on_create`](/configuration#allow_id_on_create) and [`[live_preview]`](/configuration#live_preview), are optional.
+
+What to check:
+
+- **Every stored file is read once.** A background job, `hash_files`, hashes the files stored before v0.4.0. On a bucket, that's one full download of your media library, billed by your provider. It needs at least one server with `workers` above 0. Until it finishes, `tachyon content push` won't upload new files into that collection. [Files stored before the upgrade](/uploads#files-stored-before-the-upgrade) shows how to follow it.
+- **Finish the rollout before editing media.** An older server refuses an update to a hashed upload with `422` "`sha256`: unknown field" until it's upgraded too.
+- **`sha256`, `storedSha256` and `hashSkipped` are reserved** on upload collections. A field of yours with one of those names becomes read-only, or, if its type differs, fails the next schema save until you rename it.
+- **One answer copies in 32 MiB at most,** links, joins and virtual fields counted. Past that a read is a `400`. Try your biggest, most linked documents and lower `depth` if one is refused.
+- **`GET /api/users/{id}` populates** to depth 1, like every other read. Add `?depth=0` if your code expects IDs.
+- **`"default": "$user.id"`** is allowed only on a top-level, single relationship to `users`. A stored schema with it anywhere else keeps it until its next save, which is then refused.
+- **A collection `url` with `.` or `..` segments** is refused on its next save or `tachyon schema apply`.
+- **Tightening `filterOptions`** over links that no longer fit now asks for `"confirm": true`.
+- **Smaller changes:** a create that sends `id` has it ignored, where it was a `422`; a change to a collection's `url` alone shows as `urlChanged` in the schema-change preview; `POST /api/users` checks a new profile's links, so a link to a missing document, or one a filter refuses, is a `422`; and once the database holds more than 100,000 documents, creating an upload collection answers `202` and runs as a job.
+
+## v0.3.0
+
+From v0.2.0. Released 1 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.3.0).
+
+This is the long one: it brought drafts, versions, scheduling, the trash and uploads, and tightened what a caller can do or see.
+
+**Migrations:** several rewrite tables you already have content in: every document gets a new column, `documents` a new unique constraint, `relations` a rebuilt primary key, and `sessions.ip` a new type. Writes to each table wait while it runs. On a big install, plan a short maintenance window and run `tachyon migrate` in it.
+
+**Settings:** new and optional, but if TachyonCMS sits behind a proxy, set [`trusted_proxies`](/configuration#trusted_proxies) now. The lockout counts per address from this release, and without it every visitor shares the proxy's. [`database_pool`](/configuration#database_pool) must be at least 3, and the pool must hold `3 × workers + 1` connections for the job workers.
+
+What to check:
+
+- **Lockouts in force are cleared** by the upgrade. See [wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout) for how they count from now on.
+- **Visitors can't write unless a rule names them.** A create, update, delete or publish rule of `true`, or a filter, now means anyone signed in. To keep a public form open, add `{"signedIn": false}` to the rule. See [Access rules](/access-rules).
+- **A field with only a `read` rule** can't be written by the people it hides from. Give a write-only field its own `create` or `update` rule.
+- **Managing users can't climb past your own role.** Only an Admin can grant `admin`, reset an Admin's password, or make a role with abilities they don't hold themselves. You can't change your own role.
+- **Hidden looks like missing.** Filtering, sorting, selecting or populating a field you can't read is a `400` "unknown field"; writing one is the `422` an unknown key gets.
+- **Heading anchors** in rendered HTML start with `h-`, as in `<h2 id="h-config">`. Update links, CSS or scripts that target heading ids.
+- **References come in pages:** `GET /api/{collection}/{id}/references` takes `limit` and `page`.
+- **Writes refuse query parameters they don't know** with a `400`.
+- **Passwords and email addresses are checked harder.** A stored email with control or invisible characters fails its document's next save until it's fixed.
+- **Conflicting writes answer `409`,** which is safe to retry, where they were a `500`.
+- **Database limits:** statements stop after 35 seconds and idle transactions after 10 minutes. A connection pooler in front of Postgres must use session pooling.
+- **A collection called `folders`** stays yours, and built-in folders stay off on that install.
+- **Smaller changes:** `?format=markdown` output backslash-escapes text in a block directive's attributes, so expect the escapes if you parse it; a `422` lists at most 1,000 errors, then one "and more errors, not listed" entry, and errors on fields you can't see collapse into one; `GET /api/admin/collections` with a key that lacks the Schemas ability answers a pruned view, where it was a `403`.
+
+## v0.2.0
+
+From v0.1.0. Released 5 November 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.2.0).
+
+**Migrations:** one, which runs by itself. Replace the binary or the image and start it.
+
+What to check:
+
+- **Config mistakes stop the server at startup.** A misspelt key in `tachyon.toml`, a `--config` file that doesn't exist, an `allowed_origins` entry that could never match, `lockout_attempts = 0`, and a session that ends before its idle limit are errors that name the setting. If v0.1.0 started with one of these, v0.2.0 won't until you fix it. [Troubleshooting](/troubleshooting#the-server-wont-start) has the messages.
+
+## v0.1.0
+
+The first release, released 28 October 2026. There's nothing to upgrade from. [Install](/install) starts from here.

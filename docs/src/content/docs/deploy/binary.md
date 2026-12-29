@@ -81,8 +81,8 @@ This database already had an Admin. On first start against an empty one it also 
 
 For a long-running server, put the settings in a `tachyon.toml` (or the environment) and run `tachyon serve` under your service manager, such as a systemd unit. The server stops cleanly on `SIGTERM` or Ctrl+C, finishing the requests in flight.
 
-Put a reverse proxy that terminates HTTPS in front of it, and set `public_url` to the HTTPS address. Browsers only send the session cookie over HTTPS, `localhost` aside. Also list the proxy's address in [`trusted_proxies`](/configuration#trusted_proxies), such as `["127.0.0.1", "::1"]` for a proxy on the same machine. Otherwise every visitor counts as the proxy's address for the [wrong-password limits](/sign-in#wrong-passwords-and-lockout).
+Put a reverse proxy that terminates HTTPS in front of it, and set `public_url` to the HTTPS address. Browsers only send the session cookie over HTTPS, `localhost` aside. Also list the proxy's address in [`trusted_proxies`](/configuration#trusted_proxies), such as `["127.0.0.1", "::1"]` for a proxy on the same machine. Otherwise every visitor counts as the proxy's address for the [wrong-password limits](/sign-in#wrong-passwords-and-lockout). The [production checklist](/deploy/production-checklist) has the rest.
 
 ## Upgrade
 
-Stop the server, replace the binary, and start it again. Pending database migrations run on start. To run them on their own first, use `tachyon migrate`.
+[Back up](/backup-and-restore) first, then stop the server, replace the binary, and start it again. Pending database migrations run on start. To run them on their own first, use `tachyon migrate`. Read the entry for each release you're moving past in [Upgrading between versions](/upgrading).

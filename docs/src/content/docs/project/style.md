@@ -9,7 +9,7 @@ These are the decisions every docs page follows. If you're adding a page or chan
 
 Write to one reader, as *you*. Say *we* for the project. Use contractions. Somebody is reading this between two other things, so get to the point in the first sentence and cut any sentence that only announces the next one.
 
-- Lead with what the reader gets, then how. "Turn drafts on and each document keeps two copies" beats "The `versions` option configures draft behaviour".
+- Lead with what the reader gets, then how. "Turn drafts on and each document keeps two copies" beats "The `versions` option configures draft behavior".
 - Be concrete. A real field name, a real response, a real number. "Up to 1,000 fields" rather than "a large number of fields".
 - Vary sentence length. A long sentence that carries the detail, then a short one that lands it.
 - Say what isn't there. If something hasn't shipped, the page says so plainly and doesn't describe it as if it had. The [roadmap](https://tachyoncms.com/roadmap) is where plans live.
@@ -51,7 +51,7 @@ A tutorial opens with what you'll have at the end, then:
 | document | entry, record, item | One row of content in a collection |
 | upload collection | media collection | A collection with `upload` set |
 | field | attribute, property | `fields` in the schema |
-| Admin, Editor, Author, Viewer | admin user, editor role | The built-in roles, capitalised as names |
+| Admin, Editor, Author, Viewer | admin user, editor role | The built-in roles, capitalized as names |
 | sign in | log in | The routes say login; the prose says sign in |
 | API key | token, when you mean a key | Session tokens (`tcs_`) and API keys (`tcy_`) are different things |
 

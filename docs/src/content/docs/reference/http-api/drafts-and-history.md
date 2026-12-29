@@ -83,7 +83,7 @@ Takes a global down. Until it's published again, `GET /api/globals/{slug}` reads
 
 ### `POST /api/publish-batch`
 
-New in v0.4.0. Publishes up to 100 drafts in one transaction, all of them or none. A link from one to another counts as published, so drafts that link each other can go live together. See [Drafts that link each other](/drafts#drafts-that-link-each-other). From v0.5.0, each document's pending scheduled publish is cancelled as it goes live, as on the [single publish](#post-apicollectionidpublish).
+New in v0.4.0. Publishes up to 100 drafts in one transaction, all of them or none. A link from one to another counts as published, so drafts that link each other can go live together. See [Drafts that link each other](/drafts#drafts-that-link-each-other). From v0.5.0, each document's pending scheduled publish is canceled as it goes live, as on the [single publish](#post-apicollectionidpublish).
 
 | | |
 |---|---|
