@@ -44,7 +44,7 @@ rows:
     tachyon: No plugins yet. WebAssembly plugins are planned, with no date.
     them: Plugins and providers, found through the Marketplace in the admin panel.
     source: https://docs.strapi.io/cms/plugins/installing-plugins-via-marketplace
-  - topic: Licence and price
+  - topic: License and price
     tachyon: MIT, and free. There's no paid tier.
     them: The Community edition is MIT and free. Growth is $45 a month with three users; Enterprise is quoted.
     source: https://strapi.io/pricing-cms

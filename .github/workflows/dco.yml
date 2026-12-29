@@ -2,6 +2,9 @@ name: DCO
 
 on:
   pull_request:
+  # Reports in the merge queue too, which waits on every required check. Each queued pull
+  # request's commits were already checked here, so the queue run passes without re-checking.
+  merge_group:
 
 permissions:
   contents: read
@@ -15,6 +18,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Check Signed-off-by on every commit
+        if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}

@@ -33,7 +33,7 @@ Use `curl -g` so curl doesn't treat the brackets as a pattern.
 | `like` | Text containing the value anywhere, ignoring case. `%` and `_` are matched literally. | Text. |
 | `contains` | A list holding the value. | One value of the list's item type. |
 | `exists` | `true`: the field has a value. `false`: it doesn't. | `true` or `false`. |
-| `near` | Points within a distance, nearest first. | `longitude,latitude[,max[,min]]`, distances in metres. |
+| `near` | Points within a distance, nearest first. | `longitude,latitude[,max[,min]]`, distances in meters. |
 
 ## Operators by field
 
@@ -93,13 +93,13 @@ Filters only see what you can read. A document a [read rule](/access-rules) hide
 
 ## `near`
 
-`where[location][near]=-0.1246,51.5007,5000` matches points within 5,000 metres of that longitude and latitude.
+`where[location][near]=-0.1246,51.5007,5000` matches points within 5,000 meters of that longitude and latitude.
 
 | Part | Required | Range |
 |---|---|---|
 | Longitude | yes | -180 to 180 |
 | Latitude | yes | -90 to 90 |
-| Maximum distance | no | 0 or more, in metres |
+| Maximum distance | no | 0 or more, in meters |
 | Minimum distance | no | 0 or more, and no more than the maximum |
 
 Without a `sort`, results come back nearest first when `near` is at the top level of `where` or inside `and`. Page through them with `page`, not `after`. See [Near a point](/querying#near-a-point) for an example.

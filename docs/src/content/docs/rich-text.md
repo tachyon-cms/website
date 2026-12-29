@@ -330,7 +330,7 @@ curl -g 'localhost:3000/api/articles/01a1aaa5-188a-76b6-a9cb-8cce711355ed?format
 
 ```json
 {
-  "body": "<h2 id=\"before-you-start\">Before you start</h2><p>It takes <strong>two</strong> minutes. Start from the <a href=\"/home\">home page</a>.</p><div data-block=\"callout\" data-kind=\"warning\" data-text=\"{&quot;content&quot;:[{&quot;content&quot;:[{&quot;text&quot;:&quot;This empties the bin.&quot;,&quot;type&quot;:&quot;text&quot;}],&quot;type&quot;:&quot;paragraph&quot;}],&quot;type&quot;:&quot;doc&quot;}\"></div>",
+  "body": "<h2 id=\"h-before-you-start\">Before you start</h2><p>It takes <strong>two</strong> minutes. Start from the <a href=\"/home\">home page</a>.</p><div data-block=\"callout\" data-kind=\"warning\" data-text=\"{&quot;content&quot;:[{&quot;content&quot;:[{&quot;text&quot;:&quot;This empties the bin.&quot;,&quot;type&quot;:&quot;text&quot;}],&quot;type&quot;:&quot;paragraph&quot;}],&quot;type&quot;:&quot;doc&quot;}\"></div>",
   "id": "01a1aaa5-188a-76b6-a9cb-8cce711355ed"
 }
 ```
@@ -355,7 +355,7 @@ And with `format=text`:
 
 ### HTML
 
-- Each heading gets an `id` made from its text, unique within the value: `intro`, then `intro-2`. Each `id` starts with `h-`: `h-intro`, then `h-intro-2`, and `h-heading` for a heading with no letters or digits. The prefix keeps an `id` from clashing with your page's own ids or with a global name in the browser, such as `<h1 id="config">` becoming `window.config`. Change any `#intro` links you wrote by hand to `#h-intro`.
+- Each heading gets an `id` made from its text, starting with `h-` and unique within the value: `h-intro`, then `h-intro-2`, and `h-heading` for a heading with no letters or digits. The prefix keeps an `id` from clashing with your page's own ids or with a global name in the browser, such as `<h1 id="config">` becoming `window.config`. It arrived in v0.3.0; before that the same heading was plain `intro`, so change any `#intro` links you wrote by hand to `#h-intro`.
 - A link to a document goes to its collection's `url`, here `/{slug}` for `pages`. Without a `url`, it's the link text alone. So is a link whose `url` would fill in a `.` or `..` segment, from a title of `..` say, since that would send it up a level instead of to the document. Before v0.4.0 that link kept the segment and went to the parent. `newTab` links get `target="_blank" rel="noopener noreferrer"`.
 - A block node is a `<div data-block="…">` with its fields as `data-*` attributes. A camelCase name is dashed: `ctaLabel` becomes `data-cta-label`. Anything that isn't a plain value is written as JSON, rich text in the block included, as `data-text` shows above. Render those blocks yourself from the attributes, or read them with `format=json`.
 - A relationship node is a `<div data-relationship>` around the linked document's first text field: `<div data-relationship>Home</div>`.

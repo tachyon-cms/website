@@ -112,7 +112,7 @@ New in v0.3.0. What [uploads](/uploads) guarantee, and where they stop:
 
 Some things it doesn't do:
 
-- **Stripping isn't scrubbing.** A file that isn't re-encoded keeps any bytes hidden inside its format's own data: padding and metadata units in an AVIF's AV1 stream, data after a PNG's compressed stream ends, GIF sub-blocks past the end code, and the tail a BMP's declared size or a TIFF's strip and tile byte counts cover. Colour profiles stay too, since dropping one changes the colours. A profile that isn't shaped like one goes, but a real one can carry private tags, so it's a channel stripping keeps. Only re-encoding removes all of these, and even then the profile is carried over. Set `formatOptions` on a collection to re-encode every image it takes.
+- **Stripping isn't scrubbing.** A file that isn't re-encoded keeps any bytes hidden inside its format's own data: padding and metadata units in an AVIF's AV1 stream, data after a PNG's compressed stream ends, GIF sub-blocks past the end code, and the tail a BMP's declared size or a TIFF's strip and tile byte counts cover. Color profiles stay too, since dropping one changes the colors. A profile that isn't shaped like one goes, but a real one can carry private tags, so it's a channel stripping keeps. Only re-encoding removes all of these, and even then the profile is carried over. Set `formatOptions` on a collection to re-encode every image it takes.
 - **A taken filename shows.** Someone who may upload can tell that a name they guess is already taken, because their file gets `-1` added. They learn nothing about the file that has it. Timing tells a little more, and to anyone: a name that only a hidden file has takes one more database lookup to refuse than a name nothing has, so with enough requests someone could tell that such a name is in use. The `404` itself is the same.
 - **Hiding `filename` isn't enough to hide a file.** A field rule on `filename` hides the original and empties `url`, but each entry in `sizes` still names its own file and serves it, and `thumbnailURL` points at the `adminThumbnail` size when the collection has one. To hide a file from someone, hide `sizes` too, which empties `thumbnailURL` as well, or keep them from reading the document.
 - **Client uploads on S3 and Azure aren't size-bound until they're claimed.** Their signed upload URLs can't carry a size limit, so set one on the bucket. Google Cloud Storage's can. See [Client uploads](/storage#client-uploads).
@@ -123,9 +123,11 @@ Some things it doesn't do:
 - **Where it listens.** It listens on `127.0.0.1` by default, and won't listen anywhere else until `public_url` is set.
 - **Rate limiting.** Apart from the password lockout, TachyonCMS doesn't limit request rates. Do that at the proxy.
 - **Your proxy's address.** The lockout counts per client address. Behind a proxy, list it in [`trusted_proxies`](/configuration#trusted_proxies), and list nothing else: a connection from a listed address can name any client it likes.
-- **The database.** Postgres holds everything. Protect its credentials, network access and backups.
+- **The database.** Postgres holds everything. Protect its credentials, network access and [backups](/backup-and-restore).
 - **Uploaded files.** Files live in the storage you configure. Back up a local `root` with the database, keep buckets private unless their collection is meant to be public, and give them the [lifecycle rules](/storage#bucket-rules-to-set) they need.
-- **Upgrades.** Security fixes ship in the next 0.x release, and older 0.x releases don't get backports. Run the latest.
+- **Upgrades.** Security fixes ship in the next 0.x release, and older 0.x releases don't get backports. Run the latest, and see [Upgrading between versions](/upgrading).
+
+The [production checklist](/deploy/production-checklist) puts all of these in one list.
 
 ## Supply chain
 

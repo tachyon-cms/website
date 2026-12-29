@@ -484,7 +484,7 @@ curl -s -X POST localhost:3000/api/publish-batch \
 }
 ```
 
-It's all of them or none. If one entry is refused, nothing is published, and the answer is the one that entry would get on its own, with `documents` saying which entries it's about. A link out of the batch to a draft is still refused, as `documents.1.body`, say. Each entry can carry `updatedAt` and `onlyFields`, as above. Each document's scheduled publish is cancelled as it goes live. Before v0.5.0, a batch left them waiting.
+It's all of them or none. If one entry is refused, nothing is published, and the answer is the one that entry would get on its own, with `documents` saying which entries it's about. A link out of the batch to a draft is still refused, as `documents.1.body`, say. Each entry can carry `updatedAt` and `onlyFields`, as above. Each document's scheduled publish is canceled as it goes live. Before v0.5.0, a batch left them waiting.
 
 ## Unpublish
 
@@ -514,7 +514,7 @@ curl -s -X POST localhost:3000/api/posts/$NOTES/unpublish \
 }
 ```
 
-Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. Unpublishing by hand cancels both sides of the document's [schedule](/scheduling#publishing-or-unpublishing-by-hand). Before v0.5.0 it cancelled neither, and a scheduled publish put the document back up when its time came.
+Publish again and the draft goes live with a new `publishedAt`. Globals unpublish at `POST /api/globals/{slug}/unpublish`. Unpublishing by hand cancels both sides of the document's [schedule](/scheduling#publishing-or-unpublishing-by-hand). Before v0.5.0 it canceled neither, and a scheduled publish put the document back up when its time came.
 
 ## Save only what you read
 

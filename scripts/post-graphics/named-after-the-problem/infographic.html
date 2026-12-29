@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Named after the problem: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1150px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .lede b { color: var(--text); font-weight: 600; }
+  h2 { margin-bottom: 24px; }
+  h3 { font-size: 30px; margin-bottom: 12px; }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .rules .box { padding: 32px 36px; }
+  .rules .n { display: block; margin-bottom: 18px; font: 400 34px/1 var(--mono); color: var(--blue); }
+  .rules p { font-size: 23px; line-height: 1.45; color: var(--muted); }
+  .rules code { color: var(--blue-soft); }
+  .pairs { display: grid; gap: 24px; }
+  .pair { padding: 30px 36px; display: grid; gap: 14px; }
+  .pair div { font: 400 27px/1.3 var(--mono); }
+  .pair .old { color: var(--muted); text-decoration: line-through; }
+  .pair .new { color: var(--text); }
+  .pair .new::before { content: "now  "; color: var(--blue); white-space: pre; }
+  .pair .old::before { content: "was  "; white-space: pre; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .flow .box { padding: 28px 30px; }
+  .flow h3 { font-size: 27px; }
+  .flow p { font-size: 21px; line-height: 1.45; color: var(--muted); }
+  .flow .box:first-child { border-color: var(--blue); background: var(--blue-deep); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">How we work</span></div>
+  <header>
+    <h1>How we title <span class="accent">pull requests</span></h1>
+    <p class="lede">Say what was wrong before the change, <b>not what the change does.</b> The fix goes in the body.</p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">Three rules</h2>
+    <div class="rules">
+      <div class="box"><span class="n">01</span><h3>A prefix</h3><p>Conventional Commits: <code>feat:</code>, <code>fix:</code>, <code>test:</code>, with a scope when it helps, like <code>fix(admin):</code>.</p></div>
+      <div class="box"><span class="n">02</span><h3>The problem</h3><p>Not the action. Features have problems too: before one lands, you can't do something.</p></div>
+      <div class="box"><span class="n">03</span><h3>72 characters</h3><p>At most, prefix included. A problem that needs more room usually wants splitting.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Before and after</h2>
+    <div class="pairs">
+      <div class="box pair"><div class="old">feat: change a collection's fields after it has documents</div><div class="new">feat: a collection's fields are fixed once it has documents</div></div>
+      <div class="box pair"><div class="old">test: stop the stale-schema tests racing the listener</div><div class="new">test: stale-schema tests race the listener</div></div>
+      <div class="box pair"><div class="old">fix(api): large schema changes timed out; run them on the jobs worker</div><div class="new">fix(api): a large schema change times out</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Where a title goes</h2>
+    <div class="flow">
+      <div class="box"><h3>The pull request</h3><p>A reviewer checks the diff against the problem it names.</p></div>
+      <div class="box"><h3>One commit on main</h3><p>Squash-merged, so the title is the commit.</p></div>
+      <div class="box"><h3>The log</h3><p>Search it by symptom: <code>grep -i autosave</code>.</p></div>
+      <div class="box"><h3>Release notes</h3><p>Flip the title and the line is half written.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

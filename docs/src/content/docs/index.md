@@ -17,13 +17,14 @@ Pick the line that sounds like you.
 
 - **"I want to see it work."** [Get started](/get-started) takes five minutes: Docker, five requests, and a post you wrote in Markdown read back as HTML.
 - **"I'm building a site on it."** Read [Concepts](/concepts), then work through [Build a blog](/tutorials/build-a-blog). [Query parameters](/reference/query-parameters) is the page you'll keep open.
-- **"I'm running it for someone."** [Install](/install), then [Deploy with Docker](/deploy/docker) and the [security model](/security-model).
+- **"I'm running it for someone."** [Install](/install), then [Deploy with Docker](/deploy/docker), the [production checklist](/deploy/production-checklist) and the [security model](/security-model).
 - **"Something's wrong."** [Troubleshooting](/troubleshooting) lists the messages you're likely to see, and what each one wants.
 - **"What can't it do yet?"** [Status and roadmap](/status) says, plainly.
 
 ## Content and queries
 
 - [Content types](/content-types): collections, globals, and changing them without losing data.
+- [Globals](/globals): site settings, menus and anything else there's only one of.
 - [Fields](/fields): every field type, its options and how values are validated.
 - [Blocks](/blocks) and [Rich text](/rich-text): pages built from blocks, and formatted text you can also write as [Markdown](/markdown-input).
 - [Querying](/querying): filters, sorting, paging and choosing which fields come back.
@@ -41,7 +42,9 @@ Pick the line that sounds like you.
 ## Running it
 
 - [Configuration](/configuration): every setting, in `tachyon.toml` or the environment.
-- [Deploy with Docker](/deploy/docker) or [as a binary](/deploy/binary).
+- [Deploy with Docker](/deploy/docker) or [as a binary](/deploy/binary), then work through the [production checklist](/deploy/production-checklist).
+- [Backup and restore](/backup-and-restore): the database and the uploads, together.
+- [Upgrading between versions](/upgrading): what each release asks of you.
 - [Security model](/security-model): what TachyonCMS protects, and how.
 - [Get involved](/get-involved): report bugs, contribute, and report security issues privately.
 

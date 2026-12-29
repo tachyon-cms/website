@@ -139,7 +139,7 @@ curl -sg 'localhost:3000/api/posts?limit=2&page=3&count=true&select[title]=true'
 | `like` | Text that appears anywhere in the value, in any case. |
 | `contains` | One value that a list (`hasMany`) holds. |
 | `exists` | `true` or `false`. |
-| `near` | `longitude,latitude[,maxDistance[,minDistance]]`, in metres, on a `point` field. |
+| `near` | `longitude,latitude[,maxDistance[,minDistance]]`, in meters, on a `point` field. |
 
 [Filters](/reference/filters) has which operators each field type takes. Limits:
 

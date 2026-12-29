@@ -2,7 +2,7 @@
 // page shows through components comes out as text a reader or a model can follow.
 //
 // - import lines go;
-// - <Snippet name="..." /> becomes one labelled code block per client;
+// - <Snippet name="..." /> becomes one labeled code block per client;
 // - <Tabs> and <TabItem label="..."> become the label in bold, then the tab's content;
 // - <Video slug="..." title="..." /> becomes a link to the video and its captions;
 // - a diagram's Markdown image points at the built SVG, not the source folder;

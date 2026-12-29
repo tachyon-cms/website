@@ -37,7 +37,7 @@ So you don't find out halfway through a build:
 - **Not every job has an admin screen.** Users and roles, your own password, sessions and API keys, the trash, version history and the live preview pane still happen over the HTTP API or with the `tachyon` command. [What the admin doesn't do yet](/admin#what-it-doesnt-do-yet) has the full list.
 - **No CORS on reads.** A browser on another origin can't call `/api/posts` directly. Fetch on your site's server or at build time. Only the two live-preview routes answer CORS.
 - **No webhooks.** Nothing tells a static site that content changed. Render on request, revalidate on a timer, or rebuild on a schedule.
-- **No GraphQL, OpenAPI, localisation or full-text search.** `like` does a case-insensitive substring match, and that's all the text search there is.
+- **No GraphQL, OpenAPI, localization or full-text search.** `like` does a case-insensitive substring match, and that's all the text search there is.
 - **No passkeys, two-factor or single sign-on.** Email and password only.
 - **No importer.** Not from WordPress, not from a spreadsheet. `tachyon content push` takes Markdown and JSON files you've written or generated.
 - **No plugins.**
@@ -51,6 +51,6 @@ In this order, with no dates:
 
 ## Later
 
-Localisation and full-text search, GraphQL and OpenAPI, passkeys, two-factor and single sign-on, WebAssembly plugins and webhooks, a WordPress importer, a Helm chart, and published benchmarks. Until those benchmarks exist, we don't make claims about speed.
+Localization and full-text search, GraphQL and OpenAPI, passkeys, two-factor and single sign-on, WebAssembly plugins and webhooks, a WordPress importer, a Helm chart, and published benchmarks. Until those benchmarks exist, we don't make claims about speed.
 
 The order isn't fixed. [Discussion #35](https://github.com/tachyon-cms/tachyoncms/discussions/35) has the reasoning, and the polls in [#38](https://github.com/tachyon-cms/tachyoncms/discussions/38) and [#39](https://github.com/tachyon-cms/tachyoncms/discussions/39) can change it. If something on this page is in your way, say so there.
