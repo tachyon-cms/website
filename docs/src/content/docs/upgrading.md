@@ -1,6 +1,6 @@
 ---
 title: Upgrading between versions
-description: How a TachyonCMS upgrade works, and what each release from v0.1.0 to v0.6.0 asks of you before and after you move to it.
+description: How a TachyonCMS upgrade works, and what each release from v0.1.0 to v0.7.0 asks of you before and after you move to it.
 ---
 
 An upgrade is a new binary or image on the same database. The server migrates the database when it starts, so most upgrades are a restart. What makes one more than that is in the entries below: a setting to add, a table that takes a while to rewrite, an answer your code may read differently. Read every entry between the version you run and the one you're moving to.
@@ -25,6 +25,61 @@ An older server that was already running keeps going until it restarts, so upgra
 To go back a version, restore the backup you took before the upgrade, onto the old version. [The version has to match](/backup-and-restore#the-version-has-to-match) explains why.
 
 <!-- Each release adds its entry at the top of this list, from the "Upgrading from" section of its release notes. -->
+
+## v0.7.0
+
+From v0.6.0. Released 29 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.7.0).
+
+**Migrations:** one, and it can't be undone. `20261223000000_deleted_logins` wipes the email and password hash of every user deleted before the upgrade, so their addresses are free again. It's a single `UPDATE` on those users' account rows. Back up first if you might need those addresses or hashes. Once it has run, v0.6.0 won't start on the database, and v0.6.0 commands that use it fail. `content push` and `content pull` go over HTTP, so they still work.
+
+The first start also builds new list indexes in the background: three on `documents`, plus two for each indexed field in every collection with drafts. The server answers while they build, and lists stay right, just slower until they're done. The database takes more disk afterwards, so plan for that on a big install.
+
+**Settings:** one new, optional. `[uploads] allow_skip_safe_fetch` is off, and v0.6.0 stops on it as an unknown key, so add it after every server runs v0.7.0.
+
+Six security fixes come with this release. None stops an existing install from starting, but the first five change something you may rely on:
+
+### The setup token
+
+A fresh install now needs a one-time setup token to create its first Admin. An install that already has accounts is unaffected: it never makes a token and never asks for one. The server's migration adds a one-row table, and on that install it stays empty.
+
+- **A new install, or a test database you reset,** logs `setup needed: open http://localhost:3000/admin/setup#token=… to create the first Admin`. Open that link, or copy it. The token is the part after `token=`.
+- **A script that posts to `POST /api/setup`** now has to send `token` in the body. Without it, or with a wrong one, the answer is `403` with `"code": "setup_token"` and the detail `The setup token is missing or wrong. It's in the server log, or run tachyon setup-token on the host.` A script has no log to read, so have it run `tachyon setup-token` on the host and take what follows `token=`. [Install](/install#get-the-setup-token) shows it. Once an account exists, setup still answers `409`.
+- **`GET /api/setup`** gains `"tokenRequired": true`.
+- **The log line is gone, or the server didn't make the token?** Run [`tachyon setup-token`](/cli/tachyon-setup-token) on the host. It prints a new link and retires the old one, and refuses once setup has run.
+- **Rolling upgrade of an install that was never set up?** Replicas older than the token still accept setup without one until they're replaced.
+
+### `skipSafeFetch` needs the host's consent
+
+If a collection sets [`skipSafeFetch`](/uploads#paste-from-a-url), it stops working until you set `allow_skip_safe_fetch = true` under [`[uploads]`](/reference/config#uploads) (or `TACHYON_UPLOADS__ALLOW_SKIP_SAFE_FETCH=true`). The stored schema still loads, and every URL paste goes through the private-address check, with a warning in the log for each collection, once. Saving a schema that sets or changes the option is a `422` until the setting is on. A value you leave unchanged still saves, and clearing it always does. If nothing of yours uses `skipSafeFetch`, there's nothing to do. An older version stops on the new key as unknown, so add the setting only after every server runs this release.
+
+### Slugs and hidden fields
+
+A slug made `from` a field with a read rule used to copy that field's text into a slug everyone could read. Saving that is now a `422`. A schema stored before this still loads, but makes no slug from the ruled field, so a create gets no slug unless it sends one. The log names each affected slug field at startup and on every schema reload. Documents that already hold a copied slug keep it, and so do their old versions and trashed copies. Edit or clear those slugs, or point the slug's `from` at a field everyone can read. See [`slug`](/reference/field-types#slug).
+
+### Upload sizes and files that open as pages
+
+- **An S3 client upload must send exactly the `filesize` it asked for.** The URL is now signed with that length. Any other size is a `403` from the bucket, where it used to be accepted and refused with a `413` when the document was created. Azure's URLs still can't carry a size, so there the create checks it and deletes an oversize blob. This was tested against a local S3-compatible store and a reference signer, not against AWS S3 or R2 themselves, so try one client upload after you deploy. See [Client uploads](/storage#client-uploads).
+- **An SVG, HTML or XML file now downloads when someone visits its URL.** It was only sandboxed before. An `<img>` still shows an SVG. If a page of yours links straight to such a file expecting it to open, it won't. See [Read a file](/uploads#read-a-file).
+
+### A refused partial publish says less
+
+When a publish with `onlyFields` is refused, `hidden` in the `outside` refusal is now `true` or `false`, never a count, and the message changed to match. If a script of yours reads it as a number, update the script. Upgrade the CLI with the server: a v0.6.0 CLI talking to v0.7.0 prints "(0)" where the count used to be, when only fields it can't read hold a publish back. It still doesn't publish.
+
+### Finish rolling out before you manage people
+
+Servers on two versions behind one balancer disagree about users and roles. A v0.6.0 server recreates a role that was deleted meanwhile when it gets a `PUT` for it, and its answers lack the codes and `abilities` the v0.7.0 admin reads. So upgrade every server first, then add, edit or delete users and roles.
+
+`tachyon serve` repeats the login wipe each time it starts, for anyone an older server deleted the old way. If someone deleted a user while the rollout ran, restart one server when it's done. It logs how many logins it wiped. Until then, that user's email stays taken.
+
+### Smaller changes
+
+- **Every request writes one log line** at `info`, with its method, path, status, time and `requestId`. `RUST_LOG=info,tachyon_api::request_id=warn` turns them off.
+- **Each download carries `THIRD-PARTY-NOTICES`**, and the image has it at `/usr/share/doc/tachyon/`. Carry it along if you repackage TachyonCMS.
+- **Deleting a user wipes their login.** The email is free straight away. Their documents stay.
+- **`PUT /api/admin/roles/{slug}`** on a role that doesn't exist is a `404`; create with `POST`. `POST` never changes a role that exists, and a role `PUT` or `DELETE` can answer `409` with `code: "stale"`: read the role again and retry.
+- **`exists`** reads `[]` in a list field as not set, and so does a stored `null` in a list, rich text or point field.
+- **Every schema answer carries `labels`**, made from the slug where none are stored. Sending a schema back as you read it is still no change.
+- **`GET /api/access`** answers `"update": "conditional"` for a blocks or rich text field with a locked block type or upload node, naming them in `lockedBlocks` and `lockedUploads`.
 
 ## v0.6.0
 

@@ -35,14 +35,14 @@ Serves a file, a size or a size's other format, after the document's read rule a
 | Who | Anyone who may read the document that holds the file, and its `filename` (or the `sizes` entry for a size) |
 | Query | `draft=true` prefers the draft's file, for someone who may read it, and is a `400` where the collection has no drafts. `id=<document id>` picks a document when `filenameCompoundIndex` lets several share a name. |
 | Headers | Takes `Range` (one range), `If-None-Match`, `If-Modified-Since` and `If-Range`. |
-| Returns | `200` and the bytes, `206` for a range, `304` when the cached copy is current. A storage with `signed_downloads` answers `302` with a signed link instead, except for SVG and other text. |
+| Returns | `200` and the bytes, `206` for a range, `304` when the cached copy is current. A storage with `signed_downloads` answers `302` with a signed link instead, except for SVG, HTML, XML and other text. |
 | Errors | `400` an unknown query parameter, or `draft=true` without drafts; `401` signed out where reading needs a sign-in; `404` no such file, or one you can't read; `416` a range past the end |
 
 ```sh
 curl -I localhost:3000/api/media/file/harbour.jpg
 ```
 
-The response carries `etag`, `cache-control` (`public, no-cache` for a file anyone may read, otherwise `private, no-store`), `content-disposition: inline` with the filename, `x-content-type-options: nosniff`, and `last-modified` for an original. Any file that isn't a raster image, audio, video or PDF gets `content-security-policy: sandbox`. See [Read a file](/uploads#read-a-file).
+The response carries `etag`, `cache-control` (`public, no-cache` for a file anyone may read, otherwise `private, no-store`), `content-disposition` with the filename (`inline`, or `attachment` for HTML, XML, SVG and anything else that would open as a page), `x-content-type-options: nosniff`, and `last-modified` for an original. Any file that isn't a raster image, audio, video or PDF, and any `+xml` type, gets `content-security-policy: sandbox`. See [Read a file](/uploads#read-a-file).
 
 ## Client uploads
 
@@ -55,7 +55,7 @@ Signs a URL for a client to put a file straight into the collection's bucket.
 | Who | The collection's `create` right; with `id`, `update` on that document |
 | Body | `{"filename", "mimeType", "filesize"}`, and `id` to replace a document's file |
 | Returns | `200` and `{"type": "http", "request": {"url", "method": "PUT", "headers"}, "file": {"filename", "mimeType", "filesize"}}`. The URL works for 15 minutes. |
-| Errors | `400` the collection's storage doesn't take client uploads, or a bad body; `401`; `403`; `404`; `413` `filesize` over the collection's limit; `415` a type the collection doesn't take, or an executable or script; `429` 100 uploads already wait for you in this collection, with `Retry-After` |
+| Errors | `400` the collection's storage doesn't take client uploads, or a bad body; `401`; `403`; `404`; `413` `filesize` over the collection's limit (and, later, from the create, an object that turns out bigger than that); `415` a type the collection doesn't take, or an executable or script; `429` 100 uploads already wait for you in this collection, with `Retry-After` |
 
 ```sh
 curl -X POST localhost:3000/api/downloads/upload-instructions \
@@ -64,7 +64,7 @@ curl -X POST localhost:3000/api/downloads/upload-instructions \
   -d '{"filename": "brochure.pdf", "mimeType": "application/pdf", "filesize": 45}'
 ```
 
-Put the bytes at `request.url` with `request.method` and every one of `request.headers`, which are signed, so a `PUT` missing one is refused, then create or update the document with `file` set to the returned `file` object. See [Client uploads](/storage#client-uploads).
+Put the bytes at `request.url` with `request.method` and every one of `request.headers`, which are signed, so a `PUT` missing one is refused. On S3 the exact `filesize` is signed too: a body of any other length is a `403` from the bucket. Then create or update the document with `file` set to the returned `file` object. See [Client uploads](/storage#client-uploads).
 
 ### `POST /api/upload-instructions`
 

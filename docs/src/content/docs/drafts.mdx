@@ -17,11 +17,11 @@ This page covers the draft copy and publishing. [Version history](/versions) cov
 
 ## Follow along
 
-The examples on this page run, in order, against a fresh server. This signs you in as the Admin, adds Ann, an Author, and Ed, an Editor, and keeps a token for each. It also makes a `series` collection with drafts, which posts will link to:
+The examples on this page run, in order, against a fresh server. This signs you in as the Admin, adds Ann, an Author, and Ed, an Editor, and keeps a token for each. It also makes a `series` collection with drafts, which posts will link to. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 login() { curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d "{\"email\": \"$1\", \"password\": \"$2\", \"bearer\": true}" | jq -r .token; }
 TOKEN=$(login you@example.com 'a long passphrase you will remember')
@@ -397,7 +397,7 @@ The script only changed the title, so it asks to publish only the title:
   "fields": [
     "summary"
   ],
-  "hidden": 0,
+  "hidden": false,
   "requestId": "01a24049-f7ab-72a6-94dc-b0bf906f1462",
   "status": 409,
   "title": "Conflict",
@@ -405,7 +405,7 @@ The script only changed the title, so it asks to publish only the title:
 }
 ```
 
-`fields` lists the fields that held it back, among those you can read. Name `seo.title` while someone has also changed `seo.description`, and `fields` says `seo.description`. A changed field you can't read holds it back too, even when you name it, and is only counted. That goes for a group holding one: name the subfields you can read instead, and only a change to a hidden one holds it back. Either way it's counted: in `hidden`, and as `(and 1 field you can't read)` at the end of `detail`. A field compares with the live copy's value, or where the live copy has none, with its default, so a new post whose `featured` defaults to `false` isn't held back by it. A field that defaults to the signed-in user, where the live copy has none, compares with whoever created the document, so publishing with another key doesn't trip on it.
+`fields` lists the fields that held it back, among those you can read. Name `seo.title` while someone has also changed `seo.description`, and `fields` says `seo.description`. A changed field you can't read holds it back too, even when you name it. That goes for a group holding one: name the subfields you can read instead, and only a change to a hidden one holds it back. The answer never says how many hidden fields changed. When fields you can read hold it back, `fields` lists them and says nothing of hidden ones. Only when every change in the way is in a field you can't read is `hidden` `true`, with `, in fields you can't read` at the end of `detail`; `fields` is then empty. A field compares with the live copy's value, or where the live copy has none, with its default, so a new post whose `featured` defaults to `false` isn't held back by it. A field that defaults to the signed-in user, where the live copy has none, compares with whoever created the document, so publishing with another key doesn't trip on it.
 
 Once someone has checked the summary, name both, and add `skipUnchanged`:
 
@@ -428,7 +428,7 @@ A script shouldn't match on `detail`, whose wording can change. Each refusal it 
 | `code` | Status | Means |
 |---|---|---|
 | `stale` | `409` | The draft changed since the `updatedAt` you sent. Read it again. |
-| `outside` | `409` | The draft has changes outside `onlyFields`, listed in `fields` and counted in `hidden`. |
+| `outside` | `409` | The draft has changes outside `onlyFields`, listed in `fields`, or with `hidden: true` when only fields you can't read differ. |
 | `missing-link` | `422` | Every error in `errors` is a link to a document that isn't published, or that you can't read. Publish that one first. |
 
 Any other refusal has no `code`. A `422` that mixes a missing link with another error has none either, since publishing the linked document wouldn't be enough.

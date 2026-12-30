@@ -1,6 +1,6 @@
 ---
 title: Status and roadmap
-description: What TachyonCMS v0.6.0 can do today, which release added each part, what's being built next, and what's planned after that.
+description: What TachyonCMS v0.7.0 can do today, which release added each part, what's being built next, and what's planned after that.
 ---
 
 TachyonCMS is pre-alpha. Everything under [What works today](#what-works-today) is in v0.6.0, tested in CI and documented on these pages. What pre-alpha means is that the admin is a first one with screens still to come, the API can still change between releases, and you should keep it off public networks for now.

@@ -39,7 +39,7 @@ A request can send its own `x-request-id` of up to 128 letters, digits, `-` and 
 | `404` | Not found | No such route, collection, global or document, or one the caller can't read. A malformed ID is a `404` too, and so is a [preview token or share link](/live-preview) used anywhere it doesn't reach. |
 | `405` | Method not allowed | The route exists, but not with this method. |
 | `409` | Conflict | The request clashes with stored data: setup already done, a slug or role that exists, a document other documents link to, a shared block a schema still names, unpublishing what isn't published, turning drafts off with unpublished drafts, or a write that collided with another. |
-| `409` | Confirmation required | A schema change would remove or retype fields, or leave documents that won't validate. Send it again with `"confirm": true`. |
+| `409` | Confirmation required | A schema change would remove or retype fields, leave documents that won't validate, or hide a field that live documents' slugs were copied from. Send it again with `"confirm": true`. |
 | `413` | Content too large | The body is over 10 MB, or a file is over its collection's limit. |
 | `415` | Unsupported media type | A file of a type its collection doesn't take, or an executable or script. |
 | `416` | Range not satisfiable | A `Range` that starts past the end of a file. |
@@ -133,6 +133,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | `An access rule doesn't let you change this document.` | An update or delete rule that the document doesn't match. |
 | ``You don't have permission to write `author`.`` | A field rule refuses a field in the body. |
 | `where[…]: you can't filter or sort by a field you can't read` | Before v0.3.0, a filter or sort on a field a rule hides. Since v0.3.0, that's the `400` for an unknown field instead. |
+| `The setup token is missing or wrong. It's in the server log, or run tachyon setup-token on the host.` | `POST /api/setup` with no `token`, or the wrong one, while no account exists. It carries `"code": "setup_token"`. |
 | `This request came from another site.` | A change signed by the session cookie, from an origin other than `public_url` or `allowed_origins`. New in v0.5.0, it carries `"code": "origin"`, which no other `403` does. |
 | `This API key can't do that; it needs the admin scope.` | A key without the `admin` scope, on a route for your own account, sessions, roles or content types, except reading content types, where a key without the scope gets the pruned list instead. |
 | `Only a role that can manage users can make a key with the admin scope.` | Making a key with the `admin` scope without the `users` ability. New wording in v0.4.0; v0.3.0 said `Only an Admin can make a key with the admin scope.` for the same check. |

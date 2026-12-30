@@ -44,6 +44,8 @@ On a collection, a top-level link to Users holding one user, with no filter, can
 | Web address | None | `url` |
 | Slug (part of the URL) | `Made from`: a top-level text field | `slug`, with `from` |
 
+A slug can't be `Made from` a field that has a read rule, since the slug would show its text to everyone who reads the slug. `Review and save` refuses it, and the message lands on the row it names: the slug, or the field you just gave the rule. [Slugs and read rules](/reference/field-types#slug) has the details.
+
 `Holds a list of values`, `Holds a list` and `Date only, no time` change how values are stored, so you set them before the field's first save; after it, they're read-only. [Rename a field, or replace it](/admin/content-types#rename-a-field-or-replace-it) explains why. `Min items` and `Max items` stay editable.
 
 ## Choices

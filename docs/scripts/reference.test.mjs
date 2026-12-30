@@ -3,7 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { configKeys, errors, fieldOptions, fieldTypes, livePreview, operators, routes, storageKeys } from './v0.6.0-surface.mjs';
+import { configKeys as releasedKeys, errors, fieldOptions, fieldTypes, livePreview, operators, routes, storageKeys } from './v0.6.0-surface.mjs';
+
+// The release after v0.6.0's one new key: `[uploads] allow_skip_safe_fetch` in crates/tachyon/src/config.rs.
+const configKeys = [...releasedKeys, 'uploads.allow_skip_safe_fetch'];
 
 const page = (name) =>
   readFileSync(new URL(`../src/content/docs/reference/${name}.md`, import.meta.url), 'utf8');

@@ -15,13 +15,16 @@ if (!bin || !outDir) {
 // A line or two above the help text, for the commands where it helps to know where to read on.
 const intros = {
   tachyon:
-    '`--config` is for the server\'s own commands, `serve`, `migrate` and `schema`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). `content` talks to a running server instead and ignores `tachyon.toml`.',
-  'tachyon serve': 'The Docker image runs this command by default. Its settings are in [Configuration](/configuration).',
+    '`--config` is for the server\'s own commands, `serve`, `migrate`, `schema` and `setup-token`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). `content` talks to a running server instead and ignores `tachyon.toml`.',
+  'tachyon serve':
+    'The Docker image runs this command by default. Its settings are in [Configuration](/configuration). Started with no accounts, it logs a `setup needed` link holding a one-time setup token: see [Install](/install#get-the-setup-token).',
   'tachyon migrate': '`serve` runs the same migrations on startup, so you only need this to migrate without serving.',
   'tachyon schema': 'How to keep schemas in Git and move them between environments is in [Schema files](/schema-files).',
   'tachyon schema export': 'See [Schema files: Export](/schema-files#export).',
   'tachyon schema diff': 'See [Schema files: Compare with `diff`](/schema-files#compare-with-diff).',
   'tachyon schema apply': 'See [Schema files: Apply](/schema-files#apply).',
+  'tachyon setup-token':
+    'Replaces the setup token and prints a link to the admin\'s setup with the new token in it, such as `http://localhost:3000/admin/setup#token=…`. Use it when the `setup needed` log line has scrolled away, or on a server that didn\'t make the token: of servers that start together, only one does, and a server that restarts before setup can\'t show it again. Everything after `token=` is the token, for `POST /api/setup`.\n\nEach run retires the token before it, so only the last link works. It runs on the host, with the settings the server uses, and the link names `public_url`, or `http://localhost` and the listening port without it. Once any account exists it refuses, with `setup is done already: sign in, or ask an Admin for an account`. See [Install](/install#get-the-setup-token).',
   'tachyon content':
     'Talks to a running server over HTTP with an API key, never to the database, and ignores `tachyon.toml`. How to keep content in a folder and in Git is in [Content as files](/content-files).',
   'tachyon content push': 'See [Content as files: First push](/content-files#first-push).',
