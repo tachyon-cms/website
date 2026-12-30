@@ -85,7 +85,9 @@ login='{"email": "you@example.com", "name": "You", "password": "a long passphras
 
 # The first Admin, on a new database only.
 if [ "$(curl -sf "$server/api/setup" | jq -r .needed)" = true ]; then
-  curl -sf -X POST "$server/api/setup" -H 'content-type: application/json' -d "$login" > /dev/null
+  setup_token=$(docker compose exec -T cms tachyon setup-token | sed 's/.*token=//')
+  curl -sf -X POST "$server/api/setup" -H 'content-type: application/json' \
+    -d "$(jq -c --arg token "$setup_token" '. + {token: $token}' <<<"$login")" > /dev/null
 fi
 token=$(curl -sf -X POST "$server/api/auth/login" -H 'content-type: application/json' \
   -d "$(jq -c '{email, password, bearer: true}' <<<"$login")" | jq -r .token)
@@ -106,7 +108,7 @@ chmod +x seed.sh
 
 What each step does, and why it's safe to run again:
 
-1. The first Admin is created only when `GET /api/setup` says `{"needed": true}`. On a database that has one, the script signs in with the same details. Use throwaway details: this is for development and CI, never a server people use.
+1. The first Admin is created only when `GET /api/setup` says `{"needed": true}`, and the script asks the `cms` container for the setup token with `tachyon setup-token`, because nobody is there to read it from the log. On a database that has one, the script signs in with the same details. Use throwaway details: this is for development and CI, never a server people use.
 2. `schema apply` runs inside the `cms` service's own image, so you don't need the database's port open or a second copy of `tachyon` that matches the server. That's why the script runs from the folder that holds `compose.yaml`. It creates what's missing, changes what differs, leaves what matches, and stops on a change that would delete or retype data until you add `--yes`.
 3. `content push` creates what's missing and leaves what matches, by slug for documents and by a hash of the bytes for images. `--publish` puts the posts live.
 4. The key lives for one run. The script makes it, pushes with it, and revokes it when the script exits, whether the push worked or not, so seeding never leaves a key with write access lying around.

@@ -8,7 +8,7 @@ sidebar:
   order: 2
 ---
 
-The Docker image runs this command by default. Its settings are in [Configuration](/configuration).
+The Docker image runs this command by default. Its settings are in [Configuration](/configuration). Started with no accounts, it logs a `setup needed` link holding a one-time setup token: see [Install](/install#get-the-setup-token).
 
 ```text
 Run pending migrations, then serve the API

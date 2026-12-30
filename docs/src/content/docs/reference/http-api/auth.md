@@ -1,6 +1,6 @@
 ---
 title: Sign-in and keys API
-description: The setup, sign-in, session, password and API key endpoints in TachyonCMS v0.6.0.
+description: The setup, sign-in, session, password and API key endpoints in TachyonCMS v0.7.0.
 sidebar:
   label: Sign-in and keys
 ---
@@ -16,7 +16,7 @@ Says whether the server is waiting for its first Admin.
 | | |
 |---|---|
 | Who | Anyone |
-| Returns | `200` and `{"needed", "publicUrl"}`. `needed` is `true` until the first account exists, then `false`. `publicUrl`, new in v0.5.0, is the origin of [`public_url`](/reference/config#top-level-keys), so a client can say which address the server expects before anyone signs in. |
+| Returns | `200` and `{"needed", "publicUrl", "tokenRequired"}`. `needed` is `true` until the first account exists, then `false`. `publicUrl`, new in v0.5.0, is the origin of [`public_url`](/reference/config#top-level-keys), so a client can say which address the server expects before anyone signs in. `tokenRequired` is always `true`: `POST /api/setup` needs a `token`. |
 
 ```sh
 curl localhost:3000/api/setup
@@ -25,31 +25,48 @@ curl localhost:3000/api/setup
 ```json
 {
   "needed": true,
-  "publicUrl": "http://localhost:3000"
+  "publicUrl": "http://localhost:3000",
+  "tokenRequired": true
 }
 ```
 
 ### `POST /api/setup`
 
-Creates the first account, with the Admin role. Works once.
+Creates the first account, with the Admin role. Works once, and only with the one-time setup token. The server makes the token when it starts with no accounts and logs it once, in a link: `setup needed: open http://localhost:3000/admin/setup#token=… to create the first Admin`. The token is everything after `token=`. `tachyon setup-token` on the host prints a new link and replaces the token before it; see [`tachyon setup-token`](/cli/tachyon-setup-token).
 
 | | |
 |---|---|
-| Who | Anyone, while no account exists |
+| Who | Anyone with the setup token, while no account exists |
 | Returns | `201` and the new user |
-| Errors | `409` setup already done; `422` bad email, empty name, or a password that breaks the [password rules](/sign-in#password-rules) |
+| Errors | `403` with `"code": "setup_token"` for a missing or wrong token; `409` setup already done; `422` bad email, empty name, or a password that breaks the [password rules](/sign-in#password-rules) |
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `email` | string | none | Required. The Admin's email address. An address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
 | `name` | string | none | Required. Their name. |
 | `password` | string | none | Required. 12 to 256 characters, not known from a data breach, and not one character repeated or the account's email. |
+| `token` | string | none | Required. The setup token. Sent without it, or with a wrong one, the request is refused with `403` before the password is checked or hashed. A successful setup deletes the token. |
 
 ```sh
 curl -X POST localhost:3000/api/setup \
   -H 'content-type: application/json' \
-  -d '{"email": "ada@example.com", "name": "Ada", "password": "violet-orbit-lantern-42"}'
+  -d '{"email": "ada@example.com", "name": "Ada", "password": "violet-orbit-lantern-42", "token": "'"$SETUP_TOKEN"'"}'
 ```
+
+A missing or wrong token answers:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Forbidden",
+  "status": 403,
+  "detail": "The setup token is missing or wrong. It's in the server log, or run tachyon setup-token on the host.",
+  "code": "setup_token",
+  "requestId": "01a1845f-157e-75ed-8c17-13d4a4d81fcf"
+}
+```
+
+With the right token and a valid body, the answer is the new user:
 
 ```json
 {

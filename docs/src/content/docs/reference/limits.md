@@ -1,6 +1,6 @@
 ---
 title: Limits
-description: Every fixed and configurable limit in TachyonCMS v0.6.0 in one place, with its default, the setting that changes it and the error you get past it.
+description: Every fixed and configurable limit in TachyonCMS v0.7.0 in one place, with its default, the setting that changes it and the error you get past it.
 ---
 
 Every number TachyonCMS v0.7.0 holds you to, in one place. Where a setting changes it, the table says which; its environment variable follows the usual pattern, such as `[uploads] max_file_size` as `TACHYON_UPLOADS__MAX_FILE_SIZE` (see [Configuration](/configuration)). Anything without a setting is fixed in the release.

@@ -1,6 +1,6 @@
 ---
 title: Reference
-description: Every endpoint, field type, filter operator, setting and error in TachyonCMS v0.6.0.
+description: Every endpoint, field type, filter operator, setting and error in TachyonCMS v0.7.0.
 ---
 
 The reference lists everything TachyonCMS v0.7.0 offers, one subject per page, in tables you can scan. What a release added is marked as new in that release:

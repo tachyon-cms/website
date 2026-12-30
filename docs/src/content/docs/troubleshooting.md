@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: "What TachyonCMS v0.6.0's common messages mean and what to change: startup refusals, sign-in, CORS, 401 and 403, 409, 413, 422, uploads and content push."
+description: "What TachyonCMS v0.7.0's common messages mean and what to change: startup refusals, sign-in, CORS, 401 and 403, 409, 413, 422, uploads and content push."
 ---
 
 Find the message you got, then the fix. Each one is the text TachyonCMS v0.7.0 prints or sends back, so searching this page for a few words of your error works. Errors from the API come as `application/problem+json`, with the message in `detail` (or in `errors` for a `422`) and a `requestId` you can find in the server's logs.
@@ -53,11 +53,19 @@ Storage credentials only come from the environment, so they can't end up in a fi
 
 Something else has the port. Stop it, or set `TACHYON_LISTEN` (with the binary) or publish another port (with Docker, `-p 127.0.0.1:4000:3000`). Remember to change `TACHYON_PUBLIC_URL` to match.
 
-**`setup needed: create the first Admin with POST /api/setup (see the README's First run)`** (a `WARN` log line)
+**`setup needed: open http://localhost:3000/admin/setup#token=… to create the first Admin`** (a `WARN` log line)
 
-Not an error. A new install has no accounts and nothing can change until the first Admin exists. [Install](/install#create-the-first-admin) shows how.
+Not an error. A new install has no accounts and nothing can change until the first Admin exists. Open the link, or copy it into your browser. The part after `#token=` is a one-time setup token, and it's only in this line, once. [Install](/install#get-the-setup-token) shows how to use it.
+
+**`setup needed: run tachyon setup-token on the host for the link`** (a `WARN` log line)
+
+Also not an error. This server didn't make the token: it was made by another server that started with it, or by an earlier start of this one, and only a hash of it is stored. Run [`tachyon setup-token`](/cli/tachyon-setup-token) on the host and open the link it prints.
 
 ## Setting up and signing in
+
+**`The setup token is missing or wrong. It's in the server log, or run tachyon setup-token on the host.`** (`403`, code `setup_token`)
+
+Setup needs the token from the `setup needed` log link, and the one you sent isn't the current one. `tachyon setup-token` replaces the token every time it runs, so a link from before the last run no longer works. Run it again and use the link it prints. If it answers `setup is done already: sign in, or ask an Admin for an account`, setup has run: sign in.
 
 **`Setup has already been done. Sign in instead.`** (`409`)
 
