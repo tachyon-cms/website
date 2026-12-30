@@ -48,7 +48,7 @@ There's a crop in the same dialog, by handle or by number, and it tells you what
 
 Give the collection the sizes you want (a thumbnail and a card, say) and every image you upload comes back at each of them with AVIF and WebP copies beside it, ready for a `<picture>` element. You also get the width, the height and a blurhash for a blurred placeholder. Sizes are made a second or so after the upload rather than during it, so a big photo never holds up the save.
 
-On the way in, GPS and other EXIF data is stripped, a photo shot sideways is turned upright, and SVGs lose their scripts. Open an SVG, HTML or XML file straight from the server and it downloads rather than opening as a page, though an `<img>` tag still shows the SVG.
+On the way in, GPS and other EXIF data is stripped, a photo shot sideways is turned upright, and SVGs lose their scripts. Open an SVG, HTML or XML file from its TachyonCMS URL and it downloads rather than opening as a page, though an `<img>` tag still shows the SVG. Files a bucket serves itself, from its own public URL, don't get that yet.
 
 ## Your disk, or your bucket
 
