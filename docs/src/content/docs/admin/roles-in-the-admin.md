@@ -1,6 +1,6 @@
 ---
 title: Roles in the admin
-description: What an Admin, Editor, Author and Viewer each see in the admin, the Roles screen for adding and changing roles, and how access rules shape the screens. New in v0.5.0; the Roles screen is new in v0.7.0.
+description: What each role sees in the admin, how access rules shape its screens, and the Roles screen for adding and changing roles, new in v0.7.0.
 ---
 
 The admin shows each person the buttons they can use, and no others. It doesn't keep its own idea of who may do what: it asks the server, so the [roles](/roles) and [access rules](/access-rules) you set over the API are exactly what the screens follow.

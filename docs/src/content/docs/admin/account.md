@@ -1,6 +1,6 @@
 ---
 title: Your account
-description: "Change your profile and email, your password, end sessions on other devices, and make, rotate and revoke API keys, in the admin's Your account screen. New in v0.7.0."
+description: "Change your profile, email and password, end sessions on other devices, and make, rotate and revoke API keys from Your account. New in v0.7.0."
 ---
 
 Your account is where you look after your own login: your profile, your password, where you're signed in, and the API keys your scripts use. Everyone who can sign in has one, whatever their role.
