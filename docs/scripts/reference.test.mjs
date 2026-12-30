@@ -1,5 +1,5 @@
-// The reference pages must cover the whole surface of v0.7.0 (v0.6.0's, which v0.7.0
-// left as it was), and nothing else.
+// The reference pages must cover the whole surface of v0.7.0 (v0.6.0's and the one
+// setting v0.7.0 added), and nothing else.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
