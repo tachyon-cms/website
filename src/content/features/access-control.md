@@ -21,7 +21,7 @@ Unless a rule says otherwise, anyone can read, and signed-in users write accordi
 | Editor | change all content and globals |
 | Admin | everything, including content types, users and roles |
 
-Need a reviewer, or an HR role? Add your own beside these four.
+Need a reviewer, or an HR role? Add your own beside these four. In the admin, an Admin sees what each role can do and how many people hold it.
 
 ## Rules for which documents
 
@@ -35,7 +35,7 @@ So a salary field that only HR reads is one line on the field: `"access": {"read
 
 This is the part we'd want to know first. A rule's filter goes into the database query everywhere a document can appear: lists, single reads, populated links, joins, virtual fields, and filters through relationships. Nobody can probe for a hidden document with `where[author.team]`, because the documents they can't see were never in the result to begin with.
 
-A document you can't read is a 404, not a 403 that admits it's there. Updates and deletes are checked against the stored document inside the write. A field you can't read is missing from every response, and filtering or sorting on it is a 403 that names the parameter. API keys stay narrowed by their scopes on top of all of it. Admins pass every rule, so nobody can lock themselves out.
+A document you can't read is a 404, not a 403 that admits it's there. Updates and deletes are checked against the stored document inside the write. A field you can't read is missing from every response, and filtering or sorting on it gets the same 400 as a field that doesn't exist, so nobody learns it's there. API keys stay narrowed by their scopes on top of all of it. Admins pass every rule, so nobody can lock themselves out.
 
 ## Ask what you're allowed to do
 

@@ -70,4 +70,4 @@ Every publish records a version, and so does every draft save that isn't an auto
 
 ## What it can't do yet
 
-What's missing is the screen. In v0.6.0 there's no history screen and no trash screen, so getting an old version back, or a post from last week out of the trash, goes through the [version routes](https://docs.tachyoncms.com/versions) and the [trash routes](https://docs.tachyoncms.com/trash). Both get screens of their own in a later release.
+What's missing is the screen. In v0.7.0 there's no history screen and no trash screen, so getting an old version back, or a post from last week out of the trash, goes through the [version routes](https://docs.tachyoncms.com/versions) and the [trash routes](https://docs.tachyoncms.com/trash). Both get screens of their own in a later release.
