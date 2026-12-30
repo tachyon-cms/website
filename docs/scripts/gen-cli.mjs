@@ -16,7 +16,8 @@ if (!bin || !outDir) {
 const intros = {
   tachyon:
     '`--config` is for the server\'s own commands, `serve`, `migrate`, `schema` and `setup-token`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). `content` talks to a running server instead and ignores `tachyon.toml`.',
-  'tachyon serve': 'The Docker image runs this command by default. Its settings are in [Configuration](/configuration).',
+  'tachyon serve':
+    'The Docker image runs this command by default. Its settings are in [Configuration](/configuration). Started with no accounts, it logs a `setup needed` link holding a one-time setup token: see [Install](/install#get-the-setup-token).',
   'tachyon migrate': '`serve` runs the same migrations on startup, so you only need this to migrate without serving.',
   'tachyon schema': 'How to keep schemas in Git and move them between environments is in [Schema files](/schema-files).',
   'tachyon schema export': 'See [Schema files: Export](/schema-files#export).',

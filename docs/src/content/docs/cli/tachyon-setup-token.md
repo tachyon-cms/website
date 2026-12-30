@@ -13,13 +13,16 @@ Replaces the setup token and prints a link to the admin's setup with the new tok
 Each run retires the token before it, so only the last link works. It runs on the host, with the settings the server uses, and the link names `public_url`, or `http://localhost` and the listening port without it. Once any account exists it refuses, with `setup is done already: sign in, or ask an Admin for an account`. See [Install](/install#get-the-setup-token).
 
 ```text
-Print a new link to the admin's setup. Only before setup
+Print a new link to the admin's setup. Only before setup.
 
 Running it again retires any link already printed or logged: use it when setup waits, so the link in the server's log stops working. During a rolling upgrade of an install that was never set up, replicas older than the setup token still accept setup without one until they're replaced.
 
 Usage: tachyon setup-token [OPTIONS]
 
 Options:
-      --config <CONFIG>  Config file for serve, migrate and schema. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
-  -h, --help             Print help
+      --config <CONFIG>
+          Config file for serve, migrate and schema. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
+
+  -h, --help
+          Print help (see a summary with '-h')
 ```
