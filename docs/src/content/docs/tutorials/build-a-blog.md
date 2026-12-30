@@ -1,11 +1,11 @@
 ---
 title: Build a blog
-description: Build a blog API with TachyonCMS v0.6.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
+description: Build a blog API with TachyonCMS v0.7.0, from an empty Postgres to posts with authors, drafts only their author can see, and a front page query.
 time: about 30 minutes
-tested: { version: 0.6.0, date: 2026-12-22, by: ci }
+tested: { version: 0.7.0, date: 2026-12-29, by: ci }
 ---
 
-In this tutorial you build the back end of a small blog with TachyonCMS v0.6.0. By the end you'll have:
+In this tutorial you build the back end of a small blog with TachyonCMS v0.7.0. By the end you'll have:
 
 - two authors, Ann and Ben, who sign in and write posts;
 - a `posts` collection with a title, slug, body, date, author and a `published` flag;
@@ -38,7 +38,7 @@ docker run -d --name tachyon-db --network tachyon \
 docker run -d --name tachyon --network tachyon -p 127.0.0.1:3000:3000 \
   -e TACHYON_DATABASE_URL=postgres://tachyon:tachyon@tachyon-db:5432/tachyon \
   -e TACHYON_PUBLIC_URL=http://localhost:3000 \
-  ghcr.io/tachyon-cms/tachyoncms:v0.6.0
+  ghcr.io/tachyon-cms/tachyoncms:v0.7.0
 ```
 
 Check that it's up:
@@ -51,19 +51,26 @@ You should see two lines like these:
 
 ```json
 {"timestamp":"2026-12-05T19:13:22.567820Z","level":"INFO","fields":{"message":"listening","addr":"0.0.0.0:3000"},"target":"tachyon"}
-{"timestamp":"2026-12-05T19:13:22.569871Z","level":"WARN","fields":{"message":"setup needed: create the first Admin with POST /api/setup (see the README's First run)"},"target":"tachyon"}
+{"timestamp":"2026-12-05T19:13:22.569871Z","level":"WARN","fields":{"message":"setup needed: open http://localhost:3000/admin/setup#token=k3JwQ9vT1xZcL0mRb7NfYh2UaD8sEoGiW5pXtV6yHnA to create the first Admin"},"target":"tachyon"}
 ```
 
-The warning is expected. You create the Admin next.
+The warning is expected, and so is the token in it. You create the Admin next.
 
 ## 2. Create the Admin and sign in
 
-The first account is the Admin. Passwords need at least 12 characters, and ones known from data breaches are refused. A password that is one character repeated, or the account's own email in any case, is refused too:
+The first account is the Admin. Setup needs the one-time token from that warning. This asks the container for a fresh one, which replaces the first, and keeps it in `$SETUP_TOKEN`:
+
+```sh
+SETUP_TOKEN=$(docker exec tachyon tachyon setup-token | sed 's/.*token=//')
+export SETUP_TOKEN
+```
+
+Passwords need at least 12 characters, and ones known from data breaches are refused. A password that is one character repeated, or the account's own email in any case, is refused too:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup \
   -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}'
 ```
 
 ```json

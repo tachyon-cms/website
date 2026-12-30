@@ -34,11 +34,11 @@ A publish shows up within five minutes, and TachyonCMS sees one request per page
 
 A fully static site, pure HTML on a CDN, has nothing to revalidate: it changes when it's rebuilt. Every static host gives you a build hook, a secret URL that starts a build when you `POST` to it. Netlify, Vercel and Cloudflare Pages all have them. Call it on a schedule.
 
-Rebuilding every 15 minutes whether anything changed or not wastes build minutes. Better to check first. A collection changes when its newest `updatedAt` moves or its number of documents changes, which covers edits, publishes, unpublishes and deletes. Both come back from one small request per collection. List every collection your site shows, the ones it reaches through links included, since a renamed author changes a post page without changing the post. A [global](/guides/globals-for-navigation) changes when its own `updatedAt` does: `GET /api/globals/site?select[updatedAt]=true`.
+Rebuilding every 15 minutes whether anything changed or not wastes build minutes. Better to check first. A collection changes when its newest `updatedAt` moves or its number of documents changes, which covers edits, publishes, unpublishes and deletes. Both come back from one small request per collection. List every collection your site shows, the ones it reaches through links included, since a renamed author changes a post page without changing the post. A [global](/guides/globals-for-navigation) changes when its own `updatedAt` does: `GET /api/globals/site?select[updatedAt]=true`. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows.
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN

@@ -8,7 +8,7 @@ sidebar:
   order: 1
 ---
 
-`--config` is for the server's own commands, `serve`, `migrate` and `schema`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). `content` talks to a running server instead and ignores `tachyon.toml`.
+`--config` is for the server's own commands, `serve`, `migrate`, `schema` and `setup-token`, before or after the subcommand. Every setting in the file can also come from a `TACHYON_*` environment variable: see the [configuration reference](/reference/config). `content` talks to a running server instead and ignores `tachyon.toml`.
 
 ```text
 TachyonCMS server
@@ -16,11 +16,12 @@ TachyonCMS server
 Usage: tachyon [OPTIONS] <COMMAND>
 
 Commands:
-  serve    Run pending migrations, then serve the API
-  migrate  Run pending migrations and exit
-  schema   Keep collection schemas in a JSON file: export, compare, apply
-  content  Keep a server's content as a folder of Markdown and JSON files. Uses TACHYON_API_KEY
-  help     Print this message or the help of the given subcommand(s)
+  serve        Run pending migrations, then serve the API
+  migrate      Run pending migrations and exit
+  schema       Keep collection schemas in a JSON file: export, compare, apply
+  setup-token  Print a new link to the admin's setup. Only before setup
+  content      Keep a server's content as a folder of Markdown and JSON files. Uses TACHYON_API_KEY
+  help         Print this message or the help of the given subcommand(s)
 
 Options:
       --config <CONFIG>  Config file for serve, migrate and schema. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable

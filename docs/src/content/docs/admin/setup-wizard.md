@@ -7,13 +7,17 @@ A new install has no accounts, and nothing can change until the first Admin exis
 
 New in v0.5.0, with the [admin](/admin). A script can still [create the first Admin with `curl`](/install#create-the-first-admin), the only way before v0.5.0.
 
-:::caution[Whoever gets there first becomes the Admin]
-Until setup is done, anyone who can reach the server can finish it, just as anyone can send `POST /api/setup`. Run setup before you open the server to anyone else. The server's log line, `setup needed: open http://localhost:3000/admin/ to create the first Admin`, names the address to use.
+:::note[The link in the log is the key]
+Setup needs a one-time setup token, so a stranger who finds your server before you do can't become its Admin. The server logs it once, as a link: `setup needed: open http://localhost:3000/admin/setup#token=k3JwQ9vT1xZcL0mRb7NfYh2UaD8sEoGiW5pXtV6yHnA to create the first Admin`. Open that link and you're in. The token sits after the `#`, which a browser never sends, so no proxy's log has it.
 :::
 
 ## Create your account
 
-Open `/admin/`. While setup is needed, every admin address brings you here, to `Your account`. It asks for a `Name`, an `Email` and a `Password`, then `Create account`.
+Open the link from the log. The wizard takes the token from it, removes it from the address bar, and keeps it in memory only, so a reload loses it. It asks for a `Name`, an `Email` and a `Password`, then `Create account`, on `Your account`.
+
+Only the fragment counts. A `?token=` in the address is ignored and removed from it too, because a query string travels to every proxy on the way and no server prints that form.
+
+Opened `/admin/` without the link? While setup is needed, every admin address still brings you here, and the form has one more field, `Setup token`, with the hint `It's in the server log, in the line that starts with setup needed.` Paste the token from that line: everything after `token=`. If it's wrong, the field says the hint again. Log gone, or this server isn't the one that made the token? Run [`tachyon setup-token`](/cli/tachyon-setup-token) on the host and open the link it prints.
 
 The password rules are the server's own, and so are its words when it refuses one: at least 12 characters, not known from a data breach, not one character repeated and not your email. [Password rules](/sign-in#password-rules) lists them. Each problem shows under its field and in a list at the top, and each line in the list takes you to the field.
 

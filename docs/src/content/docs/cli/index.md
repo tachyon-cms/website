@@ -17,6 +17,7 @@ TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations an
 | [`tachyon schema export`](/cli/tachyon-schema-export) | Writes every collection's schema as JSON. |
 | [`tachyon schema diff`](/cli/tachyon-schema-diff) | Shows what applying a schema file would change, without changing anything. |
 | [`tachyon schema apply`](/cli/tachyon-schema-apply) | Applies a schema file. Changes that delete or retype data need `--yes`. |
+| [`tachyon setup-token`](/cli/tachyon-setup-token) | Prints a new link to the admin's setup, with a fresh one-time token in it. Only before setup. |
 | [`tachyon content push`](/cli/tachyon-content-push) | Puts a folder of Markdown and JSON on a server, images included, and publishes it with `--publish`. |
 | [`tachyon content pull`](/cli/tachyon-content-pull) | Writes a server's content out as the files push reads. |
 
@@ -24,7 +25,7 @@ TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations an
 
 ## Global options
 
-`--config <CONFIG>` names the config file, `tachyon.toml` by default. It's for `serve`, `migrate` and `schema`, before or after the subcommand. Every setting can also come from a `TACHYON_*` environment variable; the [configuration reference](/reference/config) lists them. [`tachyon content`](/content-files) talks to a running server, ignores `tachyon.toml`, and stops with `--config is for the server's own commands`.
+`--config <CONFIG>` names the config file, `tachyon.toml` by default. It's for `serve`, `migrate`, `schema` and `setup-token`, before or after the subcommand. Every setting can also come from a `TACHYON_*` environment variable; the [configuration reference](/reference/config) lists them. [`tachyon content`](/content-files) talks to a running server, ignores `tachyon.toml`, and stops with `--config is for the server's own commands`.
 
 `tachyon --version` prints the version, and `--help` on any command prints the text shown on its page.
 

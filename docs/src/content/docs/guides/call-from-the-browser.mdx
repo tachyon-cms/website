@@ -15,11 +15,11 @@ What you do instead is make the call from somewhere that isn't a browser on anot
 
 ## See it for yourself
 
-On a fresh server with one post, this is what a browser on `http://localhost:5173` gets. First the preflight, which a browser sends before any request with an `authorization` header or a JSON body:
+On a fresh server with one post, this is what a browser on `http://localhost:5173` gets. First the preflight, which a browser sends before any request with an `authorization` header or a JSON body. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN

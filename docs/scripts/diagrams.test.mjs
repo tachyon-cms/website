@@ -34,6 +34,12 @@ for (const f of sources) {
     const used = [...svg.matchAll(/\s(?:fill|stroke|color|stop-color)="([^"]+)"/g)].map((m) => m[1].toLowerCase());
     assert.deepEqual([...new Set(used.filter((c) => !allowed.has(c) && !c.startsWith("url(#")))], []);
   });
+
+  test(`${name}.svg paints its text and borders, not the <img> default black`, () => {
+    const used = new Set([...svg.matchAll(/\s(?:fill|stroke)="([^"]+)"/g)].map((m) => m[1].toLowerCase()));
+    const { text, blue } = palette();
+    assert.ok(used.has(text) && used.has(blue), `missing ${[text, blue].filter((c) => !used.has(c)).join(" and ")}`);
+  });
 }
 
 test("the checks catch what they are for", () => {

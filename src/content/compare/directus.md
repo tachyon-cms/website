@@ -13,7 +13,7 @@ rows:
     them: REST and GraphQL from your database, plus an SDK and realtime.
     source: https://directus.com/docs/getting-started/overview
   - topic: Editing
-    tachyon: A first admin at `/admin/` with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Admins build the content types there too. Users and history still go through the API.
+    tachyon: A first admin at `/admin/` with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Admins build the content types there too, and add people and set their roles. History and the trash still go through the API.
     them: The Data Studio, a web app for your team's content, files, users and dashboards.
     source: https://directus.com/docs/getting-started/overview
   - topic: Drafts and versions
@@ -45,7 +45,7 @@ rows:
     them: Free for organizations under $5M in annual revenue with fewer than 50 employees. Paid plans start at $89 a month billed yearly, and Directus Cloud adds $89 a month billed yearly on top.
     source: https://directus.com/pricing
 notYet:
-  - The admin is a first one. Someone who doesn't write code can write and publish, but not manage users or restore an old version.
+  - The admin is a first one. Someone who doesn't write code can write, publish and manage people, but not restore an old version or empty the trash.
   - No translations or GraphQL.
   - It won't sit on a database you already have. TachyonCMS wants its own Postgres.
   - No extensions, and no hosted service.
@@ -56,6 +56,6 @@ notYet:
 
 **Pick Directus** if you already have a SQL database and want an API and an editing app on top of it this afternoon. It takes six databases, the Data Studio is ready for editors, and versions, translations and extensions are all there. If your organization fits under its free threshold, it costs nothing to self-host.
 
-**Pick TachyonCMS** if you want a plain MIT license that's the same for every organization, and you're starting fresh on Postgres. Your editors get a first admin, and you'll still call the API for users and history.
+**Pick TachyonCMS** if you want a plain MIT license that's the same for every organization, and you're starting fresh on Postgres. Your editors get a first admin, and you'll still call the API for history and the trash.
 
 Moving an existing database? Directus is built for that. TachyonCMS isn't.

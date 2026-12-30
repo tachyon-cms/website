@@ -11,11 +11,11 @@ Why on the server? Because the content routes send no CORS headers, so a browser
 
 ## Follow along
 
-Every example on this page runs, in order, against a fresh server. This sets one up: an Admin, `authors` and `posts`, and 120 posts by Ann, the newest three with real titles.
+Every example on this page runs, in order, against a fresh server. This sets one up: an Admin, `authors` and `posts`, and 120 posts by Ann, the newest three with real titles. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows.
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN

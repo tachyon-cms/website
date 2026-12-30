@@ -28,7 +28,7 @@ It works on any read of a collection or a global, one document or a whole list, 
   <figcaption>A table and a picture in the middle of a post. The picture sits in the text as a card you can swap from the media library.</figcaption>
 </figure>
 
-Your writers get an editor with a toolbar, and the toolbar holds only what the field allows. Give a summary field bold, italic and links, and that's all anyone sees there, keyboard shortcuts included. Tables are one button. `Insert` puts a linked document, a file from the media library or one of the field's blocks into the text, where each one sits as a card. A file's card carries its own fields, such as a caption, and a block's card holds the block's fields.
+Your writers get an editor with a toolbar, and the toolbar holds only what the field allows. Give a summary field bold, italic and links, and that's all anyone sees there, keyboard shortcuts included. Tables are one button, and with the cursor in a table the same button adds or deletes a row or a column. `Insert` puts a linked document, a file from the media library or one of the field's blocks into the text, where each one sits as a card. A file's card carries its own fields, such as a caption, and a block's card holds the block's fields.
 
 Paste from Word, Google Docs or a web page and the formatting the field knows comes along. Colors, fonts and anything else it doesn't know are dropped. Drop an image file onto the editor and it uploads, then lands in the text.
 

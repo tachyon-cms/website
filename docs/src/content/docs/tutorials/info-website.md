@@ -2,7 +2,7 @@
 title: Build an information website
 description: Build a small café website from blocks, a menu global and one photo in TachyonCMS, then turn it into static HTML with Astro. Every step runs on your machine.
 time: about 40 minutes
-tested: { version: 0.6.0, date: 2026-12-22, by: ci }
+tested: { version: 0.7.0, date: 2026-12-29, by: ci }
 ---
 
 By the end of this tutorial you'll have the website of a small café, Harbour Café: three pages built from blocks, a menu and footer an editor can change without a deploy, and a photo served in AVIF, WebP and JPEG at two widths. The content lives in TachyonCMS. The pages are plain HTML that [Astro](https://astro.build) builds from it, and a change to the content is one push and one build away from the site.
@@ -36,7 +36,7 @@ services:
       interval: 1s
 
   cms:
-    image: ghcr.io/tachyon-cms/tachyoncms:v0.6.0
+    image: ghcr.io/tachyon-cms/tachyoncms:v0.7.0
     environment:
       TACHYON_DATABASE_URL: postgres://tachyon:not-real@db:5432/tachyon
       TACHYON_PUBLIC_URL: http://localhost:3000
@@ -59,11 +59,11 @@ It's the file from [Develop locally](/guides/local-development#the-compose-file)
 docker compose up -d --wait
 ```
 
-Then create the first Admin, which is you, and sign in. The second request keeps a session token in `$TOKEN` for the rest of the tutorial:
+Then create the first Admin, which is you, and sign in. The second request keeps a session token in `$TOKEN` for the rest of the tutorial. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN

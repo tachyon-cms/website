@@ -1,6 +1,6 @@
 ---
 title: HTTP API
-description: How requests to the TachyonCMS v0.6.0 HTTP API work, and a table of every endpoint.
+description: How requests to the TachyonCMS v0.7.0 HTTP API work, and a table of every endpoint.
 ---
 
 Every endpoint TachyonCMS v0.6.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, the preview and share link endpoints in v0.4.0, one document's access in v0.5.0, and the delete preview, upload limits and many documents' access in v0.6.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
@@ -51,8 +51,8 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 
 | Method and path | Does | Who |
 |---|---|---|
-| [`GET /api/setup`](/reference/http-api/auth#get-apisetup) | Says whether setup is needed. | Anyone |
-| [`POST /api/setup`](/reference/http-api/auth#post-apisetup) | Creates the first Admin. | Anyone, once |
+| [`GET /api/setup`](/reference/http-api/auth#get-apisetup) | Says whether setup is needed, and that it wants a token. | Anyone |
+| [`POST /api/setup`](/reference/http-api/auth#post-apisetup) | Creates the first Admin. | Anyone with the setup token, once |
 | [`POST /api/auth/login`](/reference/http-api/auth#post-apiauthlogin) | Signs in. | Anyone |
 | [`POST /api/auth/logout`](/reference/http-api/auth#post-apiauthlogout) | Signs out. | Session |
 | [`GET /api/auth/me`](/reference/http-api/auth#get-apiauthme) | Returns your account. | Signed in |

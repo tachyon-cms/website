@@ -1,6 +1,6 @@
 ---
 title: "Keep your posts in Git. Push them from CI. Pull them back out."
-summary: "One command turns a folder of Markdown into documents on your server. Run it again with nothing changed and it writes nothing at all. A second command brings the server back out as files you can push again. All of it has shipped since v0.4.0."
+summary: "One command turns a folder of Markdown into documents on your server. Run it again with nothing changed and it writes nothing at all. A second command brings the server back out as files you can push again. Both commands have shipped since v0.4.0."
 description: "Keep posts as Markdown in Git, push them to TachyonCMS from your laptop or CI, images included, and pull the server back out as files."
 status: today
 sources:
@@ -23,7 +23,7 @@ content/
   posts/img/sourdough.jpg
 ```
 
-The file name is the slug. Front matter keys are field names, and the Markdown body lands in the post's rich text field. `author: rosa` names an author by slug, and push looks up the id for you. Anything starting with `.` or `_` stays home, so `_drafts/` never leaves your laptop.
+The file name is the slug. Front matter keys are field names, and the Markdown body lands in the post's rich text field. Got two of those? `_body` in the front matter says which one the body fills, and pull writes it back the same way. `author: rosa` names an author by slug, and push looks up the id for you. Anything starting with `.` or `_` stays home, so `_drafts/` never leaves your laptop.
 
 ## Push twice, and the second one writes nothing
 
