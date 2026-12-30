@@ -1,6 +1,6 @@
 ---
 name: WordPress
-summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.7.0 is an API and a first admin for writing, publishing, building content types and managing people."
+summary: "WordPress hands an editor a finished site on day one. TachyonCMS v0.7.0 is an API and a first admin for writing, publishing, content types and people."
 checked: 2026-10-28
 rows:
   - topic: Built with
