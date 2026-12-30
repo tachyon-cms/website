@@ -55,7 +55,7 @@ It works from the keyboard, from setup to a published post, and holds up on a 32
 
 ## What it can't do yet
 
-It's a first admin, not a finished one. There's no screen yet for users and roles, for your own password and API keys, or for the trash and version history, and there's no live preview pane. Those still go through the API. The [roadmap](/roadmap) has them next. And in the builder, you can't rename a slug yet, and a saved change can't be undone.
+It's a first admin, not a finished one. Since v0.7.0 there are screens for users and roles, and your own account sits in the top-right menu. What's still missing is a screen for the trash and one for version history, and there's no live preview pane. The trash and history still go through the API. The [roadmap](/roadmap) has them next. And in the builder, you can't rename a slug yet, and a saved change can't be undone.
 
 ## The test it has to pass
 

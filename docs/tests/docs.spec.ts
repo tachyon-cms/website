@@ -126,6 +126,7 @@ test('a generated CLI page marks the CLI tab current and lists every command in 
     '/cli/tachyon-schema-export',
     '/cli/tachyon-schema-diff',
     '/cli/tachyon-schema-apply',
+    '/cli/tachyon-setup-token',
     '/cli/tachyon-content',
     '/cli/tachyon-content-push',
     '/cli/tachyon-content-pull',
