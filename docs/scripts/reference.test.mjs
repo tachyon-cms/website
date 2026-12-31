@@ -1,9 +1,21 @@
 // The reference pages must cover the whole surface of v0.6.0 (v0.5.0's and what v0.6.0
-// added), and nothing else.
+// added) and what later releases add below, and nothing else.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { configKeys, errors, fieldOptions, fieldTypes, livePreview, operators, routes, storageKeys } from './v0.6.0-surface.mjs';
+import { configKeys as releasedKeys, errors, fieldOptions, fieldTypes, livePreview, operators, routes as releasedRoutes, storageKeys } from './v0.6.0-surface.mjs';
+
+// v0.7.0's one new key: `[uploads] allow_skip_safe_fetch` in crates/tachyon/src/config.rs.
+// The next release's: `[jobs] keep_finished_days` and `keep_failed_days`.
+const configKeys = [...releasedKeys, 'uploads.allow_skip_safe_fetch', 'jobs.keep_finished_days', 'jobs.keep_failed_days'];
+
+// The next release's jobs routes, in crates/tachyon-api/src/lib.rs. `GET /api/admin/jobs/{id}` is v0.3.0's.
+const routes = [
+  ...releasedRoutes,
+  'GET /api/admin/jobs',
+  'POST /api/admin/jobs/{id}/retry',
+  'POST /api/admin/jobs/{id}/cancel',
+];
 
 const page = (name) =>
   readFileSync(new URL(`../src/content/docs/reference/${name}.md`, import.meta.url), 'utf8');
@@ -23,7 +35,7 @@ const tableNames = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((m) =>
 
 const sorted = (xs) => [...xs].sort();
 
-const apiAreas = ['auth', 'users-and-roles', 'collections', 'documents', 'drafts-and-history', 'uploads'];
+const apiAreas = ['auth', 'users-and-roles', 'collections', 'documents', 'drafts-and-history', 'uploads', 'jobs'];
 
 test('the http-api area pages have one section per endpoint between them', () => {
   const headings = apiAreas.flatMap((area) =>

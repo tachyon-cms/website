@@ -11,7 +11,9 @@ Scheduled publishes, image sizes, file cleanups and large schema changes run as 
 
 A job that finished or was cancelled stays listed for 30 days, and a failed one for 90, so a failure is still there when you get to it. [`keep_finished_days` and `keep_failed_days`](/configuration#jobs) change both. Workers clear older ones away.
 
-## `GET /api/admin/jobs`
+## Read jobs
+
+### `GET /api/admin/jobs`
 
 Lists jobs.
 
@@ -21,7 +23,7 @@ Lists jobs.
 | Returns | `200` and a page of jobs |
 | Errors | `400` a bad parameter; `401`; `403` |
 
-### Query parameters
+#### Query parameters
 
 | Parameter | Description |
 |---|---|
@@ -34,11 +36,11 @@ Lists jobs.
 
 A parameter that isn't in the table, one given twice, a time that isn't RFC 3339, an `after` that isn't a UUID, a `page` or `limit` that isn't a whole number, a negative `limit` or a `page` below `1` is a `400`.
 
-### Order
+#### Order
 
 `state=failed` lists the latest failure first. Every other list is newest job first, by ID.
 
-### Response
+#### Response
 
 ```sh
 curl 'localhost:3000/api/admin/jobs?state=failed&since=2027-01-04T00:00:00Z' \
@@ -89,7 +91,7 @@ curl 'localhost:3000/api/admin/jobs?state=failed&since=2027-01-04T00:00:00Z' \
 
 With `limit=0` the answer is `{"totalDocs": 3}` and nothing else, which is a cheap way to badge a count.
 
-### The job object
+#### The job object
 
 | Field | Type | Description |
 |---|---|---|
@@ -109,13 +111,13 @@ With `limit=0` the answer is `{"totalDocs": 3}` and nothing else, which is a che
 
 A row never carries the job's payload, its stored result, its dedupe key or the server's log of the run.
 
-#### `document.title`
+##### `document.title`
 
 The title is read the way you would read the document. If you may read its drafts, it comes from the draft. Otherwise it comes from the published copy. It uses the collection's `admin.useAsTitle` field, or the first of `title` and `name` that holds a non-empty string or a number, and only if you may read that field.
 
 The title is `null` when you can't read the document, when the title field is hidden from you, when the document is in the trash, and when it's gone. The `collection` and `id` still show.
 
-#### `error`
+##### `error`
 
 Always has a `code`: one of the [codes below](#error-codes). A job that failed and will run again carries the code of its last run until it finishes, and a job that succeeds carries none.
 
@@ -123,9 +125,9 @@ For `invalid` and `refused`, `error` also has a `problem`, as long as you can re
 
 Errors on fields you can't read are left out of `errors`, and `hiddenErrors` counts them. It's missing when none were left out. For any other code, or when you can't read the document, you get the code alone.
 
-## `GET /api/admin/jobs/{id}`
+### One job
 
-Reads one job.
+`GET /api/admin/jobs/{id}` reads one job. It's the endpoint the content-types builder polls for a schema job, so [its section](/reference/http-api/collections#get-apiadminjobsid) sits with the collections endpoints. Anyone who manages users can read any job with it.
 
 | | |
 |---|---|
@@ -154,7 +156,7 @@ Each kind of job has a policy. `canRetry` and `canCancel` in every row follow it
 
 A retry applies only to a `failed` job, and a cancel only to a `queued` one. Both answer with the job's row, as `GET /api/admin/jobs/{id}` would, and both are open to whoever may list jobs: the `users` ability, with the `admin` scope for a key. Anyone else gets a `403`. An ID that isn't a job is a `404`.
 
-## `POST /api/admin/jobs/{id}/retry`
+### `POST /api/admin/jobs/{id}/retry`
 
 Puts a failed job back in the queue.
 
@@ -177,7 +179,7 @@ A worker left over from the failed run can't finish the retried job. Two retries
 
 For a `publish` or `unpublish`, the check runs while the document is locked, so no edit can land between the check and the requeue.
 
-### Retry refusals
+#### Retry refusals
 
 Every refusal is a `409` with a `code`. Match on that, not the text.
 
@@ -188,7 +190,7 @@ Every refusal is a `409` with a `code`. Match on that, not the text.
 | `changed_since` | What the job works on moved after it failed. For a publish or unpublish: the document was edited, published, trashed or deleted, a later job was queued for it, or its content type changed. For a schema job: the content type changed. Look at the document, then queue the change again if you still want it. |
 | `newer_pending` | Another job for the same thing is already queued. |
 
-## `POST /api/admin/jobs/{id}/cancel`
+### `POST /api/admin/jobs/{id}/cancel`
 
 Cancels a job that hasn't started.
 
@@ -205,7 +207,7 @@ curl -X POST localhost:3000/api/admin/jobs/01a18491-2c04-7e61-8f3b-5e7d4d0e1a90/
 
 Cancelling a scheduled publish or unpublish stops only that job. The document's other scheduled job stays, and its `scheduled` status clears once nothing is pending. The document's lock is taken first, the way a write takes it. Each cancel writes a `job.cancelled` entry to the audit log with your account.
 
-### Cancel refusals
+#### Cancel refusals
 
 | Code | When |
 |---|---|

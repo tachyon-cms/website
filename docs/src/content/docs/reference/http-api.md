@@ -1,6 +1,6 @@
 ---
 title: HTTP API
-description: How requests to the TachyonCMS v0.6.0 HTTP API work, and a table of every endpoint.
+description: How requests to the TachyonCMS v0.7.0 HTTP API work, and a table of every endpoint.
 ---
 
 Every endpoint TachyonCMS v0.6.0 serves. The drafts, versions, scheduling, trash and upload endpoints are new in v0.3.0, the preview and share link endpoints in v0.4.0, one document's access in v0.5.0, and the delete preview, upload limits and many documents' access in v0.6.0, and each is marked as such. This page covers what they share and lists them all. Each area has its own page with a section per endpoint: [Sign-in and keys](/reference/http-api/auth), [Users and roles](/reference/http-api/users-and-roles), [Content types](/reference/http-api/collections), [Documents](/reference/http-api/documents), [Drafts and history](/reference/http-api/drafts-and-history) and [Uploads](/reference/http-api/uploads).
@@ -78,9 +78,10 @@ Any endpoint can also return `400` for a body that isn't JSON, `401` for credent
 | [`GET /api/admin/collections/{slug}`](/reference/http-api/collections#get-apiadmincollectionsslug) | Reads a content type. | Signed in |
 | [`PUT /api/admin/collections/{slug}`](/reference/http-api/collections#put-apiadmincollectionsslug) | Changes a content type. | `schemas` ability |
 | [`POST /api/admin/collections/{slug}/preview`](/reference/http-api/collections#post-apiadmincollectionsslugpreview) | Previews a change. | `schemas` ability |
-| [`GET /api/admin/jobs/{id}`](/reference/http-api/collections#get-apiadminjobsid) | New in v0.3.0. A large schema create, change, preview or delete running as a job. | `schemas` ability |
+| [`GET /api/admin/jobs/{id}`](/reference/http-api/collections#get-apiadminjobsid) | Reads one job. New in v0.3.0, for a large schema create, change, preview or delete running as a job; [any job](/reference/http-api/jobs#one-job) for whoever manages users. | `schemas` ability for a schema job; `users` ability, and the `admin` scope for a key, for any job |
 | [`GET /api/admin/jobs`](/reference/http-api/jobs#get-apiadminjobs) | Lists background jobs, failed ones included, with why they failed. | `users` ability, and the `admin` scope for a key |
-| [`GET /api/admin/jobs/{id}`](/reference/http-api/jobs#get-apiadminjobsid) | Reads one job. | `users` ability, and the `admin` scope for a key |
+| [`POST /api/admin/jobs/{id}/retry`](/reference/http-api/jobs#post-apiadminjobsidretry) | Puts a failed job back in the queue. | `users` ability, and the `admin` scope for a key |
+| [`POST /api/admin/jobs/{id}/cancel`](/reference/http-api/jobs#post-apiadminjobsidcancel) | Cancels a job that hasn't started. | `users` ability, and the `admin` scope for a key |
 | [`POST /api/admin/collections/{slug}/delete-preview`](/reference/http-api/collections#post-apiadmincollectionsslugdelete-preview) | New in v0.6.0. What deleting a collection or global would remove, and what depends on it. | `schemas` ability |
 | [`DELETE /api/admin/collections/{slug}`](/reference/http-api/collections#delete-apiadmincollectionsslug) | Deletes a content type. Collections and globals from v0.6.0. | `schemas` ability |
 | [`GET /api/admin/uploads`](/reference/http-api/collections#get-apiadminuploads) | New in v0.6.0. The storage names and upload limits a schema can use. | `schemas` ability |
