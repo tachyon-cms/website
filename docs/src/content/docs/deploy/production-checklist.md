@@ -33,6 +33,7 @@ v0.6.0 hasn't had an outside security review, and the next release can still cha
 
 - **Publish only the proxy.** The binary listens on `127.0.0.1:3000` unless you set [`listen`](/configuration#listen). The Docker image listens on `0.0.0.0:3000` inside its container, so publish only the proxy's ports, as the Caddy Compose file does, or bind the CMS port to `127.0.0.1`.
 - **Keep Postgres private.** Only the CMS needs to reach it.
+- **Check Postgres's certificate.** If the database is on another machine, add `sslmode=verify-full` to `database_url`. Without it the server logs a warning at startup. See [`database_url`](/configuration#database_url).
 
 ## The database
 

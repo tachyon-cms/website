@@ -82,6 +82,22 @@ Error: missing field `database_url`
 
 `tachyon serve` sets `statement_timeout` to 35 seconds on its connections, so Postgres cancels a query a little after its request has given up at 30. Schema changes, index builds and migrations lift the limit for themselves. If a connection pooler such as PgBouncer sits in front of Postgres, use session pooling: the server sets per-connection limits and holds advisory locks for index builds, and transaction pooling would hand those to someone else.
 
+If Postgres runs on another machine, add `sslmode=verify-full` to the URL:
+
+```toml
+database_url = "postgres://tachyon:secret@db.example.com:5432/tachyon?sslmode=verify-full"
+```
+
+Without an `sslmode`, the connection uses `prefer`, which falls back to plain text when the server doesn't offer TLS. `require` encrypts but takes any certificate. Either way, anyone on the network between can read or change what's sent, and that includes password hashes and token hashes. `verify-full` checks the certificate and the host name; `verify-ca` checks the certificate only. The server trusts the public certificate authorities built into it, not the machine's own store, so a database whose certificate comes from a private CA, as many hosted ones do, needs that CA named with `sslrootcert=/path/to/ca.pem` in the URL. `PGSSLMODE` and `PGSSLROOTCERT` work too.
+
+When `database_url` names a host across a network and asks for neither `verify-full` nor `verify-ca`, `tachyon serve` logs a warning at startup, after `listening`, and carries on:
+
+```text
+database_url reaches Postgres at db.example.com without checking its certificate, so anyone on the network between can read or change what's sent, password hashes and tokens included; add sslmode=verify-full to it
+```
+
+It stays quiet for `localhost`, loopback, private and link-local addresses, a Unix socket, and a one-word host name such as a container's `postgres`. Any name with a dot in it counts as across a network, so `db.internal` gets the warning.
+
 ### `database_pool`
 
 New in v0.3.0. The most Postgres connections the server keeps open, from 3 to 1000. Two more, outside the pool: one listens for schema changes made by other servers, and one answers `/readyz`, which the server opens at the first readiness check and keeps. Count both when you add up what Postgres has to hold: every server's pool plus two each. v0.2.0 has no `database_pool`, and stops on it as an unknown key.
