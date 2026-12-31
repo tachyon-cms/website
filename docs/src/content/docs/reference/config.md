@@ -1,6 +1,6 @@
 ---
 title: Configuration keys
-description: Every TachyonCMS v0.6.0 setting and environment variable, with its type and default, including the [jobs], [trash], [uploads], [storage] and [live_preview] sections.
+description: Every TachyonCMS v0.7.0 setting and environment variable, with its type and default, including the [jobs], [trash], [uploads], [storage] and [live_preview] sections.
 ---
 
 Every setting, in one table per section. For how settings are loaded and what each one is for, see [Configuration](/configuration).
@@ -112,6 +112,7 @@ New in v0.3.0. See [Storage](/storage#uploads). `decodes` and `job_decodes` are 
 | `timeout` | `TACHYON_UPLOADS__TIMEOUT` | duration, under 1 h | `10m` | How long a request carrying a file may take. |
 | `decodes` | `TACHYON_UPLOADS__DECODES` | integer, 1 to 64 | `2` | New in v0.4.0. Images decoding at once, each holding up to `max_pixels` in memory. The rest wait their turn. |
 | `job_decodes` | `TACHYON_UPLOADS__JOB_DECODES` | integer, 1 to `decodes` minus 1 (1 when `decodes` is 1) | `1` | New in v0.4.0. Of those, the most that [size jobs](/uploads#sizes) take, so uploads keep a decode of their own. With `decodes = 1`, the two take turns. |
+| `allow_skip_safe_fetch` | `TACHYON_UPLOADS__ALLOW_SKIP_SAFE_FETCH` | boolean | `false` | Whether a collection's [`skipSafeFetch`](/uploads#paste-from-a-url) may turn off the private-address check on URL pastes. Off, `skipSafeFetch` is ignored and a schema that sets it is refused. Only the host can turn it on: no API request can. For development. |
 
 A size is a whole number followed by `B`, `KB`, `MB`, `GB`, `KiB`, `MiB` or `GiB`, or no unit for bytes. `MB` is 1,000,000 bytes and `MiB` 1,048,576.
 

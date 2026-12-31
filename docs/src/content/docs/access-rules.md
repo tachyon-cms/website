@@ -319,6 +319,12 @@ That changes one pattern: a write-only field, which people fill in but only some
 
 Without the `create` and `update` rules, only Editors and Admins could set it.
 
+### A slug copies its source's value
+
+A [`slug`](/reference/field-types#slug) made `from` another field holds a copy of that field's text, and a field rule on the source doesn't reach the copy. So the server refuses the pair when you save: a slug can't be made from a field with a `read` rule, and a field a slug is made from can't be given one. A rule of `true` hides nothing, so it's fine. The `422` lands on the slug's `from`, or on the rule you just added, and names every slug that breaks it.
+
+You can still hide a field a slug used to be made from, by moving the slug's `from` somewhere else in the same save. Slugs already copied from it stay as they are, in documents, old versions and the trash, and stay readable by everyone who reads the slug, so that save asks you to confirm first: see [Hiding the source of a slug](/content-types#hiding-the-source-of-a-slug). Edit or clear those slugs afterwards.
+
 ## How rules are enforced
 
 | Action | What happens |

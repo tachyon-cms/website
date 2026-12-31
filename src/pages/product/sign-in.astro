@@ -17,7 +17,7 @@ import Exchange from '../../components/diagrams/Exchange.astro';
   <Exchange
     id="keys"
     loop={9500}
-    caption="Real requests to TachyonCMS v0.6.0. Responses are trimmed, and the new key is cut short."
+    caption="Real requests to TachyonCMS v0.7.0. Responses are trimmed, and the new key is cut short."
     panes={[
       {
         head: 'A key for the website, shown once',
@@ -49,6 +49,7 @@ import Exchange from '../../components/diagrams/Exchange.astro';
         head: 'A password from a breach',
         lines: [
           { text: 'POST /api/users', at: 5600, class: 'q' },
+          { text: 'Authorization: Bearer tcs_…', at: 5600, class: 'q' },
           { text: '{ "password": "password1234", … }', at: 5600 },
           { text: '', at: 6300 },
           { text: '422 { "errors": [{', at: 6300, class: 'warn' },

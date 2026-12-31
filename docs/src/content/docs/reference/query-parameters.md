@@ -1,6 +1,6 @@
 ---
 title: Query parameters
-description: Every query parameter the TachyonCMS v0.6.0 API takes, on which routes, with its default, its limits and the error a bad value gets.
+description: Every query parameter the TachyonCMS v0.7.0 API takes, on which routes, with its default, its limits and the error a bad value gets.
 ---
 
 Every parameter a route takes, with its default, its limits and what a bad value gets back. [Querying](/querying) explains filtering and paging with worked examples; this page is for looking things up.

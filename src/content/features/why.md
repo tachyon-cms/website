@@ -57,11 +57,11 @@ There's no `unsafe` code; the compiler is told to refuse it. Fixed queries are c
 
 ## Easy for editors, and the first admin is here
 
-The bar is that someone who has only used WordPress picks it up without training. v0.5.0 is the first admin held to it: writing, drafts, scheduling and a media library, at `/admin/` on your own server, and since v0.6.0 the content types get built there too. [For editors](/editors) tells that story from the editor's chair.
+The bar is that someone who has only used WordPress picks it up without training. v0.5.0 is the first admin held to it: writing, drafts, scheduling and a media library, at `/admin/` on your own server, since v0.6.0 the content types get built there too, and since v0.7.0 you manage your users and roles there. [For editors](/editors) tells that story from the editor's chair.
 
 ## What you can run today
 
-- An API that appears the moment you define a content type, with [twenty-two field types](/product/content-modelling).
+- An API that appears the moment you define a content type, with [twenty-three field types](/product/content-modelling).
 - [Filters, sorting, cursors and populated links](/product/querying), trimmed to what the page needs.
 - [Access rules](/product/access-control) down to a single field, compiled into the query.
 - [Sessions, scoped API keys](/product/sign-in) and passwords checked against known breaches.
@@ -74,7 +74,7 @@ Linux and macOS binaries and a Docker image come with every release, signed.
 
 You'd find these out in an afternoon, so here they are first.
 
-- Your editor needs to log in tomorrow and run the whole site. Users, roles, your own account, version history and the trash have no screen in the admin yet; they go through the API.
+- Your editor needs to log in tomorrow and run the whole site. Version history and the trash have no screen in the admin yet; they go through the API.
 - You want a theme. TachyonCMS serves JSON, so the site that shows it is yours to build.
 - You need a plugin for something. There are none.
 - You publish in more than one language. The admin is English only, and translated content isn't built yet.

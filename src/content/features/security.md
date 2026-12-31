@@ -11,6 +11,7 @@ sources:
   - crates/tachyon-db/src/documents.rs
   - crates/tachyon-api/src/auth/password.rs
   - crates/tachyon-api/src/auth/principal.rs
+  - crates/tachyon-api/src/auth/setup_token.rs
   - .github/workflows/release.yml
   - .github/workflows/scorecard.yml
   - .github/workflows/dco.yml
@@ -40,6 +41,10 @@ Hashed with Argon2id at the OWASP baseline and refused if they appear in a known
 
 The server stores hashes, never the tokens themselves. The session cookie is `__Host-` prefixed, and a write signed in by cookie has to come from your own address.
 
+### First run
+
+A fresh server can't be claimed by whoever finds it first. Making the first Admin takes a one-time token that the server writes only to its own log, and `tachyon setup-token` on the host makes a new one.
+
 ## In every release
 
 ### Signed
@@ -53,6 +58,10 @@ Each binary is built with cargo-auditable, which records the dependency tree ins
 ### Provenance
 
 Every archive and the image carry a build attestation saying which workflow, at which commit, produced them.
+
+### License notices
+
+Each archive ships a `THIRD-PARTY-NOTICES` file with the license of every crate and npm package in the binary. If one can't be read, or isn't on the allowed list, the release fails.
 
 ## In the open
 

@@ -301,6 +301,7 @@ The preview tells you what you're agreeing to:
 | `duplicates` | `unique` fields whose values aren't unique across the documents. |
 | `cleared` | Documents that lose a link because the relationship no longer allows its collection. |
 | `holding` | New in v0.6.0. Per changed path, the documents that lose something: a value at a removed field, a value a retyped field refuses, a link a retarget clears. |
+| `slugCopies` | Only when there are some. Per field the change gives a read rule, the live documents holding a slug copied from it. See [Hiding the source of a slug](#hiding-the-source-of-a-slug). |
 | `indexes` | Indexes the change creates and drops. |
 | `needsConfirmation` | Whether the change needs `"confirm": true`. |
 
@@ -431,6 +432,12 @@ One change per schema waits at a time. Send another while one is queued, large o
 ```
 
 While a change runs, writes to that collection's documents wait for it to finish. Somebody has to run the job, too: at least one server needs `workers` above 0, or use [`tachyon schema apply`](/cli/tachyon-schema-apply), which has no time limit.
+
+### Hiding the source of a slug
+
+A [slug](/reference/field-types#slug) made `from` a field holds a copy of its text, so a field with a read rule can't be a slug's source: the save is refused. To hide a field a slug was made from, move the slug's `from` to another field and add the rule in the same save.
+
+That works, with one catch. Documents that already hold a slug copied from the field keep it. So do their old versions and trashed copies. The rule hides the field, not the copies, and everyone who reads the slug still reads them until you edit or clear them. So the preview counts the live documents in `slugCopies`, `needsConfirmation` turns `true`, and the save needs `"confirm": true`. Without it the `409` says how many: `2 documents already have slugs copied from title. The read rule doesn't change them: they stay visible to everyone who reads the slug until they're edited or cleared.` The admin's review sends the confirmation once you confirm the review.
 
 ### Changes that are refused
 

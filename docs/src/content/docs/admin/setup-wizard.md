@@ -15,6 +15,8 @@ Setup needs a one-time setup token, so a stranger who finds your server before y
 
 Open the link from the log. The wizard takes the token from it, removes it from the address bar, and keeps it in memory only, so a reload loses it. It asks for a `Name`, an `Email` and a `Password`, then `Create account`, on `Your account`.
 
+Only the fragment counts. A `?token=` in the address is ignored and removed from it too, because a query string travels to every proxy on the way and no server prints that form.
+
 Opened `/admin/` without the link? While setup is needed, every admin address still brings you here, and the form has one more field, `Setup token`, with the hint `It's in the server log, in the line that starts with setup needed.` Paste the token from that line: everything after `token=`. If it's wrong, the field says the hint again. Log gone, or this server isn't the one that made the token? Run [`tachyon setup-token`](/cli/tachyon-setup-token) on the host and open the link it prints.
 
 The password rules are the server's own, and so are its words when it refuses one: at least 12 characters, not known from a data breach, not one character repeated and not your email. [Password rules](/sign-in#password-rules) lists them. Each problem shows under its field and in a list at the top, and each line in the list takes you to the field.

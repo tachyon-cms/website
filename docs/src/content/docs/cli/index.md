@@ -6,7 +6,7 @@ sidebar:
   hidden: true
 ---
 
-TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations, checks a running server's health and moves collection schemas in and out of JSON files.
+TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations, checks a running server's health, moves collection schemas in and out of JSON files, and recovers accounts from the host.
 
 ## Commands
 
@@ -21,12 +21,15 @@ TachyonCMS ships as one binary, `tachyon`. It serves the API, runs migrations, c
 | [`tachyon schema apply`](/cli/tachyon-schema-apply) | Applies a schema file. Changes that delete or retype data need `--yes`. |
 | [`tachyon content push`](/cli/tachyon-content-push) | Puts a folder of Markdown and JSON on a server, images included, and publishes it with `--publish`. |
 | [`tachyon content pull`](/cli/tachyon-content-pull) | Writes a server's content out as the files push reads. |
+| [`tachyon users list`](/cli/tachyon-users-list) | Lists every account, with its role and whether it's locked out. |
+| [`tachyon users set-password`](/cli/tachyon-users-set-password) | Sets an account's password from the host, ends its sessions, revokes its API keys and clears its lockout. |
+| [`tachyon users make-admin`](/cli/tachyon-users-make-admin) | Makes an account an Admin, for when nobody can sign in as one. |
 
 [Schema files](/schema-files) walks through `export`, `diff` and `apply` with examples.
 
 ## Global options
 
-`--config <CONFIG>` names the config file, `tachyon.toml` by default. It's for `serve`, `migrate`, `health`, `schema` and `setup-token`, before or after the subcommand. Every setting can also come from a `TACHYON_*` environment variable; the [configuration reference](/reference/config) lists them. [`tachyon content`](/content-files) talks to a running server, ignores `tachyon.toml`, and stops with `--config is for the server's own commands`.
+`--config <CONFIG>` names the config file, `tachyon.toml` by default. It's for `serve`, `migrate`, `health`, `schema`, `users` and `setup-token`, before or after the subcommand. Every setting can also come from a `TACHYON_*` environment variable; the [configuration reference](/reference/config) lists them. [`tachyon content`](/content-files) talks to a running server, ignores `tachyon.toml`, and stops with `--config is for the server's own commands`.
 
 `tachyon --version` prints the version, and `--help` on any command prints the text shown on its page.
 

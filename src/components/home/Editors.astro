@@ -4,8 +4,9 @@ import SignupForm from '../SignupForm.astro';
 import SectionHead from './SectionHead.astro';
 
 // The order on /roadmap (Discussion #35). Rich text and blocks shipped in v0.2.0, drafts and
-// media in v0.3.0, live preview and content as files in v0.4.0, the first admin in v0.5.0 and the
-// content types builder in v0.6.0; the rest doesn't exist yet, and none of it has a date.
+// media in v0.3.0, live preview and content as files in v0.4.0, the first admin in v0.5.0, the
+// content types builder in v0.6.0 and users, roles and your account in v0.7.0; the rest doesn't exist
+// yet, and none of it has a date.
 const coming = [
   ['Rich text and blocks', 'In v0.2.0'],
   ['Drafts, versions and scheduled publishing', 'In v0.3.0'],
@@ -14,7 +15,9 @@ const coming = [
   ['Push and pull content as Markdown files', 'In v0.4.0'],
   ['The admin: write, publish and manage media', 'In v0.5.0'],
   ['Build content types in the admin, and see the cost before you save', 'In v0.6.0'],
-  ['The rest of the admin: users, history, the trash and the preview pane', 'Next'],
+  ['Users, roles and your own account in the admin', 'In v0.7.0'],
+  ['History, the trash, locking and a list of scheduled posts in the admin', 'Next'],
+  ['The preview pane in the admin', 'Later'],
   ['Bulk import', 'After that'],
 ];
 ---
@@ -25,7 +28,7 @@ const coming = [
       <p>
         Publish the Tuesday newsletter? Open <code>/admin/</code> and you'll find a menu down the left, a publish box
         on the right, and Undo after Move to Trash. Drafts, scheduling, rich text and a media library come with it.
-        It's a first admin, so users, history and the trash still go through the API for now. The bar it's held to
+        It's a first admin, so history and the trash still go through the API for now. The bar it's held to
         hasn't moved: someone who has only used WordPress picks it up without training.
       </p>
     </SectionHead>

@@ -13,7 +13,7 @@ sources:
 
 ## One library, wherever the file is needed
 
-Every site has a pile of images somewhere. Covers, headshots, the shop front, a PDF price list that someone keeps asking about. Here they live in a collection like the rest of your content, and in the admin that collection opens as a grid you can drop files onto. Switch to `List` when you'd rather tick boxes and act on many at once.
+Every site has a pile of images somewhere. Covers, headshots, the shop front, a PDF price list that someone keeps asking about. Here they live in a collection like the rest of your content, and in the admin that collection opens as a grid you can drop files onto. Switch to `List` when you'd rather tick boxes and act on many at once. Hunting for one file among hundreds? Filter by type or size, or press `Images only`.
 
 <figure class="shot">
   <a href="/media/admin/s08-library.png"><picture><source type="image/avif" srcset="/media/admin/s08-library-680.avif 680w, /media/admin/s08-library-1000.avif 1000w, /media/admin/s08-library-1600.avif 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><source type="image/webp" srcset="/media/admin/s08-library-680.webp 680w, /media/admin/s08-library-1000.webp 1000w, /media/admin/s08-library-1600.webp 1600w" sizes="(min-width: 64rem) 63rem, calc(100vw - 32px)" /><img src="/media/admin/s08-library.png" alt="The Media library for the bakery's blog, in Grid view. Under the Upload and Edit fields buttons is a drop zone reading Drop a file here to upload, or, with Choose a file and Add from URL, and the line Images. Below a search box and a Filter button, five tiles show the pictures: flour-and-wheat.jpg, the-shop-front.jpg, morning-coffee.jpg, sunrise-over-the-hills.jpg and sourdough-on-the-bench.jpg, each with a Trash link." width="1600" height="1000" loading="lazy" decoding="async" /></picture></a>
@@ -48,7 +48,7 @@ There's a crop in the same dialog, by handle or by number, and it tells you what
 
 Give the collection the sizes you want (a thumbnail and a card, say) and every image you upload comes back at each of them with AVIF and WebP copies beside it, ready for a `<picture>` element. You also get the width, the height and a blurhash for a blurred placeholder. Sizes are made a second or so after the upload rather than during it, so a big photo never holds up the save.
 
-On the way in, GPS and other EXIF data is stripped, a photo shot sideways is turned upright, and SVGs lose their scripts.
+On the way in, GPS and other EXIF data is stripped, a photo shot sideways is turned upright, and SVGs lose their scripts. Open an SVG, HTML or XML file from its TachyonCMS URL and it downloads rather than opening as a page, though an `<img>` tag still shows the SVG. Files a bucket serves itself, from its own public URL, don't get that yet.
 
 ## Your disk, or your bucket
 
