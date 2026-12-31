@@ -19,7 +19,7 @@ Arguments:
   <DIR>  The folder to push: one subfolder per collection
 
 Options:
-      --config <CONFIG>           Config file for serve, migrate and schema. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
+      --config <CONFIG>           Config file for serve, migrate, schema and users. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
       --server <SERVER>           The server's address, such as https://cms.example.com [env: TACHYON_SERVER]
       --dry-run                   Show what would change, without changing anything
       --publish                   Publish what's pushed, where the collection has drafts

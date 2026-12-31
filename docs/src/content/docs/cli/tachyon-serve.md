@@ -16,6 +16,6 @@ Run pending migrations, then serve the API
 Usage: tachyon serve [OPTIONS]
 
 Options:
-      --config <CONFIG>  Config file for serve, migrate and schema. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
+      --config <CONFIG>  Config file for serve, migrate, schema and users. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
   -h, --help             Print help
 ```

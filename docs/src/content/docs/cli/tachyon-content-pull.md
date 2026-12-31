@@ -19,7 +19,7 @@ Arguments:
   <DIR>  The folder to write: one subfolder per collection
 
 Options:
-      --config <CONFIG>           Config file for serve, migrate and schema. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
+      --config <CONFIG>           Config file for serve, migrate, schema and users. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
       --server <SERVER>           The server's address, such as https://cms.example.com [env: TACHYON_SERVER]
       --markdown                  Write a document as Markdown where push would read every field of it back
       --files                     Download upload collections' files, each beside a JSON sidecar of its fields

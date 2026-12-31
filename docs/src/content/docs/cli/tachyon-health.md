@@ -20,7 +20,7 @@ Ask a running server if it is ready (or, with --live, alive). Exits 0 if so. Nev
 Usage: tachyon health [OPTIONS]
 
 Options:
-      --config <CONFIG>  Config file for serve, migrate and schema. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
+      --config <CONFIG>  Config file for serve, migrate, schema and users. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
       --url <URL>        The server's address. Default: listen from TACHYON_LISTEN or the config file
       --live             Check /healthz instead of /readyz
   -h, --help             Print help

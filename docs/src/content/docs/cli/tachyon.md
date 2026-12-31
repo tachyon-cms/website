@@ -20,7 +20,7 @@ Commands:
   migrate      Run pending migrations and exit
   schema       Keep collection schemas in a JSON file: export, compare, apply
   health       Ask a running server if it is ready (or, with --live, alive). Exits 0 if so. Never touches the database
-  setup-token  Print a new link to the admin's setup, replacing any earlier one. Only before setup
+  setup-token  Print a new link to the admin's setup. Only before setup
   content      Keep a server's content as a folder of Markdown and JSON files. Uses TACHYON_API_KEY
   users        See, recover and promote accounts from the host, such as an Admin locked out. Never migrates: the database must be at this binary's version
   help         Print this message or the help of the given subcommand(s)
