@@ -74,6 +74,10 @@ What to check:
 - **A proxy with an `h2c://` upstream** must use `http://`. The server speaks HTTP/1.1 only and no longer accepts h2c.
 - **Live preview pages** now wait and retry on `429` and `503` instead of passing them to `onError`. `LivePreviewError` gains `retryAfter`. See [the package reference](/reference/packages/live-preview#errors).
 
+## Smaller changes
+
+- **`POST /api/auth/logout` with an API key** answers `403` with `Sign out from a signed-in session, not with an API key.`, where it said `401 Sign in first.` A key never had a session to end, so only the answer is new. A script that read that `401` as a bad key should stop calling logout with one.
+
 ## v0.6.0
 
 From v0.5.0. Released 22 December 2026. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.6.0).

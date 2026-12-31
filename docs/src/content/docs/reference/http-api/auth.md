@@ -124,9 +124,9 @@ Ends the session that sent the request and clears the cookie.
 
 | | |
 |---|---|
-| Who | Session. An API key gets `401 Sign in first.` |
+| Who | Session. An API key has no session to end, so it gets `403 Sign out from a signed-in session, not with an API key.` A preview token gets `404`. |
 | Returns | `204`, with `set-cookie: __Host-tachyon_session=; …; Max-Age=0` |
-| Errors | `401` not signed in |
+| Errors | `401` not signed in; `403` an API key |
 
 ```sh
 curl -X POST localhost:3000/api/auth/logout -H "authorization: Bearer $TOKEN"
