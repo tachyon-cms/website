@@ -370,6 +370,8 @@ Several servers can share one database. Each holds the content types in memory a
 
 Some writes aren't run a second time, because a second run could repeat work done outside the database: an upload sent as `multipart/form-data`, a create, update or restore in an upload collection, and writes to accounts. Those still get `409` `This collection's fields just changed. Reload and try again.` once. The server has caught up by then, so sending the same request again works. A write that raced a change on a server that already had it gets the same `409`, since what it was checked against really was out of date.
 
+A request to a collection or global made a moment ago on another server works the same way: the server catches up before it answers, where it used to say `404 Not found`. A slug that exists nowhere still gets the `404`.
+
 ### Large changes run as a job
 
 New in v0.3.0. A request gets 30 seconds, and carrying tens of thousands of documents across a change can take longer. So past 2,000 rows (documents, trashed ones too, and their versions) a change or a preview goes to a [job worker](/scheduling#the-workers) instead. From v0.6.0, [`[jobs] schema_inline_rows`](/reference/config#jobs) sets that number.
