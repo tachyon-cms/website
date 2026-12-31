@@ -214,7 +214,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 | ``Some users have the role `reviewer`. Give them another role first.`` | Deleting a role that's in use. |
 | ``access rules in posts name the role `reviewer`; change them first`` | Deleting a role an access rule names. |
 | `` `editor` is a built-in role and can't be changed or removed. `` | Changing or deleting a built-in role. |
-| `This collection's fields just changed. Reload and try again.` | A write that raced a schema change. |
+| `This collection's fields just changed. Reload and try again.` | A write that raced a schema change. A server that hadn't yet heard of a change made on another server catches up and runs most writes again instead; see [With several servers](/content-types#with-several-servers). |
 | ``pages uses the shared block `cta`; remove it there first`` | Deleting a [shared block](/blocks#delete-a-shared-block) a schema names. New in v0.2.0. |
 | `` `pages` isn't a shared block; collections and globals can't be deleted yet `` | `DELETE /api/admin/collections/{slug}` on a collection or global, before v0.6.0. |
 | `posts can't be deleted while other schemas depend on it: pages.featured links here. Change those first.` | Deleting a collection or global that another schema links to, joins, reads or filters on. Its `code` is `referenced`, and `referrers` lists them. New in v0.6.0. |

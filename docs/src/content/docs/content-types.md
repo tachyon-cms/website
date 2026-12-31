@@ -364,6 +364,12 @@ Each server runs one schema create or change at a time by default, so a burst of
 
 The same `409` comes after up to 20 seconds when the save needs a unique index on a collection that another change or index build is working on. A bigger pool doesn't help there. Wait for the other change to finish.
 
+### With several servers
+
+Several servers can share one database. Each holds the content types in memory and hears about a change made on another server a moment later. A write that reaches a server before it has heard is checked against the old fields and refused, but the server then catches up and runs the write once more against the new ones, so it goes through. Your client sent nothing stale and never sees the refusal.
+
+Some writes aren't run a second time, because a second run could repeat work done outside the database: an upload sent as `multipart/form-data`, a create, update or restore in an upload collection, and writes to accounts. Those still get `409` `This collection's fields just changed. Reload and try again.` once. The server has caught up by then, so sending the same request again works. A write that raced a change on a server that already had it gets the same `409`, since what it was checked against really was out of date.
+
 ### Large changes run as a job
 
 New in v0.3.0. A request gets 30 seconds, and carrying tens of thousands of documents across a change can take longer. So past 2,000 rows (documents, trashed ones too, and their versions) a change or a preview goes to a [job worker](/scheduling#the-workers) instead. From v0.6.0, [`[jobs] schema_inline_rows`](/reference/config#jobs) sets that number.

@@ -80,6 +80,7 @@ When `database_url` points at Postgres on another machine without `sslmode=verif
 
 ## Smaller changes
 
+- **Several servers on one database:** a write that reached a server before it heard of a schema change made on another one used to get `409 This collection's fields just changed.` The server now catches up and runs it again, so it lands. Uploads and account writes still get the `409` once and land when sent again. See [With several servers](/content-types#with-several-servers).
 - **`POST /api/auth/logout` with an API key** answers `403` with `Sign out from a signed-in session, not with an API key.`, where it said `401 Sign in first.` A key never had a session to end, so only the answer is new. A script that read that `401` as a bad key should stop calling logout with one.
 
 ## v0.6.0
