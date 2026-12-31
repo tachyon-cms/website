@@ -143,7 +143,7 @@ Some things it doesn't do:
 
 - It connects with the server's own settings, and refuses unless the database's migrations match the binary, checksums included. It never runs them.
 - A new password goes through the same rules as the API, the breach check included. The password comes from a terminal prompt or stdin, never a flag or environment variable, so it stays out of shell history and process lists.
-- In one transaction, `set-password` sets the password, clears the account's lockouts and ends all its sessions. API keys are left alone, and the command says how many are live.
+- In one transaction, `set-password` sets the password, clears the account's lockouts, ends all its sessions and revokes its API keys and preview tokens, so a key made by whoever had the account doesn't outlive the reset. `--keep-keys` leaves the keys working, and the command says how many are live.
 - Each change writes an audit entry with the actor `host`, the OS user and the machine's name. The password isn't in it.
 
 It opens no network route and adds nothing to the server's API. The only way to use it is to already be on the host.

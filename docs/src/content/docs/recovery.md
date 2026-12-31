@@ -36,25 +36,27 @@ tachyon users set-password ana@example.com
 
 It asks twice, without echoing what you type. If the two don't match it asks again. The password has to pass the same rules as anywhere else: 12 to 256 characters, not one character repeated, not the account's email, and not in a known breach while [`breach_check`](/configuration#auth) is on.
 
-Then it does four things in one transaction, so you get all of them or none:
+Then it does five things in one transaction, so you get all of them or none:
 
 - sets the password,
 - clears every lockout on the account, from one address or from everywhere,
 - ends every session the account has, so anyone still signed in with the old password is out,
+- revokes the account's API keys and its preview tokens, as changing a password in the admin does, so a key made by whoever had the account stops working too,
 - writes an [audit entry](#what-it-records).
 
 It prints what it did:
 
 ```text
 Password set for ana@example.com. Ended 2 sessions. Cleared the lockout.
+Revoked 3 API keys.
 ```
 
-`Cleared the lockout.` only appears when the account was locked at that moment. Old failed attempts that no longer lock anything are cleared too, but not mentioned.
+`Cleared the lockout.` only appears when the account was locked at that moment, and `Revoked` only when it had live keys. Old failed attempts that no longer lock anything are cleared too, but not mentioned.
 
 Ana can sign in now, with the new password.
 
-:::caution[API keys keep working]
-Resetting a password doesn't revoke the account's API keys. If you think the password was stolen, not just forgotten, the command prints `This account has 3 live API keys; they still work.` Revoke or [rotate them](/api-keys) once Ana is back in.
+:::caution[Keys that run your own scripts]
+If a deploy script or a site build uses one of Ana's keys, the reset stops it too. Make Ana a new key once she's back in, as in [API keys](/api-keys). When the password was only forgotten, not stolen, `--keep-keys` leaves them working, and the command says `This account has 3 live API keys; they still work.` instead.
 :::
 
 ## Pipe the password in
@@ -94,7 +96,7 @@ The command exits with 1 and changes nothing. Run `tachyon users list` and copy 
 
 ## What it records
 
-Every change lands in the audit log as the host, never as a signed-in user. `set-password` writes `user.password_set`, and `make-admin` writes `user.role_set` with the role it was and the role it became. Each entry carries the OS user who ran the command and the machine's name. The password isn't in it, and neither is a hash.
+Every change lands in the audit log as the host, never as a signed-in user. `set-password` writes `user.password_set`, with `keys_revoked`, the number of keys it revoked (0 with `--keep-keys`), and `make-admin` writes `user.role_set` with the role it was and the role it became. Each entry carries the OS user who ran the command and the machine's name. The password isn't in it, and neither is a hash.
 
 ## Related
 

@@ -74,6 +74,12 @@ What to check:
 - **A proxy with an `h2c://` upstream** must use `http://`. The server speaks HTTP/1.1 only and no longer accepts h2c.
 - **Live preview pages** now wait and retry on `429` and `503` instead of passing them to `onError`. `LivePreviewError` gains `retryAfter`. See [the package reference](/reference/packages/live-preview#errors).
 
+## A host password reset revokes API keys
+
+`tachyon users set-password` now revokes the account's API keys and preview tokens along with its sessions, as changing a password in the admin already did, and prints `Revoked 3 API keys.` It used to leave them working and print how many were live.
+
+If your own automation runs on a key of the account you reset, the reset stops it. Pass `--keep-keys` to leave the keys working, or make a new key afterwards. The audit entry, `user.password_set`, gains `keys_revoked`. See [Recover a locked-out Admin](/recovery#set-a-new-password).
+
 ## A database across a network
 
 When `database_url` points at Postgres on another machine without `sslmode=verify-full` or `verify-ca`, the server now logs a warning at startup that begins `database_url reaches Postgres at`. Nothing else changes, and it still connects. To clear it, add `sslmode=verify-full` to the URL, and `sslrootcert` if a private CA signed the database's certificate. Check that the server still starts before you roll it out: a certificate that doesn't name the host you connect to fails `verify-full`. See [`database_url`](/configuration#database_url).

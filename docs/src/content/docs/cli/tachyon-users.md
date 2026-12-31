@@ -17,7 +17,7 @@ Usage: tachyon users [OPTIONS] <COMMAND>
 
 Commands:
   list          Every account, with its role and whether it's locked out
-  set-password  Set an account's password, end its sessions and clear its lockout. Asks for the password on a terminal, or reads one line from stdin
+  set-password  Set an account's password, end its sessions, revoke its API keys and clear its lockout. Asks for the password on a terminal, or reads one line from stdin
   make-admin    Make an account an Admin
   help          Print this message or the help of the given subcommand(s)
 
