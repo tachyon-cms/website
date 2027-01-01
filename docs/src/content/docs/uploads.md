@@ -500,7 +500,7 @@ When a collection's files sit in a bucket with a `public_url`, its `url` can poi
 }
 ```
 
-The file route still serves those files too. In a bucket, a file the file route would sandbox, such as HTML, XML or other text, is stored as a download, with `content-disposition: attachment`, so the bucket's own URL never shows it as a page. A cleaned SVG is the exception. [Storage](/storage#public-buckets) has the settings.
+The file route still serves those files too. In a bucket, every file the file route would sandbox, SVG, HTML, XML or other text, is stored as a download, with `content-disposition: attachment`, so the bucket's own URL never shows it as a page. An `<img>` still shows an SVG. [Storage](/storage#public-buckets) has the settings.
 
 ## Folders
 

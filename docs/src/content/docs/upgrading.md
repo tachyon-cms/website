@@ -1,6 +1,6 @@
 ---
 title: Upgrading between versions
-description: How a TachyonCMS upgrade works, and what each release from v0.1.0 to v0.7.0 asks of you before and after you move to it.
+description: How a TachyonCMS upgrade works, and what each release from v0.1.0 to v0.8.0 asks of you before and after you move to it.
 ---
 
 An upgrade is a new binary or image on the same database. The server migrates the database when it starts, so most upgrades are a restart. What makes one more than that is in the entries below: a setting to add, a table that takes a while to rewrite, an answer your code may read differently. Read every entry between the version you run and the one you're moving to.
@@ -22,7 +22,7 @@ Error: migration 20261207000000 was previously applied but is missing in the res
 
 An older server that was already running keeps going until it restarts, so upgrade the rest straight away. Add a new setting only after every server runs the release that knows it: an older one stops on a key it doesn't know. That goes for `TACHYON_` variables too, whenever the setting sits in a section: v0.5.0 stops on `TACHYON_JOBS__SCHEMA_INLINE_ROWS` just as it does on `schema_inline_rows` under `[jobs]`.
 
-Behind a load balancer, an upgrade needn't drop a request. Migrations are online, expand then contract, so a server still on the old version keeps working against a database the new one has migrated. Its `/readyz` stays green and it stays in rotation while the new servers start. A new server isn't ready until its own migrations have run, so the balancer never sends it traffic early. Roll them one at a time and the pool stays served throughout. With a single server there's still a gap while it stops, migrates and starts, so pick a quiet moment, and set [`shutdown_delay`](/configuration#server) so the stopping server leaves rotation before it stops answering. See [Health probes](/reference/http-api#health-probes).
+Behind a load balancer, an upgrade needn't drop a request. Migrations are online, expand then contract, so a server still on the old version keeps working against a database the new one has migrated until it restarts. From v0.8.0 on, its `/readyz` stays green and it stays in rotation while the new servers start; v0.7.0 and older have no `/readyz`, so see the [v0.8.0 entry](#finish-rolling-out-before-anyone-edits). A new server isn't ready until its own migrations have run, so the balancer never sends it traffic early. Roll them one at a time and the pool stays served throughout. With a single server there's still a gap while it stops, migrates and starts, so pick a quiet moment, and set [`shutdown_delay`](/configuration#server) so the stopping server leaves rotation before it stops answering. See [Health probes](/reference/http-api#health-probes).
 
 To go back a version, restore the backup you took before the upgrade, onto the old version. [The version has to match](/backup-and-restore#the-version-has-to-match) explains why.
 
@@ -40,36 +40,117 @@ The moment the app is built, requests reach it and `/readyz` turns `200`. Nothin
 
 This is what keeps a liveness probe from killing a server mid-migration. A probe on `/healthz` gets its `200` from the first second, so the orchestrator leaves the process alone while it works. A probe on `/readyz` gets a `503` until the migrations finish, which is the answer you want from readiness: the load balancer sends no traffic to a server that can't serve it. Point liveness at `/healthz` and readiness at `/readyz`, as in [Run it on Kubernetes](/deploy/docker#run-it-on-kubernetes).
 
-If a migration fails, the server logs the error and exits with a non-zero code, as before. If you stop the server while it migrates, with `SIGTERM` or Ctrl+C, it stops cleanly: it honours [`shutdown_delay`](/configuration#server), and a second signal skips the rest of the wait. Postgres rolls back the migration that was running, so start it again to retry.
+If a migration fails, the server logs the error and exits with a non-zero code, as before. If you stop the server while it migrates, with `SIGTERM` or Ctrl+C, it stops cleanly: it honors [`shutdown_delay`](/configuration#server), and a second signal skips the rest of the wait. Postgres rolls back the migration that was running, so start it again to retry.
 
 <!-- Each release adds its entry at the top of this list, from the "Upgrading from" section of its release notes. -->
 
-## Next release
+## v0.8.0
 
-### Rate limits
+From v0.7.0. [Release notes](https://github.com/tachyon-cms/tachyoncms/releases/tag/v0.8.0).
 
-Two limits are on by default, per client address: 20 anonymous writes a minute and 30 failed credentials a minute. See [`[limits]`](/configuration#limits). There's no migration and no required setting, and a server that doesn't set `[limits]` runs with both. An older server stops on `[limits]` as an unknown key, so add it only after every server runs this release.
+**Migrations:** four, and none can be undone. Back up first. Each is quick on a database of any size: none rewrites a table you already have or builds an index on one.
+
+- `20270105000000_audit_log` creates the `audit_log` table, with an index on the new, empty table, and adds a nullable `error_code` column to `jobs`. A nullable column with no default doesn't rewrite `jobs`.
+- `20270106000000_rate_counts` creates `rate_counts`, an unlogged table for the [rate limits](/configuration#limits)' counts. Unlogged means a crash empties it, which costs at most a minute or two of limits, and it isn't copied to physical replicas.
+- `20270107000000_svg_downloads` changes no table. If you have live files, it queues the background walk that stores files again with today's headers. See [SVGs on a bucket are stored again](#svgs-on-a-bucket-are-stored-again).
+- `20270108000000_doc_locks` creates `doc_locks`, for document locks, with two unique indexes on the new, empty table.
+
+After they've run, the first start also builds one index in the background, `jobs_failed` on `jobs`, for the failed-jobs list. The server answers while it builds.
+
+**Settings:** nine new, all optional, all with defaults, so your `tachyon.toml` carries over as it is. Two of those defaults change what a caller can meet, though: rate limits and in-flight caps are on. Read the first two sections below if anything posts to your server without signing in, or if a script talks to it straight after a restart.
+
+### Rate limits are on
+
+Two limits count per client address from the first start, and every server sharing the database shares the count: 20 anonymous writes a minute and 30 failed credentials a minute. See [`[limits]`](/configuration#limits). Over a limit is `429` with `"code": "rate_limited"` and a `Retry-After`. Signed-in callers and reads are never counted, and for `credential_failures` only the request with the bad credential is refused, never good requests from the same address.
 
 What to check:
 
-- **A front end that posts anonymously** more than 20 times a minute from one address, such as a form on a busy page or a script that imports through a public route, now gets `429` with `Retry-After`. Raise `anonymous_writes` (`"120/min"`, say) or set it to `"off"`. Signed-in callers and reads aren't counted.
+- **A front end that posts anonymously** more than 20 times a minute from one address, such as a form on a busy page or a script that imports through a public route, now gets `429`. Raise `anonymous_writes` (`"120/min"`, say) or set it to `"off"`.
 - **Behind a proxy, check `trusted_proxies`.** If the proxy isn't listed, every visitor arrives from its address and shares one limit, so a few visitors can use the allowance up for everyone. Add the proxy to [`trusted_proxies`](/configuration#trusted_proxies) and set `client_ip_header` if it names the client in a header other than `X-Forwarded-For`.
 - **The warning in the log** `a proxy is forwarding client addresses but isn't in trusted_proxies, so every visitor may share one limit` means exactly that: a request was refused that came from an unlisted address with the forwarding header set. It logs at most once an hour for each address. List the proxy and it stops.
-- **A second setup** attempt, and any bad key or token, now counts against `credential_failures`. A client that retries a bad key in a tight loop gets `429`, then `503 Retry-After: 1` if the database can't be reached. Fix the credential.
-- **`setup_done`**, the `409` for a second setup, now carries `"code": "setup_done"`. Coded errors keep their `Retry-After` header too, which they used to drop.
+- **A bad key or token**, a malformed `Authorization` header, a missing or wrong setup token and a second setup all count against `credential_failures`. A client that retries a bad key in a tight loop gets `429`, then `503` with `Retry-After: 1` if the server can't reach the counts. Fix the credential.
+- **`setup_done`**, the `409` for a second setup, now carries `"code": "setup_done"`. Two setups racing with the right token get one `201` and one `409`; the loser used to be told its token was wrong. Coded errors keep their `Retry-After` header too, which some used to drop.
+
+### Busy and starting servers answer 503
+
+Each server now works on at most 512 requests at once, 384 of them from callers who aren't signed in, so signed-in editors always have 128 to themselves. Past a cap the answer is `503` with `The server is busy.` and `Retry-After: 1`; requests never queue. Set either cap to `0` to turn it off. Neither number has been measured under sustained load yet, so treat them as a starting point. See [Requests in flight](/configuration#requests-in-flight).
+
+A server also opens its port before it migrates now. Until it's ready, `/healthz` answers `200`, `/readyz` answers `503`, and everything else gets `503` with `The server is starting up.` and `Retry-After: 5`. A script that waited for the port to open and then called the API may now get that `503` first. Wait for [`tachyon health`](/cli/tachyon-health) to pass, or for `/readyz` to answer `200`, instead. See [While it migrates](#while-it-migrates).
+
+The admin retries a `GET` once when a `503` asks it to wait five seconds or less, so editors rarely see either. Your own scripts should honor `Retry-After` on `429` and `503`.
+
+### Point your balancer at `/readyz`
+
+`/healthz` and `/readyz` are new, for `GET` and `HEAD`, with no token, no rate limit and no cap. `/healthz` answers `200` while the process is up; `/readyz` answers `200` only when the server can do its work. See [Health probes](/reference/http-api#health-probes).
+
+- **Kubernetes:** point `livenessProbe` at `/healthz` and `readinessProbe` at `/readyz`, as in [Run it on Kubernetes](/deploy/docker#run-it-on-kubernetes).
+- **Behind any balancer,** set [`shutdown_delay`](/configuration#server) to 5 or 10 seconds, so a stopping server turns `/readyz` to `draining` and keeps serving while the balancer moves away. The default, `"0s"`, stops as before.
+- **The image checks its own health.** Its `HEALTHCHECK` runs `tachyon health --live` every 10 seconds, with a 30-second start period, so `docker ps` shows it healthy. It checks liveness on purpose: Swarm, ECS and autoheal replace an unhealthy container, and a readiness check there would kill a server in the middle of a long migration. Where readiness is its own setting, such as Compose's `depends_on` with `condition: service_healthy`, use `tachyon health` without `--live`. See [Check its health](/deploy/docker#check-its-health).
+- **Count two more connections per server.** The readiness check keeps one connection to Postgres outside the pool, as the schema listener does, so each server uses its `database_pool` plus two. Add that up across your servers and keep it under `max_connections`.
+
+### There's no going back without the backup
+
+A v0.7.0 binary refuses to start against a database v0.8.0 has migrated, as every release before it would. During a rollout, a v0.7.0 server that restarts stays down, and v0.7.0 commands that use the database fail. `content push` and `content pull` go over HTTP, so they aren't affected. Rolling back to v0.7.0 means restoring the backup you took first.
+
+The new [`tachyon users`](/cli/tachyon-users) command is stricter still: it runs only when the database's migrations match its own exactly, so run the same version as the server.
+
+### SVGs on a bucket are stored again
+
+If your storage has a `public_url`, visitors fetch files straight from the bucket, and the bucket answers with the headers a file was stored with. v0.7.0 stored a cleaned SVG to open inline, so its bucket link showed it as a page on the bucket's host. v0.8.0 stores new uploads of every type the file route sandboxes as downloads, SVG included, and a background job stores the SVGs already there again. An `<img>` ignores this, so SVGs in pages still show. See [Public buckets](/storage#public-buckets).
+
+- **It needs a server with `workers` above 0.** Until the job reaches a file, that file's bucket link still opens inline.
+- **It's cheap.** Raster images, audio, video and PDFs are never touched. Each other live file costs one ranged read of a single byte, and each SVG that needs it one download and one upload.
+- **In a rolling upgrade, set `workers = 0` on the v0.7.0 servers** before the first v0.8.0 server starts. A v0.7.0 worker that picks the job up passes every SVG by, as v0.7.0 always did, and marks the job finished, and nothing queues it again.
+- **A local storage's folder you serve yourself** at its `public_url`, with nginx or similar, gets its headers from that server, not from TachyonCMS. Send `Content-Disposition: attachment` for `.svg`, `.html` and `.xml` there.
+
+### Finish rolling out before anyone edits
+
+Servers on two versions behind one balancer disagree about more than the database. While both run:
+
+- v0.7.0 has no `/healthz` or `/readyz`, so a balancer that checks `/readyz` marks every v0.7.0 server down. Switch the check on once every server runs v0.8.0.
+- v0.7.0 has no lock routes and ignores `Tachyon-If-Not-Locked`. An editor whose requests reach a v0.7.0 server can save over someone else's lock, and the admin can't take a lock there at all.
+- v0.7.0 servers count no rate limits and have no in-flight cap.
+- A v0.7.0 worker that sweeps finished jobs still deletes failed ones after 30 days, where v0.8.0 keeps them for 90.
+
+So upgrade every server, then let people back into the admin.
+
+### New settings
+
+All optional, all with defaults. A v0.7.0 server stops on any of them in `tachyon.toml` as an unknown key, and on their `TACHYON_` variables too, so add them only after every server runs v0.8.0.
+
+| Setting | Default | What it does |
+|---|---|---|
+| [`[limits] anonymous_writes`](/configuration#limits) | `"20/min"` | Writes per address from callers who aren't signed in: `"N/min"`, `"N/hour"` or `"off"`. |
+| `[limits] credential_failures` | `"30/min"` | Bad credentials per address, in the same form. |
+| [`[limits] max_in_flight`](/configuration#requests-in-flight) | `512` | Requests one server works on at once; `0` for no cap. |
+| `[limits] anonymous_in_flight` | `384` | Of those, the most from callers who aren't signed in; `0` for no cap, and never more than `max_in_flight`. |
+| [`[limits] send_timeout`](/configuration#slow-clients-and-connections) | `"60s"` | How long a client may read nothing of an answer before it's cut off, `5s` to `1h`. |
+| [`[server] shutdown_delay`](/configuration#server) | `"0s"` | How long a stopping server keeps serving with `/readyz` failing, up to `5m`. |
+| [`[jobs] keep_finished_days`](/configuration#jobs) | `30` | Days a done or canceled job is kept, 1 to 3650. |
+| `[jobs] keep_failed_days` | `90` | Days a failed job is kept, 1 to 3650. |
+| [`[trash] empty_after_days`](/configuration#trash) | `0` | Days a trashed document waits before the hourly sweep deletes it for good, up to 36500; `0` never does. |
+
+The bare `TACHYON_SERVER`, the address the client commands use, is still theirs and isn't read as `[server]`.
+
+### Failed jobs are kept longer, and the Trash can empty itself
+
+v0.7.0 deleted every finished job after 30 days, failed ones included, so a failure could be gone before anyone looked. Now done and canceled jobs go after `keep_finished_days` (30) and failed ones after `keep_failed_days` (90). Expect a few more rows in `jobs`. [Tools › Jobs](/admin/tools-jobs) lists them.
+
+`[trash] empty_after_days` is off. If you turn it on, nothing happens at startup, but the next hourly sweep deletes for good everything already in the trash longer than the limit. See [Empty it automatically](/trash#empty-it-automatically).
+
+### Secrets can come from files
+
+Any `TACHYON_*` setting can now come from a file named by `TACHYON_*_FILE`, which is how Docker and Kubernetes hand secrets over: `TACHYON_DATABASE_URL_FILE=/run/secrets/database_url`. The storage credentials and the client's `TACHYON_API_KEY` take it too. Set one form, not both. A v0.7.0 server doesn't read `_FILE` variables, so switch to them after the rollout. See [Secrets from files](/configuration#secrets-from-files).
 
 ### Slow clients and HTTP/1.1
 
-`[limits]` gains `send_timeout`, 60 seconds by default, and the server now closes a connection that takes more than 30 seconds to send its headers or sits idle that long between requests. No setting is required. See [Slow clients and connections](/configuration#slow-clients-and-connections).
+The server used to speak HTTP/2 without TLS (h2c) on its plain port as well. It speaks HTTP/1.1 only now, so a proxy with an `h2c://` upstream has to switch to `http://`. A client that reads nothing of an answer for `send_timeout` (60 seconds) is cut off; a slow download that keeps moving isn't. A request's headers must arrive within 30 seconds, and a connection idle that long between requests closes. See [Slow clients and connections](/configuration#slow-clients-and-connections).
 
-- **A proxy with an `h2c://` upstream** must use `http://`. The server speaks HTTP/1.1 only and no longer accepts h2c.
-- **Live preview pages** now wait and retry on `429` and `503` instead of passing them to `onError`. `LivePreviewError` gains `retryAfter`. See [the package reference](/reference/packages/live-preview#errors).
+**Live preview pages** on `@tachyoncms/live-preview` 0.2.0 wait and retry on `429` and `503` instead of passing them to `onError`, and `LivePreviewError` gains `retryAfter`. See [the package reference](/reference/packages/live-preview#errors).
 
-### A host password reset revokes API keys
+### Backups and the counts table
 
-`tachyon users set-password` now revokes the account's API keys and preview tokens along with its sessions, as changing a password in the admin already did, and prints `Revoked 3 API keys.` It used to leave them working and print how many were live.
-
-If your own automation runs on a key of the account you reset, the reset stops it. Pass `--keep-keys` to leave the keys working, or make a new key afterwards. The audit entry, `user.password_set`, gains `keys_revoked`. See [Recover a locked-out Admin](/recovery#set-a-new-password).
+`pg_dump` copies an unlogged table's rows by default, so a backup carries the rate limits' counts with it. They're stale within a minute or two, and harmless. Add `--no-unlogged-table-data` to leave them out. See [Back up the database](/backup-and-restore#back-up-the-database).
 
 ### A database across a network
 
@@ -77,8 +158,17 @@ When `database_url` points at Postgres on another machine without `sslmode=verif
 
 ### Smaller changes
 
-- **Several servers on one database:** a write that reached a server before it heard of a schema change made on another one used to get `409 This collection's fields just changed.` The server now catches up and runs it again, so it lands. Uploads and account writes still get the `409` once and land when sent again. See [With several servers](/content-types#with-several-servers).
+- **A server with no database address** now says `no database address: set TACHYON_DATABASE_URL (or TACHYON_DATABASE_URL_FILE), or database_url in the config file, to a URL such as postgres://tachyon:secret@localhost:5432/tachyon`, where it said ``missing field `database_url` ``. An empty `database_url` gets the same message.
+- **Several servers on one database:** a write that reached a server before it heard of a schema change made on another one used to get `409 This collection's fields just changed.` The server now catches up and runs it again, so it lands. Uploads, multipart bodies and user, auth and admin routes still get the `409` once and land when sent again. A collection or global made on one server is found on the others straight away, preview tokens for it included. See [With several servers](/content-types#with-several-servers).
 - **`POST /api/auth/logout` with an API key** answers `403` with `Sign out from a signed-in session, not with an API key.`, where it said `401 Sign in first.` A key never had a session to end, so only the answer is new. A script that read that `401` as a bad key should stop calling logout with one.
+- **`GET /api/admin/jobs/{id}`** answers any job to whoever manages users, in the [jobs list's row shape](/reference/http-api/jobs#one-job). Someone who only edits schemas still polls schema jobs in their old shape, `result` included, and gets `404` for any other job.
+- **In a failed job's `error.problem`,** `hiddenErrors` is `true` when errors on fields you can't read were left out, and absent otherwise. It's never a count.
+- **List and single reads carry `_scheduled`** while a publish or unpublish is pending, for callers who may read the draft. A script that hashes or compares whole answers will see it. See [Scheduling](/scheduling).
+- **Document locks are opt-in for scripts.** The lock routes are new, and a write refuses with `423` and `"code": "locked"` only when it sends `Tachyon-If-Not-Locked: true`. Without the header, every status and body is as it was. Lock tokens start with `tck_`; share links keep `tcl_`. See the [documents API](/reference/http-api/documents).
+- **A trash restore from a collection with drafts,** refused only because links point at documents that are gone, now carries `"code": "missing-link"`, as it always did without drafts.
+- **`GET /api/admin/collections`** carries `trashEmptyAfterDays` when `[trash] empty_after_days` is above 0.
+- **List cursors made by v0.5.0** still work.
+- **`tachyon users`** is new: [recover a locked-out Admin](/recovery) from the host, without SQL.
 
 ## v0.7.0
 
@@ -150,7 +240,7 @@ What to check:
 - **Required fields:** one hidden by its `admin.condition` isn't required any more. A group left out of a create, or sent as `null`, is now checked as an empty group, so its required fields are enforced.
 - **`DELETE /api/admin/collections/{slug}`** deletes the collection or global, with everything in it, once confirmed. It used to be a `409`, so a script that used that refusal as a guard has to stop.
 - **Schema `422` paths** name the place in what you sent, such as `fields.3.fields.1.maxLength`, where some said `path: ""`, and link-target refusals moved from `fields.<name>.…` to `fields.<index>.…`. Update anything that matches on the old paths.
-- **List cursors** remember their sort. Sending one back with another sort, or the same one reversed, is a `400`. Cursors from v0.5.0 keep working until v0.8.0.
+- **List cursors** remember their sort. Sending one back with another sort, or the same one reversed, is a `400`. Cursors from v0.5.0 still work, in v0.8.0 too.
 - **Smaller changes:** a `draft=true` list marks a row it could only give you as the published copy with `"_draftHidden": true`; `PATCH` and `DELETE` on the `access` routes answer `405`, not `404`; `tachyon content pull` skips documents whose draft your key can't read and says how many.
 
 ## v0.5.0

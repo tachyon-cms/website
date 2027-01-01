@@ -40,6 +40,8 @@ pg_dump --format=custom --file=tachyon.dump "$TACHYON_DATABASE_URL"
 
 The custom format is compressed and lets `pg_restore` restore into an empty database, which is what you'll want on a new server.
 
+From v0.8.0 the database has one unlogged table, `rate_counts`, which holds the [rate limits](/configuration#limits)' counts. `pg_dump` copies its rows by default. They're stale within a minute or two and harmless after a restore; add `--no-unlogged-table-data` to leave them out.
+
 ## Back up the uploads
 
 On local disk, copy the uploads folder. With either Compose file, the files are in the `uploads` volume. The image has no shell, so a throwaway `busybox` container mounts the CMS's volumes and packs them up, keeping the files' owner, user 65532:

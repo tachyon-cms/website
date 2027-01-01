@@ -113,6 +113,8 @@ Trimmed to one of four:
 }
 ```
 
+New in v0.8.0, the answer also carries `trashEmptyAfterDays`, beside `docs`, when [`[trash] empty_after_days`](/configuration#trash) is above 0: the days a trashed document waits before the server deletes it for good.
+
 ### `POST /api/admin/collections`
 
 Creates a collection or global. Its routes work straight away.

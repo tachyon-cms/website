@@ -212,7 +212,9 @@ The URL is `public_url` followed by the object's key, `prefix` included. Only co
 
 Put the bucket on a host of its own. Files served from it skip the file route, and with it the `sandbox` header an SVG or HTML file gets, so on the CMS's own host such a file could run beside the CMS. The server won't start with a bucket `public_url` on the host of the top-level `public_url` (or, without one, `localhost`), on any port, or on a host under it: for `https://cms.example.com`, that refuses `https://cms.example.com:8443` and `https://files.cms.example.com`. Cookies aren't kept apart by port, and a host under the CMS's counts as the same site. A sibling such as `https://files.example.com` is fine.
 
-As a second guard, a file the file route would sandbox, HTML, XML and other text, is stored with `content-disposition: attachment`, so the bucket hands it over as a download. A cleaned SVG is stored to show inline.
+As a second guard, every file the file route would sandbox, SVG, HTML, XML and other text, is stored with `content-disposition: attachment`, so the bucket hands it over as a download. An `<img>` ignores that, so an SVG in a page still shows. Before v0.8.0 a cleaned SVG was stored to show inline; v0.8.0 stores those already in a bucket again, in the background, as [Upgrading](/upgrading#svgs-on-a-bucket-are-stored-again) describes.
+
+If you serve a local storage's folder yourself at its `public_url`, with nginx or similar, TachyonCMS can't set that server's headers. Have it send `Content-Disposition: attachment` for `.svg`, `.html` and `.xml`.
 
 A bucket also can't take anything back:
 
