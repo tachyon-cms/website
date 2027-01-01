@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The page that read every row: social card</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; }
+  .frame { height: 100%; padding: 60px 72px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 40px; }
+  .main { display: grid; grid-template-columns: 1fr 440px; gap: 40px; align-items: center; }
+  h1 { font-size: 72px; line-height: 1.04; letter-spacing: -0.04em; }
+  .stack { display: grid; gap: 14px; }
+  .n { padding: 22px 28px; display: flex; justify-content: space-between; align-items: baseline; }
+  .n b { font: 400 54px/1 var(--mono); letter-spacing: -0.03em; }
+  .n span { font: 400 22px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+  .n.shown { border-color: var(--blue); background: var(--blue-deep); }
+  .n.shown b { color: var(--blue); }
+  .n.read b { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <div class="main">
+    <h1>The page of 20 that read <span class="accent">all 200,000 rows.</span></h1>
+    <div class="stack">
+      <div class="box n shown"><b>20</b><span>rows shown</span></div>
+      <div class="box n read"><b>200,000</b><span>rows read</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
