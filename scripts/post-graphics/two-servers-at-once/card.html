@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two servers started at once: social card</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; }
+  .frame { height: 100%; padding: 60px 72px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 40px; }
+  .main { display: grid; grid-template-columns: 1fr 430px; gap: 44px; align-items: center; }
+  h1 { font-size: 66px; line-height: 1.05; letter-spacing: -0.04em; }
+  .cycle { display: grid; gap: 0; }
+  .srv { padding: 20px 24px; display: grid; gap: 8px; }
+  .srv .n { font: 400 18px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); }
+  .srv p { font: 400 22px/1.35 var(--mono); }
+  .arrow { font: 400 20px/1 var(--mono); color: var(--muted); padding: 14px 24px; }
+  .srv.a { border-color: var(--blue); background: var(--blue-deep); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <div class="main">
+    <h1>Two servers started at once <span class="accent">and waited for each other.</span></h1>
+    <div class="cycle">
+      <div class="box srv a"><span class="n">Server A</span><p>holds the migration lock, builds an index CONCURRENTLY</p></div>
+      <div class="arrow">A waits on B. B waits on A.</div>
+      <div class="box srv"><span class="n">Server B</span><p>waits for the lock inside a statement, holding a snapshot</p></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
