@@ -37,6 +37,8 @@ Postgres stops a statement after 35 seconds, a little after the request has give
 | A join's `limit` per request | 1 to 100 | `joins[…][limit]: must be between 1 and 100` (400) |
 | A join field's `defaultLimit` | 1 to 100, default 10 | `defaultLimit must be between 1 and 100` (422) |
 | Documents one join field loads for a page | 1,000, shared among the page's documents | Each gets fewer, and `hasNextPage` says there are more |
+| Locks one `GET /api/{collection}/locks` lists | 1,000. New in v0.8.0 | The rest are left out |
+| Waiting on a document lock | 2 seconds. New in v0.8.0 | `Someone else is changing this lock; try again.` (503, with `Retry-After: 1`) |
 
 [Query parameters](/reference/query-parameters) has every parameter with its rules.
 
@@ -52,6 +54,7 @@ Postgres stops a statement after 35 seconds, a little after the request has give
 | Versions kept per document | 100 by default; `maxVersions: 0` keeps every one | The oldest go first |
 | Autosave interval | 100 milliseconds to 10 minutes | `versions.drafts.autosave.interval: must be from 100 to 600000 milliseconds` (422) |
 | Live preview breakpoints | 1 to 20 | `give 1 to 20 breakpoints` (422) |
+| How long a document lock lasts | 60 to 86,400 seconds, 300 by default. New in v0.8.0 | `lockDocuments.duration: must be from 60 to 86400 seconds` (422) |
 
 We found no limit on the number of collections, or on fields in one.
 

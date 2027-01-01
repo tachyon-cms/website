@@ -59,6 +59,37 @@ The unpublish has to come after the publish. A side you leave out counts as what
 
 A key other than `publishAt` or `unpublishAt` is a `400`. A global schedules at `/api/globals/{slug}/schedule`.
 
+## See what's scheduled across a list
+
+New in v0.8.0, a list or a read of a document carries `_scheduled` on each document with something pending, so you don't need one schedule request per post. It holds `publishAt`, `unpublishAt` or both, whichever is pending:
+
+```sh
+curl 'localhost:3000/api/posts?draft=true&sort=_publishAt&select[title]=true' \
+  -H "authorization: Bearer $ED_TOKEN"
+```
+
+```json
+{
+  "docs": [
+    {
+      "_scheduled": {
+        "publishAt": "2026-12-07T09:00:00Z",
+        "unpublishAt": "2026-12-31T23:59:00Z"
+      },
+      "id": "01a1aeda-247d-7036-8c3e-6858c3682b86",
+      "title": "What is new this month"
+    }
+  ],
+  "hasNextPage": false,
+  "limit": 10,
+  "page": 1
+}
+```
+
+`_scheduled` shows only where you may read the document's draft, since a schedule ships the draft. It isn't a field: `select` doesn't hide it, linked documents never carry it, and it can't be written.
+
+`sort=_publishAt` lists what publishes soonest first, and `-_publishAt` latest first. Documents with nothing pending come last either way, and so do those whose draft you can't read, so the order gives nothing away. It needs `readDrafts`, and it pages with `page`, not `after`. This is what the admin's `Scheduled` tab uses for its [`Publishes` column](/admin/writing-and-publishing#find-what-youre-after).
+
 ## What a scheduled publish ships
 
 A scheduled publish ships the draft as it stood when you scheduled it. Edits made since then wait for the next publish.
@@ -91,7 +122,7 @@ Once the time has passed, the public reads the body as it was scheduled (trimmed
 
 The draft still holds `"Second draft, written after scheduling."`. To ship that too, publish again or schedule again.
 
-When a job runs, it checks the snapshot again: every link has to reach a published document the scheduler can read, and unique values have to be free. Trashing the document cancels both sides of its schedule.
+When a job runs, it checks the snapshot again: every link has to reach a published document the scheduler can read, and unique values have to be free. Trashing the document cancels both sides of its schedule. A scheduled job runs even while someone has the document open in the admin: jobs don't check [locks](/admin/locking).
 
 ## Publishing or unpublishing by hand
 

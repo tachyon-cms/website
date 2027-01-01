@@ -95,7 +95,7 @@ The Settings tab holds what belongs to the content type rather than to one field
 | Section | What you set |
 |---|---|
 | Names | Plural and singular. The slug shows as `Slug: posts (fixed)` |
-| Editing | `Drafts: save work before it's published`, autosave, and how many old versions each document keeps |
+| Editing | `Drafts: save work before it's published`, autosave, how many old versions each document keeps, and, from v0.8.0, `Warn when someone else is editing` with how long a lock lasts (see [Locking](/admin/locking#change-the-length-or-turn-it-off)) |
 | List screen | Title field, columns, what search looks in, page sizes, sidebar heading, description, `Hide from the sidebar`, `Hide the API link on edit screens`. A settings page has no list, so it gets only the sidebar heading, description and the two hide options |
 | Permalink | Where a document lives on your site, such as `/blog/{slug}`. Collections only |
 | When linked | `Other content that links here gets:` the fields a populated link carries. Collections only |

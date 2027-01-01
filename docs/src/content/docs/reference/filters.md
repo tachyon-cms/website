@@ -114,6 +114,8 @@ Without a `sort`, results come back nearest first when `near` is at the top leve
 
 A field inside a `blocks` row counts as inside a list, and rich text can't be sorted. A sort that can't work is a `400`, such as ``sort: `tags` holds a list and can't be sorted``.
 
+New in v0.8.0, `sort=_publishAt` orders a list by its pending scheduled publishes, soonest first, for callers who may read drafts. See [`_scheduled` and `_publishAt`](/reference/http-api/documents#_scheduled-and-_publishat).
+
 ## Limits
 
 | Limit | Value | Error |

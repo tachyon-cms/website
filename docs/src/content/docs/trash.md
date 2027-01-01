@@ -5,13 +5,13 @@ description: See what's been deleted, bring a document back, or delete it for go
 
 A deleted document has always been kept, out of every read. You just couldn't get at it. Now you can: list the trash, restore what was deleted by mistake, and empty what you really meant to lose.
 
-The trash routes arrived in v0.3.0. Before that, deleted documents were kept with no way to reach them.
+The trash routes arrived in v0.3.0. Before that, deleted documents were kept with no way to reach them. From v0.8.0 the admin has a [Trash](/admin/trash) tab on every list, built on these routes.
 
 The trash works on every collection, with or without drafts. Globals have no trash, and `users` isn't in it yet.
 
 ## What a delete does
 
-`DELETE /api/{collection}/{id}` moves a document to the trash and answers `204`. From then on it's out of every list, read, link and join, and its links stop holding other documents in place, but it keeps its history and both its copies. Anything [scheduled](/scheduling) for it is canceled.
+`DELETE /api/{collection}/{id}` moves a document to the trash and answers `204`. From then on it's out of every list, read, link and join, and its links stop holding other documents in place, but it keeps its history and both its copies. Anything [scheduled](/scheduling) for it is canceled. From v0.8.0 the delete also drops any [lock](/admin/locking) on it, since nobody edits a trashed document. Send `Tachyon-If-Not-Locked: true` and the delete is refused with a `423` instead while someone else is editing it.
 
 ## List the trash
 
@@ -46,6 +46,16 @@ In a collection with drafts, you see each document's draft, which is the copy a 
 
 It takes `limit`, `page`, `count`, `where`, `sort` and `select`, as [a list does](/querying). `sort=deletedAt` means when it was deleted, oldest first, even when your schema has a field with that name; `-deletedAt` is the default order. Anything else, `depth` and `draft` included, is a `400`.
 
+## Read one trashed document
+
+New in v0.8.0, `GET /api/{collection}/trash/{id}` reads one document from the trash, exactly as it appears in the list, `deletedAt` included:
+
+```sh
+curl localhost:3000/api/posts/trash/01a1aeda-247d-7036-8c3e-6858c3682b86 -H "authorization: Bearer $ED_TOKEN"
+```
+
+It takes `select` and nothing else. A document that isn't in the trash, or that you can't reach there, is a `404`, as is a live one.
+
 ## Restore a document
 
 `POST /api/{collection}/trash/{id}/restore` brings one back and returns it:
@@ -76,6 +86,7 @@ Anything else is a `422`. In a collection with drafts, each message starts `the 
 
 ```json
 {
+  "code": "missing-link",
   "errors": [
     {
       "message": "the draft: doesn't match any document in the related collection",
@@ -89,7 +100,7 @@ Anything else is a `422`. In a collection with drafts, each message starts `the 
 }
 ```
 
-Restore that series first, or delete the post for good.
+When every error is a link like this one, the `422` carries `"code": "missing-link"`, with drafts or without. New in v0.8.0 for a collection with drafts: before, only a collection without drafts got the code. Restore that series first, or delete the post for good.
 
 ## Delete for good
 
