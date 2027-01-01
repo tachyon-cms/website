@@ -1,17 +1,22 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { overflowing } from './fit';
 
-// Each post with the moment it goes out. One dated later is left out of the build
-// until then, as isPublished leaves it, so it's checked only once it's out.
-const dated: [string, string][] = ([
-  ['/blog/v0-7-0', '2026-12-31T13:00:00.000Z'],
-  ['/blog/v0-6-0', '2026-12-22T14:00:00.000Z'],
-  ['/blog/v0-4-0', '2026-12-05T05:07:17.000Z'],
-  ['/blog/v0-3-0', '2026-12-01T13:57:11.000Z'],
-  ['/blog/v0-2-0', '2026-11-05T09:22:51.000Z'],
-  ['/blog/v0-1-0', '2026-10-28T16:31:02.000Z'],
-  ['/blog/where-tachyoncms-is-headed', '2026-10-28T16:30:00.000Z'],
-] as [string, string][]).filter(([, day]) => new Date(day) <= new Date());
+// Each post with the moment it goes out, newest first, read from the posts themselves. One
+// dated later is left out of the build until then, as isPublished leaves it, so it's checked
+// only once it's out: a hand-kept list broke the build on every scheduled post's day.
+const dir = fileURLToPath(new URL('../src/content/blog/', import.meta.url));
+const dated: [string, string][] = readdirSync(dir)
+  .filter((f) => f.endsWith('.md'))
+  .map((f): [string, string] => {
+    const day = /^date:\s*(\S+)\s*$/m.exec(readFileSync(join(dir, f), 'utf8'))?.[1];
+    if (!day) throw new Error(`${f} has no date`);
+    return [`/blog/${f.slice(0, -3)}`, new Date(day).toISOString()];
+  })
+  .filter(([, day]) => new Date(day) <= new Date())
+  .sort(([, a], [, b]) => b.localeCompare(a));
 const posts = dated.map(([path]) => path);
 
 test('/blog lists every post and marks Blog in the nav', async ({ page }) => {
