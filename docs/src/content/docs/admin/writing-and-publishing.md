@@ -17,7 +17,7 @@ Hover over a row, or Tab into it, and `Edit` and `Trash` appear under the title.
 
 - Search: the box searches `admin.listSearchableFields`, or the title when there's none and the title is text. Without either, there's no box. A search matches any part of a value, ignoring case.
 - Status: in a collection with drafts, tabs above the list read `All`, `Published`, `Drafts` and `Scheduled`, each with a count of the whole collection. You see them if you may read drafts. They use the [`_status` filter](/querying#filter-by-state). `Scheduled` counts posts that aren't live yet and have a publish time; a live post with an update scheduled stays under `Published`.
-- Filter: `Filter` opens a builder. Each row picks a field, a condition and a value: `is`, `is not`, `contains`, `is one of`, `is before`, `is after`, `is set`, `is not set` and so on, depending on the field. `Apply filters` adds them, and every one has to match. A list takes up to 20. Each shows as a chip you can remove.
+- Filter: `Filter` opens a builder. Each row picks a field, a condition and a value: `is`, `is not`, `contains`, `is one of`, `is before`, `is after`, `is set`, `is not set` and so on, depending on the field. From v0.7.0, `is not set` also finds a list that was emptied. `Apply filters` adds them, and every one has to match. A list takes up to 20. Each shows as a chip you can remove.
 - Sort: click a column heading to sort by it, again to reverse. Top-level fields that hold one value can be sorted, and so can the dates.
 - Pages: pick how many per page under the list. The choices are 10, 20, 50 and 100, unless `admin.pagination` sets others.
 
@@ -93,7 +93,7 @@ When nobody's words changed, only the time stamp, as when a scheduled publish ra
 
 `Move to Trash` in the publish box, or `Trash` under a title in the list, moves the document to the [trash](/trash) without asking. The list says `Moved “Hello, world” to the Trash.` with an `Undo` button, which brings it straight back. Globals have no trash.
 
-There's no trash screen in v0.6.0. To bring something back later, use the [trash routes](/trash#restore-a-document).
+There's no trash screen in v0.7.0. To bring something back later, use the [trash routes](/trash#restore-a-document).
 
 ## Act on many at once
 
@@ -123,6 +123,8 @@ A rich text field is an editor with a toolbar above it. The toolbar shows only w
 3. `Link`, `Table` and `Insert`, which adds a linked document, a file from an upload collection, or one of the field's blocks.
 
 The usual shortcuts work, each named on its button: Ctrl+B for bold, Ctrl+Shift+8 for a bullet list, Ctrl+Alt+2 for a heading, and so on, with Cmd on a Mac. A feature the field doesn't allow has no shortcut either.
+
+`Table` inserts a 3×3 table. With the cursor in a table, it opens a menu instead, new in v0.7.0: `Add row above`, `Add row below`, `Add column left`, `Add column right`, `Delete row`, `Delete column`, `Header row`, which turns the first row into header cells and shows as pressed when it is, and `Delete table`. Tab at the last cell adds a row. A row or column that would take the table past what the server stores is greyed out rather than refused when you save. Cells can't be merged or split.
 
 `Link` opens a dialog with two tabs. `Web address` takes an address starting with `http://`, `https://`, `mailto:`, `tel:`, `/` or `#`. `Link to a document` searches the collections the field's `relationTo` names. Either can tick `Open in a new tab`. In the editor a link doesn't navigate when you click it; the bar that appears under it has `Open` for a web address.
 

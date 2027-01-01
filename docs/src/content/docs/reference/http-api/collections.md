@@ -20,7 +20,7 @@ Collections, globals and shared blocks share these routes. A schema is a JSON ob
 | `versions` | `true`, `false` or object | none | Collections and globals, new in v0.3.0. `true` keeps history; `{"drafts": true, "maxVersions": 100}` adds drafts, and `"drafts": {"autosave": {"interval": 2000}}` allows autosave too. `interval` is 100 to 600000 milliseconds; `maxVersions` defaults to 100, and 0 keeps every version. With drafts on, a top-level field can't be called `publishedAt`. See [Drafts and publishing](/drafts#turn-drafts-on). |
 | `defaultPopulate` | object | none | A `select` for documents that populate a link to this collection. Not on globals. See [Relationships](/relationships#trim-populated-documents). |
 | `url` | string | none | Collections only, new in v0.2.0. Where a document lives on your site, such as `/blog/{slug}`, with `{field}` naming a stored top-level `text` or `slug` field. Starts with `http://`, `https://`, `/` or `#`. Rich text links to these documents point here in [HTML output](/rich-text#html). |
-| `labels` | object | none | Shared blocks only, new in v0.2.0. `{"singular": "…", "plural": "…"}`. |
+| `labels` | object | made from the slug | `{"singular": "…", "plural": "…"}`. Shared blocks from v0.2.0, collections and globals from v0.5.0. From v0.7.0 every answer carries it, made from the slug where you left it out; see [Labels made from the slug](/content-types#labels-made-from-the-slug). |
 
 Every response wraps a schema as `{"id", "schemaVersion", "schema"}`, with `builtin` and `dataOnly` beside it from v0.5.0 (see [List and read content types](/content-types#list-and-read-content-types)). `schemaVersion` goes up by one with each saved change, and a change to a shared block moves up every schema that uses it. From v0.6.0 a version is never reused: a collection made after another was deleted starts above the highest version the deleted one reached, so don't expect a new one to start at 1.
 
@@ -121,7 +121,7 @@ Creates a collection or global. Its routes work straight away.
 |---|---|
 | Who | `schemas` ability |
 | Body | A schema |
-| Returns | `201`, `{"id", "schemaVersion", "schema"}`; for a `unique` or `filterable` field in a database of more than 100,000 documents, `202` with a `schema_create` [job](#get-apiadminjobsid) |
+| Returns | `201`, `{"id", "schemaVersion", "schema"}`, with `"indexesPending": true` from v0.7.0 when an index is still [building](/content-types#indexes-that-are-still-building); for a `unique` or `filterable` field in a database of more than 100,000 documents, `202` with a `schema_create` [job](#get-apiadminjobsid) |
 | Errors | `400` a schema that can't be read, such as an unknown field type; `401`; `403`; `409` `taken`, the slug exists or is `users`; `409` the server is [busy with another schema save](/content-types#when-the-server-is-busy); `422` a schema that breaks a rule, such as an unknown option, a `relationTo` that doesn't exist or a `blockRef` that doesn't match a shared block |
 
 ```sh
@@ -207,7 +207,7 @@ Replaces a content type's schema. A change that keeps every value is saved at on
 | | |
 |---|---|
 | Who | `schemas` ability |
-| Returns | `200`, `{"collection": {"id", "schemaVersion", "schema"}, "preview": {...}}`; past 2,000 rows, or building an index in a database of more than 100,000 documents, `202` with `{"job": {...}}` and a `Location` to poll with [`GET /api/admin/jobs/{id}`](#get-apiadminjobsid) |
+| Returns | `200`, `{"collection": {"id", "schemaVersion", "schema"}, "preview": {...}}`, the collection with `"indexesPending": true` from v0.7.0 when an index is still [building](/content-types#indexes-that-are-still-building); past 2,000 rows, or building an index in a database of more than 100,000 documents, `202` with `{"job": {...}}` and a `Location` to poll with [`GET /api/admin/jobs/{id}`](#get-apiadminjobsid) |
 | Errors | `400`; `401`; `403`; `404`; `409 Confirmation required`, `confirm`, with `preview`; `409` when the server is [busy with another schema save](/content-types#when-the-server-is-busy); `409` `queued`, while a change to this schema is already queued, naming its job; `409` `drafts`, turning drafts off while documents have unpublished drafts, which no `confirm` overrides; `409` `stale`; `422` an invalid schema; `422` `duplicates`, values that aren't unique for a new `unique`; `422` `referenced`, a change that would break another collection's join, virtual field, access rule or `filterOptions` |
 
 | Field | Type | Default | Description |

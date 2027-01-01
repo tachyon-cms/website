@@ -207,7 +207,7 @@ A duration can be at most `3650d`, in any unit. A longer one stops the server: `
 | `lockout_attempts` | `5` | Wrong passwords within `lockout_window` that lock an account. From one address; 10 times as many from all addresses lock it for everyone, and 20 times as many from one address on any accounts get that address a `429`. See [Wrong passwords and lockout](/sign-in#wrong-passwords-and-lockout). |
 | `lockout_window` | `15m` | The window for counting wrong passwords. Keep it no longer than `lockout_duration`. If it's longer, the wrong passwords before a lock still count when the lock ends, so one more locks the account again. |
 | `lockout_duration` | `15m` | How long a locked account stays locked. Also how long an address over its limit gets the `429`. |
-| `argon2_memory_kib` | `19456` | Memory for each Argon2id password hash, in KiB. Time cost 2 and parallelism 1 are fixed. |
+| `argon2_memory_kib` | `19456` | Memory for each Argon2id password hash, in KiB. Time cost 2 and parallelism 1 are fixed. From v0.7.0, after a change each account is hashed again at its next successful sign-in. Give every server the same value: servers that differ rehash each other's hashes, so each sign-in costs two hashes. |
 | `breach_check` | `true` | Refuse passwords known from data breaches, using the Have I Been Pwned range API. |
 | `breach_check_url` | `https://api.pwnedpasswords.com` | Where the breach check sends its range queries. |
 | `allowed_origins` | `[]` | Other sites, besides `public_url`, allowed to send changes signed by the session cookie. |
@@ -312,6 +312,18 @@ RUST_LOG=warn tachyon serve
 
 Every request's ID is in its log lines and in the `x-request-id` response header, and error responses carry it as `requestId`. A request that sends its own `x-request-id` (letters, digits, `-` and `_`, up to 128 characters) keeps it, so you can follow one request from a proxy through to the database.
 
+New in v0.7.0, every request writes one line at `info` when it's answered, with its method, path, status, time in milliseconds and ID:
+
+```json
+{"timestamp":"2026-12-25T02:06:07.094704Z","level":"INFO","fields":{"message":"request","requestId":"01a2aaf2-c6f2-779c-aa67-40712d99f728","method":"GET","path":"/api/categories","status":200,"ms":4},"target":"tachyon_api::request_id"}
+```
+
+So when someone pastes you the `requestId` from a `403`, search the log for it and you find the request. The path is logged without its query string, which can carry a preview token or what someone typed into a search. Your log grows with your traffic. To keep the rest of `info` and drop these lines:
+
+```sh
+RUST_LOG=info,tachyon_api::request_id=warn tachyon serve
+```
+
 ## Command-line options
 
 `--config` is the only option `tachyon` takes besides `--help` and `--version`:
@@ -325,10 +337,11 @@ Commands:
   serve    Run pending migrations, then serve the API
   migrate  Run pending migrations and exit
   schema   Keep collection schemas in a JSON file: export, compare, apply
+  content  Keep a server's content as a folder of Markdown and JSON files. Uses TACHYON_API_KEY
   help     Print this message or the help of the given subcommand(s)
 
 Options:
-      --config <CONFIG>  Config file. Without it, tachyon.toml is read if it exists. Every setting can also come from a TACHYON_* environment variable
+      --config <CONFIG>  Config file for serve, migrate and schema. Without it, they read tachyon.toml if it exists. Every setting can also come from a TACHYON_* environment variable
   -h, --help             Print help
   -V, --version          Print version
 ```

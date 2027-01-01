@@ -96,7 +96,7 @@ A change carries existing documents across in the request, up to a point. Past i
 | API keys | No limit on how many; no expiry unless `expiresAt` is set |  |
 | Role slug | 64 characters; lowercase letters, digits and `_`, starting with a letter | `use lowercase letters, digits and underscores, starting with a letter` |
 
-A network here is one IPv4 address, or one IPv6 `/64`. Behind a proxy, it's the proxy's, unless you set `trusted_proxies`. There's no general rate limit on requests in v0.6.0.
+A network here is one IPv4 address, or one IPv6 `/64`. Behind a proxy, it's the proxy's, unless you set `trusted_proxies`. There's no general rate limit on requests in v0.7.0.
 
 ## Preview and share links
 

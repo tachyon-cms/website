@@ -469,7 +469,7 @@ Deletes a document. A document other documents link to can't be deleted until th
 | Who | Content, as for `PATCH`, subject to the delete rule |
 | Query | None. Any query parameter is a `400`; v0.2.0 ignored them. |
 | Returns | `204` |
-| Errors | `401`; `403`; `404`; `409` other documents link here |
+| Errors | `401`; `403`; `404`; `409` other documents link here (`code` `linked`, new in v0.7.0) |
 
 ```sh
 curl -X DELETE localhost:3000/api/posts/01a18491-016f-726b-a131-7ffee91892c7 \
@@ -480,6 +480,7 @@ A document something links to:
 
 ```json
 {
+  "code": "linked",
   "detail": "1 other document links to this one; remove that link first",
   "requestId": "01a18491-0194-77f6-a302-15a0e69572e9",
   "status": 409,

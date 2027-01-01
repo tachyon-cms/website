@@ -199,6 +199,12 @@ You can sort by `id`, `createdAt`, `updatedAt` and any field holding one value, 
 
 Not a parameter of its own but an operator: `where[location][near]=-0.1276,51.5072,5000` finds documents within 5 km of that point. With no `sort`, results come nearest first, and you page with `page`: `after` is refused (`results near a point are ordered by distance; page through them with page, not after`) and there's no `nextCursor`. Add a `sort` and `near` only filters. It can't reach through a relationship or into a list.
 
+### `linkedFrom`
+
+New in v0.7.0. `linkedFrom=posts.category` on a list of the collection that `posts.category` links to ANDs that field's `filterOptions` into the list, so it holds only documents a save of the link accepts. A field inside a group, array or block is named by its data path, with a block's slug as a step: `layout.gallery.file`. It goes with every other list parameter.
+
+Only someone who could save the link may ask. Anyone else gets the `400` a collection or field that doesn't exist gets, such as `` `linkedFrom`: there's no collection or global `posts` ``. A field without `filterOptions` changes nothing. See [List only what a link will take](/relationships#list-only-what-a-link-will-take) for an example and every message.
+
 ## Shaping the answer
 
 ### `select`
@@ -354,7 +360,7 @@ Writes take a few parameters of their own, and no others.
 
 | Route | Takes |
 |---|---|
-| `GET /api/{collection}`, `GET /api/users` | `limit`, `page`, `after`, `count`, `where`, `sort`, `select`, `populate`, `joins`, `depth`, `format`, `draft` |
+| `GET /api/{collection}`, `GET /api/users` | `limit`, `page`, `after`, `count`, `where`, `sort`, `select`, `populate`, `joins`, `depth`, `format`, `draft`, and from v0.7.0 `linkedFrom` |
 | `GET /api/{collection}/{id}`, `GET /api/users/{id}`, `GET /api/globals/{slug}` | `select`, `populate`, `joins`, `depth`, `format`, `draft` |
 | `GET /api/{collection}/trash` | `limit`, `page`, `count`, `where`, `sort`, `select`. `sort` also takes `deletedAt`; the default is most recently deleted first. No cursors |
 | `GET …/versions`, `GET …/references` | `limit`, `page` |
@@ -381,4 +387,4 @@ curl -sg 'localhost:3000/api/posts?search=tea'
 }
 ```
 
-There's no full-text search in v0.6.0. `where[title][like]=tea` finds `tea` anywhere in a title, in any case.
+There's no full-text search in v0.7.0. `where[title][like]=tea` finds `tea` anywhere in a title, in any case.

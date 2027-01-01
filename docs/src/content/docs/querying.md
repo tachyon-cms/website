@@ -67,10 +67,12 @@ curl -g 'localhost:3000/api/posts?where[kind][equals]=note&select[title]=true&se
 | `gt`, `gte`, `lt`, `lte` | Greater or less than. | numbers, dates |
 | `like` | Text that contains the value, ignoring case. | text |
 | `contains` | A list that holds the value. | lists (`hasMany`, `multiple`) |
-| `exists` | `true` when the field has a value, `false` when it doesn't. | any field |
+| `exists` | `true` when the field has a value, `false` when it doesn't. A list holding nothing, `[]`, counts as no value, and so does a stored `null`. | any field |
 | `near` | Points by distance. See [Near a point](#near-a-point). | `point` |
 
 "Text" covers every field stored as text: `text`, `textarea`, `email`, `url`, `select`, `radio`, `slug` and `code`. `id`, `createdAt` and `updatedAt` can be filtered too, though not with `like` or `exists`.
+
+Before v0.7.0, `exists=true` also matched a list field holding `[]` or `null`, and so did a rich text or point field holding `null`. If you relied on that, such a query now returns fewer documents, and `exists=false` finds the documents whose list was cleared.
 
 `createdAt` and `updatedAt` compare to the microsecond, as they're stored, so a value copied from a read finds its own document. Anything finer is cut off. In a URL, a raw `+` reads as a space, so send an offset like `+02:00` as `%2B02:00`. Forget, and the `400` says so: ``where[at][gt]: expected a date-time like 2026-10-12T09:30:00Z; if you sent this in a URL, a `+` there reads as a space, so write it as %2B``.
 
