@@ -9,7 +9,7 @@ rows:
     them: In Sanity's Content Lake, which stores it as structured JSON documents.
     source: https://www.sanity.io/docs/content-lake
   - topic: Editing
-    tachyon: A first admin at `/admin/` with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Admins build the content types there too. Users and history still go through the API.
+    tachyon: A first admin at `/admin/` with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Admins build the content types there too, and add people and set their roles. History and the trash still go through the API.
     them: Sanity Studio, an open-source, real-time collaborative editor you configure in JavaScript or TypeScript and extend with React. You can deploy it yourself or on Sanity's hosting.
     source: https://www.sanity.io/docs/studio
   - topic: Querying
@@ -28,7 +28,7 @@ rows:
     tachyon: Four built-in roles plus your own on any install, and access rules per collection, global and field that go into the SQL query.
     them: Administrator and Viewer on every plan, Editor, Developer and Contributor from Growth up, and custom roles on some Enterprise plans.
     source: https://www.sanity.io/docs/user-guides/roles
-  - topic: Licence
+  - topic: License
     tachyon: MIT, the whole thing.
     them: Sanity Studio is MIT.
     source: https://github.com/sanity-io/sanity

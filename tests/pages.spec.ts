@@ -4,17 +4,21 @@ import { overflowing } from './fit';
 
 const docs = 'https://docs.tachyoncms.com';
 
-// Features that ship in v0.6.0, each with the docs page it hands over to.
+// Features that ship in v0.7.0, each with the docs page it hands over to.
 const today = [
   { path: '/product/content-modelling', docs: 'content-types' },
   { path: '/product/querying', docs: 'querying' },
   { path: '/product/access-control', docs: 'access-rules' },
   { path: '/product/sign-in', docs: 'sign-in' },
   { path: '/product/schema-as-code', docs: 'schema-files' },
+  { path: '/product/content-as-files', docs: 'content-files' },
+  { path: '/product/rich-text', docs: 'rich-text' },
+  { path: '/product/live-preview', docs: 'live-preview' },
 ];
-// The admin's pages: shipped in v0.6.0, told in words rather than code.
+// The admin's pages: shipped in v0.7.0, told in words rather than code.
 const admin = [
   { path: '/product/admin', docs: 'admin' },
+  { path: '/product/media', docs: 'admin/media-library' },
   { path: '/product/content-types-builder', docs: 'admin/content-types' },
   { path: '/product/publishing', docs: 'admin/writing-and-publishing' },
   { path: '/editors', docs: 'admin' },
@@ -46,11 +50,11 @@ const inner = [...all, ...rest];
 const withCode = ['/why', '/security'];
 
 for (const path of all) {
-  test(`${path} has one h1, a title and lists its v0.6.0 sources`, async ({ page }) => {
+  test(`${path} has one h1, a title and lists its v0.7.0 sources`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
     expect(await page.title()).not.toBe('');
-    const sources = page.locator('.sources a[href^="https://github.com/tachyon-cms/tachyoncms/blob/v0.6.0/"]');
+    const sources = page.locator('.sources a[href^="https://github.com/tachyon-cms/tachyoncms/blob/v0.7.0/"]');
     expect(await sources.count()).toBeGreaterThan(0);
   });
 }
@@ -82,7 +86,7 @@ for (const { path, docs: slug } of today) {
 test('product pages link to each other', async ({ page }) => {
   await page.goto('/product/querying');
   const nav = page.locator('nav.product-nav');
-  await expect(nav.locator('a')).toHaveCount(9);
+  await expect(nav.locator('a')).toHaveCount(13);
   await expect(nav.locator('a[aria-current="page"]')).toHaveAttribute('href', '/product/querying');
 });
 

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A scheduled publish put the typo back: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1200px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .lede b { color: var(--text); font-weight: 600; }
+  h2 { margin-bottom: 24px; }
+  h3 { font-size: 30px; margin-bottom: 12px; }
+  .lanes { display: grid; gap: 24px; }
+  .lane { padding: 32px 36px; display: grid; gap: 20px; }
+  .lane.good { border-color: var(--blue); background: var(--blue-deep); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .step { border-top: 4px solid var(--line-2); padding-top: 14px; font-size: 22px; line-height: 1.4; color: var(--muted); }
+  .step code { color: var(--blue-soft); }
+  .step.hit { border-top-color: var(--text); color: var(--text); }
+  .step.ok { border-top-color: var(--blue); color: var(--text); }
+  .bugs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .bugs .box { padding: 32px 36px; display: grid; grid-template-rows: auto auto 1fr auto; }
+  .bugs .n { display: block; margin-bottom: 18px; font: 400 34px/1 var(--mono); color: var(--blue); }
+  .bugs p { font-size: 23px; line-height: 1.45; color: var(--muted); }
+  .bugs code { color: var(--blue-soft); }
+  .bugs .rel { margin-top: 20px; font: 400 20px/1 var(--mono); letter-spacing: 0.08em; color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <header>
+    <h1>Three bugs <span class="accent">in time</span></h1>
+    <p class="lede">A scheduled publish ships the draft <b>as it was when you scheduled it</b>. That's on purpose. What was missing was anything telling the job you'd moved on.</p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">The same schedule, before and after v0.5.0</h2>
+    <div class="lanes">
+      <div class="box lane">
+        <h3>Before</h3>
+        <div class="steps">
+          <div class="step">Schedule draft A for tomorrow; the job keeps a snapshot of A</div>
+          <div class="step">Fix a typo and publish B by hand; the job stays queued</div>
+          <div class="step hit">Tomorrow the job runs and ships A over B</div>
+        </div>
+      </div>
+      <div class="box lane good">
+        <h3>After</h3>
+        <div class="steps">
+          <div class="step">Schedule draft A for tomorrow; the job keeps a snapshot of A</div>
+          <div class="step ok">Publish B by hand; the pending publish is canceled under the same lock</div>
+          <div class="step ok">B stays live; a scheduled unpublish still runs</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Three bugs, three fixes</h2>
+    <div class="bugs">
+      <div class="box"><span class="n">01</span><h3>The revert</h3><p>A manual publish, batch publish or unpublish never canceled the scheduled job. Now what you do by hand wins.</p><span class="rel">v0.5.0 · #460</span></div>
+      <div class="box"><span class="n">02</span><h3>Never scheduled</h3><p>A scheduled draft still read <code>draft</code>. Now <code>scheduled</code> is worked out from the pending job, not stored.</p><span class="rel">v0.6.0 · #548</span></div>
+      <div class="box"><span class="n">03</span><h3>A leaky clock</h3><p>A draft-only save moved the <code>updatedAt</code> published reads showed. Caught before release; the published copy now keeps its own.</p><span class="rel">v0.3.0 · #192</span></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

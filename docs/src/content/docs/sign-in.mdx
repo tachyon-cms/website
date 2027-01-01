@@ -9,15 +9,15 @@ People sign in with an email and password and get a **session**. A browser keeps
 
 ## The first Admin
 
-A new install has no accounts, and nothing can be changed until the first Admin exists. `GET /api/setup` says whether that's still needed, and `POST /api/setup` creates the Admin once:
+A new install has no accounts, and nothing can be changed until the first Admin exists. `GET /api/setup` says whether that's still needed, and `POST /api/setup` creates the Admin once. It needs the one-time setup token the server logged, as `token` in the body. [Install](/install#get-the-setup-token) shows where to find it, and `tachyon setup-token` makes a new one if it's gone:
 
 ```sh run
 curl -X POST localhost:3000/api/setup \
   -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}'
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}'
 ```
 
-After that, setup answers `409 Conflict`. [Install](/install#create-the-first-admin) shows both responses.
+After that, setup answers `409 Conflict`. A missing or wrong token answers `403` with `"code": "setup_token"`. [Install](/install#create-the-first-admin) shows both responses.
 
 ## Sign in
 

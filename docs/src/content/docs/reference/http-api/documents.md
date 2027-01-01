@@ -468,7 +468,7 @@ With drafts on, it's the draft you're compared with. Rows and blocks sent withou
 
 ### `DELETE /api/{collection}/{id}`
 
-Deletes a document. A document other documents link to can't be deleted until those links are removed. The document goes to [the trash](/trash), where it can be restored or deleted for good, and anything scheduled for it is cancelled. From v0.8.0 its [lock](#locks), if any, goes too.
+Deletes a document. A document other documents link to can't be deleted until those links are removed. The document goes to [the trash](/trash), where it can be restored or deleted for good, and anything scheduled for it is canceled. From v0.8.0 its [lock](#locks), if any, goes too.
 
 | | |
 |---|---|

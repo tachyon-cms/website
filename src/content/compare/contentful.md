@@ -6,7 +6,7 @@ checked: 2026-10-28
 rows:
   - topic: Where it runs
     tachyon: On your server, as a release binary or a Docker image, beside your own Postgres.
-    them: Contentful runs it for you. Content goes out through a CDN from data centres around the world, with EU data residency as an option.
+    them: Contentful runs it for you. Content goes out through a CDN from data centers around the world, with EU data residency as an option.
     source: https://www.contentful.com/developers/docs/references/api-basics/
   - topic: Reading content
     tachyon: REST, with filters, sorting, cursor paging and populated links. Reading needs no sign-in unless a rule says so.
@@ -21,7 +21,7 @@ rows:
     them: A Content Preview API for unpublished content, and an Images API that resizes, crops and converts.
     source: https://www.contentful.com/developers/docs/references/api-basics/
   - topic: Editing
-    tachyon: A first admin at `/admin/` with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Admins build the content types there too. Users and history still go through the API.
+    tachyon: A first admin at `/admin/` with lists, an edit screen for every field type, rich text, drafts, scheduling and a media library. Admins build the content types there too, and add people and set their roles. History and the trash still go through the API.
     them: A web app with a rich text editor, scheduled publishing, content versioning, comments and live preview, depending on your plan.
     source: https://www.contentful.com/pricing/
   - topic: Roles
@@ -41,7 +41,7 @@ rows:
     them: Free for learning and exploring, Lite at $300 a month, and Enterprise quoted.
     source: https://www.contentful.com/pricing/
 notYet:
-  - The admin is a first one, with no comments, no version history screen, and no screen for users.
+  - The admin is a first one, with no comments, no version history screen, and no trash screen yet.
   - No locales, and no preview pane in the admin yet.
   - No GraphQL. It's planned, with no date.
   - No CDN or hosted service. You run it and keep it up.

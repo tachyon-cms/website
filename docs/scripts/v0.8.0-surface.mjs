@@ -6,7 +6,10 @@
 // `git show v0.8.0:crates/tachyon-api/src/lib.rs`.
 import * as v060 from './v0.6.0-surface.mjs';
 
-export const { storageKeys, fieldOptions, operators, fieldTypes, configKeys, livePreview } = v060;
+export const { storageKeys, fieldOptions, operators, fieldTypes, livePreview } = v060;
+
+// v0.7.0's one new key: `[uploads] allow_skip_safe_fetch` in crates/tachyon/src/config.rs.
+export const configKeys = [...v060.configKeys, 'uploads.allow_skip_safe_fetch'];
 
 // `locks::take|get|release`, `locks::take_global|get_global|release_global`, `locks::list`
 // and `trash::get_one`.

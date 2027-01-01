@@ -123,7 +123,11 @@ A URL-friendly name: lowercase letters, digits and single hyphens, like `my-firs
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `from` | string | none | A top-level `text` field (without `hasMany`) to make the slug from when a document arrives without one: `Shipping v0.1.0` becomes `shipping-v0-1-0`. A slug made this way is cut to 200 bytes, so a long title doesn't fail the create. Two titles whose slugs share their first 200 bytes then clash, as two titles with the same slug do. |
+| `from` | string | none | A top-level `text` field (without `hasMany`) to make the slug from when a document arrives without one: `Shipping v0.1.0` becomes `shipping-v0-1-0`. A slug made this way is cut to 200 bytes, so a long title doesn't fail the create. Two titles whose slugs share their first 200 bytes then clash, as two titles with the same slug do. The field can't be virtual, and can't have a read rule: see below. |
+
+A slug is a copy of the text it's made from, and everyone who may read the slug reads that copy, signed-out visitors included. A read rule on the source field would hide the original and leave the copy public. So `from` can't name a field with a read rule, and a field a slug is made from can't be given one. Both are refused when you save, naming every slug that breaks the rule at once. A rule of `true` hides nothing, so it's allowed. A virtual field holds no stored value to copy, so it's refused too.
+
+If a collection stored such a slug before this was refused, it still loads, but it fails closed: no slug is made from the ruled field, so a create gets no slug unless it sends one. The server logs a warning at startup and on every schema reload, naming each one: ``slug posts.slug is made from secret, which has a read rule: its value shows in the slug, so no slug is made from it until `from` changes``. To fix it, point `from` at a field everyone can read, or send slugs yourself.
 
 ## Links
 
@@ -233,6 +237,8 @@ One value nests at most 32 levels deep and holds at most 50,000 nodes, counting 
 | ``field `layout`: block slug `Hero` must start with a lowercase letter and use only lowercase letters, digits and underscores (64 at most)`` | A bad block slug. |
 | ``field `layout`: block `hero` is defined more than once`` | Two block types with one slug. |
 | ``field `layout`: minRows is greater than maxRows`` | |
+| ``This slug can't be made from secret, which some people can't read: its value would show in the slug.`` | A `slug` whose `from` field has a read rule, at the slug's `from` (`fields.2.from`). Adding a read rule to a field a slug is made from is refused the same way, at that field's `access.read`. |
+| ``field `slug`: from can't name `authorName`, a virtual field: it holds no stored value to make a slug from`` | A `slug` whose `from` is a virtual field. |
 | ``field `tags`: minRows and maxRows only apply with hasMany`` | `minRows` or `maxRows` without `hasMany`, on an `upload` field, or a `relationship`. |
 | ``field `tags`: filterOptions must be an object of conditions, like {"category": {"equals": "news"}}`` | A `filterOptions` that isn't an object. v0.3.0 said ``filterOptions must be an object like {"mimeType": {"like": "image"}}`` on an `upload` field. |
 | ``field name `blockType` is reserved`` | A block type with a field called `id` or `blockType`. |

@@ -26,13 +26,13 @@ content/
   posts/img/harbour.jpg
 ```
 
-The first folder under `content/` names the collection. Deeper folders are yours to organise with. Globals go in `globals/`, named by their slug. Files and folders starting with `.` or `_`, and `node_modules` below the first level, are skipped, so `_drafts/` and `.git` stay out of it.
+The first folder under `content/` names the collection. Deeper folders are yours to organize with. Globals go in `globals/`, named by their slug. Files and folders starting with `.` or `_`, and `node_modules` below the first level, are skipped, so `_drafts/` and `.git` stay out of it.
 
-The collections behind this example: `media` takes images and has an `alt` field, `authors` has a `name` and a slug, and `posts` keeps [drafts](/drafts) and has a title, slug, summary, author, cover image and a rich text body. The examples from here to [Pull](#pull) run, in order, against a fresh server, so this signs in as the Admin first:
+The collections behind this example: `media` takes images and has an `alt` field, `authors` has a `name` and a slug, and `posts` keeps [drafts](/drafts) and has a title, slug, summary, author, cover image and a rich text body. The examples from here to [Pull](#pull) run, in order, against a fresh server, so this signs in as the Admin first. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 TOKEN=$(curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null &&
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null &&
   curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN

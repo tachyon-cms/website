@@ -44,7 +44,7 @@ rows:
     tachyon: No plugins yet. WebAssembly plugins are planned, with no date.
     them: Plugins and providers, found through the Marketplace in the admin panel.
     source: https://docs.strapi.io/cms/plugins/installing-plugins-via-marketplace
-  - topic: Licence and price
+  - topic: License and price
     tachyon: MIT, and free. There's no paid tier.
     them: The Community edition is MIT and free. Growth is $45 a month with three users; Enterprise is quoted.
     source: https://strapi.io/pricing-cms
@@ -53,7 +53,7 @@ rows:
     them: Strapi Cloud, from $35 a project a month.
     source: https://strapi.io/pricing-cloud
 notYet:
-  - The admin is a first one. Documents, media and content types have screens; users and history are still managed over HTTP or with the `tachyon` command.
+  - The admin is a first one. Documents, media, content types, users and roles have screens; history and the trash still go over HTTP or through the `tachyon` command.
   - No translations.
   - No GraphQL. It's planned, with OpenAPI, and has no date.
   - No plugins and no marketplace.

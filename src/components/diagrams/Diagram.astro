@@ -63,7 +63,52 @@ const { id, loop, caption } = Astro.props;
       font-size: 12.5px;
     }
   }
-  /* Code colours: keys, strings, quiet punctuation and prompts, a good outcome
+  /* Set by Code.astro: a wrapped line continues two characters in from its indent. */
+  .diagram .hang-0 {
+    padding-inline-start: 2ch;
+    text-indent: -2ch;
+  }
+  .diagram .hang-2 {
+    padding-inline-start: 4ch;
+    text-indent: -4ch;
+  }
+  .diagram .hang-4 {
+    padding-inline-start: 6ch;
+    text-indent: -6ch;
+  }
+  .diagram .hang-6 {
+    padding-inline-start: 8ch;
+    text-indent: -8ch;
+  }
+  .diagram .hang-8 {
+    padding-inline-start: 10ch;
+    text-indent: -10ch;
+  }
+  .diagram .hang-10 {
+    padding-inline-start: 12ch;
+    text-indent: -12ch;
+  }
+  .diagram .hang-12 {
+    padding-inline-start: 14ch;
+    text-indent: -14ch;
+  }
+  .diagram .hang-14 {
+    padding-inline-start: 16ch;
+    text-indent: -16ch;
+  }
+  .diagram .hang-16 {
+    padding-inline-start: 18ch;
+    text-indent: -18ch;
+  }
+  .diagram .hang-18 {
+    padding-inline-start: 20ch;
+    text-indent: -20ch;
+  }
+  .diagram .hang-20 {
+    padding-inline-start: 22ch;
+    text-indent: -22ch;
+  }
+  /* Code colors: keys, strings, quiet punctuation and prompts, a good outcome
    * in blue, a warning in amber. */
   .diagram .k {
     color: var(--c-blue-soft);

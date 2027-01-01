@@ -13,13 +13,13 @@ Rather watch first? [TachyonCMS gets an admin](https://www.youtube.com/watch?v=C
 
 The admin is built into the `tachyon` binary and served by the same server as the API, so there's nothing else to install or run. On your own machine that's `http://localhost:3000/admin/`. `/` and `/admin` both send you there.
 
-On a fresh install the server's log points at it:
+On a fresh install the server's log points at it, with a link that carries the one-time setup token:
 
 ```text
-setup needed: open http://localhost:3000/admin/ to create the first Admin
+setup needed: open http://localhost:3000/admin/setup#token=k3JwQ9vT1xZcL0mRb7NfYh2UaD8sEoGiW5pXtV6yHnA to create the first Admin
 ```
 
-Until that first Admin exists, every admin address opens the [setup wizard](/admin/setup-wizard). After that, the admin asks you to sign in, and takes you to the dashboard or back to the page you were trying to open.
+Until that first Admin exists, every admin address opens the [setup wizard](/admin/setup-wizard), which takes the token from the link. After that, the admin asks you to sign in, and takes you to the dashboard or back to the page you were trying to open.
 
 Release binaries and the Docker image carry the admin. `tachyon --version` says so on its second line, `admin: built`.
 

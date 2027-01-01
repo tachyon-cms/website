@@ -47,7 +47,7 @@ Take [#524](https://github.com/tachyon-cms/tachyoncms/pull/524), "a required fie
 
 ## A log you can search by symptom
 
-Run `git log --oneline` on TachyonCMS and it reads like a list of things that used to be wrong. Useful, in an unglamorous way. When something behaves oddly, you search for the behaviour, not for a function name you'd have to guess:
+Run `git log --oneline` on TachyonCMS and it reads like a list of things that used to be wrong. Useful, in an unglamorous way. When something behaves oddly, you search for the behavior, not for a function name you'd have to guess:
 
 ```bash
 git log --oneline | grep -i autosave

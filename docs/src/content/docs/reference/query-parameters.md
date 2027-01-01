@@ -1,6 +1,6 @@
 ---
 title: Query parameters
-description: Every query parameter the TachyonCMS v0.6.0 API takes, on which routes, with its default, its limits and the error a bad value gets.
+description: Every query parameter the TachyonCMS v0.7.0 API takes, on which routes, with its default, its limits and the error a bad value gets.
 ---
 
 Every parameter a route takes, with its default, its limits and what a bad value gets back. [Querying](/querying) explains filtering and paging with worked examples; this page is for looking things up.
@@ -15,11 +15,11 @@ At most 100 parameters fit in one request, nested at most 16 brackets deep.
 
 ## Try them
 
-The examples below run, in order, against a fresh server. This sets one up: an Admin, an `authors` collection with a join that lists each author's posts, and five posts by Ann priced 5 to 25:
+The examples below run, in order, against a fresh server. This sets one up: an Admin, an `authors` collection with a join that lists each author's posts, and five posts by Ann priced 5 to 25. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN
@@ -139,7 +139,7 @@ curl -sg 'localhost:3000/api/posts?limit=2&page=3&count=true&select[title]=true'
 | `like` | Text that appears anywhere in the value, in any case. |
 | `contains` | One value that a list (`hasMany`) holds. |
 | `exists` | `true` or `false`. |
-| `near` | `longitude,latitude[,maxDistance[,minDistance]]`, in metres, on a `point` field. |
+| `near` | `longitude,latitude[,maxDistance[,minDistance]]`, in meters, on a `point` field. |
 
 [Filters](/reference/filters) has which operators each field type takes. Limits:
 

@@ -230,6 +230,7 @@ The `preview` object:
 | `cleared` | number | Documents that lose a link their relationship no longer allows. |
 | `holding` | object | New in v0.6.0. For each change that can lose data, keyed by the path it names, the live documents it costs: those holding a value at a removed field or block type, a value a retyped field refuses, or a link a retarget clears. A document counts once whether its published copy, its draft or both lose it. |
 | `holdingFiles` | number | Documents whose files go because the collection stops holding them. |
+| `slugCopies` | object | Left out when empty. For each field the change gives a read rule that a slug was made from, the live documents that hold a slug copied from it. They keep it, so the change needs confirming. See [Hiding the source of a slug](/content-types#hiding-the-source-of-a-slug). |
 | `pruned` | number | New in v0.3.0. Versions the change deletes: removing `versions`, or lowering `maxVersions` below what documents hold. |
 | `indexes` | object | `create` and `drop`: indexes the change builds and removes. |
 | `needsConfirmation` | boolean | Whether the change needs `"confirm": true`. |

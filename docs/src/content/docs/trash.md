@@ -11,7 +11,7 @@ The trash works on every collection, with or without drafts. Globals have no tra
 
 ## What a delete does
 
-`DELETE /api/{collection}/{id}` moves a document to the trash and answers `204`. From then on it's out of every list, read, link and join, and its links stop holding other documents in place, but it keeps its history and both its copies. Anything [scheduled](/scheduling) for it is cancelled. From v0.8.0 the delete also drops any [lock](/admin/locking) on it, since nobody edits a trashed document. Send `Tachyon-If-Not-Locked: true` and the delete is refused with a `423` instead while someone else is editing it.
+`DELETE /api/{collection}/{id}` moves a document to the trash and answers `204`. From then on it's out of every list, read, link and join, and its links stop holding other documents in place, but it keeps its history and both its copies. Anything [scheduled](/scheduling) for it is canceled. From v0.8.0 the delete also drops any [lock](/admin/locking) on it, since nobody edits a trashed document. Send `Tachyon-If-Not-Locked: true` and the delete is refused with a `423` instead while someone else is editing it.
 
 ## List the trash
 

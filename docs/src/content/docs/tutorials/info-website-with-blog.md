@@ -2,7 +2,7 @@
 title: Add a blog to it
 description: Add posts, authors, categories and an RSS feed to the Astro café site from part one, with drafts that stay off the site until you publish them.
 time: about 40 minutes
-tested: { version: 0.6.0, date: 2026-12-22, by: ci }
+tested: { version: 0.7.0, date: 2026-12-29, by: ci }
 ---
 
 [Part one](/tutorials/info-website) built Harbour Café's website from pages and blocks. Now the café wants to post news: winter hours, a new roast, the day crab sandwiches come back. By the end of this part the site has a blog with pages of posts, a page for each post and each category, and an RSS feed. Posts start as drafts, which stay off the site until they're published, and a preview build shows them to you first.
@@ -23,11 +23,11 @@ TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: applicat
 export TOKEN TACHYON_SERVER=http://localhost:3000
 ```
 
-If you cleaned up, start it again with `docker compose up -d --wait` and bring everything back from your files. This is what keeping the schema and content in Git buys you: an empty database is one script away from the site you had.
+If you cleaned up, start it again with `docker compose up -d --wait` and bring everything back from your files. This is what keeping the schema and content in Git buys you: an empty database is one script away from the site you had. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows.
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d '{"email": "you@example.com", "password": "a long passphrase you will remember", "bearer": true}' | jq -r .token)
 export TOKEN TACHYON_SERVER=http://localhost:3000

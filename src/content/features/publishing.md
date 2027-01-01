@@ -47,7 +47,7 @@ What goes out is the draft as it stood when you pressed `Schedule`. Whoever sche
   <figcaption>Scheduled for Christmas morning, with Edit, Cancel and Publish now still in reach.</figcaption>
 </figure>
 
-The server runs the publish itself, acting as the person who scheduled it. If they've lost the right to publish by then, nothing goes out. And if you publish by hand before the time comes, the scheduled publish is cancelled, so an older copy can never land on top of a newer one.
+The server runs the publish itself, acting as the person who scheduled it. If they've lost the right to publish by then, nothing goes out. And if you publish by hand before the time comes, the scheduled publish is canceled, so an older copy can never land on top of a newer one.
 
 ## Two people, one post
 
@@ -70,4 +70,4 @@ Every publish records a version, and so does every draft save that isn't an auto
 
 ## What it can't do yet
 
-What's missing is the screen. In v0.6.0 there's no history screen and no trash screen, so getting an old version back, or a post from last week out of the trash, goes through the [version routes](https://docs.tachyoncms.com/versions) and the [trash routes](https://docs.tachyoncms.com/trash). Both get screens of their own in a later release.
+What's missing is the screen. In v0.7.0 there's no history screen and no trash screen, so getting an old version back, or a post from last week out of the trash, goes through the [version routes](https://docs.tachyoncms.com/versions) and the [trash routes](https://docs.tachyoncms.com/trash). Both get screens of their own in a later release.

@@ -1,15 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { overflowing } from './fit';
 
-// Each post with the moment it was published.
-const dated: [string, string][] = [
+// Each post with the moment it goes out. One dated later is left out of the build
+// until then, as isPublished leaves it, so it's checked only once it's out.
+const dated: [string, string][] = ([
+  ['/blog/v0-7-0', '2026-12-31T13:00:00.000Z'],
   ['/blog/v0-6-0', '2026-12-22T14:00:00.000Z'],
   ['/blog/v0-4-0', '2026-12-05T05:07:17.000Z'],
   ['/blog/v0-3-0', '2026-12-01T13:57:11.000Z'],
   ['/blog/v0-2-0', '2026-11-05T09:22:51.000Z'],
   ['/blog/v0-1-0', '2026-10-28T16:31:02.000Z'],
   ['/blog/where-tachyoncms-is-headed', '2026-10-28T16:30:00.000Z'],
-];
+] as [string, string][]).filter(([, day]) => new Date(day) <= new Date());
 const posts = dated.map(([path]) => path);
 
 test('/blog lists every post and marks Blog in the nav', async ({ page }) => {

@@ -20,6 +20,8 @@ sources:
 
 Twelve operators cover it: `equals`, `not_equals`, `in`, `not_in`, `gt`, `gte`, `lt`, `lte`, `like`, `contains`, `exists` and `near`. Each field type takes only the ones that make sense for it. Ask for `gt` on a text field and you get a 400 that says so, not an empty list you then have to puzzle over. `near` sorts map points nearest first.
 
+Building a picker for a link field? `GET /api/tags?linkedFrom=posts.tag` lists only the tags that field's `filterOptions` would take, and the filter itself never leaves the server.
+
 ## Sort and page
 
 Lists come back newest first unless you say otherwise, ten to a page and never more than a hundred. `sort=-price` puts the dearest first. Numbered pages work with `page`, and `count=true` adds the total. For a long scroll, every response with more to come hands you a `nextCursor`; pass it back as `after` and you carry on from the last document you saw.

@@ -51,11 +51,11 @@ The same trust shapes who a [user manager](/roles#abilities) can reach. See [Wha
 
 ## Follow along
 
-The examples on this page run, in order, against a fresh server. This signs you in as the Admin, adds Ann, an Author, and Ed, an Editor, and keeps a token for each, and Ann's user ID:
+The examples on this page run, in order, against a fresh server. This signs you in as the Admin, adds Ann, an Author, and Ed, an Editor, and keeps a token for each, and Ann's user ID. Setup needs the server's one-time token, so set `$SETUP_TOKEN` first, as [Install](/install#get-the-setup-token) shows:
 
 ```sh run
 curl -s -X POST localhost:3000/api/setup -H 'content-type: application/json' \
-  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember"}' > /dev/null
+  -d '{"email": "you@example.com", "name": "You", "password": "a long passphrase you will remember", "token": "'"$SETUP_TOKEN"'"}' > /dev/null
 login() { curl -s -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
   -d "{\"email\": \"$1\", \"password\": \"$2\", \"bearer\": true}"; }
 TOKEN=$(login you@example.com 'a long passphrase you will remember' | jq -r .token)
@@ -318,6 +318,12 @@ That changes one pattern: a write-only field, which people fill in but only some
 ```
 
 Without the `create` and `update` rules, only Editors and Admins could set it.
+
+### A slug copies its source's value
+
+A [`slug`](/reference/field-types#slug) made `from` another field holds a copy of that field's text, and a field rule on the source doesn't reach the copy. So the server refuses the pair when you save: a slug can't be made from a field with a `read` rule, and a field a slug is made from can't be given one. A rule of `true` hides nothing, so it's fine. The `422` lands on the slug's `from`, or on the rule you just added, and names every slug that breaks it.
+
+You can still hide a field a slug used to be made from, by moving the slug's `from` somewhere else in the same save. Slugs already copied from it stay as they are, in documents, old versions and the trash, and stay readable by everyone who reads the slug, so that save asks you to confirm first: see [Hiding the source of a slug](/content-types#hiding-the-source-of-a-slug). Edit or clear those slugs afterwards.
 
 ## How rules are enforced
 

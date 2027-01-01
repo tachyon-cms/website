@@ -10,8 +10,8 @@ export const laneCount = (h: number) => Math.max(1, Math.floor((h - 1) / GRID));
 
 const FALLBACK = [61, 169, 255]; // --c-blue
 
-/** An rgba() string for a token colour at alpha `a`. Takes #rrggbb or rgb(r, g, b),
- * which is what a canvas normalises a colour to; anything else falls back to blue. */
+/** An rgba() string for a token color at alpha `a`. Takes #rrggbb or rgb(r, g, b),
+ * which is what a canvas normalizes a color to; anything else falls back to blue. */
 export function rgba(color: string, a: number) {
   const c = color.trim();
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
