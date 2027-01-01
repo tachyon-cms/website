@@ -232,7 +232,7 @@ A session cookie that has expired counts as signed out rather than a `401`, sinc
 
 ### Job refusals
 
-Retrying a failed job or cancelling a queued one answers `409` with one of these as its `code`. Match on the code. See [Retry refusals](/reference/http-api/jobs#retry-refusals) and [Cancel refusals](/reference/http-api/jobs#cancel-refusals).
+Retrying a failed job or canceling a queued one answers `409` with one of these as its `code`. Match on the code. See [Retry refusals](/reference/http-api/jobs#retry-refusals) and [Cancel refusals](/reference/http-api/jobs#cancel-refusals).
 
 | `code` | Cause |
 |---|---|
@@ -242,7 +242,7 @@ Retrying a failed job or cancelling a queued one answers `409` with one of these
 | `newer_pending` | Another job for the same thing is already queued. |
 | `running` | `POST /api/admin/jobs/{id}/cancel` on a job a worker has. |
 | `not_queued` | The job to cancel has already finished. |
-| `not_cancellable` | The job's kind can't be cancelled. |
+| `not_cancellable` | The job's kind can't be canceled. |
 
 ## Examples
 

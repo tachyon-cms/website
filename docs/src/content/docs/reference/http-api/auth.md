@@ -45,7 +45,7 @@ Creates the first account, with the Admin role. Works once, and only with the on
 | `email` | string | none | Required. The Admin's email address. An address with a control, bidirectional or invisible character, `<`, `>` or `"` is refused. |
 | `name` | string | none | Required. Their name. |
 | `password` | string | none | Required. 12 to 256 characters, not known from a data breach, and not one character repeated or the account's email. |
-| `token` | string | none | Required. The setup token. Sent without it, or with a wrong one, the request is refused with `403` before the password is checked or hashed. A successful setup deletes the token. |
+| `token` | string | none | Required. The setup token. Sent without it, or with a wrong one, the request is refused with `403` before the password is checked or hashed, and counts toward the [`credential_failures`](/configuration#limits) limit, so an address that keeps guessing gets `429`. A successful setup deletes the token. |
 
 ```sh
 curl -X POST localhost:3000/api/setup \

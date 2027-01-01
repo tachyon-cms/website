@@ -14,7 +14,7 @@ The only setting without a default is `database_url`.
 A top-level key TachyonCMS doesn't know, such as a misspelt `publc_url`, stops `tachyon` at startup instead of being ignored. That goes for every command, since `serve`, `migrate` and `schema` read the same config:
 
 ```text
-Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, trash, storage, live_preview, server, limits
+Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, trash, storage, live_preview, limits, server
 ```
 
 Environment variables aren't checked this way, so a `TACHYON_` variable that isn't a setting is left alone. v0.3.0's list leaves out `allow_id_on_create` and `live_preview`.
@@ -61,7 +61,7 @@ TACHYON_DATABASE_URL_FILE=/run/secrets/database_url
 TACHYON_LIVE_PREVIEW__SITE_URL_FILE=/run/secrets/preview_site_url
 ```
 
-A file that's missing, unreadable, empty or a folder stops startup too. The error names the path and never quotes what's in the file. `tachyon serve` reads a `_FILE` variable only when it matches a setting, so one that doesn't is ignored, like a misspelt plain variable. Storage keys take the same form: `TACHYON_STORAGE__R2__SECRET_ACCESS_KEY_FILE`, and the Azure identity variables such as `AZURE_CLIENT_ID_FILE`. So does the command-line client's `TACHYON_API_KEY`, as `TACHYON_API_KEY_FILE`. [Docker](/deploy/docker#keep-the-password-in-a-secret) has a worked example.
+A file that's missing, unreadable, empty, a folder or not UTF-8 stops startup too. The error names the path and never quotes what's in the file. `tachyon serve` reads a `_FILE` variable only when it matches a setting, so one that doesn't is ignored, like a misspelt plain variable. Storage keys take the same form: `TACHYON_STORAGE__R2__SECRET_ACCESS_KEY_FILE`, and the Azure identity variables such as `AZURE_CLIENT_ID_FILE`. So does the command-line client's `TACHYON_API_KEY`, as `TACHYON_API_KEY_FILE`. [Docker](/deploy/docker#keep-the-password-in-a-secret) has a worked example.
 
 ## Top-level settings
 
@@ -77,7 +77,7 @@ The Postgres connection string. Required.
 Without it, the server stops at startup:
 
 ```text
-Error: missing field `database_url`
+Error: no database address: set TACHYON_DATABASE_URL (or TACHYON_DATABASE_URL_FILE), or database_url in the config file, to a URL such as postgres://tachyon:secret@localhost:5432/tachyon
 ```
 
 `tachyon serve` sets `statement_timeout` to 35 seconds on its connections, so Postgres cancels a query a little after its request has given up at 30. Schema changes, index builds and migrations lift the limit for themselves. If a connection pooler such as PgBouncer sits in front of Postgres, use session pooling: the server sets per-connection limits and holds advisory locks for index builds, and transaction pooling would hand those to someone else.
@@ -267,7 +267,7 @@ New in v0.3.0. Workers inside `tachyon serve` run [scheduled publishing](/schedu
 | Setting | Default | Does |
 |---|---|---|
 | `workers` | `2` | How many workers this server runs. `0` runs none, leaving jobs to other servers on the same database. |
-| `keep_finished_days` | `30` | How long jobs that finished or were cancelled stay listed, from 1 to 3650 days. |
+| `keep_finished_days` | `30` | How long jobs that finished or were canceled stay listed, from 1 to 3650 days. |
 | `keep_failed_days` | `90` | How long failed jobs stay listed, from 1 to 3650 days. |
 
 ```toml
@@ -279,7 +279,7 @@ keep_failed_days = 180
 
 The variable is `TACHYON_JOBS__WORKERS`. The count can be at most 16, but the pool decides the real limit: each worker can hold three connections, so 3 is the most the default pool of 10 starts. [`database_pool`](#database_pool) has the arithmetic and the error a count that doesn't fit gets.
 
-Failed jobs get the longer default so a failure is still there when you get round to it. The variables are `TACHYON_JOBS__KEEP_FINISHED_DAYS` and `TACHYON_JOBS__KEEP_FAILED_DAYS`. A value outside 1 to 3650 stops every command with ``Error: jobs.keep_failed_days is 0; it has to be between 1 and 3650 days``. The workers clear old jobs away as they go, so a server running with `workers = 0` leaves them be. A failed file cleanup that still has files to remove is kept however old it is.
+Failed jobs get the longer default so a failure is still there when you get round to it. The variables are `TACHYON_JOBS__KEEP_FINISHED_DAYS` and `TACHYON_JOBS__KEEP_FAILED_DAYS`. A value outside 1 to 3650 stops `tachyon serve` with ``Error: jobs.keep_failed_days is 0; it has to be between 1 and 3650 days``. The workers clear old jobs away as they go, so a server running with `workers = 0` leaves them be. A failed file cleanup that still has files to remove is kept however old it is.
 
 An unknown key under `[jobs]`, such as `wokers`, stops every command, as one under `[auth]` does.
 
@@ -296,7 +296,7 @@ The [trash](/trash) keeps a deleted document until someone deletes it for good. 
 empty_after_days = 30
 ```
 
-The variable is `TACHYON_TRASH__EMPTY_AFTER_DAYS`. Nothing is deleted at startup, but the next hourly sweep after you turn this on deletes everything already past the limit, however long it has been there. If the trash holds documents from last year and you set 30, they all go within the hour, and there's no undo. A number above 36500 stops every command with ``Error: trash.empty_after_days is 36501; it can be at most 36500 days``. [The trash](/trash#empty-it-automatically) explains what the sweep keeps.
+The variable is `TACHYON_TRASH__EMPTY_AFTER_DAYS`. Nothing is deleted at startup, but the next hourly sweep after you turn this on deletes everything already past the limit, however long it has been there. If the trash holds documents from last year and you set 30, they all go within the hour, and there's no undo. A number above 36500 stops `tachyon serve` with ``Error: trash.empty_after_days is 36501; it can be at most 36500 days``. [The trash](/trash#empty-it-automatically) explains what the sweep keeps.
 
 An unknown key under `[trash]` stops every command, as one under `[auth]` does.
 
@@ -328,7 +328,7 @@ How fast one client address may write or guess before the server says wait, and 
 | Setting | Default | Counts |
 |---|---|---|
 | `anonymous_writes` | `"20/min"` | Writes (`POST`, `PUT`, `PATCH`, `DELETE` under `/api/`) from someone who isn't signed in, such as a public form. Sign-in, sign-out and first-time setup are never counted here. |
-| `credential_failures` | `"30/min"` | Requests that present a credential the server can't match: a wrong bearer token, API key, preview token, share link or session token, a malformed `Authorization` header, and a first-time setup attempt after setup is done. |
+| `credential_failures` | `"30/min"` | Requests that present a credential the server can't match: a wrong bearer token, API key, preview token, share link or session token, a malformed `Authorization` header, a first-time setup with a missing or wrong setup token, and a setup attempt after setup is done. |
 | `max_in_flight` | `512` | Requests this server process works on at once, from anyone. |
 | `anonymous_in_flight` | `384` | Of those, the most that may come from callers who aren't signed in. At most `max_in_flight`. |
 

@@ -9,7 +9,7 @@ Part of the [HTTP API](/reference/http-api) reference. [Requests and responses](
 
 Scheduled publishes, image sizes, file cleanups and large schema changes run as [jobs](/reference/glossary#job). These endpoints show you which ones are waiting, which finished, and which gave up, and why. Two of them act: you can [retry](#post-apiadminjobsidretry) a job that failed, and [cancel](#post-apiadminjobsidcancel) one that hasn't started.
 
-A job that finished or was cancelled stays listed for 30 days, and a failed one for 90, so a failure is still there when you get to it. [`keep_finished_days` and `keep_failed_days`](/configuration#jobs) change both. Workers clear older ones away.
+A job that finished or was canceled stays listed for 30 days, and a failed one for 90, so a failure is still there when you get to it. [`keep_finished_days` and `keep_failed_days`](/configuration#jobs) change both. Workers clear older ones away.
 
 ## Read jobs
 
@@ -75,7 +75,7 @@ curl 'localhost:3000/api/admin/jobs?state=failed&since=2027-01-04T00:00:00Z' \
           "title": "Validation failed",
           "status": 422,
           "errors": [{ "path": "slug", "message": "is required" }],
-          "hiddenErrors": 1
+          "hiddenErrors": true
         }
       },
       "canRetry": true,
@@ -106,8 +106,8 @@ With `limit=0` the answer is `{"totalDocs": 3}` and nothing else, which is a che
 | `document` | object or null | The document the job works on, as `{collection, id, title}`. `null` for a job that works on none. |
 | `createdBy` | object or null | The user who queued it, as `{id, email}`. `null` when nobody did, or the account is gone. |
 | `error` | object or null | Why the last run failed. `null` for a job that hasn't failed. |
-| `canRetry` | boolean | `true` when the job has failed and [its kind can be retried](#what-can-be-retried-and-cancelled). It doesn't promise the retry will go through: a [`changed_since`](#retry-refusals) is only found when you try. |
-| `canCancel` | boolean | `true` when the job is queued and [its kind can be cancelled](#what-can-be-retried-and-cancelled). |
+| `canRetry` | boolean | `true` when the job has failed and [its kind can be retried](#what-can-be-retried-and-canceled). It doesn't promise the retry will go through: a [`changed_since`](#retry-refusals) is only found when you try. |
+| `canCancel` | boolean | `true` when the job is queued and [its kind can be canceled](#what-can-be-retried-and-canceled). |
 
 A row never carries the job's payload, its stored result, its dedupe key or the server's log of the run.
 
@@ -123,7 +123,7 @@ Always has a `code`: one of the [codes below](#error-codes). A job that failed a
 
 For `invalid` and `refused`, `error` also has a `problem`, as long as you can read the document's draft, or its published copy in a collection without drafts. The problem holds `type`, `title`, `status`, `code` and `errors`. Each entry in `errors` is a path and a message.
 
-Errors on fields you can't read are left out of `errors`, and `hiddenErrors` counts them. It's missing when none were left out. For any other code, or when you can't read the document, you get the code alone.
+Errors on fields you can't read are left out of `errors`, and `hiddenErrors` is `true` to say some were. It's never a count, and it's missing when none were left out. For any other code, or when you can't read the document, you get the code alone.
 
 ### One job
 
@@ -142,7 +142,7 @@ curl localhost:3000/api/admin/jobs/01a18491-2c04-7e61-8f3b-5e7d4d0e1a90 \
 
 Schema jobs keep the shape the content-types builder polls: `id`, `kind`, `state`, `attempts`, `runAt`, `finishedAt` and `result`, as in [`GET /api/admin/jobs/{id}`](/reference/http-api/collections#get-apiadminjobsid). Anyone with the `schemas` ability gets that shape for `schema_create`, `schema_change`, `schema_preview` and `schema_delete`, including an Admin. A role that can edit schemas but not manage users reads those four kinds and gets a `404` for any other.
 
-## What can be retried and cancelled
+## What can be retried and canceled
 
 Each kind of job has a policy. `canRetry` and `canCancel` in every row follow it.
 
@@ -185,7 +185,7 @@ Every refusal is a `409` with a `code`. Match on that, not the text.
 
 | Code | When |
 |---|---|
-| `not_failed` | The job isn't failed: it's queued, running, done or cancelled. Also what the second of two simultaneous retries gets. |
+| `not_failed` | The job isn't failed: it's queued, running, done or canceled. Also what the second of two simultaneous retries gets. |
 | `not_retryable` | Its kind can't be retried, or it's set to retry forever. A schema job that recorded no content type version can't be checked, so it lands here too. |
 | `changed_since` | What the job works on moved after it failed. For a publish or unpublish: the document was edited, published, trashed or deleted, a later job was queued for it, or its content type changed. For a schema job: the content type changed. Look at the document, then queue the change again if you still want it. |
 | `newer_pending` | Another job for the same thing is already queued. |
@@ -205,15 +205,15 @@ curl -X POST localhost:3000/api/admin/jobs/01a18491-2c04-7e61-8f3b-5e7d4d0e1a90/
   -H "authorization: Bearer $TOKEN"
 ```
 
-Cancelling a scheduled publish or unpublish stops only that job. The document's other scheduled job stays, and its `scheduled` status clears once nothing is pending. The document's lock is taken first, the way a write takes it. Each cancel writes a `job.cancelled` entry to the audit log with your account.
+Canceling a scheduled publish or unpublish stops only that job. The document's other scheduled job stays, and its `scheduled` status clears once nothing is pending. The document's lock is taken first, the way a write takes it. Each cancel writes a `job.cancelled` entry to the audit log with your account.
 
 #### Cancel refusals
 
 | Code | When |
 |---|---|
 | `running` | A worker has the job. `Can't stop a running job.` Also what you get when a worker claims it a moment before your cancel lands. |
-| `not_queued` | The job has already finished: done, failed or cancelled. |
-| `not_cancellable` | Its kind can't be cancelled. |
+| `not_queued` | The job has already finished: done, failed or canceled. |
+| `not_cancellable` | Its kind can't be canceled. |
 
 ## Error codes
 

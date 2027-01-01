@@ -61,7 +61,7 @@ New in v0.3.0.
 |---|---|---|---|---|
 | `workers` | `TACHYON_JOBS__WORKERS` | integer, 0 to 16 | `2` | Workers in `tachyon serve` that run [scheduled publishing](/scheduling), [large schema changes](/content-types#large-changes-run-as-a-job) and [image sizes](/uploads#sizes). `0` runs none, leaving jobs to other servers on the same database. Needs `3 × workers + 1` of the database pool's connections, so at most 3 with the default `database_pool` of 10. |
 | `schema_inline_rows` | `TACHYON_JOBS__SCHEMA_INLINE_ROWS` | integer, at least 1 | `2000` | New in v0.6.0. The most rows (documents, trashed ones and versions) a schema change, preview or delete goes through inside its request. A bigger one [runs as a job](/content-types#large-changes-run-as-a-job), so it needs a worker somewhere. There's no upper limit, but a very large value keeps every change inside its request, holding it open for as long as the change takes. v0.5.0 and earlier stop on it as an unknown key. |
-| `keep_finished_days` | `TACHYON_JOBS__KEEP_FINISHED_DAYS` | integer, 1 to 3650 | `30` | Days a job that finished or was cancelled stays listed. Workers clear older ones, so a server with `workers = 0` leaves them be. |
+| `keep_finished_days` | `TACHYON_JOBS__KEEP_FINISHED_DAYS` | integer, 1 to 3650 | `30` | Days a job that finished or was canceled stays listed. Workers clear older ones, so a server with `workers = 0` leaves them be. |
 | `keep_failed_days` | `TACHYON_JOBS__KEEP_FAILED_DAYS` | integer, 1 to 3650 | `90` | Days a failed job stays listed. A failed file cleanup with files still to remove is kept regardless. |
 
 An unknown key under `[jobs]` stops every command, as under `[auth]`.
@@ -89,7 +89,7 @@ An unknown key under `[server]` stops every command, as under `[auth]`.
 | Key | Variable | Type | Default | Description |
 |---|---|---|---|---|
 | `anonymous_writes` | `TACHYON_LIMITS__ANONYMOUS_WRITES` | `N/min`, `N/hour` or `"off"` | `"20/min"` | Writes under `/api/` per client address from callers who aren't signed in. Sign-in, sign-out and setup are exempt. Over it is `429`; with the counts out of reach the write goes through. |
-| `credential_failures` | `TACHYON_LIMITS__CREDENTIAL_FAILURES` | `N/min`, `N/hour` or `"off"` | `"30/min"` | Requests per client address that present a credential that doesn't match, or a failed setup. Over it is `429`; with the counts out of reach it's `503` with `Retry-After: 1`. |
+| `credential_failures` | `TACHYON_LIMITS__CREDENTIAL_FAILURES` | `N/min`, `N/hour` or `"off"` | `"30/min"` | Requests per client address that present a credential that doesn't match, a missing or wrong setup token, or a second setup. Over it is `429`; with the counts out of reach it's `503` with `Retry-After: 1`. |
 | `max_in_flight` | `TACHYON_LIMITS__MAX_IN_FLIGHT` | integer, `0` for off | `512` | Requests one server process works on at once. Past it is `503` with `Retry-After: 1`. `/healthz` and `/readyz` are exempt. Provisional: not yet measured under load, and may change. |
 | `anonymous_in_flight` | `TACHYON_LIMITS__ANONYMOUS_IN_FLIGHT` | integer, `0` for off | `384` | Of those, the most from callers who aren't signed in. At most `max_in_flight` unless that is `0`, or startup stops. Provisional like `max_in_flight`. |
 | `send_timeout` | `TACHYON_LIMITS__SEND_TIMEOUT` | duration, `5s` to `1h` | `"60s"` | How long a client may take none of an answer before the server cuts it off. It counts a stall, not the total time, so a download that keeps moving is never cut off at any normal speed. Outside the range stops startup. |
@@ -177,20 +177,19 @@ The subcommands are listed in the [CLI reference](/cli).
 
 ## Startup errors
 
-The first eight rows stop every command before it touches the database. The rest stop `tachyon serve` before it listens: the `public_url` checks and the two for job workers before it connects, the others once it has connected and run migrations, when it already listens and answers `503` to everything but the probes:
+The first seven rows stop every command before it touches the database. The rest stop `tachyon serve`: the job retention and trash checks, the `public_url` checks and the two for job workers before it listens or connects, the others once it has connected and run migrations, by which time it's listening and answering `503` to everything but the probes:
 
 | Cause | Message |
 |---|---|
 | A `--config` file that doesn't exist | `Error: the config file prod.toml doesn't exist` |
-| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, trash, storage, live_preview, server, limits`` |
-| No `database_url` | `` Error: missing field `database_url` `` |
-| An empty `database_url` | `Error: database_url is empty` |
+| An unknown top-level key in the file | ``Error: unknown key `publc_url` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, trash, storage, live_preview, limits, server`` |
+| No `database_url`, or an empty one | `Error: no database address: set TACHYON_DATABASE_URL (or TACHYON_DATABASE_URL_FILE), or database_url in the config file, to a URL such as postgres://tachyon:secret@localhost:5432/tachyon` |
 | An unknown `[auth]` key | `` Error: unknown field: found `nope`, expected `one of …` `` |
 | `database_pool` below 3 | `Error: database_pool is 2; the server needs at least 3 connections` |
 | `database_pool` above 1000 | `Error: database_pool is 1001; it can be at most 1000` |
+| An unknown `[jobs]` key | ```Error: unknown field: found `wokers`, expected ``workers`` for key "default.jobs.wokers" in tachyon.toml TOML file``` |
 | `keep_finished_days` or `keep_failed_days` outside 1 to 3650 | `Error: jobs.keep_failed_days is 0; it has to be between 1 and 3650 days` |
 | `empty_after_days` above 36500 | `Error: trash.empty_after_days is 36501; it can be at most 36500 days` |
-| An unknown `[jobs]` key | ```Error: unknown field: found `wokers`, expected ``workers`` for key "default.jobs.wokers" in tachyon.toml TOML file``` |
 | No `public_url` while listening beyond loopback | `Error: set public_url (such as https://cms.example.com) when listening beyond this machine` |
 | A `public_url` that isn't a full `http` or `https` address | `Error: public_url must be a full web address, like https://cms.example.com` |
 | A bad duration | ``Error: auth.session_idle: `soon` isn't a duration; use a number and s, m, h or d, like 15m or 7d`` |

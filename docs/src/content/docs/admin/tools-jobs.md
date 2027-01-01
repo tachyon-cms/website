@@ -7,7 +7,7 @@ sidebar:
 
 You scheduled a post for 7am and it's still a draft at 9. Somewhere a [job](/reference/glossary#job) failed, and `Tools › Jobs` is where you find out which one and why.
 
-Scheduled publishes and unpublishes, image sizes, file cleanups and large content type changes all run in the background as jobs. This screen lists them, newest first, with the reason on any that gave up. A failed job can be retried from its row and a queued one cancelled. A count of failures also shows in the sidebar and on the dashboard, so you hear about them without opening this screen. It reads the same data as the [jobs API](/reference/http-api/jobs), which has the full detail on every field and endpoint.
+Scheduled publishes and unpublishes, image sizes, file cleanups and large content type changes all run in the background as jobs. This screen lists them, newest first, with the reason on any that gave up. A failed job can be retried from its row and a queued one canceled. A count of failures also shows in the sidebar and on the dashboard, so you hear about them without opening this screen. It reads the same data as the [jobs API](/reference/http-api/jobs), which has the full detail on every field and endpoint.
 
 ## Who sees it
 
@@ -37,7 +37,7 @@ Next to each name, a failed job shows `Retry` and a queued one shows `Cancel`, w
 
 The document's title is read the way you'd read the document. If you may not read it, or its title field, the row shows the kind alone.
 
-On a narrow screen the column headings go and each cell is labelled instead.
+On a narrow screen the column headings go and each cell is labeled instead.
 
 ### What the kinds are
 
@@ -66,7 +66,7 @@ The line holds up to four things:
 
 - A sentence for the error code, from the list below.
 - For `invalid` and `refused`, the field errors, one per line as `slug: is required`.
-- A count of the ones you can't see: `1 more problem is in a field you can't see.` Problems in fields your role can't read are counted and not shown.
+- A note when some are hidden: `It also failed on fields you can't see.` Problems in fields your role can't read aren't shown, and the note doesn't say how many there were.
 - Where the job stands: `Attempt 1 failed. Trying again at 9:05 AM.` for a queued job that has failed before, `Waiting to try again at 9:05 AM.` for one that was put off without failing, or `Gave up after attempt 3.` for a failed one.
 
 The sentences, with the code each one comes from. [Error codes](/reference/http-api/jobs#error-codes) in the API reference has the same list from the other side.
@@ -99,7 +99,7 @@ Some failed jobs have no `Retry`, because their kind can't be retried. Their row
 
 ### Cancel a queued job
 
-`Cancel` shows on a queued job whose kind the server says can be cancelled. It asks first, because a cancelled scheduled publish never publishes.
+`Cancel` shows on a queued job whose kind the server says can be canceled. It asks first, because a canceled scheduled publish never publishes.
 
 - The dialog is titled `Cancel this job?`
 - It says `It won't run. A scheduled publish is unscheduled.` A screen reader hears the title and then that sentence.

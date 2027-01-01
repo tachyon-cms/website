@@ -43,7 +43,7 @@ v0.6.0 hasn't had an outside security review, and the next release can still cha
 
 ## Keep it running
 
-- **Pick how long jobs stay listed.** Finished and cancelled jobs go after 30 days, failed ones after 90. If nobody looks at failures that often, raise `keep_failed_days`, up to 3650; if the `jobs` table is growing faster than you like, lower `keep_finished_days`. See [`[jobs]`](/configuration#jobs).
+- **Pick how long jobs stay listed.** Finished and canceled jobs go after 30 days, failed ones after 90. If nobody looks at failures that often, raise `keep_failed_days`, up to 3650; if the `jobs` table is growing faster than you like, lower `keep_finished_days`. See [`[jobs]`](/configuration#jobs).
 - **Decide whether the trash empties itself.** It doesn't unless you set `empty_after_days`, so deleted documents pile up for as long as nobody deletes them for good. Set a limit that gives editors time to change their minds, such as 30 days. The first sweep after you turn it on deletes everything already past the limit, so look in the trash before you restart. See [`[trash]`](/configuration#trash).
 
 ## Health checks

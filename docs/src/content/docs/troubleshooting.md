@@ -9,9 +9,9 @@ Find the message you got, then the fix. Each one is the text TachyonCMS v0.7.0 p
 
 The server checks its settings before it listens, prints one `Error:` line, and exits with code 1. Settings are in `tachyon.toml` or `TACHYON_` environment variables; [Configuration](/configuration) has them all.
 
-**`Error: missing field `database_url``**
+**`Error: no database address: set TACHYON_DATABASE_URL (or TACHYON_DATABASE_URL_FILE), or database_url in the config file, to a URL such as postgres://tachyon:secret@localhost:5432/tachyon`**
 
-No database to connect to. Set `TACHYON_DATABASE_URL`, such as `postgres://tachyon:secret@db:5432/tachyon`, or `database_url` in `tachyon.toml`.
+No database to connect to. Set `TACHYON_DATABASE_URL`, such as `postgres://tachyon:secret@db:5432/tachyon`, or `database_url` in `tachyon.toml`. A secret file named by `TACHYON_DATABASE_URL_FILE` works too; see [Secrets from files](/configuration#secrets-from-files). Before v0.8.0 the same problem said ``Error: missing field `database_url` ``.
 
 **`Error: set public_url (such as https://cms.example.com) when listening beyond this machine`**
 
@@ -41,7 +41,7 @@ Pick the header your proxy or CDN sets from that list.
 
 List every origin in full. `allowed_origins` isn't a CORS setting, by the way: see [Calling the API from a browser](#calling-the-api-from-a-browser).
 
-**`Error: unknown key `…` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, trash, storage, live_preview, server`**
+**`Error: unknown key `…` in tachyon.toml; the top-level keys are database_url, database_pool, listen, public_url, trusted_proxies, client_ip_header, allow_id_on_create, auth, jobs, uploads, trash, storage, live_preview, limits, server`**
 
 A misspelt key in the file. Environment variables aren't checked this way, so a misspelt `TACHYON_` variable is ignored without a word. If a setting seems to have no effect, check its spelling against the [config reference](/reference/config).
 
