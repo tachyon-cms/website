@@ -31,6 +31,7 @@ v0.7.0 hasn't had an outside security review. Keep it off public networks for no
 - It's logged once, by the server that made it, in the `setup needed` link, and nowhere else. It sits in the link's `#` fragment, which a browser never sends, so a proxy's access log, a `Referer` header and the server itself never see it. The admin removes it from the address bar and keeps it in memory.
 - The admin reads the token only from the fragment. A `?token=` in the address is ignored and stripped from it, since a query string reaches every proxy's log on the way.
 - Servers that start together make one token between them. A successful setup deletes it in the same transaction that creates the account, and two setups racing with one token still make one Admin.
+- A missing or wrong token counts toward the [`credential_failures`](/configuration#limits) limit, as a wrong key does, so one address that keeps guessing gets `429`.
 - `tachyon setup-token` replaces the token and prints a new link. It runs on the host and refuses once setup has run.
 - "Setup has run" means any account exists, a deleted one included. Deleting every user doesn't open setup again.
 
@@ -135,8 +136,8 @@ Some things it doesn't do:
 
 ## Jobs
 
-- A failed job's error is a code and, for `invalid` and `refused`, a problem. The problem leaves out errors on fields you can't read and counts them in `hiddenErrors`. The server's log of the run, where the cause of a `500` goes, never appears.
-- Retrying a failed job and cancelling a queued one are limited to whoever can manage users, and a key needs the `admin` scope. Both write an audit entry, `job.retried` or `job.cancelled`, with who did it.
+- A failed job's error is a code and, for `invalid` and `refused`, a problem. The problem leaves out errors on fields you can't read, and `hiddenErrors: true` says some were, without a count. The server's log of the run, where the cause of a `500` goes, never appears.
+- Retrying a failed job and canceling a queued one are limited to whoever can manage users, and a key needs the `admin` scope. Both write an audit entry, `job.retried` or `job.cancelled`, with who did it.
 - A retried job still runs as the person who queued it, so a retry never gives it more rights than that person has now. See [Jobs](/reference/http-api/jobs).
 
 ## Recovering from the host
@@ -164,6 +165,17 @@ What they don't do matters as much:
 When the server can't reach the counts, each rule picks a side. Anonymous writes fail open: a database hiccup shouldn't lock visitors out of a contact form, so the write goes through and the server logs a warning, at most once a minute. Credential checks fail closed: a request with a bad credential gets `503` with `Retry-After: 1`, because letting guesses through unchecked is the one thing the rule exists to stop. A request that had to wait behind a slow check for its own address is refused, never let through, so a burst can't use a slow database to get past the limit.
 
 Each server remembers refusals for a while, so an address that's over its limit is answered without a database query. A flood of refused requests doesn't become a flood on Postgres.
+
+## What we've checked ourselves
+
+Nobody outside the project has reviewed TachyonCMS yet. Before anyone does, we wrote down what we know, and all of it is in the repository:
+
+- **[The threat model](https://github.com/tachyon-cms/tachyoncms/blob/main/security/threat-model.md)** lists every trust boundary and every threat we know of, with the file that guards it and the test that proves it, or why there isn't one yet. A test fails when a test it names is renamed or deleted.
+- **[The route list](https://github.com/tachyon-cms/tachyoncms/blob/main/security/routes.md)** gives every route, who may call it and which limit applies. A test fails when it drifts from the router.
+- **[The authentication and access audit](https://github.com/tachyon-cms/tachyoncms/blob/main/security/audit/2027-auth-and-access.md)** sets out nine checks we ran on who can sign in, what each caller can reach and what a refusal gives away, and what each one found.
+- **[The review scope](https://github.com/tachyon-cms/tachyoncms/blob/main/security/review-scope.md)** is what an outside reviewer would get on day one: what to attack, what to leave alone and the rules. No reviewer is chosen yet. [A test instance](https://github.com/tachyon-cms/tachyoncms/blob/main/security/test-instance/README.md) starts behind local TLS with one account per role.
+
+None of that replaces an outside review, which is why the advice at the top of this page stands.
 
 ## What you're responsible for
 
