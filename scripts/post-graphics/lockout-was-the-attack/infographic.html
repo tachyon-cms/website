@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lockout was the attack: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1250px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  .lede b { color: var(--text); font-weight: 600; }
+  h2 { margin-bottom: 24px; }
+  h3 { font-size: 30px; margin-bottom: 12px; }
+  p { font-size: 23px; line-height: 1.45; color: var(--muted); }
+  code { color: var(--blue-soft); }
+  .before { padding: 32px 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .limits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .limits .box { padding: 32px 36px; }
+  .limits .box.good { border-color: var(--blue); background: var(--blue-deep); }
+  .n { display: block; margin-bottom: 18px; font: 400 56px/1 var(--mono); color: var(--blue); }
+  .note { margin-top: 20px; font-size: 21px; }
+  .later { padding: 32px 36px; display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; }
+  .later .tag { font: 400 26px/1 var(--mono); color: var(--blue); padding: 14px 18px; border: 2px solid var(--blue); border-radius: 999px; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">Lessons learned</span></div>
+  <header>
+    <h1>A lockout anyone can trigger <span class="accent">is an attack</span></h1>
+    <p class="lede">Before v0.3.0, five wrong passwords in 15 minutes locked the account <b>for everyone</b>, wherever they came from.</p>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">Before v0.3.0</h2>
+    <div class="box before">
+      <div><h3>Anyone could keep you out</h3><p>Knowing your email was enough. Five bad guesses every 15 minutes, 20 requests an hour, and you never got in.</p></div>
+      <div><h3>And it barely counted</h3><p>Each attempt was counted after its password check, so guesses sent all at once were all checked before any was counted.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Now: counted first, in one transaction, within 15 minutes</h2>
+    <div class="limits">
+      <div class="box good"><span class="n">5</span><h3>From one address</h3><p>The account locks for that address only. You sign in from anywhere else.</p></div>
+      <div class="box"><span class="n">50</span><h3>From any mix of addresses</h3><p>The account locks for everyone, except addresses with a live session on it.</p></div>
+      <div class="box"><span class="n">100</span><h3>From one address, any accounts</h3><p>That address gets <code>429</code> on every account, unknown emails included.</p></div>
+    </div>
+    <p class="note">A session needs the right password, so a guesser can't make one.</p>
+  </section>
+
+  <section>
+    <div class="box later">
+      <span class="tag">v0.7.0</span>
+      <div><h3>Old hashes catch up</h3><p>A hash made at old Argon2 settings answered in a different time from an unknown email. It's now redone at today's settings on its owner's next sign-in.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
