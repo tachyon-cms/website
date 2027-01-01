@@ -211,7 +211,7 @@ You don't have to write the browser half yourself. Three packages wait for the a
 | [`@tachyoncms/live-preview-vue`](/reference/packages/live-preview-vue) | Vue 3.3 or later: the `useLivePreview` composable. |
 
 :::note[The admin's preview pane comes later]
-The packages are on npm, version 0.1.0. The [admin](/admin) shipped in v0.5.0 without the preview pane that sends the messages they listen for ([#285](https://github.com/tachyon-cms/tachyoncms/issues/285)). Until it does, a page using them renders what you gave it and nothing more.
+The packages are on npm, version 0.2.0. The [admin](/admin) shipped in v0.5.0 without the preview pane that sends the messages they listen for ([#285](https://github.com/tachyon-cms/tachyoncms/issues/285)). Until it does, a page using them renders what you gave it and nothing more.
 :::
 
 ```sh
@@ -323,7 +323,7 @@ The hooks and `subscribe` take the same options, apart from the first two rows:
 
 `onError` gets one of four things:
 
-- a `LivePreviewError`, when the server refused the change. Its `status` says how. A `401` never arrives here: it only means the token ended, so the packages wait for the next one and send the latest change. Neither does a `429` or a `503`: the packages wait out `Retry-After`, then send the latest change again. A `Retry-After` of 1 to 60 seconds is used as given; anything outside is clamped to that range, and a missing or unreadable one counts as 5 seconds. Up to half a second of jitter is added, so editors refused together don't all return together. `retryAfter` on the error holds the seconds the server asked for, when it sent a readable value. A `503` while the server is still starting up isn't backed off, and reaches `onError` as a fetch error until the startup answer carries CORS.
+- a `LivePreviewError`, when the server refused the change. Its `status` says how. A `401` never arrives here: it only means the token ended, so the packages wait for the next one and send the latest change. Neither does a `429` or a `503`: the packages wait out `Retry-After`, then send the latest change again. A `Retry-After` of 1 to 60 seconds is used as given; anything outside is clamped to that range, and a missing or unreadable one counts as 5 seconds. Up to half a second of jitter is added, so editors refused together don't all return together. `retryAfter` on the error holds the seconds the server asked for, when it sent a readable value. That includes the `503` a server sends while it starts up: it carries CORS for your site, so the packages can read it and wait.
 - the error `fetch` threw, when no answer came, or a redirect, which isn't followed. A CORS block from an unset `site_url` looks like this.
 - an `Error`, when the admin's message can't be routed: it names no document, or a slug or ID of `.` or `..`.
 - a `SyntaxError`, when the server answers with something that isn't JSON.

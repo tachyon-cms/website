@@ -1,6 +1,6 @@
 ---
 title: "@tachyoncms/live-preview"
-description: Every export, option, message and error of @tachyoncms/live-preview 0.1.0, the framework-free live preview package for TachyonCMS.
+description: Every export, option, message and error of @tachyoncms/live-preview 0.2.0, the framework-free live preview package for TachyonCMS.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
@@ -9,10 +9,10 @@ The framework-free live preview package: it listens for the admin's messages, se
 
 | | |
 |---|---|
-| Version | 0.1.0, the first release |
+| Version | 0.2.0. It waits out a `429` or `503` and adds `retryAfter` to `LivePreviewError`; 0.1.0 was the first release |
 | Module | ES module only, with TypeScript types |
 | Runs in | The browser, for everything that listens: it uses `window` and `postMessage`. `mergeData` runs anywhere `fetch` does |
-| Source | [`packages/live-preview`](https://github.com/tachyon-cms/tachyoncms/tree/v0.4.0/packages/live-preview) at v0.4.0 |
+| Source | [`packages/live-preview`](https://github.com/tachyon-cms/tachyoncms/tree/v0.8.0/packages/live-preview) at v0.8.0 |
 
 :::note[Nothing sends these messages yet]
 The package waits for messages from the TachyonCMS admin's preview pane. The admin in TachyonCMS v0.6.0 has no preview pane yet, so with v0.6.0 a page using the package renders what you gave it and nothing more. `mergeData` is the exception: it calls the route directly, given a token.
@@ -164,7 +164,7 @@ What the admin sends, and what the page sends back. Every message is an object w
 
 | Error | When |
 |---|---|
-| `LivePreviewError` | The server answered with an error status. `status` holds it, and the message is `live preview request failed with <status>`. `retryAfter` holds the seconds from the `Retry-After` header, when the answer had a readable one (a number of seconds or a date), and is `undefined` otherwise. `subscribe` never passes on a `401`: it waits for the next token instead. It doesn't pass on a `429` or `503` either: it waits out `retryAfter`, clamped to 1 to 60 seconds with up to 0.5 seconds of jitter, or 5 seconds when there's none, and sends the latest change again. A `503` while the server starts up isn't backed off and arrives as a fetch error. |
+| `LivePreviewError` | The server answered with an error status. `status` holds it, and the message is `live preview request failed with <status>`. `retryAfter` holds the seconds from the `Retry-After` header, when the answer had a readable one (a number of seconds or a date), and is `undefined` otherwise. `subscribe` never passes on a `401`: it waits for the next token instead. It doesn't pass on a `429` or `503` either: it waits out `retryAfter`, clamped to 1 to 60 seconds with up to 0.5 seconds of jitter, or 5 seconds when there's none, and sends the latest change again. That includes the `503` a starting server sends, which carries CORS for your [`site_url`](/configuration#live_preview) so the page can read it. |
 | The `fetch` error | No answer: a network failure, a redirect, or a CORS block. A CORS block usually means `[live_preview] site_url` isn't your site. |
 | `Error` | The message can't be routed: `live preview needs a global, or a collection and an id`, or ``live preview can't route to ".."`` for a slug or ID of `.`, `..` or anything that isn't a string. |
 | `SyntaxError` | The answer wasn't JSON. |
