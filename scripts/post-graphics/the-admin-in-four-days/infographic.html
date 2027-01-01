@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The admin in four days: infographic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { width: 1600px; }
+  .frame { padding: 80px 88px; display: grid; gap: 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top img { height: 44px; }
+  .eyebrow span { text-transform: none; }
+  h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; }
+  .lede { margin-top: 20px; max-width: 1100px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  h2 { margin-bottom: 24px; }
+  .get { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .get .box { padding: 32px 36px; }
+  .get h3 { font-size: 30px; margin-bottom: 14px; }
+  .get p { font-size: 24px; line-height: 1.45; color: var(--muted); }
+  .get code { color: var(--blue-soft); font-size: 21px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .grid .box { padding: 30px 32px; }
+  .grid h3 { font-size: 28px; line-height: 1.2; margin-bottom: 12px; }
+  .grid p { font-size: 22px; line-height: 1.45; color: var(--muted); }
+  .grid code { color: var(--blue-soft); font-size: 19px; }
+  .chain { display: flex; flex-wrap: wrap; gap: 14px; padding: 0; list-style: none; }
+  .chain li { padding: 14px 22px; border: 2px solid var(--line-2); border-radius: 999px; font: 400 22px/1 var(--mono); color: var(--text); }
+  .note { padding: 28px 36px; border-left: 6px solid var(--blue); background: var(--panel); border-radius: 0 18px 18px 0; font-size: 26px; line-height: 1.45; }
+  .note b { color: var(--blue); }
+  .up { padding: 32px 36px; }
+  .up h3 { font-size: 30px; margin-bottom: 16px; }
+  .up ul { display: grid; gap: 12px; padding-left: 28px; font-size: 24px; line-height: 1.45; color: var(--muted); }
+  .up code { color: var(--blue-soft); font-size: 21px; }
+  .day { display: grid; grid-template-columns: 260px 1fr; gap: 32px; padding: 32px 36px; }
+  .day h3 { font-size: 34px; line-height: 1.1; }
+  .day h3 small { display: block; margin-top: 10px; font: 400 20px/1.3 var(--mono); color: var(--muted); }
+  .day ol { display: grid; gap: 10px; padding: 0; list-style: none; font: 400 22px/1.35 var(--mono); color: var(--text); }
+  .day li span { color: var(--blue); }
+  .day li small { font-size: 18px; color: var(--muted); }
+  .day.ship { border-color: var(--blue); }
+  .day.ship p { font-size: 28px; line-height: 1.4; align-self: center; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .stats .box { padding: 30px 32px; }
+  .stats b { display: block; font-size: 52px; letter-spacing: -0.02em; color: var(--blue); }
+  .stats p { margin-top: 10px; font-size: 22px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top"><img src="../../../public/brand/logo.svg" alt=""><span class="eyebrow">How it was built · <span>v0.5.0</span></span></div>
+  <header>
+    <h1>The admin <span class="accent">in four days</span></h1>
+    <p class="lede">Twenty-two pull requests, each named for one thing the admin couldn't do yet: 21 merged to main, one folded into the one it was built on. By the day each merged, Mountain time. Titles shortened.</p>
+  </header>
+
+  <section class="box day">
+    <h3>5 December<small>15 merged</small></h3>
+    <ol>
+      <li><span>01</span> the binary serves no admin</li>
+      <li><span>02</span> there's no admin app in the repo</li>
+      <li><span>03</span> a collection can't say how the admin should show it</li>
+      <li><span>04</span> documents can't be listed by draft or published state</li>
+      <li><span>05</span> two editors overwrite each other's changes</li>
+      <li><span>06</span> nothing tells an Author which posts are theirs</li>
+      <li><span>07</span> nobody can sign in to the admin</li>
+      <li><span>08</span> the admin has no menu or dashboard</li>
+      <li><span>09</span> there's no list of a collection's documents</li>
+      <li><span>10</span> a document can't be edited in the admin</li>
+      <li><span>11</span> nested fields and errors don't show</li>
+      <li><span>12</span> documents can't be saved or trashed</li>
+      <li><span>13</span> drafts can't be published or scheduled</li>
+      <li><span>14</span> rows and blocks can't be edited</li>
+      <li><span>15</span> linked documents can't be chosen</li>
+    </ol>
+  </section>
+
+  <section class="box day">
+    <h3>6 December<small>3 merged</small></h3>
+    <ol>
+      <li><span>16</span> files can't be uploaded or browsed</li>
+      <li><span>17</span> lists can't be filtered <small>(folded into 16)</small></li>
+      <li><span>18</span> an image's crop and focal point can't be set</li>
+    </ol>
+  </section>
+
+  <section class="box day">
+    <h3>7 December<small>4 merged</small></h3>
+    <ol>
+      <li><span>19</span> rich text can't be written in the admin</li>
+      <li><span>20</span> lists have no bulk trash or publish</li>
+      <li><span>21</span> a fresh install has nothing to write in</li>
+      <li><span>22</span> nothing proves the admin works by keyboard</li>
+    </ol>
+  </section>
+
+  <section class="box day ship">
+    <h3>8 December<small>release</small></h3>
+    <p>v0.5.0 ships, with the admin built into every binary.</p>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">The tests grew with the screens</h2>
+    <div class="stats">
+      <div class="box"><b>46 → 809</b><p>admin unit tests</p></div>
+      <div class="box"><b>23 → 767</b><p>passing browser test runs, from two engines to three</p></div>
+      <div class="box"><b>2,004 → 2,095</b><p>server tests</p></div>
+    </div>
+  </section>
+
+  <p class="note"><b>Every change reviewed</b> before it reached main, with a security review for anything touching sessions or credentials.</p>
+</div>
+</body>
+</html>
