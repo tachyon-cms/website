@@ -86,6 +86,7 @@ Anything else is a `422`. In a collection with drafts, each message starts `the 
 
 ```json
 {
+  "code": "missing-link",
   "errors": [
     {
       "message": "the draft: doesn't match any document in the related collection",
@@ -99,7 +100,7 @@ Anything else is a `422`. In a collection with drafts, each message starts `the 
 }
 ```
 
-Restore that series first, or delete the post for good.
+When every error is a link like this one, the `422` carries `"code": "missing-link"`, with drafts or without. New in v0.8.0 for a collection with drafts: before, only a collection without drafts got the code. Restore that series first, or delete the post for good.
 
 ## Delete for good
 

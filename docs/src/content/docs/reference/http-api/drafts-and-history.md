@@ -650,7 +650,7 @@ Takes a document out of the trash, both copies as they were. It doesn't check `T
 |---|---|
 | Who | As for listing the trash |
 | Returns | `200` and the document |
-| Errors | `401`; `403`; `404` not in the trash, or one you can't reach; `422` it doesn't validate against today's schema, a unique value is taken, or a link no longer reaches a document that's there and that you can read. With drafts, each message starts `the draft: ` or `the published copy: `. |
+| Errors | `401`; `403`; `404` not in the trash, or one you can't reach; `422` it doesn't validate against today's schema, a unique value is taken, or a link no longer reaches a document that's there and that you can read. With drafts, each message starts `the draft: ` or `the published copy: `. A refusal made only of links carries `code` `missing-link`, with drafts too from v0.8.0. |
 
 ### `DELETE /api/{collection}/trash/{id}`
 
